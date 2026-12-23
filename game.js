@@ -7,11 +7,11 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* ---------- The story: edit the words here ---------- */
 
 const GOALS = [
-  'Find the kopitiam uncle on Lorong 8 and order a kopi',
+  'Go inside Kedai Kopi on Lorong 8 and order a kopi from uncle',
   'Get a tin of susu pekat from Mak Cik\'s kedai runcit on Lorong 6',
   'Collect Mak Cik\'s fish from Pak Din at the end of the jetty',
   'Bring the fish to Mak Cik on Lorong 6',
-  'Bring the susu pekat back to the uncle on Lorong 8',
+  'Bring the susu pekat back to uncle in Kedai Kopi on Lorong 8',
   'Kopi settled. Now go and meet the rest of the neighbours',
   'You know everyone on the lorong now. Stay as long as you like',
 ];
@@ -47,7 +47,7 @@ async function talkUncle() {
 
 async function talkMakcik() {
   if (stage === 0) {
-    await say('Mak Cik', 'Looking for kopi? Not here, dik. Try the uncle on Lorong 8, under the red signboard.');
+    await say('Mak Cik', 'Looking for kopi? Not here, dik. Try the uncle in Kedai Kopi on Lorong 8. Red signboard, just walk in.');
   } else if (stage === 1) {
     await say('Mak Cik', 'Susu pekat? Let me guess. Uncle ran out again.');
     await say('Mak Cik', 'I have one last tin. But I can\'t leave the shop, and my ikan kembung is still with Pak Din.');
@@ -100,10 +100,33 @@ const CHATS = {
   arif:   ['Sorry, sorry! Three orders and the app says I am already late.', 'Someone at the jetty ordered ikan bakar. They are sitting beside the sea!', 'My bike is somewhere here. It is red. Everybody\'s bike is red.'],
   mei:    ['Oh, hi! I am waiting for my laundry. Forty minutes left.', 'The bookshop on Lorong 6 has a whole shelf of comics. Don\'t tell my mum.', 'Nice spectacles! I need new ones too.'],
   danial: ['Kakak! Did you see my ball? It is on the padang. I am just resting.', 'My mak said use an umbrella. But rain is free shower!', 'When I grow up I want to be a goalkeeper. Or a cat.'],
+  pakabu: ['The paper says rain until Friday. The paper also said that last Friday.', 'This table is mine since 1987. Uncle never put my name on it, but everybody knows.', 'Uncle\'s kopi is so thick, your spoon can stand up by itself.'],
+  aina:   ['Welcome! Read as long as you like. Nobody here has ever been chased out.', 'Mei comes after school and reads comics behind the big shelf. She thinks I don\'t know.', 'I started with one shelf. Now I have to climb a ladder to find my own books.'],
+  neksom: ['Come in, come in! Shoes on the rack, ya. You want tea?', 'My late husband made that sofa. It squeaks, but I would never change it.', 'There is kuih under the cover on the table. Take two. I am not counting. I am counting a little.'],
   farid:  ['Morning! Or evening! I lost count of my rounds.', 'I teach PJ. Today I am teaching myself not to stop at the cendol stall.', 'Run to the end of the jetty and back. Best view, free of charge.'],
   lina:   ['Hi, dik! I moved into the yellow house by the sea last month.', 'My zinc roof is so loud when it rains. But I sleep like a baby.', 'The chickens in the kampung? Not mine. I think they pay rent, though.'],
 };
-const FULL = { pakmat: 'Pak Mat', ahma: 'Ah Ma', devi: 'Aunty Devi', arif: 'Arif', mei: 'Mei', danial: 'Danial', farid: 'Cikgu Farid', lina: 'Kak Lina' };
+const FULL = { pakmat: 'Pak Mat', ahma: 'Ah Ma', devi: 'Aunty Devi', arif: 'Arif', mei: 'Mei', danial: 'Danial', farid: 'Cikgu Farid', lina: 'Kak Lina', pakabu: 'Pak Abu', aina: 'Kak Aina', neksom: 'Nek Som' };
+
+// Things you can look at indoors. They also go through their lines in order.
+const THINGS = {
+  menu:     ['Menu', ['Kopi, teh, cendol, roti, kaya, telur. Prices last changed in 2009. Someone has drawn a smiley face next to the kaya.'], 'Good to know'],
+  chiller:  ['Chiller', ['Rows of soy milk, chrysanthemum tea and one mystery bottle with no label. You leave that one alone.'], 'Close the door'],
+  shelf:    ['Bookshelf', ['You pull out "The Umbrella That Came Back". A detective story, and quite an emotional one.', 'You pull out "101 Ways to Order Kopi". Page 74 is just the word "kosong", very big.', 'You pull out "Cats Who Own Fishermen". There is a photo of Oyen on the cover.', 'You pull out "How to Finish Your Side Projects". It ends halfway.'], 'Put it back'],
+  newbooks: ['New arrivals', ['A stack of cookbooks, a stack of comics, and a poetry book with a Post-it: "Read this one first. Aina."'], 'Nice'],
+  tv:       ['TV', ['A football match. Someone in red has been running for a very long time.', 'Now it is an ad for the same football match.'], 'Keep watching later'],
+  kuih:     ['Tudung saji', ['Kuih lapis! You take one and peel it layer by layer, the correct way.', 'You take a second one. Nek Som smiles and pretends to look at the TV.', 'You reach for a third. Nek Som coughs.'], 'Put the cover back'],
+  fridge:   ['Fridge', ['Asam pedas from Mak Cik, santan, and seven ice cream tubs. Six of them are frozen sambal.'], 'Close the fridge'],
+  quilt:    ['Quilt', ['Every square is from an old baju. Nek Som can tell you who wore each one.'], 'Beautiful'],
+  comel:    ['Comel', ['Prrr. (She is Oyen\'s sister. She does not talk about him.)', 'Prrr. (She rolls over. It might be a trap.)'], 'Pat her'],
+};
+const looked = {};
+async function lookAt(id) {
+  const [name, lines, reply] = THINGS[id];
+  if (id === 'comel') comelAwake = clock + 6;
+  await say(name, lines[(looked[id] = (looked[id] || 0) + 1, looked[id] - 1) % lines.length], reply);
+}
+let comelAwake = 0;
 
 // What neighbours say when they bump into each other: the first one speaks, the second replies.
 const BUMPS = {
@@ -143,6 +166,10 @@ furnish();
 const town = groundArt();
 buildWalls();
 const art = makeArt();
+const rooms = makeRooms();
+// The place you are in right now: the town, or one of the rooms
+const TOWN = { id: 'town', w: WORLD_W, h: WORLD_H, walls: WALLS, mw: MW, mh: MH };
+let here = TOWN, cameIn = null, fade = null;
 
 let stage = 0, drink = null, drinkArt = null, catAwake = 0;
 let mode = 'card';                 // 'card', 'walk' or 'talk'
@@ -154,7 +181,6 @@ const me = { id: 'you', ...START, dir: 'd', flip: false, walked: 0, moving: fals
 
 // People who stay in one place
 const fixed = [
-  { id: 'uncle',  x: 308, y: 676, h: 44, label: 'Talk to Uncle',      run: talkUncle },
   { id: 'makcik', x: 424, y: 208, h: 44, label: 'Talk to Mak Cik',    run: talkMakcik },
   { id: 'pakdin', x: 972, y: 1294, h: 48, label: 'Talk to Pak Din',   run: talkPakdin },
   { id: 'raju',   x: 1642, y: 536, h: 46, label: 'Talk to Uncle Raju', run: talkRaju },
@@ -181,7 +207,17 @@ async function talkWalker(id) {
   const w = walkers.find(w => w.id === id);
   await say(FULL[id], CHATS[id][w.said++ % CHATS[id].length], 'Bye bye');
 }
-const people = [...fixed, ...walkers];
+const folk = Object.values(rooms).flatMap(r => r.folk.map(f => Object.assign(f, { room: r.id, label: 'Talk to ' + f.name, said: 0, run: f.id === 'uncle' ? talkUncle : () => chat(f) })));
+async function chat(p) { await say(FULL[p.id], CHATS[p.id][p.said++ % CHATS[p.id].length], 'Bye bye'); }
+const people = [...folk, ...fixed, ...walkers];
+// Doors, exits and things to look at. You can use them, but they aren't neighbours.
+const stops = [
+  ...DOORS.map(d => ({ ...d, room: 'town', leads: d.room, spot: { x: d.x, y: d.y + 9 } })),
+  ...Object.values(rooms).flatMap(r => [{ room: r.id, leads: 'town', x: r.exit.x, y: r.exit.y, h: -34, label: 'Go outside', spot: { x: r.exit.x, y: r.exit.y - 14 } }, ...r.things.map(t => ({ ...t, room: r.id, thing: 1, run: () => lookAt(t.id) }))]),
+];
+let crowd = [], spots = [];
+function gather() { crowd = people.filter(p => (p.room || 'town') === here.id); spots = [...crowd, ...stops.filter(p => p.room === here.id)]; }
+gather();
 for (const f of fixed) block(f.x - 5, f.y - 4, 10, 5);
 buildWalls();
 
@@ -222,6 +258,7 @@ function face(a, b) {
 // Stand next to people when you talk, so your umbrella doesn't hide them.
 let standAt = null, talkingTo = null;
 function beside(p) {
+  if (p.spot) return p.spot;
   const side = me.x < p.x ? -30 : 30, roomy = s => [-6, 0, 6].every(d => !blocked(s.x + d, s.y) && !blocked(s.x, s.y + d / 2));
   const spots = [[side, 2], [-side, 2], [side * .7, 4], [-side * .7, 4], [0, me.y < p.y ? -24 : 24], [0, me.y < p.y ? 24 : -24]].map(([a, b]) => ({ x: p.x + a, y: p.y + b }));
   return spots.find(roomy) || { x: p.x, y: p.y };
@@ -234,15 +271,28 @@ function settle(dt) {
 }
 async function interact(p) {
   if (mode !== 'walk') return;
+  if (p.leads) return goThrough(p);
   goalPerson = null; path = []; held.clear();
   face(me, p); if (p.pace) face(p, me);
   standAt = beside(p); talkingTo = p;
-  met.add(p.id); setStage(stage);
+  if (!p.thing) { met.add(p.id); setStage(stage); }
   await p.run();
   $('talk').hidden = true;
   p.ignoreMe = clock + 4; p.busy = 0;
   standAt = null; me.moving = false;
   if (mode === 'talk') { mode = 'walk'; canvas.focus(); }
+}
+
+// Going through a door: the picture closes in a circle, then opens on the other side
+function goThrough(door) {
+  goalPerson = null; path = []; me.moving = false; near = null; $('prompt').hidden = true; clearBubbles();
+  const swap = () => {
+    if (door.leads === 'town') { here = TOWN; Object.assign(me, { x: cameIn.x, y: cameIn.y + 13, dir: 'd', flip: false }); }
+    else { cameIn = door; here = rooms[door.leads]; Object.assign(me, { x: here.exit.x, y: here.h - 46, dir: 'u', flip: false }); }
+    gather(); aim(1);
+  };
+  if (calm) return swap();
+  mode = 'door'; fade = { t: 0, swap };
 }
 
 /* ---------- Speech bubbles between neighbours ---------- */
@@ -293,7 +343,7 @@ function showCard(kind) {
 }
 $('go').onclick = () => { $('card').hidden = true; $('hud').hidden = false; mode = 'walk'; canvas.focus(); };
 $('again').onclick = () => {
-  Object.assign(me, START, { dir: 'd', flip: false }); drink = drinkArt = null; met.clear(); setStage(0); $('go').onclick();
+  here = TOWN; gather(); Object.assign(me, START, { dir: 'd', flip: false }); drink = drinkArt = null; met.clear(); setStage(0); $('go').onclick();
 };
 $('help').onclick = () => { if (mode === 'walk') showCard('help'); };
 $('mapper').onclick = () => { if (mode === 'walk') showCard('map'); };
@@ -320,8 +370,9 @@ function drawMap() {
   }
   c.width = mini.canvas.width; c.height = mini.canvas.height; m.drawImage(mini.canvas, 0, 0);
   const pin = (x, y, col) => { pill(m, x * k - 6 | 0, y * k - 6 | 0, 12, 12, 3, OUT); pill(m, x * k - 5 | 0, y * k - 5 | 0, 10, 10, 3, '#fff'); pill(m, x * k - 3 | 0, y * k - 3 | 0, 6, 6, 2, col); };
-  const want = target(); if (want) pin(want.x, want.y, '#f2a92a');
-  pin(me.x, me.y, '#d9343c');
+  for (const [t, x, y] of [['KEDAI KOPI', 288, 596], ['KEDAI BUKU', 744, 128], ['NEK SOM', 1675, 96]]) { const w = t.length * 6 + 7; pill(m, x * k - w / 2 | 0, y * k - 7 | 0, w, 13, 1, OUT); pill(m, (x * k - w / 2 | 0) + 1, (y * k - 7 | 0) + 1, w - 2, 11, 1, '#c0343c'); sign(m, t, x * k, y * k - 4 | 0, '#fff1d6'); }
+  const want = target(), at = p => p && (p.room && p.room !== 'town' ? DOORS.find(d => d.room === p.room) : p), goal = at(want); if (goal) pin(goal.x, goal.y, '#f2a92a');
+  const you = here === TOWN ? me : cameIn; pin(you.x, you.y, '#d9343c');
 }
 
 /* ---------- Input ---------- */
@@ -358,7 +409,7 @@ canvas.addEventListener('pointerdown', e => {
   if (mode !== 'walk') return;
   canvas.setPointerCapture(e.pointerId);
   const p = point(e);
-  goalPerson = people.find(s => Math.abs(p.x - s.x) < 20 && p.y < s.y + 8 && p.y > s.y - s.h - 8) || null;
+  goalPerson = spots.find(s => Math.abs(p.x - s.x) < (s.w || 20) && p.y < s.y + 8 && p.y > s.y - s.h - 8) || null;
   pressing = !goalPerson;
   if (goalPerson?.pace) goalPerson.busy = Math.max(goalPerson.busy, clock + 9);   // they wait for you
   path = route(goalPerson ? beside(goalPerson) : p);
@@ -371,14 +422,17 @@ $('prompt').onclick = () => near && interact(near);
 
 /* ---------- Walking ---------- */
 
-const blocked = (x, y) => WALLS[(y >> 1) * MW + (x >> 1)] !== 0;
+const blocked = (x, y) => x < 0 || x >= here.w || here.walls[(y >> 1) * here.mw + (x >> 1)] !== 0;
 
 // A planned path keeps a small gap from walls, so you never catch on a corner.
 const tight = (x, y) => [[-2, -2], [2, -2], [-2, 2], [2, 2]].some(([a, b]) => blocked(x + a, y + b));
 
 // Finds a way around the shops: spread out over a grid from where you stand, then walk back from the closest point reached.
-const CELL = 8, GW = Math.ceil(WORLD_W / CELL), GH = Math.ceil(WORLD_H / CELL);
-const open = Array.from({ length: GW * GH }, (_, i) => !tight((i % GW + .5) * CELL, ((i / GW | 0) + .5) * CELL));
+const CELL = 8;
+function grid() {
+  if (!here.grid) { const GW = Math.ceil(here.w / CELL), GH = Math.ceil(here.h / CELL); here.grid = { GW, GH, open: Array.from({ length: GW * GH }, (_, i) => !tight((i % GW + .5) * CELL, ((i / GW | 0) + .5) * CELL)) }; }
+  return here.grid;
+}
 function clear(a, b) {
   const n = Math.ceil(Math.hypot(b.x - a.x, b.y - a.y));
   for (let i = 1; i <= n; i++) if (tight(a.x + (b.x - a.x) * i / n, a.y + (b.y - a.y) * i / n)) return false;
@@ -386,7 +440,7 @@ function clear(a, b) {
 }
 function route(goal) {
   if (!blocked(goal.x, goal.y) && clear(me, goal)) return [goal];
-  const from = Math.floor(me.y / CELL) * GW + Math.floor(me.x / CELL);
+  const { GW, GH, open } = grid(), from = Math.floor(me.y / CELL) * GW + Math.floor(me.x / CELL);
   const prev = new Int32Array(GW * GH).fill(-1), queue = [from];
   prev[from] = from;
   const at = i => ({ x: (i % GW + .5) * CELL, y: ((i / GW | 0) + .5) * CELL });
@@ -433,13 +487,17 @@ function walk(dt) {
     dist = Math.min(dist, d);
   } else if (goalPerson) {
     const p = goalPerson; goalPerson = null;
-    if (Math.hypot(p.x - me.x, p.y - me.y) < 44) return void interact(p);
+    const q = p.spot || p; if (Math.hypot(q.x - me.x, q.y - me.y) < (p.spot ? 26 : 44)) return void interact(p);
   }
   me.moving = false;
   if (!dx && !dy) return;
   // walking into someone starts a conversation
   const ahead = p => (p.x - me.x) * dx + (p.y - me.y) * dy > 0;
-  const bumped = people.find(p => (p.ignoreMe || 0) < clock && ahead(p) && Math.abs(p.x - me.x) < 19 && Math.abs(p.y - me.y) < 11);
+  const across = p => p.over && dy < 0 && Math.abs(p.x - me.x) < 18 && me.y > p.y && me.y - p.y < 32;
+  // walking into a doorway takes you through it
+  const way = stops.find(d => d.leads && d.room === here.id && Math.abs(d.x - me.x) < 13 && Math.abs(dy) >= Math.abs(dx) && (here === TOWN ? dy < 0 && me.y > d.y - 4 && me.y < d.y + 9 : dy > 0 && me.y > d.y - 8));
+  if (way) return void goThrough(way);
+  const bumped = crowd.find(p => (p.ignoreMe || 0) < clock && across(p)) || crowd.find(p => (p.ignoreMe || 0) < clock && ahead(p) && Math.abs(p.x - me.x) < 19 && Math.abs(p.y - me.y) < 11);
   if (bumped) return void interact(bumped);
   if (step(me, dx, dy, dist, blocked) < dist * .1 && path.length) path = [];
 }
@@ -461,10 +519,17 @@ function stroll(dt) {
 }
 
 function findNear() {
-  near = null; let best = 42;
-  for (const s of people) { const d = Math.hypot(s.x - me.x, (s.y - me.y) * 1.2); if (d < best) { best = d; near = s; } }
+  near = null; let best = 1;
+  for (const s of spots) { const q = s.spot || s, d = Math.hypot(q.x - me.x, (q.y - me.y) * 1.2) / (s.leads ? 24 : s.spot ? 30 : 42); if (d < best) { best = d; near = s; } }
 }
-const target = () => [fixed[0], fixed[1], fixed[2], fixed[1], fixed[0]][stage];
+const who = id => people.find(p => p.id === id);
+const target = () => who(['uncle', 'makcik', 'pakdin', 'makcik', 'uncle'][stage]);
+// Where to go for that from here: the person, the door they are behind, or the way out
+function nextStop() {
+  const p = target(); if (!p) return null;
+  const room = p.room || 'town'; if (room === here.id) return p;
+  return stops.find(s => s.room === here.id && s.leads === (here === TOWN ? room : 'town'));
+}
 
 /* ---------- Living things that aren't people ---------- */
 
@@ -523,8 +588,10 @@ function resize() {
 function aim(ease) {
   const talking = mode === 'talk';
   const mid = talking ? Math.min(vh / 2, $('talk').offsetTop * dpr / scale - 34) : vh / 2;
-  const x = Math.max(0, Math.min(WORLD_W - vw, me.x - vw / 2));
-  const y = Math.max(0, Math.min(Math.max(0, WORLD_H + (talking ? 120 : 0) - vh), me.y - 16 - mid));
+  // a place smaller than the screen sits in the middle of it
+  const x = here.w < vw ? (here.w - vw) / 2 : Math.max(0, Math.min(here.w - vw, me.x - vw / 2));
+  const top = here === TOWN ? 0 : -Math.max(0, $('hud').getBoundingClientRect().bottom + 10) * dpr / scale, foot = here.h + (talking ? 170 : here === TOWN ? 0 : 34) - vh;
+  const y = here !== TOWN && !talking && here.h - top + 34 < vh ? (here.h + top - vh) / 2 : Math.max(top, Math.min(Math.max(top, foot), me.y - 16 - mid));
   cam.x += (x - cam.x) * ease; cam.y += (y - cam.y) * ease;
 }
 addEventListener('resize', resize);
@@ -548,7 +615,7 @@ function drawTree(p, x, y) {
 }
 
 function drawPerson(p, x, y, idle) {
-  const f = p.moving ? Math.floor(p.walked / 9) % 4 : idle, up = art.brolly[p.id];
+  const f = p.moving ? Math.floor(p.walked / 9) % 4 : idle, up = here === TOWN && art.brolly[p.id];
   shadow(x, y, 18);
   sprite(art.people[p.id][p.dir || 'd'][f], x - 16, y - 48, p.flip);
   if (p === me) {
@@ -594,12 +661,20 @@ function drawCritter(c, x, y) {
   sprite(img, x - img.width / 2, y - img.height + 2 - (c.moving && c.kind !== 'duck' ? f : 0), c.flip);
 }
 
+function puffs(list, cx, cy) {
+  for (const [x, y, steam] of list) if (seen(x, y)) for (let i = 0; i < 6; i++) { const t = ((calm ? .4 : clock * .34) + i / 6) % 1, r = Math.round((steam ? 1 : 2) + t * (steam ? 2 : 5)); g.globalAlpha = (1 - t) * (steam ? .55 : .5); pill(g, Math.round(x + Math.sin(t * 5 + i) * 4 + t * 10) - cx - r, Math.round(y - t * (steam ? 24 : 54)) - cy - r, r * 2, r * 2, Math.min(2, r), '#fdf6f0'); }
+  g.globalAlpha = 1;
+}
+function tapMark(cx, cy) {
+  if (path.length && !goalPerson) { const p = path[path.length - 1], x = Math.round(p.x) - cx, y = Math.round(p.y) - cy, k = calm ? 0 : Math.round(Math.sin(clock * 6)); box(g, x - 7 - k, y, 4, 2, '#fff6dc'); box(g, x + 4 + k, y, 4, 2, '#fff6dc'); box(g, x - 1, y - 5 - k, 2, 3, '#fff6dc'); box(g, x - 1, y + 4 + k, 2, 3, '#fff6dc'); }
+}
+
 // Points at whoever you need next, and waits at the edge of the screen when they are far away
 function drawMarker() {
-  const want = target();
+  const want = nextStop();
   if (!want || mode !== 'walk' || near === want) return;
   const bob = calm ? 0 : Math.round(Math.sin(clock * 4) * 2), top = ($('hud').getBoundingClientRect().bottom + 18) * dpr / scale, side = 18;
-  const tx = want.x - cam.x, ty = want.y - cam.y - 62;
+  const tx = want.x - cam.x, ty = want.y - cam.y - (want.leads ? Math.max(want.h, 18) + 12 : 62);
   const x = Math.round(Math.max(side, Math.min(vw - side, tx))), y = Math.round(Math.max(top, Math.min(vh - 22, ty)));
   let dir = 'd';
   if (ty < top) dir = 'u'; else if (ty < vh - 22) { if (tx < side) dir = 'l'; else if (tx > vw - side) dir = 'r'; }
@@ -625,6 +700,7 @@ function makeNight() {
 
 function draw() {
   const cx = Math.round(cam.x), cy = Math.round(cam.y);
+  if (here !== TOWN) return drawRoom(cx, cy);
   g = view; g.globalAlpha = 1;
   box(g, 0, 0, vw, vh, '#45aeca');
   drawWater(cx, cy);
@@ -649,11 +725,11 @@ function draw() {
       g.drawImage(p.frames ? p.frames[calm ? 0 : Math.floor(clock * p.fps) % p.frames.length] : p.img, x, y);
     } });
   }
-  fixed.slice(0, 4).forEach((s, i) => { if (seen(s.x, s.y)) items.push({ y: s.y, go: () => {
+  fixed.filter(s => s.id !== 'cat').forEach(s => { if (seen(s.x, s.y)) items.push({ y: s.y, go: () => {
     if (Math.hypot(me.x - s.x, me.y - s.y) < 80) face(s, me); else { s.dir = 'd'; s.flip = false; }
     drawPerson(s, s.x - cx, s.y - cy, 0);
   } }); });
-  const c = fixed[4];
+  const c = who('cat');
   items.push({ y: c.y, go: () => { shadow(c.x - cx, c.y - cy, 24); sprite(art.cat[clock < catAwake ? 2 + (Math.floor(clock * 3) & 1) : calm ? 0 : Math.floor(clock * .9) & 1], c.x - 16 - cx, c.y - cy - 21, me.x < c.x); } });
   for (const p of [me, ...walkers]) if (seen(p.x, p.y)) items.push({ y: p.y, go: () => drawPerson(p, p.x - cx, p.y - cy, 0) });
   for (const p of critters) if (seen(p.x, p.y)) items.push({ y: p.y, go: () => drawCritter(p, p.x - cx, p.y - cy) });
@@ -662,7 +738,7 @@ function draw() {
   items.sort((a, b) => a.y - b.y).forEach(i => i.go());
 
   // things in the air: smoke, petals, butterflies, gulls, and the odd jumping fish
-  for (const [x, y, steam] of SMOKE) if (seen(x, y)) for (let i = 0; i < 6; i++) { const t = ((calm ? .4 : clock * .34) + i / 6) % 1, r = Math.round((steam ? 1 : 2) + t * (steam ? 2 : 5)); g.globalAlpha = (1 - t) * (steam ? .55 : .5); pill(g, Math.round(x + Math.sin(t * 5 + i) * 4 + t * 10) - cx - r, Math.round(y - t * (steam ? 24 : 54)) - cy - r, r * 2, r * 2, Math.min(2, r), '#fdf6f0'); }
+  puffs(SMOKE, cx, cy);
   g.globalAlpha = 1;
   if (!calm) {
     for (const [x, y] of [[1694, 634], [1448, 624], [1428, 140]]) if (seen(x, y)) for (let i = 0; i < 7; i++) { const t = (clock * .16 + i / 7) % 1; box(g, Math.round(x - 32 + i * 11 + Math.sin(t * 9 + i) * 7) - cx, Math.round(y - 66 + t * 68) - cy, 2, 1 + (Math.floor(t * 20) & 1), i % 2 ? '#ffc4d4' : '#f48aac'); }
@@ -680,9 +756,31 @@ function draw() {
     g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
   }
 
-  if (path.length && !goalPerson) { const p = path[path.length - 1], x = Math.round(p.x) - cx, y = Math.round(p.y) - cy, k = calm ? 0 : Math.round(Math.sin(clock * 6)); box(g, x - 7 - k, y, 4, 2, '#fff6dc'); box(g, x + 4 + k, y, 4, 2, '#fff6dc'); box(g, x - 1, y - 5 - k, 2, 3, '#fff6dc'); box(g, x - 1, y + 4 + k, 2, 3, '#fff6dc'); }
+  tapMark(cx, cy);
   if (raining) drawRain(cx, cy);
-  drawMarker();
+  drawMarker(); drawFade(cx, cy);
+}
+
+// Indoors: the floor and walls, then furniture and people back to front, then the ceiling fans
+function drawRoom(cx, cy) {
+  g = view; g.globalAlpha = 1; box(g, 0, 0, vw, vh, '#1c1428');
+  g.drawImage(here.floor, -cx, -cy);
+  if (dark > 0) for (const [x, y, w, h] of here.windows) { g.globalAlpha = dark * .82; box(g, x - cx, y - cy, w, h, '#1c2a60'); g.globalAlpha = dark; for (const [a, b] of [[.2, .2], [.7, .3], [.45, .15]]) box(g, Math.round(x + w * a) - cx, Math.round(y + h * b) - cy, 1, 1, '#fff6dc'); g.globalAlpha = 1; }
+  if (raining && !calm) for (const [x, y, w, h] of here.windows) for (let i = 0; i < 9; i++) box(g, x + (i * 17 + 5) % w - cx, y + Math.floor((clock * 60 + i * 13) % (h - 4)) - cy, 1, 4, '#ffffffaa');
+  const items = here.props.map(p => ({ y: p.y, go: () => sprite(p.frames ? p.frames[calm ? 0 : Math.floor(clock * p.fps) % p.frames.length] : p.img, p.x - p.img.width / 2 - cx, p.y - p.img.height + 2 - cy) }));
+  for (const p of here.folk) items.push({ y: p.y, go: () => { if (mode === 'talk' && talkingTo === p || Math.hypot(me.x - p.x, me.y - p.y) < 46) face(p, me); else { p.dir = 'd'; p.flip = false; } drawPerson(p, p.x - cx, p.y - cy, 0); } });
+  for (const t of here.things) if (t.cat) items.push({ y: t.y, go: () => { shadow(t.x - cx, t.y - cy, 24); sprite(art.comel[clock < comelAwake ? 2 + (Math.floor(clock * 3) & 1) : calm ? 0 : Math.floor(clock * .9) & 1], t.x - 16 - cx, t.y - 21 - cy, me.x < t.x); } });
+  items.push({ y: me.y, go: () => drawPerson(me, me.x - cx, me.y - cy, 0) });
+  items.sort((a, b) => a.y - b.y).forEach(i => i.go());
+  puffs(here.smoke, cx, cy);
+  g.globalAlpha = .42; for (const [x, y] of here.fans) g.drawImage(art.fan[calm ? 0 : Math.floor(clock * 16) % 4], x - 46 - cx, y - 30 - cy); g.globalAlpha = 1;
+  tapMark(cx, cy); drawMarker(); drawFade(cx, cy);
+}
+function drawFade(cx, cy) {
+  if (!fade) return;
+  const k = Math.abs(1 - fade.t), r = k * k * Math.hypot(vw, vh) * .62, x = me.x - cx, y = me.y - 22 - cy;
+  g.fillStyle = '#1c1428';
+  for (let j = 0; j < vh; j += 2) { const d = r * r - (j - y) * (j - y), h = d > 0 ? Math.round(Math.sqrt(d) / 2) * 2 : -1; if (h < 0) g.fillRect(0, j, vw, 2); else { g.fillRect(0, j, x - h, 2); g.fillRect(x + h, j, vw, 2); } }
 }
 
 function drawRain(cx, cy) {
@@ -707,7 +805,7 @@ function pin(el, x, y) {
   const px = Math.max(8, Math.min(innerWidth - w - 8, (x - cam.x) * k - w / 2));
   el.style.transform = `translate(${Math.round(px)}px, ${Math.round((y - cam.y) * k - el.offsetHeight)}px)`;
 }
-const overhead = p => p.y - p.h - (brolly > .5 && art.brolly[p.id] ? 22 : 6);
+const overhead = p => p.y - p.h - (here === TOWN && brolly > .5 && art.brolly[p.id] ? 22 : 6);
 function placeLabels() {
   const el = $('prompt'), show = near && mode === 'walk' && !bubbles.some(b => b.who === near);
   el.hidden = !show;
@@ -719,7 +817,7 @@ function placeLabels() {
     pin(b.el, b.who.x, overhead(b.who) - 3);
     return true;
   });
-  const place = placeName(me.x, me.y);
+  const place = here === TOWN ? placeName(me.x, me.y) : here.name;
   if ($('place').textContent !== place) $('place').textContent = place;
 }
 
@@ -729,8 +827,9 @@ function frame(now) {
   brolly = calm ? +raining : Math.max(0, Math.min(1, brolly + (raining ? dt : -dt) * 5));
   dark = calm ? +night : Math.max(0, Math.min(1, dark + (night ? dt : -dt) * 1.6));
   if (mode === 'walk') { walk(dt); findNear(); } else if (mode === 'talk') settle(dt);
-  if (mode === 'walk') { stroll(dt); bumpNeighbours(); }
-  if (!calm) {
+  if (fade) { fade.t += dt * 2.6; if (fade.swap && fade.t >= 1) { fade.swap(); fade.swap = null; } if (fade.t >= 2) { fade = null; mode = 'walk'; } }
+  if (mode === 'walk' && here === TOWN) { stroll(dt); bumpNeighbours(); }
+  if (!calm && here === TOWN) {
     swim(dt); roam(dt);
     for (const b of gulls) { b.x += b.v * dt; if (b.x > WORLD_W + 60) { b.x = -60; b.y = rnd(1010, 1340); } }
     if (!leap && Math.random() < dt / 4 && cam.y + vh > 1160) { const x = rnd(cam.x + 40, cam.x + vw - 60), y = rnd(Math.max(1130, cam.y + 60), cam.y + vh - 20); if (!onJetty(x, y, -20) && !onJetty(x + 34, y, -20)) leap = { x: x | 0, y: y | 0, at: clock }; }

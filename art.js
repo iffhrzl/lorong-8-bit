@@ -89,7 +89,7 @@ const FONT = {
   G:[14,17,16,23,17,17,14], H:[17,17,17,31,17,17,17], I:[31,4,4,4,4,4,31], J:[7,2,2,2,2,18,12], K:[17,18,20,24,20,18,17],
   L:[16,16,16,16,16,16,31], M:[17,27,21,21,17,17,17], N:[17,25,21,19,17,17,17], O:[14,17,17,17,17,17,14], P:[30,17,17,30,16,16,16],
   R:[30,17,17,30,20,18,17], S:[15,16,16,14,1,1,30], T:[31,4,4,4,4,4,4], U:[17,17,17,17,17,17,14], Y:[17,17,10,4,4,4,4],
-  6:[14,16,16,30,17,17,14], 7:[31,1,2,4,4,8,8], 8:[14,17,17,14,17,17,14], ' ':[0,0,0,0,0,0,0],
+  2:[14,17,1,2,4,8,31], 3:[30,1,1,14,1,1,30], 6:[14,16,16,30,17,17,14], 7:[31,1,2,4,4,8,8], 8:[14,17,17,14,17,17,14], ' ':[0,0,0,0,0,0,0],
 };
 function sign(g, text, cx, y, col, under) {
   const x0 = Math.round(cx - (text.length * 6 - 1) / 2);
@@ -345,6 +345,9 @@ const LOOKS = {
   farid:  { skin: '#a86c46', hair: '#2b1d28', band: '#f2f2f2', top: '#5a6fd0', logo: '#ffffff', legs: '#33283f', shoe: '#ff8a5a', tache: 1 },
   lina:   { skin: '#d99a6c', scarf: '#6fa8b8', fold: '#4d8494', top: '#f3dfc0', long: '#c98a9a', kurta: 1, trim: '#f3dfc0', shoe: '#7a4630' },
   pakdin: { skin: '#a5683f', hair: '#cfc9d4', hat: '#e3bf78', top: '#5a8fb0', legs: '#7a6a58', shoe: '#5a4636', tache: 1 },
+  pakabu: { skin: '#a86c46', hair: '#8a8490', specs: '#33283f', top: '#e8dcc0', stripe: '#8a9ac0', legs: '#5a5470', shoe: '#5a4636', tache: 1 },
+  aina:   { skin: '#d9a078', scarf: '#e0a840', fold: '#b8822a', specs: '#33283f', top: '#4f8a7a', long: '#6a5a8a', kurta: 1, trim: '#e0a840', shoe: '#5a4636' },
+  neksom: { skin: '#c4895e', scarf: '#f6efe4', fold: '#d8ccc0', top: '#8a5aa0', long: '#8a5aa0', trim: '#f2c14a', shoe: '#7a4630' },
   raju:   { skin: '#7d4e33', hair: '#2b1d28', cap: '#ffffff', top: '#fdf3e6', apron: '#f08aa8', legs: '#4a6a8a', shoe: '#2b2338', tache: 1 },
 };
 
@@ -358,8 +361,8 @@ function umbrella(col, open) {
 
 /* ---------- Animals ---------- */
 
-function cat(f) {
-  const g = sheet(32, 24), c = '#f0a04a', d = '#c4702e', w = '#fff3e0', b = (...a) => box(g, ...a);
+function cat(f, c = '#f0a04a', d = '#c4702e') {
+  const g = sheet(32, 24), w = '#fff3e0', b = (...a) => box(g, ...a);
   if (f < 2) { // asleep, breathing
     pill(g, 4, 12 - f, 19, 9 + f, 3, c); for (const x of [9, 13, 17]) b(x, 12 - f, 2, 4, d); pill(g, 2, 17, 13, 4, 1, d); b(3, 18, 9, 1, c);
     pill(g, 17, 11, 11, 9, 2, c); b(18, 9, 3, 3, c); b(24, 9, 3, 3, c); b(19, 10, 1, 1, '#f3b8a8'); b(25, 10, 1, 1, '#f3b8a8'); b(19, 15, 3, 1, '#4a2a2a'); b(24, 15, 3, 1, '#4a2a2a'); b(21, 17, 4, 2, w); b(22, 17, 1, 1, '#e87a7a');
@@ -423,11 +426,13 @@ function foliage(g, clumps, col, o = {}) {
   });
 }
 // A short trunk with roots spreading into the grass
-function roots(g, cx, base, w, h, col = '#8a5236') {
-  oval(g, cx, base - 2, w + 13, 6, '#5f9a48'); for (let i = 0; i < 26; i++) { const a = i / 26 * 6.283, x = Math.round(cx + Math.cos(a) * (w + 12)), y = Math.round(base - 2 + Math.sin(a) * 6); box(g, x, y - 2, 1, 3, i % 2 ? '#7cb85a' : '#4f8a42'); }
+// pit puts the tree in a square of soil, for trees that grow out of the pavement
+function roots(g, cx, base, w, h, col = '#8a5236', pit) {
+  if (pit) { box(g, cx - 18, base - 10, 36, 14, '#c9b4a4'); box(g, cx - 18, base - 10, 36, 1, '#f3e6d8'); box(g, cx - 18, base + 2, 36, 2, '#9a8478'); box(g, cx - 16, base - 8, 32, 10, '#6b4a3a'); for (let i = 0; i < 14; i++) box(g, cx - 15 + (hash(i, 5) * 29 | 0), base - 7 + (hash(i, 6) * 8 | 0), 2, 1, i % 2 ? '#8a6450' : '#5fa04a'); }
+  else { oval(g, cx, base - 2, w + 13, 6, '#5f9a48'); for (let i = 0; i < 26; i++) { const a = i / 26 * 6.283, x = Math.round(cx + Math.cos(a) * (w + 12)), y = Math.round(base - 2 + Math.sin(a) * 6); box(g, x, y - 2, 1, 3, i % 2 ? '#7cb85a' : '#4f8a42'); } }
   for (let j = 0; j < h; j++) { const t = j / h, half = Math.round(w / 2 + Math.pow(t, 3) * w * .75 + Math.pow(1 - t, 3) * w * .35); for (let i = -half; i < half; i++) { const n = hash(i + (j >> 3), cx); box(g, cx + i, base - h + j, 1, 1, i < -half * .45 ? lt(col, .24) : i > half * .4 ? dk(col, .34) : n > .72 ? dk(col, .26) : n < .16 ? lt(col, .18) : col); } }
-  for (const [a, l] of [[-1, 11], [1, 11], [-.45, 8], [.5, 8]]) for (let i = 0; i < l; i++) { const x = Math.round(cx + a * (w * .8 + i)), y = base - 4 + Math.round(i * .42); box(g, x, y, 2, 3 - (i > l * .6 ? 1 : 0), a < 0 ? lt(col, .12) : dk(col, .2)); box(g, x, y, 2, 1, lt(col, .3)); }
-  for (let i = 0; i < 9; i++) { const x = cx - w - 6 + i * (w * 2 + 12) / 8 | 0; box(g, x, base - 1 + i % 2, 1, 3, '#a4d468'); box(g, x + 2, base + i % 2, 1, 2, '#7cb85a'); }
+  for (const [a, l] of pit ? [[-1, 6], [1, 6]] : [[-1, 11], [1, 11], [-.45, 8], [.5, 8]]) for (let i = 0; i < l; i++) { const x = Math.round(cx + a * (w * .8 + i)), y = base - 4 + Math.round(i * .42); box(g, x, y, 2, 3 - (i > l * .6 ? 1 : 0), a < 0 ? lt(col, .12) : dk(col, .2)); box(g, x, y, 2, 1, lt(col, .3)); }
+  if (!pit) for (let i = 0; i < 9; i++) { const x = cx - w - 6 + i * (w * 2 + 12) / 8 | 0; box(g, x, base - 1 + i % 2, 1, 3, '#a4d468'); box(g, x + 2, base + i % 2, 1, 2, '#7cb85a'); }
 }
 const SHAPES = {
   round: { c: [[22, 58, 17, 15], [76, 59, 16, 14], [49, 39, 36, 34]], leaf: 6 },
@@ -441,9 +446,9 @@ function bigTree(col, seed, shape = 'round', bloom, much) {
   foliage(g, s.c, col, { seed, leaf: s.leaf, bloom, much });
   return finish(g, .06, .12);
 }
-function smallTree(col, seed, bloom) {
-  const g = sheet(64, 70); roots(g, 31, 64, 8, 22);
-  foliage(g, seed % 2 ? [[31, 28, 23, 22]] : [[17, 37, 12, 11], [46, 37, 12, 11], [31, 26, 20, 19]], col, { seed, leaf: 5, bloom, much: .84 });
+function smallTree(col, seed, pit) {
+  const g = sheet(64, 70); roots(g, 31, 64, 8, 22, undefined, pit);
+  foliage(g, seed % 2 ? [[31, 28, 23, 22]] : [[17, 37, 12, 11], [46, 37, 12, 11], [31, 26, 20, 19]], col, { seed, leaf: 5 });
   return finish(g, .06, .12);
 }
 // A coconut palm looking down on the crown, with fronds all the way round
@@ -659,7 +664,7 @@ function makeArt() {
   for (const who in LOOKS) { people[who] = {}; for (const d of 'dur') people[who][d] = [0, 1, 2, 3].map(s => person(d, s, LOOKS[who])); }
   for (const [who, c] of [['you', '#f6bc3a'], ['pakmat', '#4a5f98'], ['ahma', '#ee7f9c'], ['devi', '#3f9a92'], ['mei', '#b48ae0'], ['lina', '#e8705a']]) brolly[who] = [umbrella(c, 0), umbrella(c, 1)];
   return {
-    people, brolly, water: Array.from({ length: 12 }, (_, f) => waterTile(f)), cat: [cat(0), cat(1), cat(2), cat(3)],
+    people, brolly, water: Array.from({ length: 12 }, (_, f) => waterTile(f)), cat: [cat(0), cat(1), cat(2), cat(3)], comel: [0, 1, 2, 3].map(f => cat(f, '#b4b0c0', '#8a859c')), fan: [0, 1, 2, 3].map(ceilingFan),
     hen: two(f => chicken(f)), chick: two(f => chicken(f, 1)), duck: two(duck), crab: two(crab), gull: [gull(0), gull(1), gull(2), gull(3)],
     koi: [['#f4803a', '#fff6ee'], ['#fff6ee', '#e8503a'], ['#f6c03a', 0]].map(([a, b]) => two(f => fish(f, a, b))),
     fishes: [['#5f8fc0', '#a9d4ea', 12], ['#f0a03a', '#fff0c0', 11], ['#7f6fc0', '#c4b4f0', 15]].map(([a, b, n]) => two(f => fish(f, a, b, n))),

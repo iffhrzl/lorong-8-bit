@@ -98,6 +98,7 @@ function shophouse(g, x, front, n, kind) {
   if (!s) return;
   GLOWS.push([x + 8, fy + 1, w - 16, 11]); sign(g, s[0], x + w / 2, fy + 3, s[2], dk(bg, .35));
   awning(g, x + 5, gy, w - 10, kind === 'gunting' ? '#4a7ec0' : kind === 'kek' ? '#ee8aa4' : bg, '#fbf3e0', 6);
+  if (kind === 'kopi' || kind === 'buku') { door(g, x + 53, gy + 9, 18, 20, kind === 'kopi' ? '#8a3a34' : '#3f7a6a', { f: p.trim, glass: 1 }); }
   if (kind === 'bakar') SMOKE.push([x + 84, front - 20]);
   if (kind === 'kopi') SMOKE.push([x + 86, front - 22, 1]);
 }
@@ -304,6 +305,8 @@ function groundArt() {
     const wide = { kampung: 116, bungalow: 128, terrace: 112, cottage: 104 }[style]; cast(cx - wide / 2, base - 70, wide, 70);
     block(...house(g, cx, base, style, paint, ++n));
   }
+  // a mat outside every door you can go through
+  for (const d of DOORS) { box(g, d.x - 14, d.y + 3, 28, 9, OUT); box(g, d.x - 13, d.y + 4, 26, 7, '#e0a040'); for (let i = 0; i < 26; i += 4) box(g, d.x - 13 + i, d.y + 4, 2, 7, '#c4822e'); }
   cast(1020, 376, 124, 46); block(...surau(g, 1082, 422));
   box(g, 858, 1262, 9, 24, '#2a1c4838'); block(...hut(g, 814, 1284));
   for (const p of PROPS) if (p.shade !== 0 && !p.wet) { const w = p.shade || p.img.width * .42; g.fillStyle = '#2a1c4836'; const q = Math.max(3, Math.round(w * .3)); for (let i = -q; i <= q; i++) { const k = Math.round(w * Math.sqrt(1 - (i / (q + 1)) ** 2)); g.fillRect(p.x - k + 5, p.y + i, k * 2, 1); } }
@@ -384,41 +387,42 @@ const put = (img, x, y, o = {}) => { const p = { img: Array.isArray(img) ? img[0
 
 function furnish() {
   const big = [bigTree('#58a84e', 1, 'round'), bigTree('#3f9458', 4, 'open'), bigTree('#4fae5a', 7, 'spiky')], leafy = bigTree('#6cb04a', 3, 'fluffy'), pink = bigTree('#f090b4', 5, 'fluffy', '#ffe0ea', .8), gold = bigTree('#f0b83c', 9, 'round', '#fff0a0', .84);
-  const small = [smallTree('#5fae50', 2), smallTree('#3f9a5a', 7)], palms = [palm(0), palm(1)], bushes = [bush('#4fa454', 3), bush('#5fac54', 6, '#f08aa4'), bush('#46a05c', 8, '#fff6ee')];
+  const small = [smallTree('#5fae50', 2), smallTree('#3f9a5a', 7)], street = [smallTree('#5fae50', 2, 1), smallTree('#3f9a5a', 7, 1)], palms = [palm(0), palm(1)], bushes = [bush('#4fa454', 3), bush('#5fac54', 6, '#f08aa4'), bush('#46a05c', 8, '#fff6ee')];
   const beds = [flowers(['#e85a7a', '#ffd75a', '#ffffff'], 3), flowers(['#b48ae0', '#e8d0ff', '#f08aa8'], 5), flowers(['#ff9a4a', '#ffd75a', '#e0504a'], 8)], pots = [pot(0), pot(1), pot(2)];
   const lampImg = lamp(), benchImg = bench(), tree = (img, x, y) => put(img, x, y, { sway: 1, solid: [7, 5], shade: 34 }), bed = (k, x, y) => put(beds[k], x, y, { shade: 0 }), shrub = (k, x, y) => put(bushes[k], x, y, { solid: [15, 7], shade: 14 }), light = (x, y) => { put(lampImg, x, y, { solid: [3, 3], shade: 5, lamp: 1 }); POOLS.push([x, y]); };
   const potted = (k, x, y) => put(pots[k % 3], x, y, { solid: [7, 5], shade: 8 });
 
   // the green edge behind Lorong 6 and down both sides
-  for (let i = 0; i < 26; i++) { const x = 20 + i * 74 + (hash(i, 80) * 20 | 0); if (x < 1840) put([big[0], big[1], pink, big[2], leafy, gold][i * 5 % 6], x, 56 + (i % 3) * 4, { sway: 1, shade: 0 }); }
-  for (let y = 250; y < 980; y += 58) for (const x of [6, 1854]) put(small[y / 58 & 1], x, y, { sway: 1, shade: 0 });
+  for (let i = 0; i < 26; i++) { const x = 20 + i * 74 + (hash(i, 80) * 20 | 0); if (x < 1840) put([big[0], big[1], pink, big[2], leafy, gold][i * 5 % 6], x, 49 + (i % 3) * 4, { sway: 1, shade: 0 }); }
+  for (let y = 250; y < 980; y += 58) for (const x of [-4, 1864]) put(small[y / 58 & 1], x, y, { sway: 1, shade: 0 });
 
   // Lorong 6, 7 and 8
   for (const [x, y] of [[96, 210], [350, 210], [590, 210], [860, 210], [1170, 210], [1420, 210], [1760, 210], [112, 444], [470, 444], [690, 444], [1010, 444], [1186, 444], [96, 678], [440, 678], [720, 678], [980, 678], [1180, 678], [1290, 678], [1640, 678], [110, 912], [420, 912], [700, 912], [1010, 912], [1262, 912], [1500, 912], [1750, 912], [300, 992], [600, 992], [840, 992], [1180, 992], [1420, 992], [1700, 992]]) light(x, y);
   [[238, 0, 0], [366, 0, 1], [486, 0, 2], [812, 0, 0], [932, 0, 1], [1064, 0, 0], [226, 1, 2], [342, 1, 0], [484, 1, 1], [216, 2, 0], [348, 2, 1], [474, 2, 2], [812, 2, 1], [936, 2, 0], [1052, 2, 2], [1386, 3, 1], [1516, 3, 0], [1636, 3, 2]].forEach(([x, r, k]) => potted(k, x, ROWS[r] + 7));
-  LANES.forEach((x, i) => { tree(small[i & 1], x, 150); potted(i, x - 32, 184); potted(i + 1, x + 32, 184); });
+  LANES.forEach((x, i) => { tree(street[i & 1], x, 150); potted(i, x - 32, 184); potted(i + 1, x + 32, 184); });
   put(benchImg, 640, 104, { solid: [19, 6] }); put(benchImg, 1220, 104, { solid: [19, 6] });
   const signs = NAMES.map(roadSign); put(signs[0], 710, 292, { solid: [28, 3], shade: 0 }); put(signs[1], 560, 526, { solid: [28, 3], shade: 0 }); put(signs[2], 142, 760, { solid: [28, 3], shade: 0 }); put(signs[2], 730, 760, { solid: [28, 3], shade: 0 }); put(signs[3], 1240, 992, { solid: [36, 3], shade: 0 });
   const bikes = ['#e0404a', '#3e8fb0', '#f0b83a'].map(motorbike), cars = ['#f0bc40', '#e8ecf0', '#6fb0c8', '#e0604f'].map(car), cycle = [bicycle('#3e8fb0'), bicycle('#e0604f')];
-  for (const [k, x, r] of [[0, 440, 0], [1, 1010, 0], [2, 210, 1], [0, 290, 2], [2, 880, 2], [1, 1480, 3], [0, 1560, 0]]) put(bikes[k], x, ROWS[r] + 33, { solid: [22, 7], shade: 20 });
-  for (const [k, x, r] of [[1, 170, 0], [0, 780, 0], [2, 1690, 0], [3, 420, 1], [0, 560, 2], [1, 1030, 2], [2, 1590, 2], [3, 250, 3], [1, 860, 3]]) put(cars[k], x, ROWS[r] + 38, { solid: [36, 10], shade: 34 });
-  put(cycle[0], 730, 208, { solid: [18, 5], shade: 16 }); put(cycle[1], 1150, 292, { solid: [18, 5], shade: 16 }); put(cycle[0], 760, 990, { solid: [18, 5], shade: 16 });
+  for (const [k, x, r] of [[0, 440, 0], [1, 1010, 0], [2, 210, 1], [0, 336, 2], [2, 880, 2], [1, 1480, 3], [0, 1480, 0]]) put(bikes[k], x, ROWS[r] + 33, { solid: [22, 7], shade: 20 });
+  for (const [k, x, r] of [[1, 170, 0], [0, 780, 0], [2, 1600, 0], [3, 420, 1], [0, 560, 2], [1, 1030, 2], [2, 1590, 2], [3, 250, 3], [1, 860, 3]]) put(cars[k], x, ROWS[r] + 38, { solid: [36, 10], shade: 34 });
+  put(cycle[0], 786, 208, { solid: [18, 5], shade: 16 }); put(cycle[1], 1150, 292, { solid: [18, 5], shade: 16 }); put(cycle[0], 760, 990, { solid: [18, 5], shade: 16 });
   put(postbox(), 620, 440, { solid: [6, 4], shade: 6 }); put(postbox(), 1246, 206, { solid: [6, 4], shade: 6 });
   const bins = [bin('#4f9a62'), bin('#4a86b0'), bin('#e0a040')]; [[1150, 760], [566, 292], [1500, 990]].forEach(([x, y]) => bins.forEach((b, i) => put(b, x + i * 15 - 15, y, { solid: [6, 4], shade: 6 })));
   const boxes = crates(); put(boxes, 390, 212, { solid: [17, 6] }); put(boxes, 1062, 680, { solid: [17, 6] }); put(boxes, 1282, 914, { solid: [17, 6] });
   const tables = [cafeTable('#d8433f'), cafeTable('#4f9a7a'), cafeTable('#f0a83a')];
   put(tables[0], 318, 760, { solid: [18, 8], shade: 18 }); put(tables[0], 376, 760, { solid: [18, 8], shade: 18 }); put(tables[1], 790, 760, { solid: [18, 8], shade: 18 }); put(tables[1], 850, 760, { solid: [18, 8], shade: 18 }); put(tables[2], 1430, 992, { solid: [18, 8], shade: 18 }); put(tables[2], 1590, 992, { solid: [18, 8], shade: 18 });
-  [[250, 292], [420, 292], [860, 292], [1000, 292]].forEach(([x, y], i) => tree(small[i & 1], x, y)); [[200, 524], [330, 524], [460, 524], [820, 524], [960, 524], [1100, 524]].forEach(([x, y], i) => i % 2 ? put(benchImg, x, y, { solid: [19, 6] }) : tree(small[i >> 1 & 1], x, y));
+  [[250, 292], [420, 292], [860, 292], [1000, 292]].forEach(([x, y], i) => tree(street[i & 1], x, y)); [[200, 524], [330, 524], [460, 524], [820, 524], [960, 524], [1100, 524]].forEach(([x, y], i) => i % 2 ? put(benchImg, x, y, { solid: [19, 6] }) : tree(street[i >> 1 & 1], x, y));
 
   // gardens: picket fences with a gap for each front path
   const picket = fence(56), pick2 = fence(44);
   for (const [cx, base] of HOMES) { const y = base < 300 ? 194 : 896; for (const s of [-1, 1]) { put(picket, cx + s * 43, y, { solid: [28, 3], shade: 0 }); bed((cx + s) % 3, cx + s * 40, base + 9); } }
   for (const [x, y, k] of [[1428, 176, 1], [1592, 178, 2], [268, 874, 1], [434, 872, 0], [848, 874, 2], [1014, 872, 1]]) shrub(k, x, y);
-  tree(pink, 1428, 140); tree(big[2], 1592, 136); tree(palms[0], 268, 838); tree(small[0], 434, 832); tree(palms[1], 848, 838); tree(small[1], 1014, 832); tree(gold, 1174, 860); tree(palms[0], 114, 846); tree(leafy, 596, 850); tree(small[0], 1272, 170); tree(small[1], 1748, 172); tree(big[1], 690, 852);
+  tree(pink, 1428, 140); tree(big[2], 1592, 136); tree(palms[0], 268, 838); tree(small[0], 434, 832); tree(palms[1], 848, 838); tree(small[1], 1014, 832); tree(palms[0], 117, 846); tree(small[0], 1284, 164); tree(small[1], 1736, 164);
+  shrub(1, 578, 884); shrub(2, 706, 884); shrub(0, 1156, 884);
 
   // the padang
   for (const x of [702, 990]) put(goalPost(), x, 384, { solid: [5, 40], shade: 0 });
-  shrub(1, 1012, 424); shrub(2, 1158, 424); tree(palms[1], 1166, 372); tree(big[1], 1006, 340); bed(1, 1036, 428); bed(0, 1128, 428);
+  shrub(1, 1012, 424); shrub(2, 1158, 424); tree(palms[1], 1162, 372); bed(1, 1036, 428); bed(0, 1128, 428);
 
   // the park
   const rail = railing(56), hedges = hedge(74, 2);
@@ -429,7 +433,7 @@ function furnish() {
   put(gazebo(), 1350, 578, { solid: [50, 18], shade: 0 }); put(iceCart(), 1600, 534, { solid: [26, 9], shade: 24 });
   for (const [x, y] of [[1462, 556], [1560, 556], [1578, 438]]) put(benchImg, x, y, { solid: [19, 6] });
   for (const [x, y] of [[1478, 322], [1542, 322], [1300, 456], [1720, 456], [1300, 506], [1720, 506], [1478, 640], [1542, 640]]) light(x, y);
-  tree(pink, 1694, 634); tree(pink, 1448, 624); tree(big[0], 1292, 556); tree(big[2], 1724, 566); tree(big[1], 1564, 352); tree(gold, 1604, 636); tree(leafy, 1300, 350); tree(small[0], 1480, 370); tree(small[1], 1640, 652); tree(big[2], 1398, 642);
+  tree(pink, 1694, 634); tree(pink, 1446, 624); tree(big[0], 1292, 556); tree(big[2], 1724, 566); tree(big[1], 1564, 352); tree(gold, 1604, 636); tree(leafy, 1300, 350); tree(small[1], 1640, 652); tree(big[2], 1398, 642);
   for (const [k, x, y] of [[0, 1330, 460], [1, 1410, 462], [2, 1580, 462], [0, 1650, 460], [1, 1340, 512], [2, 1410, 512], [0, 1660, 514], [1, 1636, 580], [2, 1666, 588], [0, 1694, 610], [1, 1630, 610], [2, 1470, 590], [0, 1446, 342], [1, 1330, 342]]) bed(k, x, y);
   shrub(1, 1574, 588); shrub(2, 1690, 554); shrub(0, 1284, 640);
 
