@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lorong 8-Bit</title>
+<meta name="claude:search" content="A pixel art exploring game seen from above, set in a Malaysian neighbourhood by the sea. Walk between lorong of colourful shophouses, a park with a koi pond, kampung houses and a fishing jetty, bump into neighbours, step inside a kopitiam, a bookshop, a grocery shop, a flower shop, a cake shop and a house. Four missions: earn a kopi, cook kuih talam, deliver bouquets, and decorate a birthday cake. Retro role-playing game look with rain, day, sunset and night, boats and a cat.">
+<meta name="description" content="A tiny pixel art walk around a Malaysian neighbourhood. Do uncle's shopping, cook kuih talam, make a bouquet, decorate a cake and meet the neighbours.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preload" href="fonts/jersey-10-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="game" tabindex="0" aria-label="A neighbourhood by the sea, seen from above. Use the arrow keys to walk. Bump into people or press Space to talk."></canvas>
+
+<header id="hud" hidden>
+  <div class="info">
+    <p id="goal" role="status"></p>
+    <p id="stats"><span id="place"></span><span id="met"></span></p>
+  </div>
+  <div class="tools">
+    <button id="rain" aria-pressed="true" aria-label="Rain"></button>
+    <button id="sky" aria-label="Time of day: Day"></button>
+    <button id="mapper" aria-label="Map"></button>
+    <button id="style" aria-label="Change your look"></button>
+    <button id="settings" aria-label="Settings"></button>
+    <button id="help" aria-label="Help"></button>
+  </div>
+</header>
+
+<div id="bubbles" aria-hidden="true"></div>
+<button id="prompt" hidden></button>
+
+<aside id="bag" aria-labelledby="bag-title" hidden>
+  <div class="paper"><h2 id="bag-title"></h2><ul id="list"></ul></div>
+  <div class="hold"><canvas id="basket" width="116" height="92" role="img" aria-label="Your basket"></canvas><p id="sum" role="status"></p><button id="undo" class="quiet">Put one back</button></div>
+</aside>
+
+<section id="talk" role="dialog" aria-labelledby="who" aria-describedby="line" hidden>
+  <canvas id="face" width="124" height="128" aria-hidden="true"></canvas>
+  <h2 id="who"></h2>
+  <p id="line"><span id="full" class="sr"></span><span aria-hidden="true"><span id="typed"></span><span id="rest"></span></span></p>
+  <div id="choices"></div>
+</section>
+
+<section id="zoom" role="dialog" aria-labelledby="zoom-title" hidden>
+  <div id="stage"><canvas id="close" width="240" height="190" role="img" aria-label="Close-up"></canvas><div id="hot"></div></div>
+  <div id="note">
+    <h2 id="zoom-title"></h2>
+    <p id="zoom-text" aria-live="polite"></p>
+    <div id="acts"></div>
+  </div>
+</section>
+
+<section id="scroll" role="dialog" aria-label="Map" hidden>
+  <div id="rolled">
+    <canvas id="parchment" role="img" aria-label="Map of the neighbourhood on an old paper scroll. The red pin is you, the yellow pin is where to go next."></canvas>
+    <button id="unroll" aria-label="Close the map"></button>
+  </div>
+</section>
+
+<section id="setup" class="veil" role="dialog" aria-labelledby="setup-title" hidden>
+  <div class="panel">
+    <h2 class="bar" id="setup-title">Settings</h2><button class="x" aria-label="Close settings"></button>
+    <button id="sw-music" class="switch" role="switch" aria-checked="true"><img data-icon="music" alt=""><span>Music</span><i aria-hidden="true"><b>On</b></i></button>
+    <button id="sw-sound" class="switch" role="switch" aria-checked="true"><img data-icon="sound" alt=""><span>Sounds</span><i aria-hidden="true"><b>On</b></i></button>
+    <button id="sw-rain" class="switch" role="switch" aria-checked="true"><img data-icon="rain" alt=""><span>Rain</span><i aria-hidden="true"><b>On</b></i></button>
+    <div class="skyrow"><span id="sky-title">Time of day</span><div id="skies" role="group" aria-labelledby="sky-title"><button data-sky="day"><img data-icon="day" alt="">Day</button><button data-sky="sunset"><img data-icon="sunset" alt="">Sunset</button><button data-sky="night"><img data-icon="night" alt="">Night</button></div></div>
+    <div class="stack">
+      <button id="to-look" class="gold"></button>
+      <button id="to-help"></button>
+      <button id="to-redo" class="quiet"></button>
+    </div>
+  </div>
+</section>
+
+<section id="redo" class="veil" role="alertdialog" aria-labelledby="redo-title" aria-describedby="redo-text" hidden>
+  <div class="panel">
+    <h2 class="bar" id="redo-title">Start over?</h2><button class="x" aria-label="Close"></button>
+    <p id="redo-text">You go back to the beginning, and your missions and the neighbours you met are cleared. Your outfit and settings stay.</p>
+    <div class="stack"><button id="redo-yes">Yes, start over</button><button id="redo-no" class="gold">No, keep playing</button></div>
+  </div>
+</section>
+
+<section id="look" class="veil" role="dialog" aria-labelledby="look-title" hidden>
+  <div class="panel">
+    <h2 class="bar" id="look-title">Your look</h2><button class="x" aria-label="Close"></button>
+    <div class="dress">
+      <div class="mirror">
+        <canvas id="mirror" width="60" height="66" role="img" aria-label="Your character in the clothes you picked"></canvas>
+        <div><button id="left" class="quiet" aria-label="Turn left"><img data-icon="left" alt=""></button><button id="right" class="quiet" aria-label="Turn right"><img data-icon="right" alt=""></button></div>
+      </div>
+      <div class="pick">
+        <div id="tabs" role="group" aria-label="What to change"></div>
+        <div id="picks"></div>
+      </div>
+    </div>
+    <div class="row">
+      <button id="done">Done</button>
+      <button id="shuffle" class="gold"></button>
+      <button id="reset" class="quiet">Reset</button>
+    </div>
+  </div>
+</section>
+
+<section id="receipt" class="veil" role="dialog" aria-labelledby="slip-shop" hidden>
+  <div id="slip">
+    <div class="slot"></div>
+    <div class="till-roll">
+      <h2 id="slip-shop"></h2><p id="slip-by"></p>
+      <table><tbody id="slip-rows"></tbody><tfoot id="slip-sum"></tfoot></table>
+      <p>Terima kasih, come again!</p><div class="bars" aria-hidden="true"></div>
+    </div>
+    <button id="slip-ok" class="x-main">Take the receipt</button>
+  </div>
+</section>
+
+<section id="card" role="dialog" aria-labelledby="card-title">
+  <canvas id="card-pic" width="92" height="112" role="img" aria-label="" hidden></canvas>
+  <h1 id="card-title">Lorong 8-Bit</h1>
+  <p id="card-text">It's a hujan panas kind of day, sunny and raining at the same time, and you want one kopi. Wander the lorong, the park and the jetty, and say hi to the neighbours. If a door has a yellow mat, you can go inside.</p>
+  <ul id="missions" aria-label="Missions" hidden></ul>
+  <ul id="keys">
+    <li class="kb"><span class="sr">Arrow keys or W, A, S, D</span><span class="caps" aria-hidden="true"><span class="pad"><kbd data-k="ArrowUp"><img data-icon="up" alt=""></kbd><kbd data-k="ArrowLeft"><img data-icon="left" alt=""></kbd><kbd data-k="ArrowDown"><img data-icon="down" alt=""></kbd><kbd data-k="ArrowRight"><img data-icon="right" alt=""></kbd></span><i>or</i><span class="pad"><kbd data-k="KeyW">W</kbd><kbd data-k="KeyA">A</kbd><kbd data-k="KeyS">S</kbd><kbd data-k="KeyD">D</kbd></span></span><span>to walk</span></li>
+    <li class="kb"><kbd class="space" data-k="Space">Space</kbd><span>to talk, sit down or open things</span></li>
+    <li class="kb"><kbd data-k="KeyM">M</kbd><span>for the map</span></li>
+    <li><img class="tap" data-icon="tap" alt=""><span><b>Tap or click</b> a spot to walk there, a person to talk, or a thing to look closer</span></li>
+  </ul>
+  <div class="row">
+    <button id="go">Start walking</button>
+    <button id="restyle" class="gold">Change your look</button>
+    <button id="again" class="quiet" hidden>Start over</button>
+  </div>
+  <footer>
+    <span>2026 A project by Iffah Rezali</span>
+    <nav aria-label="Iffah's links">
+      <a href="https://iffahrezali.framer.website/">Portfolio</a>
+      <a href="https://linkedin.com/in/iffahrezali">LinkedIn</a>
+      <a href="https://behance.net/iffahrezali">Behance</a>
+      <a href="https://github.com/iffhrzl">GitHub</a>
+    </nav>
+  </footer>
+</section>
+
+<script src="art.js"></script>
+<script src="boats.js"></script>
+<script src="people.js"></script>
+<script src="map.js"></script>
+<script src="rooms.js"></script>
+<script src="food.js"></script>
+<script src="zoom.js"></script>
+<script src="shop.js"></script>
+<script src="bunga.js"></script>
+<script src="dapur.js"></script>
+<script src="kek.js"></script>
+<script src="faces.js"></script>
+<script src="tv.js"></script>
+<script src="paper.js"></script>
+<script src="sound.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

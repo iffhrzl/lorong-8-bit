@@ -1,1 +1,51 @@
-# lorong-8-bit
+# Lorong 8-Bit
+
+A pixel art walk around a Malaysian neighbourhood by the sea, seen from above. Doors with a yellow mat lead inside: Kedai Kopi, Kedai Buku, Kedai Runcit, Kedai Bunga, Kedai Kek and Nek Som's house, which has an upstairs.
+
+## Missions
+
+1. **One kopi, please.** Do uncle's shopping, fetch a fish and earn your kopi.
+2. **Kuih talam for Nek Som.** Make her a bouquet at Kedai Bunga, find the ingredients in her house, then cook with her.
+3. **Flowers for everyone.** Deliver three bouquets for Kak Melur.
+4. **Cake for Friday tea.** Decorate a cake at Kedai Kek and bring it to Nek Som.
+
+There are also 18 neighbours to meet.
+
+## Play
+
+Open `index.html` in a browser. There is nothing to install or build.
+
+- Arrow keys or WASD to walk
+- Press Space to talk to people, sit down or open things
+- Walk into a door with a yellow mat to go inside
+- Walk up the stairs in Nek Som's house to reach the second floor
+- M rolls the map open and shut, R toggles the rain, N changes the time of day: day, sunset, then night
+- C opens your wardrobe: change your scarf or hair, specs, clothes, bag and umbrella. The wardrobe upstairs in Nek Som's house works too
+- Go up to Nek Som's TV to choose from six channels
+- Esc opens the settings, where you can turn the music and the sounds on or off, or start over from the beginning
+- On a phone, tap a spot to walk there or tap a person to talk
+
+## Files
+
+All the art is original and drawn in code, so the game loads no images. The music and sounds are made in code too.
+
+- `art.js` has the drawing tools and the sprites for animals, plants and vehicles.
+- `boats.js` has the fishing boats and rowboats.
+- `people.js` draws the little people and their walk. What everyone wears is in `LOOKS`, and what you can choose is in `WARDROBE`.
+- `map.js` has the map: the shop list is `SHOPS`, the houses are `HOMES`, and everything else is placed in `furnish()`.
+- `rooms.js` has the rooms you can walk into. Each one is a `makeRoom` with its own walls, furniture and people.
+- `food.js` draws every dish (`MENU`) and cold drink (`DRINKS_COLD`).
+- `zoom.js` has the close-ups: the bookshelf (`BOOKS`), the chiller, the snacks and the fridge. The jumping fish are here too, in `LEAPERS`.
+- `shop.js` has the groceries and their prices, uncle's shopping list (`LIST`), the baskets and the kopi bungkus.
+- `bunga.js` has the flowers and their prices (`FLOWERS`), the bouquets, Kak Melur's deliveries (`ORDERS`) and the furniture in Kedai Bunga.
+- `dapur.js` has the kuih talam: what goes in it (`TALAM`) and every step of the cooking.
+- `kek.js` has the cakes and their prices (`KEKS`), the toppings (`TOPS`), the cake you decorate and the furniture in Kedai Kek.
+- `tv.js` has the channels on Nek Som's TV (`CHANNELS`).
+- `faces.js` has the portraits for conversations. Each person's features are in `FACES`.
+- `paper.js` has the conversation frame, the button icons and the map scroll.
+- `sound.js` makes the music and every sound effect with the browser's own synth.
+- `game.js` has walking, talking, animals and weather. All the dialogue is at the top, with the goals in `GOALS` and the missions in `MISSIONS`.
+- `style.css` styles the panels and buttons.
+- `fonts/` has Jersey 10, under the SIL Open Font License.
+
+2026 A project by Iffah Rezali
