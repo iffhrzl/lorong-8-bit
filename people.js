@@ -92,7 +92,7 @@ function person(dir, f, p) {
       if (side) { b(20, 9, 1, 2, S); b(12, 5, 1, 8, dk(S, .12)); b(6, 5, 1, 8, dk(s, .12)); b(8, 3, 1, 11, dk(s, .1)); b(4, 5, 1, 5, e); }
     }
   } else {
-    const style = p.style || (p.bald ? 'bald' : p.bun ? 'bun' : p.tails ? 'tails' : 'short'), full = { bob: 1, long: 1, curly: 1, pony: 1, bun: 1, tails: 1 }[style];
+    const style = p.style || { curly: 'curls', bob: 'bob', shaved: 'shaved', recede: 'recede', comb: 'recede', spiky: 'spiky', messy: 'spiky', quiff: 'quiff' }[(p.face || {}).style] || (p.bald ? 'bald' : p.bun ? 'bun' : p.tails ? 'tails' : 'short'), full = { bob: 1, long: 1, curly: 1, pony: 1, bun: 1, tails: 1 }[style];
     // what falls behind the face
     if (style === 'long') { if (side) r(2, 0, 13, 22, 5, dk(H, .12)); else r(2, 0, 20, back ? 22 : 14, 5, dk(H, .12)); if (back) for (const x of [6, 11, 16]) b(x, 9, 1, 11, hd); }
     if (style === 'bob') r(side ? 2 : 1, 1, side ? 15 : 22, 15, 5, dk(H, .1));
@@ -102,17 +102,25 @@ function person(dir, f, p) {
     if (style === 'bun') { if (side) { r(0, 0, 8, 8, 3, H); b(2, 1, 3, 1, hl); } else { r(8, -5, 8, 7, 2, H); b(10, -4, 3, 1, hl); } }
     // the head itself
     if (side) { r(5, 2, 15, 13, 4, S); b(20, 9, 1, 2, S); } else { r(4, 2, 16, 13, 4, S); if (style !== 'bob' && style !== 'long' && style !== 'curly') { b(3, 8, 1, 3, S); b(20, 8, 1, 3, S); } }
-    if (style === 'bald') { b(8, 3, 4, 1, lt(S, .6)); b(7, 4, 2, 1, lt(S, .5)); if (back) { r(3, 7, 18, 6, 2, H); b(6, 9, 12, 1, hd); } else if (side) { r(4, 6, 6, 7, 1, H); b(5, 7, 1, 4, hl); b(10, 8, 2, 3, S); b(10, 9, 1, 1, dk(S, .34)); } else { r(3, 6, 3, 6, 1, H); r(18, 6, 3, 6, 1, H); } }
-    else if (back) { r(3, -1, 18, style === 'short' ? 14 : 16, 5, H); b(7, 1, 7, 1, hl); b(5, 3, 3, 1, hl); b(8, 6, 1, 7, hd); b(15, 5, 1, 8, hd); b(11, 8, 1, 6, hd); if (style === 'pony') { r(9, 3, 7, 16, 3, H); b(10, 4, 5, 2, p.tie || '#f2c14a'); b(10, 8, 1, 8, hl); } if (style === 'bun') { r(8, -3, 8, 8, 3, H); b(9, 4, 6, 1, hd); b(10, -2, 3, 1, hl); } }
+    if (style === 'shaved') { if (back) r(3, 0, 18, 12, 5, mix(S, H, .34)); else { r(side ? 5 : 4, 0, side ? 14 : 16, 5, 4, mix(S, H, .3)); b(8, 1, 4, 1, lt(S, .3)); } }
+    else if (style === 'bald') { b(8, 3, 4, 1, lt(S, .6)); b(7, 4, 2, 1, lt(S, .5)); if (back) { r(3, 7, 18, 6, 2, H); b(6, 9, 12, 1, hd); } else if (side) { r(4, 6, 6, 7, 1, H); b(5, 7, 1, 4, hl); b(10, 8, 2, 3, S); b(10, 9, 1, 1, dk(S, .34)); } else { r(3, 6, 3, 6, 1, H); r(18, 6, 3, 6, 1, H); } }
+    else if (back) { r(3, -1, 18, full ? 16 : 14, 5, H); b(7, 1, 7, 1, hl); b(5, 3, 3, 1, hl); b(8, 6, 1, 7, hd); b(15, 5, 1, 8, hd); b(11, 8, 1, 6, hd); if (style === 'pony') { r(9, 3, 7, 16, 3, H); b(10, 4, 5, 2, p.tie || '#f2c14a'); b(10, 8, 1, 8, hl); } if (style === 'bun') { r(8, -3, 8, 8, 3, H); b(9, 4, 6, 1, hd); b(10, -2, 3, 1, hl); } }
     else if (side) {
       r(4, -1, 16, 7, 4, H); r(4, 3, 8, full ? 11 : 9, 2, H); b(11, 5, 4, 2, H); b(16, 5, 3, 1, H); b(12, 7, 1, 2, H); b(8, 0, 6, 1, hl); b(6, 2, 3, 1, hl); b(6, 5, 1, 5, hl); b(9, 6, 1, 5, hd); if (!full || style === 'pony' || style === 'bun') { b(10, 9, 2, 3, S); b(10, 10, 1, 1, dk(S, .34)); b(12, 9, 1, 2, dk(S, .12)); }
     } else {
       r(3, -1, 18, 7, 4, H); b(7, 0, 6, 1, hl); b(5, 2, 3, 1, hl); b(3, 4, 2, full ? 7 : 4, H); b(19, 4, 2, full ? 7 : 4, H);
       if (style === 'bob' || style === 'tails') { b(5, 5, 14, 2, H); b(6, 7, 3, 1, H); b(11, 7, 2, 1, H); b(15, 7, 3, 1, H); b(9, 4, 1, 3, hd); b(14, 4, 1, 3, hd); }
       else if (style === 'long' || style === 'pony' || style === 'bun') { for (let i = 0; i < 7; i++) { b(5 + i, 5, 1, Math.max(1, 5 - i), H); b(18 - i, 5, 1, Math.max(1, 5 - i), H); } b(11, 3, 1, 3, hd); }
+      else if (style === 'recede') { r(6, 2, 12, 5, 2, S); b(8, 3, 4, 1, lt(S, .4)); }
+      else if (style === 'quiff') { b(5, 5, 5, 1, H); }
       else { b(5, 5, 6, 2, H); b(12, 5, 6, 1, H); b(6, 7, 2, 1, H); b(9, 7, 1, 1, H); b(14, 6, 2, 1, H); b(11, 2, 1, 3, hd); }
     }
     if (style === 'long' && !back) { if (side) { b(4, 10, 5, 9, H); b(6, 9, 1, 9, hl); } else { r(2, 9, 3, 11, 1, H); r(19, 9, 3, 11, 1, H); b(3, 10, 1, 8, hl); } }
+    if (!p.cap && !p.helmet && !p.songkok && !p.hat && !p.band) {
+      if (style === 'spiky') for (const [x, h] of [[4, 2], [7, 4], [11, 5], [15, 4], [19, 2]]) { b(x, -1 - h, 2, h + 1, H); b(x + 1, -h, 1, h, hd); b(x - 1, -1, 4, 1, H); }
+      if (style === 'curls') { for (const [x, y] of [[5, 2], [8, -1], [12, -2], [16, -1], [19, 2], [4, 5], [20, 5], [10, 2], [14, 2]]) { r(x - 2, y - 2, 5, 5, 2, H); b(x - 1, y - 1, 2, 1, hl); } }
+      if (style === 'quiff') { r(side ? 7 : 5, -4, side ? 13 : 15, 6, 3, H); b(side ? 10 : 8, -3, 7, 1, hl); b(side ? 9 : 7, -1, 8, 1, hd); }
+    }
     if (p.flower) { const x = side ? 3 : 15, y = side ? 0 : -2; b(x, y, 4, 4, p.flower); b(x + 1, y + 1, 2, 2, '#f2c14a'); }
     if (p.songkok) { r(4, -4, 16, 9, 2, p.songkok); b(4, 4, 16, 1, lt(p.songkok, .34)); b(6, -3, 6, 1, lt(p.songkok, .26)); }
     if (p.helmet) { const c = p.helmet; r(2, -3, 20, 12, 5, c); if (back) r(2, 0, 20, 13, 3, c); else { b(2, 1, 20, 5, c); b(side ? 11 : 6, 6, side ? 9 : 12, 3, S); } if (side) b(3, 5, 8, 8, c); else { b(2, 4, 3, 8, c); b(19, 4, 3, 8, c); } if (!side) b(11, -3, 2, back ? 14 : 8, '#fff'); b(6, -1, 5, 1, lt(c, .55)); if (!back) b(side ? 10 : 5, 5, side ? 11 : 14, 1, dk(c, .45)); }
@@ -124,19 +132,28 @@ function person(dir, f, p) {
   /* face */
   // the flower pin, near the ear
   if (p.pin) { const x = side ? 8 : back ? 3 : 17, y = 2, c = p.pin; b(x + 1, y - 1, 2, 6, dk(c, .3)); b(x - 1, y + 1, 6, 2, dk(c, .3)); b(x + 1, y, 2, 4, c); b(x, y + 1, 4, 2, c); b(x + 1, y + 1, 2, 2, c === '#ffc21c' ? '#8a4a1c' : '#ffd23e'); }
+  const F = p.face || {}, bcol = F.beardCol || H || '#2b1d28';
   const dark = '#2a1826', iris = p.eyes || '#6b3f2a', brow = p.brow || (H ? dk(H, .1) : '#4a3228'), blush = mix(S, '#ee5f62', .42), eye = (x, lens) => {
     if (blink) { b(x, 10, 2, 1, dark); return; }
+    if (F.eyes === 'happy' && !lens) { b(x - 1, 10, 1, 1, dark); b(x, 9, 2, 1, dark); b(x + 2, 10, 1, 1, dark); return; }
+    if (F.eyes === 'narrow' || F.eyes === 'sleepy' || F.eyes === 'droop') { b(x, 9, 2, 2, dark); b(x, 10, 2, 1, iris); b(x, 9, 1, 1, '#ffffff'); b(x - (x < 11 ? 1 : 0), 8, 3, 1, F.eyes === 'narrow' ? dark : dk(S, .22)); return; }
+    if (F.eyes === 'big' && !side) { b(x - (x < 11 ? 1 : 0), 7, 3, 1, dark); }
     b(x, 8, 2, 4, dark); b(x, 10, 2, 1, iris); b(x, 8, 1, 1, '#ffffff'); if (!lens) b(x, 11, 2, 1, mix(iris, dark, .4));
   };
   if (!back) {
     const eyes = side ? [17] : [7, 15];
     for (const x of eyes) {
       if (p.specs) { const round = p.lens === 'round', l = x - 2, q = side ? 5 : 6; r(l, 7, q, 6, round ? 1 : 0, p.specs); b(l + 1, 8, q - 2, 4, mix(S, '#ffffff', .55)); b(l + 1, 8, 1, 1, '#ffffff'); }
-      eye(x, p.specs); if (!p.specs) b(x - (side ? 1 : 0), 6, 2 + (side ? 1 : 0), 1, brow);
+      eye(x, p.specs); if (!p.specs) { const bw = F.brow, k = bw === 'thick' || bw === 'bushy' || bw === 'frown' ? 1 : 0, up = bw === 'raised' && x > 10 ? 1 : 0; b(x - (side || k ? 1 : 0), 6 - up, 2 + (side || k ? 1 : 0), 1, brow); if (bw === 'bushy') b(x - 1, 5, 3, 1, brow); }
     }
     if (p.specs) { if (side) b(p.scarf ? 13 : 12, 9, p.scarf ? 2 : 3, 1, p.specs); else b(11, 9, 2, 1, p.specs); }
     if (side) { b(14, 12, 2, 1, blush); b(18, 13, 1, 1, p.lips || '#a0483f'); } else { b(5, 12, 2, 1, blush); b(17, 12, 2, 1, blush); b(11, 13, 2, 1, p.lips || '#a0483f'); b(11, 11, 2, 1, dk(S, .12)); }
-    if (p.bald || p.tache) { if (side) b(17, 12, 3, 1, H); else { b(9, 12, 6, 1, H); b(8, 13, 1, 1, H); b(15, 13, 1, 1, H); } }
+    if (F.beard === 'full' || F.beard === 'trim') { if (side) { b(12, 10, 3, 4, bcol); b(13, 12, 7, 3, bcol); if (F.beard === 'full') b(14, 15, 5, 1, bcol); b(17, 13, 2, 1, '#8a3a34'); } else { b(5, 10, 2, 3, bcol); b(17, 10, 2, 3, bcol); b(6, 12, 12, 2, bcol); b(8, 14, 8, F.beard === 'full' ? 2 : 1, bcol); b(8, 12, 3, 1, lt(bcol, .2)); b(10, 13, 4, 1, '#8a3a34'); } }
+    if (F.beard === 'goatee' || F.beard === 'wisp') { if (side) b(17, 14, 2, 3, bcol); else b(11, 14, F.beard === 'wisp' ? 1 : 3, 3, bcol); }
+    if (F.nose === 'bulb' || F.nose === 'broad') { if (side) b(20, 10, 1, 2, F.nose === 'bulb' ? mix(S, '#e8503e', .34) : dk(S, .16)); else b(10, 10, 4, 2, F.nose === 'bulb' ? mix(S, '#e8503e', .28) : dk(S, .12)); }
+    if (F.freckles && !side) for (const x of [5, 8, 15, 18]) b(x, 12, 1, 1, dk(S, .22));
+    if ((F.mouth === 'grin' || F.mouth === 'gap') && !F.tache && !F.beard) { if (side) b(17, 13, 2, 1, '#ffffff'); else { b(10, 13, 4, 1, '#ffffff'); b(10, 14, 4, 1, p.lips || F.lips || '#8a3a34'); } }
+    if (p.bald || p.tache || F.tache) { const H = bcol; if (side) b(17, 12, 3, 1, H); else { b(9, 12, 6, 1, H); b(8, 13, 1, 1, H); b(15, 13, 1, 1, H); } }
     if (p.saree && !side) b(11, 6, 2, 2, '#c8323c');
   }
   return finish(g, .16, .2, .86);
@@ -170,6 +187,9 @@ const LOOKS = {
   melur:  { skin: '#e0a880', scarf: '#f4c4d0', fold: '#d898ac', top: '#7fae7a', apron: '#fbf3e4', long: '#5f8f6a', trim: '#f4c4d0', shoe: '#7a4630' },
   syafiq: { skin: '#c98a5e', hair: '#2b1d28', specs: '#2b2338', top: '#7aa8d8', legs: '#3b3a56', shoe: '#5a4636' },
   alya:   { skin: '#d9a078', hair: '#3a2a30', tails: '#e88ab0', small: 1, top: '#f6d06a', legs: '#7a62b4', shoe: '#ffffff' },
+  zul:    { skin: '#c8905e', hair: '#2b1d28', specs: '#c8303c', lens: 'round', top: '#8a6ab8', apron: '#fbf3e4', legs: '#3b3a56', shoe: '#5a4636' },
+  jia:    { skin: '#f3caa2', hair: '#b8305e', top: '#f6e07a', legs: '#4a4a66', shoe: '#33283f' },
+  haikal: { skin: '#a86c46', hair: '#3a2430', small: 1, top: '#5fae6c', legs: '#3b496a', shoe: '#ffffff' },
   raju:   { skin: '#7d4e33', hair: '#2b1d28', cap: '#ffffff', top: '#fdf3e6', apron: '#f08aa8', legs: '#4a6a8a', shoe: '#2b2338', tache: 1 },
 };
 

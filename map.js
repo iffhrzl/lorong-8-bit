@@ -98,7 +98,7 @@ function shophouse(g, x, front, n, kind) {
   if (!s) return;
   GLOWS.push([x + 8, fy + 1, w - 16, 11]); sign(g, s[0], x + w / 2, fy + 3, s[2], dk(bg, .35));
   awning(g, x + 5, gy, w - 10, kind === 'gunting' ? '#4a7ec0' : kind === 'kek' ? '#ee8aa4' : bg, '#fbf3e0', 6);
-  if (kind === 'kopi' || kind === 'buku' || kind === 'runcit' || kind === 'bunga') { door(g, x + 53, gy + 9, 18, 20, { kopi: '#8a3a34', buku: '#3f7a6a', runcit: '#2f7f8f', bunga: '#c85a7c' }[kind], { f: p.trim, glass: 1 }); }
+  if (kind === 'kopi' || kind === 'buku' || kind === 'runcit' || kind === 'bunga' || kind === 'kek') { door(g, x + 53, gy + 9, 18, 20, { kopi: '#8a3a34', buku: '#3f7a6a', runcit: '#2f7f8f', bunga: '#c85a7c', kek: '#a83a5a' }[kind], { f: p.trim, glass: 1 }); }
   if (kind === 'bakar') SMOKE.push([x + 84, front - 20]);
   if (kind === 'kopi') SMOKE.push([x + 86, front - 22, 1]);
 }
@@ -404,7 +404,7 @@ function furnish() {
   put(benchImg, 640, 104, { solid: [19, 6] }); put(benchImg, 1220, 104, { solid: [19, 6] });
   const signs = NAMES.map(roadSign); put(signs[0], 712, 290, { solid: [28, 3], shade: 0 }); put(signs[1], 560, 522, { solid: [28, 3], shade: 0 }); put(signs[2], 98, 752, { solid: [28, 3], shade: 0 }); put(signs[2], 678, 752, { solid: [28, 3], shade: 0 }); put(signs[3], 1240, 992, { solid: [36, 3], shade: 0 });
   const bikes = ['#e0404a', '#3e8fb0', '#f0b83a'].map(motorbike), cars = ['#f0bc40', '#e8ecf0', '#6fb0c8', '#e0604f'].map(car), cycle = [bicycle('#3e8fb0'), bicycle('#e0604f')];
-  for (const [k, x, r] of [[0, 440, 0], [1, 1010, 0], [2, 210, 1], [0, 336, 2], [2, 880, 2], [1, 1480, 3], [0, 1480, 0]]) put(bikes[k], x, ROWS[r] + 33, { solid: [22, 7], shade: 20 });
+  for (const [k, x, r] of [[0, 440, 0], [1, 1112, 0], [2, 210, 1], [0, 336, 2], [2, 880, 2], [1, 1480, 3], [0, 1480, 0]]) put(bikes[k], x, ROWS[r] + 33, { solid: [22, 7], shade: 20 });
   for (const [k, x, r] of [[1, 170, 0], [0, 780, 0], [2, 1600, 0], [3, 420, 1], [0, 560, 2], [1, 1030, 2], [2, 1590, 2], [3, 250, 3], [1, 860, 3]]) put(cars[k], x, ROWS[r] + 38, { solid: [36, 10], shade: 34 });
   put(cycle[0], 786, 208, { solid: [18, 5], shade: 16 }); put(cycle[1], 1150, 292, { solid: [18, 5], shade: 16 }); put(cycle[0], 760, 990, { solid: [18, 5], shade: 16 });
   put(postbox(), 620, 440, { solid: [6, 4], shade: 6 }); put(postbox(), 1246, 206, { solid: [6, 4], shade: 6 });
@@ -453,9 +453,9 @@ function furnish() {
   for (const [x, y] of [[870, 1226], [972, 1226]]) { put(lampImg, x, y, { solid: [3, 3], shade: 0, lamp: 1 }); POOLS.push([x, y]); }
   // boats: big ones at anchor, rowing boats tied up along the deck
   const float = (img, x, y, d) => put(img, x, y, { bob: d + .1, wet: 1, shade: 0 });
-  float(boat('#3f8fb8', '#e0504a', { cabin: 1 }), 800, 1160, 0); float(boat('#4f9a6a', '#f2c14a', { mast: 1 }), 1034, 1172, 1.4); float(boat('#f0e8dc', '#3f7ab0', { mast: 1 }), 1428, 1176, 2.2); float(boat('#d8604a', '#fbf3e4', { cabin: 1 }), 1644, 1206, 3.1);
-  float(sampan('#c47a40'), 1190, 1270, .7); float(sampan('#5a9ab0'), 330, 1140, 2.8); float(sampan('#d8a040'), 1310, 1126, 4); float(boat('#8a5a9a', '#f6d8a0', { mast: 1 }), 520, 1260, 5);
-  const rows = ['#b87a50', '#a8904a', '#8a5a48', '#c48a5a'].map(rowboat);
+  float(cabinBoat('#3f8fb8', '#d8604a'), 804, 1158, 0); float(netBoat('#d8a03a'), 1034, 1166, 1.4); float(trawler(), 1336, 1236, 2.2); float(cabinBoat('#c8503f', '#5f9a8a'), 1652, 1206, 3.1);
+  float(oarBoat(), 1184, 1280, .7); float(skiff('nets', '#a8704a'), 330, 1146, 2.8); float(skiff('barrels', TIMBER2, '#4f8a5a'), 1226, 1124, 4); float(skiff('rod'), 1424, 1122, 1.9); float(netBoat('#7a5a9a'), 520, 1262, 5); float(skiff('motor', '#b8a684', '#e8e0d0'), 178, 1250, 3.6); float(oarBoat('#a87a4a'), 1740, 1300, 2.6);
+  const rows = ['#b87a4c', '#9a7a4a', '#8a5a48', '#c0824e'].map(tiedBoat);
   [[800, 0], [856, 1], [922, 3], [990, 2], [1050, 0]].forEach(([x, k], i) => { put(rows[k], x, 1412 - i % 2 * 5, { bob: i * 1.7 + .5, wet: 1, shade: 0, tied: 1319, small: 1 }); });
   [[1536, 3]].forEach(([x, k]) => put(rows[k], x, 1268, { bob: 2.4, wet: 1, shade: 0, tied: 1173, small: 1 }));
   for (const [x, y] of [[96, 1070], [120, 1084], [70, 1090], [560, 1078], [1770, 1080], [1742, 1092]]) put(rock((x + y) % 3), x, y, { solid: [14, 7], shade: 0 });

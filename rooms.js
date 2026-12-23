@@ -117,6 +117,8 @@ function lowShelf(seed) {
   for (const [x, c, k] of [[10, '#e0503f', 0], [30, '#3e8fb0', 1], [72, '#f2b632', 2]]) { b(x, 3, 13, 15, dk(c, .4)); b(x, 2, 12, 15, c); b(x, 2, 2, 15, dk(c, .22)); b(x + 3, 4, 8, 2, '#fff3d8'); if (k === 0) oval(g, x + 7, 11, 3, 3, '#ffd88a'); else if (k === 1) { b(x + 4, 11, 7, 2, '#fff'); b(x + 7, 7, 1, 4, '#fff'); } else { b(x + 5, 8, 4, 6, '#5a8a3e'); b(x + 4, 9, 6, 3, '#7fbc5a'); } }
   b(52, 12, 13, 4, '#c8402e'); b(52, 12, 13, 1, '#f08a70'); b(53, 9, 11, 3, '#2f7a5a'); b(53, 9, 11, 1, '#6fba8a'); return finish(g, .05, .14, .8);
 }
+// A small round table for two in the cake shop
+function cafeSet(k) { const g = sheet(76, 52), w = '#b87a90', b = (...a) => box(g, ...a); for (const x of [4, 56]) { b(x, 12, 3, 24, w); b(x + 13, 12, 3, 24, w); pill(g, x, 9, 16, 6, 2, lt(w, .2)); oval(g, x + 8, 32, 9, 4, dk(w, .2)); oval(g, x + 8, 30, 9, 4, '#fbd4de'); b(x + 1, 35, 2, 12, dk(w, .2)); b(x + 13, 35, 2, 12, dk(w, .3)); } oval(g, 38, 48, 9, 3, '#5a4a5a'); b(36, 32, 5, 15, '#7a6474'); oval(g, 38, 32, 19, 8, dk(w, .2)); oval(g, 38, 29, 19, 8, '#fffaf6'); if (k) { cup(g, 26, 26); dotCake(g, 38, 31, 3); } else { b(34, 24, 8, 6, '#8fd0c4'); b(36, 20, 1, 5, '#5fae50'); b(39, 21, 1, 4, '#5fae50'); dotBloom(g, 36, 20, 'daisi'); dotBloom(g, 41, 21, 'mawar'); } return finish(g, .06, .16); }
 function bookTable() { const g = sheet(68, 44), b = (...a) => box(g, ...a); slab(g, 3, 8, 62, 17, 5, '#b57e58'); for (const x of [5, 59]) { b(x, 30, 4, 11, '#8a5a3c'); } b(3, 28, 62, 3, dk('#b57e58', .2)); [[8, '#e0503f', 3], [24, '#5ba05a', 2], [40, '#a34d8f', 4]].forEach(([x, c, n]) => { for (let i = 0; i < n; i++) { b(x + i % 2, 18 - i * 3, 14, 3, i % 2 ? '#f3f0ea' : dk(c, .2)); } b(x, 10 - n * 3 + 3, 14, 9, dk(c, .3)); b(x, 9 - n * 3 + 3, 14, 9, c); b(x + 2, 11 - n * 3 + 3, 10, 1, lt(c, .7)); b(x + 4, 13 - n * 3 + 3, 6, 3, lt(c, .5)); }); b(56, 12, 6, 9, '#fbf3e4'); return finish(g, .06, .16); }
 function desk(w, c) { const g = sheet(w + 4, 38), b = (...a) => box(g, ...a); slab(g, 2, 8, w, 9, 19, c); for (let i = 5; i < w - 10; i += 20) { b(i, 20, 17, 11, dk(c, .16)); b(i, 20, 17, 1, lt(c, .2)); } b(w - 32, 1, 22, 13, '#4a4a66'); b(w - 32, 1, 22, 1, '#7a7a98'); b(w - 30, 3, 11, 5, '#a9d8a0'); for (let i = 0; i < 6; i++) b(w - 17 + i % 3 * 2, 4 + (i / 3 | 0) * 3, 1, 2, '#f3f0ea'); b(10, 9, 14, 6, '#3e8fb0'); b(10, 6, 14, 7, '#5ab0d0'); b(12, 8, 9, 1, '#e4f6fa'); b(32, 6, 6, 8, '#e0a040'); b(33, 2, 1, 5, '#d8433f'); b(35, 1, 1, 6, '#3e8fb0'); return finish(g, .05, .16); }
 function armchair(c) { const g = sheet(50, 52), b = (...a) => box(g, ...a); pill(g, 6, 3, 38, 28, 5, dk(c, .1)); pill(g, 8, 4, 34, 20, 4, lt(c, .12)); pill(g, 10, 22, 30, 16, 3, lt(c, .3)); b(12, 24, 26, 1, lt(c, .6)); for (const x of [3, 37]) { pill(g, x, 17, 10, 26, 3, c); pill(g, x + 1, 17, 8, 13, 3, lt(c, .24)); } b(12, 37, 26, 8, dk(c, .18)); for (const x of [6, 40]) b(x, 44, 4, 5, '#5a3a2c'); pill(g, 17, 14, 16, 12, 2, '#f6d06a'); b(19, 17, 12, 1, '#e8953a'); b(19, 21, 12, 1, '#e8953a'); return finish(g, .08, .16); }
@@ -333,7 +335,7 @@ function makeRooms() {
     r.put(staircase('#5f9a72'), 72, 116, { solid: [58, 42] }); b(14, 10, 18, 34, OUT); b(15, 11, 16, 33, '#3a2830'); b(15, 11, 16, 8, '#241822');
     roomWindow(r, g, 148, 18, 22, 24); for (const [x, y, w, h, c] of [[226, 16, 22, 18, '#9ac4a8'], [230, 38, 16, 14, '#e8c48a'], [104, 14, 18, 22, '#e8a0a8']]) { b(x, y, w, h, wood); b(x + 2, y + 2, w - 4, h - 4, c); oval(g, x + (w >> 1), y + (h >> 1) + 1, 4, 4, '#c98a5e'); b(x + (w >> 1) - 4, y + h - 7, 9, 4, '#4a86a8'); }
     rug(g, 122, 136, 132, 92, '#4f8a72', '#f3e6c8');
-    r.put(Array.from({ length: 4 }, (_, f) => tv(f)), 196, 112, { solid: [44, 20], fps: 3 }); r.put(coffeeTable(), 190, 180, { solid: [30, 14] }); r.put(sofaBack('#6fa07c'), 190, 236, { solid: [48, 20] }); r.put(armchair('#d08a5a'), 96, 206, { solid: [20, 16] });
+    r.put(tv(0), 196, 112, { solid: [44, 20], screen: 1 }); r.put(coffeeTable(), 190, 180, { solid: [30, 14] }); r.put(sofaBack('#6fa07c'), 190, 236, { solid: [48, 20] }); r.put(armchair('#d08a5a'), 96, 206, { solid: [20, 16] });
     r.put(Array.from({ length: 8 }, (_, f) => fishTank(f)), 42, 184, { solid: [25, 16], fps: 5 }); r.put(floorLamp(), 32, 236, { solid: [5, 4] }); r.put(pot(1), 248, 162, { solid: [7, 5] }); r.put([0, 1, 2, 3, 4, 5].map(standFan), 250, 268, { solid: [10, 6], fps: 14 });
     r.put(shoeRack(), 56, 350, { solid: [20, 9] }); r.put(pot(0), 88, 350, { solid: [7, 5] }); r.put(pandanPot(), 174, 352, { solid: [9, 6] });
     // dining table on its striped rug
@@ -386,7 +388,20 @@ function makeRooms() {
     r.folk.push({ id: 'melur', name: 'Kak Melur', x: 318, y: 122, h: 37, spot: { x: 318, y: 160 } }, { id: 'syafiq', name: 'Syafiq', extra: 1, x: 336, y: 214, h: 38 }, { id: 'alya', name: 'Alya', extra: 1, x: 60, y: 142, h: 31, up: 1 });
     r.things.push({ id: 'stems', x: 134, y: 112, h: 70, label: 'Make a bouquet', hit: [16, 18, 252, 114], spot: { x: 142, y: 128 } }, { id: 'ready', x: 74, y: 212, h: 52, label: 'Look at the bouquets', hit: [28, 150, 120, 216], spot: { x: 74, y: 230 } }, { id: 'cactus', x: 178, y: 220, h: 56, label: 'Look at the plants', hit: [134, 160, 224, 224], spot: { x: 178, y: 238 } }, { id: 'cooler', x: 394, y: 266, h: 84, label: 'Look in the flower fridge', hit: [364, 178, 424, 270], spot: { x: 394, y: 280 } });
   });
-  return { kopi, buku, rumah, atas, runcit, bunga };
+  const kek = makeRoom('kek', 'Kedai Kek', 440, 300, 220, { wall: '#fdeee0', dado: '#f0a8bc', kind: 'tiles', floor: 'check', mat: '#c8607c' }, (g, r) => {
+    const b = (...a) => box(g, ...a);
+    // bunting, a shelf of cake stands, and a pink neon sign
+    for (let i = 0; i < 27; i++) { const x = 14 + i * 9, y = 13 + Math.round(Math.abs(Math.sin(i / 27 * 9.4)) * 7); b(x, y, 9, 1, '#a5748a'); for (let k = 0; k < 5; k++) b(x + 1 + (k >> 1), y + 1 + k, 7 - (k >> 1) * 2, 1, ['#f0607a', '#8fd0c4', '#f6cf7a', '#c4b0e8'][i % 4]); }
+    b(96, 46, 150, 3, '#c98a5e'); b(96, 46, 150, 1, '#f0c090'); for (let i = 0; i < 6; i++) { const x = 104 + i * 24; b(x + 5, 42, 5, 4, '#dfe5ee'); b(x - 1, 41, 17, 2, '#ffffff'); dotCake(g, x, 41, i * 2 + 1); }
+    pill(g, 268, 14, 66, 16, 3, '#6b3048'); sign(g, 'KEK KEK!', 301, 18, '#ff9ac0', '#c8385e');
+    slab(g, 266, 64, 162, 14, 16, '#c98a5e', '#fbf3e4'); r.put([0, 1, 2, 3].map(ovenPic), 392, 88, { fps: 2 }); r.put(trayRack(), 352, 88); for (const [x, c] of [[272, '#fbf3e4'], [290, '#e8c890'], [308, '#8a5236']]) { pill(g, x, 50, 14, 18, 2, '#d5ecf0'); b(x + 1, 55, 12, 12, c); b(x, 48, 14, 4, '#c8385e'); b(x, 48, 14, 1, '#f0a0b8'); } r.solid.push([266, 64, 162, 32], [264, 80, 164, 60]);
+    r.steam.push([382, 24], [400, 24]);
+    r.put(kekCounter(), 346, 148, { solid: [80, 24] }); r.put(cakeCase(), 148, 132, { solid: [92, 26] }); r.put(towerCake(), 36, 118, { solid: [22, 14] }); r.put(decorTable(), 86, 232, { solid: [52, 18] });
+    const t = [cafeSet(0), cafeSet(1)]; r.put(t[0], 330, 232, { solid: [32, 14] }); r.put(t[1], 392, 274, { solid: [32, 14] }); r.put(pot(1), 416, 204, { solid: [7, 5] }); r.put(pot(0), 28, 280, { solid: [7, 5] }); r.put(pot(2), 268, 284, { solid: [7, 5] });
+    r.folk.push({ id: 'zul', name: 'Abang Zul', x: 330, y: 122, h: 40, spot: { x: 330, y: 160 } }, { id: 'jia', name: 'Jia', extra: 1, x: 208, y: 214, h: 37 }, { id: 'haikal', name: 'Haikal', extra: 1, x: 104, y: 146, h: 31, up: 1 });
+    r.things.push({ id: 'keks', x: 158, y: 130, h: 54, label: 'Look at the cakes', hit: [56, 64, 242, 134], spot: { x: 168, y: 148 } }, { id: 'decor', x: 86, y: 230, h: 46, label: 'Decorate a cake', hit: [32, 172, 140, 234], spot: { x: 86, y: 250 } }, { id: 'tower', x: 36, y: 116, h: 78, label: 'Look at the big cake', hit: [10, 28, 60, 120], spot: { x: 38, y: 134 } }, { id: 'oven', x: 392, y: 90, h: 60, label: 'Smell the oven', hit: [366, 26, 420, 92], spot: { x: 392, y: 164 } });
+  });
+  return { kopi, buku, rumah, atas, runcit, bunga, kek };
 }
 
 // Where each front door is out in the town, and which room is behind it
@@ -394,6 +409,7 @@ const DOORS = [
   { room: 'kopi', x: 288, y: 668, h: 36, label: 'Go inside Kedai Kopi' },
   { room: 'buku', x: 744, y: 200, h: 36, label: 'Go inside Kedai Buku' },
   { room: 'runcit', x: 412, y: 200, h: 36, label: 'Go inside Kedai Runcit' },
+  { room: 'kek', x: 992, y: 200, h: 36, label: 'Go inside Kedai Kek' },
   { room: 'bunga', x: 288, y: 434, h: 36, label: 'Go inside Kedai Bunga' },
   { room: 'rumah', x: 1675, y: 180, h: 40, label: 'Knock on the door' },
 ];

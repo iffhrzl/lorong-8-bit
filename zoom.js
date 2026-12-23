@@ -11,7 +11,7 @@ const BOOKS = [
   { title: '101 Ways to Order Kopi', by: 'Uncle, probably', spine: 'KOPI', col: '#a5483e', art: () => dish('kopi', 0), text: 'Page 74 is just the word "kosong", very big. Critics call it brave.' },
   { title: 'Cats Who Own Fishermen', by: 'Din & Oyen', spine: 'OYEN', col: '#e8953a', art: () => cat(2), text: 'A business guide. Chapter one: sit near the fish. There is no chapter two.' },
   { title: 'How to Finish Your Side Projects', by: 'Anonymous', spine: 'HALF', col: '#7a68b8', art: () => { const g = sheet(58, 108); g.drawImage(gazebo(), 0, 0); return g.canvas; }, text: 'Very good until page 112, where it stops in the middle of a' },
-  { title: 'Last Boat to the Jetty', by: 'Laila Ombak', spine: 'BOAT', col: '#2f7f8f', art: () => sampan('#e0903f'), text: 'A love story in twelve tides. Bring tissues, and maybe a life jacket.' },
+  { title: 'Last Boat to the Jetty', by: 'Laila Ombak', spine: 'BOAT', col: '#2f7f8f', art: () => { const g = sheet(100, 76); g.drawImage(oarBoat(), 0, 0); return g.canvas; }, text: 'A love story in twelve tides. Bring tissues, and maybe a life jacket.' },
   { title: 'Palm Trees Don\'t Gossip', by: 'Kak Aina', spine: 'PALM', col: '#e07a8a', art: () => palm(0), text: 'Kak Aina\'s own poems. She says she has no idea how it got on this shelf.' },
   { title: 'My Neighbour the Chicken', by: 'Lina K.', spine: 'AYAM', col: '#5a9a62', art: () => chicken(0), text: 'She moved in without asking. She has never paid rent. She is my best friend.' },
   { title: 'Trees of the Lorong', by: 'Dr. Daun', spine: 'DAUN', col: '#c4a03f', art: () => smallTree('#5fae50', 2), text: 'A pocket guide to every tree within walking distance of a good roti canai.' },

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <title>Lorong 8-Bit</title>
-<meta name="claude:search" content="A pixel art exploring game seen from above, set in a Malaysian neighbourhood by the sea. Walk between lorong of colourful shophouses, a park with a koi pond, kampung houses and a fishing jetty, bump into neighbours, step inside a kopitiam, a bookshop, a grocery shop, a flower shop and a house. Three missions: earn a kopi, cook kuih talam, and make and deliver bouquets. Retro role-playing game look with rain, day and night, boats and a cat.">
-<meta name="description" content="A tiny pixel art walk around a Malaysian neighbourhood. Do uncle's shopping, cook kuih talam, make a bouquet and meet the neighbours.">
+<meta name="claude:search" content="A pixel art exploring game seen from above, set in a Malaysian neighbourhood by the sea. Walk between lorong of colourful shophouses, a park with a koi pond, kampung houses and a fishing jetty, bump into neighbours, step inside a kopitiam, a bookshop, a grocery shop, a flower shop, a cake shop and a house. Four missions: earn a kopi, cook kuih talam, deliver bouquets, and decorate a birthday cake. Retro role-playing game look with rain, day, sunset and night, boats and a cat.">
+<meta name="description" content="A tiny pixel art walk around a Malaysian neighbourhood. Do uncle's shopping, cook kuih talam, make a bouquet, decorate a cake and meet the neighbours.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preload" href="fonts/jersey-10-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
@@ -19,7 +19,7 @@
   </div>
   <div class="tools">
     <button id="rain" aria-pressed="true" aria-label="Rain"></button>
-    <button id="sky" aria-pressed="false" aria-label="Night"></button>
+    <button id="sky" aria-label="Time of day: Day"></button>
     <button id="mapper" aria-label="Map"></button>
     <button id="style" aria-label="Change your look"></button>
     <button id="settings" aria-label="Settings"></button>
@@ -64,7 +64,7 @@
     <button id="sw-music" class="switch" role="switch" aria-checked="true"><img data-icon="music" alt=""><span>Music</span><i aria-hidden="true"><b>On</b></i></button>
     <button id="sw-sound" class="switch" role="switch" aria-checked="true"><img data-icon="sound" alt=""><span>Sounds</span><i aria-hidden="true"><b>On</b></i></button>
     <button id="sw-rain" class="switch" role="switch" aria-checked="true"><img data-icon="rain" alt=""><span>Rain</span><i aria-hidden="true"><b>On</b></i></button>
-    <button id="sw-night" class="switch" role="switch" aria-checked="true"><img data-icon="night" alt=""><span>Night</span><i aria-hidden="true"><b>On</b></i></button>
+    <div class="skyrow"><span id="sky-title">Time of day</span><div id="skies" role="group" aria-labelledby="sky-title"><button data-sky="day"><img data-icon="day" alt="">Day</button><button data-sky="sunset"><img data-icon="sunset" alt="">Sunset</button><button data-sky="night"><img data-icon="night" alt="">Night</button></div></div>
     <div class="stack">
       <button id="to-look" class="gold"></button>
       <button id="to-help"></button>
@@ -142,6 +142,7 @@
 </section>
 
 <script src="art.js"></script>
+<script src="boats.js"></script>
 <script src="people.js"></script>
 <script src="map.js"></script>
 <script src="rooms.js"></script>
@@ -150,7 +151,9 @@
 <script src="shop.js"></script>
 <script src="bunga.js"></script>
 <script src="dapur.js"></script>
+<script src="kek.js"></script>
 <script src="faces.js"></script>
+<script src="tv.js"></script>
 <script src="paper.js"></script>
 <script src="sound.js"></script>
 <script src="game.js"></script>

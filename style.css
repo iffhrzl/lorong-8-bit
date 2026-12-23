@@ -162,7 +162,7 @@ kbd img { width: 28px; height: 28px; image-rendering: pixelated; filter: drop-sh
 
 /* When space is tight the toolbar keeps its icons and drops the words */
 @media (max-width: 1180px) { .tools span { display: none; } .tools button { padding: 0; } }
-@media (min-width: 900px) { #zoom:has(#acts.grid) #note { width: min(880px, 100%); } #acts.grid { grid-template-columns: repeat(4, 1fr); } #acts.five { grid-template-columns: repeat(5, 1fr); } #acts.five { gap: 4px; } #acts.five button { text-align: center; padding: 0; white-space: nowrap; } }
+@media (min-width: 900px) { #zoom:has(#acts.grid) #note { width: min(880px, 100%); } #acts.grid { grid-template-columns: repeat(4, 1fr); } #acts.five { grid-template-columns: repeat(5, 1fr); } #acts.six { grid-template-columns: repeat(3, 1fr); } #acts.five { gap: 4px; } :is(#acts.five, #acts.six) button { text-align: center; padding: 0; white-space: nowrap; } }
 @media (hover: none) and (pointer: coarse) { #keys .kb { display: none; } }
 @media (max-width: 620px) {
   #hud { flex-direction: column; gap: 8px; }
@@ -194,7 +194,7 @@ kbd img { width: 28px; height: 28px; image-rendering: pixelated; filter: drop-sh
   #choices.many { grid-template-columns: 1fr 1fr; gap: 6px; }
   #choices.many button { padding: 0; }
   #acts.grid { grid-template-columns: 1fr 1fr; gap: 6px; }
-  #acts.grid button { padding: 0; }
+  #acts.grid button { padding: 0; } :is(#acts.five, #acts.six) button { text-align: center; }
   #note { padding: 0; border-width: 14px; border-image-width: 14px; }
   #note p { margin-bottom: 8px; }
 }
@@ -222,7 +222,7 @@ kbd img { width: 28px; height: 28px; image-rendering: pixelated; filter: drop-sh
 .hold { text-align: center; }
 .paper:has(+ .hold[hidden]) { grid-column: 1 / -1; }
 #basket { display: block; width: 174px; height: 138px; margin: 0 auto; image-rendering: pixelated; }
-#basket.tall { width: 155px; height: 210px; }
+#basket.tall { width: auto; height: 200px; }
 #sum { font-size: 23px; margin: 2px 0 4px; }
 #undo { min-height: 0; font-size: 22px; padding: 0 4px; }
 .flying { position: fixed; left: 0; top: 0; z-index: 5; pointer-events: none; image-rendering: pixelated; }
@@ -230,7 +230,7 @@ kbd img { width: 28px; height: 28px; image-rendering: pixelated; filter: drop-sh
 @media (max-width: 899px) {
   #bag { left: 8px; right: 8px; top: auto; bottom: 8px; width: auto; grid-template-columns: minmax(0, 1fr) 150px; gap: 0; }
   #list { max-height: 176px; font-size: 21px; } .paper, .hold { border-width: 10px; border-image-width: 10px; }
-  #basket { width: 116px; height: 92px; } #basket.tall { width: 93px; height: 126px; } #sum { font-size: 20px; line-height: 1; } #undo { font-size: 20px; border-width: 6px 6px 12px; padding: 0 2px; }
+  #basket { width: 116px; height: 92px; } #basket.tall { width: auto; height: 126px; max-width: 130px; object-fit: contain; } #sum { font-size: 20px; line-height: 1; } #undo { font-size: 20px; border-width: 6px 6px 12px; padding: 0 2px; }
   .has-bag #zoom { bottom: calc(var(--bag-h, 200px) + 8px); }
 }
 
@@ -246,6 +246,9 @@ kbd img { width: 28px; height: 28px; image-rendering: pixelated; filter: drop-sh
 /* The picture on the card at the end of a mission */
 #card-pic { display: block; margin: -4px auto 4px; image-rendering: pixelated; }
 #card-pic.swing { transform-origin: 34% 0; animation: swing 2.4s steps(8) infinite alternate; }
+.skyrow { padding: 8px 6px 10px; border-bottom: 3px dotted #d8b884; } .skyrow > span { display: block; margin-bottom: 6px; }
+#skies { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; } #skies button { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 0; --up: var(--cream); --in: var(--cream-down); color: var(--ink); } #skies img { width: 28px; height: 28px; }
+#skies button[aria-pressed=true] { --up: var(--green); --in: var(--green-down); }
 #redo .panel { width: min(430px, 100%); }
 @keyframes swing { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
 #card:has(#card-pic:not([hidden])) { text-align: center; } #card:has(#card-pic:not([hidden])) :is(.row, nav) { justify-content: center; }

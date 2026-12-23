@@ -91,6 +91,7 @@ const FONT = {
   R:[30,17,17,30,20,18,17], S:[15,16,16,14,1,1,30], T:[31,4,4,4,4,4,4], U:[17,17,17,17,17,17,14], Y:[17,17,10,4,4,4,4],
   F:[31,16,16,30,16,16,16], Q:[14,17,17,17,21,18,13], V:[17,17,17,17,17,10,4], W:[17,17,17,21,21,27,17], X:[17,17,10,4,10,17,17], Z:[31,1,2,4,8,16,31],
   0:[14,17,19,21,25,17,14], 1:[4,12,4,4,4,4,14], 4:[2,6,10,18,31,2,2], 5:[31,16,30,1,1,17,14], 9:[14,17,17,15,1,1,14], "'":[4,4,8,0,0,0,0], ',':[0,0,0,0,4,4,8], '.':[0,0,0,0,0,12,12], '&':[12,18,20,8,21,18,13], '?':[14,17,1,2,4,0,4],
+  '!':[4,4,4,4,4,0,4], '-':[0,0,0,14,0,0,0], ':':[0,4,0,0,0,4,0],
   2:[14,17,1,2,4,8,31], 3:[30,1,1,14,1,1,30], 6:[14,16,16,30,17,17,14], 7:[31,1,2,4,4,8,8], 8:[14,17,17,14,17,17,14], ' ':[0,0,0,0,0,0,0],
 };
 function sign(g, text, cx, y, col, under) {
@@ -268,9 +269,14 @@ function cat(f, c = '#f0a04a', d = '#c4702e') {
   if (f < 2) { // asleep, breathing
     pill(g, 4, 12 - f, 19, 9 + f, 3, c); for (const x of [9, 13, 17]) b(x, 12 - f, 2, 4, d); pill(g, 2, 17, 13, 4, 1, d); b(3, 18, 9, 1, c);
     pill(g, 17, 11, 11, 9, 2, c); b(18, 9, 3, 3, c); b(24, 9, 3, 3, c); b(19, 10, 1, 1, '#f3b8a8'); b(25, 10, 1, 1, '#f3b8a8'); b(19, 15, 3, 1, '#4a2a2a'); b(24, 15, 3, 1, '#4a2a2a'); b(21, 17, 4, 2, w); b(22, 17, 1, 1, '#e87a7a');
-  } else { // awake, tail up
-    const t = f === 2 ? 0 : 2; pill(g, 6, 10, 15, 9, 3, c); for (const x of [9, 13]) b(x, 10, 2, 4, d); for (const x of [7, 11, 15, 18]) b(x, 17, 3, 4, x % 2 ? w : c); b(4 - (t >> 1), 4 + t, 3, 9 - t, c); b(4 - (t >> 1), 4 + t, 3, 2, d);
-    pill(g, 16, 4, 12, 10, 2, c); b(17, 2, 3, 3, c); b(24, 2, 3, 3, c); b(18, 3, 1, 1, '#f3b8a8'); b(25, 3, 1, 1, '#f3b8a8'); b(19, 8, 2, 3, '#3a6a4a'); b(24, 8, 2, 3, '#3a6a4a'); b(19, 8, 1, 1, '#fff'); b(24, 8, 1, 1, '#fff'); b(20, 11, 5, 2, w); b(22, 11, 1, 1, '#e87a7a');
+  } else { // sitting up and looking at you. 2 and 3 swing the tail, 4 and 5 have happy, closed eyes
+    const t = f & 1, G = sheet(34, 36), q = (...a) => box(G, ...a);
+    for (let i = 0; i < 11; i++) { const y = 31 - Math.round(Math.sin(i / 10 * 2.4) * (t ? 9 : 5)); q(24 + (i * .7 | 0), y, 3, 3, i > 8 ? w : i % 4 === 2 ? d : c); }
+    pill(G, 7, 19, 20, 14, 4, c); for (const y of [22, 26]) { q(8, y, 4, 2, d); q(22, y, 4, 2, d); } pill(G, 12, 19, 10, 11, 3, w); for (const x of [11, 18]) { pill(G, x, 25, 5, 8, 1, c); q(x, 31, 5, 2, w); q(x + 2, 32, 1, 1, dk(w, .3)); } q(16, 27, 2, 5, dk(c, .3));
+    pill(G, 5, 5, 24, 16, 5, c); for (const [x, s] of [[5, 1], [28, -1]]) for (let i = 0; i < 7; i++) q(s > 0 ? x : x - i, 1 + i, i + 1, 1, c); q(6, 4, 2, 3, '#f3b0a8'); q(26, 4, 2, 3, '#f3b0a8'); for (const x of [12, 16, 20]) q(x, 5, 2, 4 - (x !== 16), d); for (const y of [12, 15]) { q(5, y, 3, 1, d); q(26, y, 3, 1, d); }
+    if (f > 3) for (const x of [9, 20]) { q(x, 12, 1, 1, OUT); q(x + 1, 11, 3, 1, OUT); q(x + 4, 12, 1, 1, OUT); } else for (const x of [9, 20]) { q(x, 9, 5, 6, OUT); q(x + 1, 12, 3, 2, c === '#f0a04a' ? '#5fbe4e' : '#e8c04a'); q(x + 1, 10, 2, 2, '#ffffff'); }
+    pill(G, 13, 15, 8, 5, 2, w); q(16, 15, 2, 1, '#e87a7a'); q(14, 17, 2, 1, '#6b3430'); q(18, 17, 2, 1, '#6b3430'); q(16, 16, 2, 1, '#6b3430'); q(10, 20, 14, 2, '#d8433f'); q(16, 21, 2, 2, '#f6c94e');
+    return finish(G, .1, .18, .84);
   }
   return finish(g);
 }
@@ -484,53 +490,6 @@ function iceCart() { const g = sheet(60, 66), b = (...a) => box(g, ...a); b(28, 
 
 /* ---------- The sea ---------- */
 
-// An open wooden boat from above: you can see the ribs, the benches and whatever is on board
-function boat(c1, c2, o = {}) {
-  const W = 128, g = sheet(W + 6, 112), cy = 66, D = 21, wood = '#c08a5a', b = (...a) => box(g, ...a);
-  const at = x => { const k = Math.abs((x / (W - 1) - .47) / .53), d = D * Math.pow(Math.max(0, 1 - Math.pow(k, 2.5)), .72), lift = Math.pow(k, 3) * 13; return [cy - d - lift, cy + d - lift, Math.max(3, 15 * (1 - Math.pow(k, 5)))]; };
-  for (let x = 0; x < W; x++) {
-    let [t, u, h] = at(x); t = Math.round(t); u = Math.round(u); h = Math.round(h); const X = 3 + x;
-    b(X, u, 1, h, c1); b(X, u + 1, 1, 3, c2); b(X, u + 4, 1, 1, '#fbf3e0'); b(X, u + h - 4, 1, 4, dk(c1, .4)); if (x % 16 === 0) b(X, u + 5, 1, h - 8, dk(c1, .22));
-    b(X, t, 1, u - t, dk(wood, .34));                                          // inside
-    const wall = Math.min(9, (u - t) * .4 | 0); b(X, t + 3, 1, wall, x % 9 < 2 ? lt(wood, .16) : dk(wood, .16)); // far side, with ribs
-    for (let y = t + 3 + wall; y < u - 1; y++) b(X, y, 1, 1, (y - cy + 60) % 5 === 0 ? dk(wood, .4) : hash(x >> 4, y) > .7 ? lt(wood, .12) : wood);
-    b(X, t, 1, 3, lt(c2, .12)); b(X, t, 1, 1, lt(c2, .55)); b(X, u - 2, 1, 3, lt(c2, .16)); b(X, u - 2, 1, 1, lt(c2, .6));
-  }
-  for (const x of o.cabin ? [92] : [30, 62, 94]) { const [t, u] = at(x).map(Math.round); b(x, t + 4, 10, u - t - 5, '#e8bc84'); b(x, t + 4, 1, u - t - 5, '#ffe2b4'); b(x + 9, t + 4, 1, u - t - 5, dk(wood, .35)); b(x + 10, t + 6, 2, u - t - 8, dk(wood, .5)); }
-  const net = (x, y) => { foliage(g, [[x, y, 11, 7]], '#58a89a', { seed: x, leaf: 3 }); for (const [a, d] of [[-6, -1], [2, 3], [6, -3]]) oval(g, x + a, y + d, 2, 2, '#f08a3a'); };
-  const catchBox = (x, y) => { b(x, y, 17, 13, dk('#e8f0f4', .1)); b(x, y, 17, 8, '#d4eaf2'); b(x, y + 8, 17, 1, '#fff'); for (let i = 0; i < 4; i++) { b(x + 1 + i * 4, y + 1 + i % 2 * 3, 6, 3, ['#7fa4c0', '#f08a5a'][i % 2]); b(x + 1 + i * 4, y + 1 + i % 2 * 3, 4, 1, '#eaf6f8'); } };
-  if (o.cabin) {
-    // a little wheelhouse with its roof showing
-    planks(g, 24, 56, 34, 17, '#f0e4cc', 3); b(24, 72, 34, 1, dk(wood, .5)); for (const x of [28, 43]) win(g, x, 60, 9, 7, { f: c2, lit: false });
-    pill(g, 20, 32, 42, 25, 2, c2); pill(g, 22, 33, 38, 20, 2, lt(c2, .2)); for (let i = 27; i < 58; i += 6) b(i, 34, 1, 18, dk(c2, .1)); b(22, 34, 38, 1, lt(c2, .6)); b(34, 38, 14, 9, dk(c2, .35)); b(35, 38, 12, 7, '#fbf3e0'); b(35, 41, 12, 1, dk(c2, .1));
-    net(76, 66); catchBox(104, 56);
-  } else { net(50, 70); catchBox(76, 58); b(12, 58, 12, 9, '#c9a878'); }
-  if (o.mast) {
-    // mast with the sail rolled along its boom
-    b(67, 6, 4, 58, '#8a5a3a'); b(67, 6, 1, 58, '#c89468'); oval(g, 69, 64, 4, 2, dk(wood, .5));
-    for (let i = 0; i < 84; i++) { const x = 28 + i, y = 34 - Math.round(i * .3), puff = Math.round(3 + Math.abs(Math.sin(i / 84 * 9.4)) * 4); b(x, y, 1, puff + 2, '#fbf4e4'); b(x, y + puff, 1, 2, '#d8cbb8'); b(x, y - 2, 1, 2, '#8a5a3a'); if (i % 17 === 8) b(x, y - 2, 2, puff + 5, '#a5764e'); }
-    for (const [x0, y0, x1, y1] of [[69, 8, 122, 50], [69, 8, 10, 50], [28, 34, 12, 52]]) for (let i = 0; i <= 60; i++) b(Math.round(x0 + (x1 - x0) * i / 60), Math.round(y0 + (y1 - y0) * i / 60), 1, 1, '#7a5a4a');
-  } else if (o.cabin) { b(66, 16, 3, 42, '#8a5a3a'); b(66, 16, 1, 42, '#c89468'); for (let i = 0; i < 9; i++) b(69 + i, 18 + (i >> 1), 1, 9 - i, i < 4 ? '#f6b83a' : '#f08a3a'); }
-  const [, eu] = at(112).map(Math.round); oval(g, 115, eu + 5, 3, 2, '#fff'); b(115, eu + 4, 2, 2, OUT);
-  return finish(g, .08, .16);
-}
-// A rowing boat pointing away from you, tied to the jetty
-function rowboat(c) {
-  const g = sheet(38, 78), b = (...a) => box(g, ...a), half = y => Math.round(y < 26 ? 15 * Math.pow(Math.max(0, y) / 26, .62) : 15 - Math.max(0, y - 50) * .16);
-  for (let y = 0; y < 66; y++) { const w = half(y); if (!w) continue; b(19 - w, 4 + y, w * 2, 1, lt(c, .24)); b(19 - w, 4 + y, 1, 1, lt(c, .5)); if (w > 4) { b(22 - w, 4 + y, w * 2 - 6, 1, dk(c, .3)); b(22 - w, 4 + y, 2, 1, dk(c, .46)); for (let x = -9; x < 10; x += 6) if (Math.abs(x) < w - 4) b(19 + x, 4 + y, 1, 1, dk(c, .5)); } }
-  const w = half(65); b(19 - w, 67, w * 2, 3, lt(c, .3)); b(19 - w, 70, w * 2, 5, dk(c, .22)); b(19 - w, 72, w * 2, 1, dk(c, .4));
-  for (const y of [26, 48]) { const k = half(y) - 2; b(19 - k, y + 4, k * 2, 7, lt(c, .12)); b(19 - k, y + 4, k * 2, 1, lt(c, .5)); b(19 - k, y + 11, k * 2, 2, dk(c, .55)); }
-  for (let i = 0; i < 40; i++) { b(25 + (i >> 4), 20 + i, 2, 1, '#e0b888'); } b(26, 58, 4, 8, '#e0b888');
-  return finish(g, .06, .16);
-}
-function sampan(c) { return boatSmall(c); }
-function boatSmall(c) {
-  const g = sheet(76, 42), b = (...a) => box(g, ...a);
-  for (let x = 0; x < 70; x++) { const k = Math.abs(x / 69 - .5) * 2, d = 11 * Math.pow(1 - Math.pow(k, 2.6), .7), l = Math.pow(k, 3) * 7, t = Math.round(20 - d - l), u = Math.round(20 + d - l), h = Math.round(9 * (1 - Math.pow(k, 5))) + 2, X = 3 + x; b(X, u, 1, h, c); b(X, u + h - 3, 1, 3, dk(c, .4)); b(X, t, 1, u - t, dk(c, .4)); b(X, t + 2, 1, Math.min(5, u - t), x % 8 < 2 ? c : dk(c, .2)); for (let y = t + 7; y < u - 1; y++) b(X, y, 1, 1, y % 4 ? dk(c, .1) : dk(c, .45)); b(X, t, 1, 2, lt(c, .45)); b(X, u - 1, 1, 2, lt(c, .4)); }
-  for (const x of [20, 36, 52]) { b(x, 11, 6, 17, lt(c, .3)); b(x, 11, 1, 17, lt(c, .6)); b(x + 6, 13, 2, 14, dk(c, .55)); }
-  for (let i = 0; i < 40; i++) b(18 + i, 18 + (i >> 3), 1, 2, '#e8c494'); b(12, 16, 9, 5, '#e8c494');
-  return finish(g, .08, .18);
-}
 // Things on the fishing deck
 function barrel(fishy) { const g = sheet(26, 34), b = (...a) => box(g, ...a); pill(g, 3, 13, 20, 18, 3, '#a56a44'); for (const y of [17, 25]) { b(3, y, 20, 2, '#5a6f98'); b(3, y, 20, 1, '#8fa4c8'); } for (const x of [7, 13, 18]) b(x, 13, 1, 17, '#7a4a34'); oval(g, 13, 13, 10, 5, '#c98a5c'); oval(g, 13, 13, 8, 3, '#4a3040'); if (fishy) for (const [x, y, c] of [[7, 5, '#5f8fc0'], [12, 2, '#7fb0d0'], [17, 5, '#5f9ac0'], [10, 8, '#8fc0d8'], [15, 8, '#4f7fb0']]) { pill(g, x - 2, y, 5, 10, 1, c); b(x - 2, y, 1, 8, lt(c, .5)); b(x - 3, y - 1, 7, 2, dk(c, .1)); } return finish(g); }
 function sacks() { const g = sheet(44, 34), sk = (x, y, r) => { oval(g, x, y, r, r - 1, '#b8a080'); oval(g, x - 1, y - 2, r - 3, r - 4, '#d4c0a0'); box(g, x - 3, y - r - 2, 6, 4, '#c8b290'); box(g, x - 3, y - r + 1, 6, 1, '#7a5a40'); for (let i = -r + 3; i < r - 2; i += 4) box(g, x + i, y + 1, 1, r - 4, '#9a8468'); }; sk(22, 13, 10); sk(12, 22, 9); sk(32, 22, 9); return finish(g); }
@@ -568,7 +527,7 @@ function makeArt() {
   for (const who in LOOKS) people[who] = frames(LOOKS[who]);
   for (const [who, c] of [['you', '#f6bc3a'], ['pakmat', '#4a5f98'], ['ahma', '#ee7f9c'], ['devi', '#3f9a92'], ['mei', '#b48ae0'], ['lina', '#e8705a']]) brolly[who] = [umbrella(c, 0), umbrella(c, 1)];
   return {
-    people, brolly, seat: Object.fromEntries(['you', 'lim', 'muthu', 'hana', 'sofea', 'razak'].map(w => [w, [seated(LOOKS[w], 0), seated(LOOKS[w], 1)]])), water: Array.from({ length: 12 }, (_, f) => waterTile(f)), cat: [cat(0), cat(1), cat(2), cat(3)], comel: [0, 1, 2, 3].map(f => cat(f, '#b4b0c0', '#8a859c')),
+    people, brolly, seat: Object.fromEntries(['you', 'lim', 'muthu', 'hana', 'sofea', 'razak'].map(w => [w, [seated(LOOKS[w], 0), seated(LOOKS[w], 1)]])), water: Array.from({ length: 12 }, (_, f) => waterTile(f)), cat: [0, 1, 2, 3, 4, 5].map(f => cat(f)), comel: [0, 1, 2, 3, 4, 5].map(f => cat(f, '#b4b0c0', '#8a859c')),
     hen: two(f => chicken(f)), chick: two(f => chicken(f, 1)), duck: two(duck), crab: two(crab), gull: [gull(0), gull(1), gull(2), gull(3)],
     koi: [['#f4803a', '#fff6ee'], ['#fff6ee', '#e8503a'], ['#f6c03a', 0]].map(([a, b]) => two(f => fish(f, a, b))),
     fishes: [['#5f8fc0', '#a9d4ea', 12], ['#f0a03a', '#fff0c0', 11], ['#7f6fc0', '#c4b4f0', 15]].map(([a, b, n]) => two(f => fish(f, a, b, n))),

@@ -38,7 +38,11 @@ const SOUNDS = {
   switch: (t, on) => { tone(on ? 520 : 660, t, .06, { type: 'square', vol: .035 }); tone(on ? 780 : 440, t + .06, .09, { type: 'square', vol: .035 }); },
   step: (t, wet) => puff(t, .05, wet ? 1500 : 480 + Math.random() * 160, wet ? .05 : .1),
   talk: (t, pitch) => tone(pitch * (1 + Math.random() * .12), t, .045, { type: 'square', vol: .04 }),
-  meow: t => { tone(560, t, .13, { to: 860, vol: .1 }); tone(860, t + .12, .26, { to: 470, vol: .1 }); },
+  // "me-ow": a buzzy note pushed through a filter that opens and closes like a mouth
+  meow: t => { const c = audio.ctx, o = c.createOscillator(), f = c.createBiquadFilter(), v = c.createGain(), p = .94 + Math.random() * .14; o.type = 'sawtooth'; f.type = 'bandpass'; f.Q.value = 2.4; const F = (q, list) => list.forEach(([at, x], i) => i ? q.linearRampToValueAtTime(x, t + at) : q.setValueAtTime(x, t + at)); F(o.frequency, [[0, 420 * p], [.12, 640 * p], [.34, 600 * p], [.62, 380 * p]]); F(f.frequency, [[0, 700], [.16, 1900], [.36, 1500], [.62, 600]]); F(v.gain, [[0, 0], [.05, .2], [.32, .26], [.64, 0]]); o.connect(f).connect(v).connect(audio.fx); o.start(t); o.stop(t + .68); },
+  // A purr is a low rumble that shakes about 25 times a second, louder on the way in than on the way out
+  purr: t => { const c = audio.ctx, out = c.createGain(), shake = c.createGain(), lfo = c.createOscillator(), deep = c.createGain(), s = c.createBufferSource(), f = c.createBiquadFilter(), o = c.createOscillator(), ov = c.createGain(); lfo.type = 'sawtooth'; lfo.frequency.value = 25; deep.gain.value = .5; shake.gain.value = .5; lfo.connect(deep).connect(shake.gain); s.buffer = audio.hiss; s.loop = true; f.type = 'bandpass'; f.frequency.value = 330; f.Q.value = .8; o.type = 'triangle'; o.frequency.value = 74; ov.gain.value = .5; s.connect(f).connect(shake); o.connect(ov).connect(shake); shake.connect(out).connect(audio.fx); out.gain.setValueAtTime(0, t); for (let i = 0; i < 5; i++) { const a = t + i * .8, h = i % 2 ? .34 : .5; out.gain.linearRampToValueAtTime(h, a + .14); out.gain.setValueAtTime(h, a + .6); out.gain.linearRampToValueAtTime(.05, a + .78); } out.gain.linearRampToValueAtTime(0, t + 4.1); for (const x of [lfo, s, o]) { x.start(t); x.stop(t + 4.2); } },
+  cheer: t => { puff(t, 1.6, 900, .16, 'bandpass', 1500); puff(t + .15, 1.4, 2200, .07); [523, 659, 784].forEach((n, i) => tone(n, t + i * .09, .3, { type: 'square', vol: .025 })); },
   door: t => { puff(t, .12, 260, .16, 'lowpass'); tone(660, t + .1, .3, { vol: .07 }); tone(988, t + .22, .45, { vol: .06 }); },
   stairs: t => { for (let i = 0; i < 4; i++) { puff(t + i * .13, .07, 320 + i * 40, .16); tone(196 + i * 30, t + i * .13, .07, { vol: .04 }); } },
   paper: (t, open) => { puff(t, .42, open ? 1500 : 3200, .09, 'bandpass', open ? 3400 : 1300); puff(t + .3, .16, 900, .07); },
@@ -66,8 +70,8 @@ const CHORDS = 'C Am F G C Em F G F G Em Am Dm G C C'.split(' ');
 const VOICES = { C: [48, 64, 67, 71], Am: [45, 60, 64, 67], F: [41, 60, 64, 69], G: [43, 59, 62, 69], Em: [40, 59, 62, 67], Dm: [38, 60, 65, 69] };
 const hz = m => 440 * 2 ** ((m - 69) / 12), named = n => hz({ C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[n[0]] + 12 * (+n[1] + 1));
 // Writes the next few notes ahead of time. After dark it slows down and softens.
-function playMusic(night, until) {
-  const c = audio.ctx, bus = audio.songs, len = night ? .39 : .32;
+function playMusic(night, until, dusk) {
+  const c = audio.ctx, bus = audio.songs, len = night ? .39 : dusk ? .355 : .32;
   while (audio.next < until) {
     const i = audio.beat % 128, round = audio.beat / 128 | 0, bar = i >> 3, q = i % 8, t = audio.next + (q % 2 ? len * .12 : 0), [bass, ...notes] = VOICES[CHORDS[bar]];
     if (q === 0 || q === 5) tone(hz(bass), t, len * 2.6, { vol: .13, bus, soft: .01 });
@@ -79,9 +83,9 @@ function playMusic(night, until) {
   }
 }
 // Called every frame: keeps the tune going, and turns the rain and the sea up and down
-function mixSound({ rain, inside, sea, night }) {
+function mixSound({ rain, inside, sea, night, dusk }) {
   const c = audio.ctx; if (!c || c.state !== 'running') return;
-  if (audio.music) { if (audio.next < c.currentTime) audio.next = c.currentTime + .1; playMusic(night, c.currentTime + .4); }
+  if (audio.music) { if (audio.next < c.currentTime) audio.next = c.currentTime + .1; playMusic(night, c.currentTime + .4, dusk); }
   const ease = (p, v) => p.setTargetAtTime(v, c.currentTime, .35);
   ease(audio.rain.v.gain, rain ? inside ? .05 : .05 : 0); ease(audio.rain.f.frequency, inside ? 600 : 2600);
   ease(audio.sea.v.gain, inside ? 0 : sea * (.1 + .07 * Math.sin(c.currentTime * .9)));

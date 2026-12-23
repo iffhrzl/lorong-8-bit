@@ -5,7 +5,8 @@
 // How bright a spot on a rounded surface is, with the light coming from the top left
 const glow = (nx, ny) => nx * -.5 + ny * -.62 + Math.sqrt(Math.max(0, 1 - nx * nx - ny * ny)) * .55 - .28;
 // A colour in seven steps from shine to shadow. The dither keeps the steps from looking like stripes.
-function shadeOf(c, v, x, y) { v += (x + y & 1 ? .05 : -.05); return v > .56 ? lt(c, .46) : v > .4 ? lt(c, .26) : v > .18 ? lt(c, .1) : v > -.12 ? c : v > -.36 ? dk(c, .16) : v > -.6 ? dk(c, .32) : dk(c, .46); }
+let shineTo = '#fff3cf';            // hair shines brown, everything else shines warm white
+function shadeOf(c, v, x, y) { v += (x + y & 1 ? .05 : -.05); return v > .56 ? mix(c, shineTo, .46) : v > .4 ? mix(c, shineTo, .26) : v > .18 ? mix(c, shineTo, .1) : v > -.12 ? c : v > -.36 ? dk(c, .16) : v > -.6 ? dk(c, .32) : dk(c, .46); }
 // Something round: skin(x, y) can change its colour from spot to spot
 function orb(g, cx, cy, rx, ry, c, skin) {
   for (let y = -ry; y <= ry; y++) { const w = Math.round(rx * Math.sqrt(Math.max(0, 1 - (y / (ry + .35)) ** 2))); for (let x = -w; x < w; x++) box(g, Math.round(cx + x), Math.round(cy + y), 1, 1, shadeOf(skin ? skin(x, y) || c : c, glow((x + .5) / rx, y / ry), Math.round(cx + x), Math.round(cy + y))); }
