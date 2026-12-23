@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lorong 8-Bit</title>
+<meta name="claude:search" content="A tiny pixel art walking game set on a Malaysian kopitiam street at night. Walk past the shophouses, talk to the kopitiam uncle, run an errand to the kedai runcit and learn how to order kopi. Retro 8-bit look with rain, lanterns and a cat.">
+<meta name="description" content="A tiny pixel art walk down a Malaysian kopitiam street. Run one errand, learn to order kopi.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preload" href="fonts/pixelify-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="game" tabindex="0" aria-label="Kopitiam street. Use the arrow keys to walk and Space to talk."></canvas>
+
+<header id="hud" hidden>
+  <p id="goal" role="status"></p>
+  <div class="tools">
+    <button id="rain" aria-pressed="true">Rain on</button>
+    <button id="help">Help</button>
+  </div>
+</header>
+
+<button id="prompt" hidden></button>
+
+<section id="talk" role="dialog" aria-labelledby="who" aria-describedby="line" hidden>
+  <h2 id="who"></h2>
+  <p id="line"></p>
+  <div id="choices"></div>
+</section>
+
+<section id="card" role="dialog" aria-labelledby="card-title">
+  <h1 id="card-title">Lorong 8-Bit</h1>
+  <p id="card-text">It's a rainy night and you want one kopi. Take a walk down the lorong and see who's still open.</p>
+  <ul id="keys">
+    <li class="kb"><b>Arrows or WASD</b> to walk</li>
+    <li class="kb"><b>Space</b> to talk</li>
+    <li><b>Tap or click</b> a spot to walk there, or a person to talk</li>
+  </ul>
+  <div class="row">
+    <button id="go">Start walking</button>
+    <button id="again" class="quiet" hidden>Play again</button>
+  </div>
+  <footer>
+    <span>2026 A project by Iffah Rezali</span>
+    <nav aria-label="Iffah's links">
+      <a href="https://iffahrezali.framer.website/">Portfolio</a>
+      <a href="https://linkedin.com/in/iffahrezali">LinkedIn</a>
+      <a href="https://behance.net/iffahrezali">Behance</a>
+      <a href="https://github.com/iffhrzl">GitHub</a>
+    </nav>
+  </footer>
+</section>
+
+<script src="art.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
