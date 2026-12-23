@@ -53,6 +53,7 @@ function icon(kind) {
   if (kind === 'dice') { pill(g, 0, 0, 14, 14, 2, K); pill(g, 1, 1, 12, 12, 1, '#fff6e4'); b(2, 12, 10, 1, '#d8c4a8'); for (const [x, y] of [[3, 3], [9, 3], [6, 6], [3, 9], [9, 9]]) b(x, y, 2, 2, '#d8433f'); }
   if (kind === 'tap') { b(4, 0, 4, 9, K); b(1, 6, 12, 5, K); b(2, 10, 10, 4, K); b(5, 1, 2, 10, '#fff6e4'); b(8, 7, 1, 4, '#fff6e4'); b(10, 7, 2, 4, '#fff6e4'); b(2, 7, 2, 3, '#fff6e4'); b(3, 9, 8, 4, '#fff6e4'); b(7, 7, 1, 2, K); b(9, 7, 1, 2, K); b(3, 12, 8, 1, '#d8c4a8'); }
   for (const [n, k] of [['up', 0], ['right', 1], ['down', 2], ['left', 3]]) if (kind === n) { for (let i = 0; i < 4; i++) { const put = (x, y, c) => { const [X, Y] = [[x, y], [13 - y, x], [x, 13 - y], [y, x]][k]; b(X, Y, 1, 1, c); }; for (let j = -i; j <= i + 1; j++) put(6 + j, 3 + i, '#1f4258'); if (i > 1) for (const x of [6, 7]) for (let z = 0; z < 2; z++) put(x, 7 + (i - 2) * 2 + z, '#1f4258'); } }
+  if (kind === 'redo') ['......KK......', '..KKKKaKK.....', '.KKaaaaaaKK...', '.KaaKKaKKaaK..', 'KKaK.KKK.KaaK.', 'KaaK......KaK.', 'KaK........KaK', 'KaK........KaK', 'KaK........KaK', 'KaaK......KaaK', '.KaK......KaK.', '.KaaKK..KKaaK.', '..KKaaaaaaKK..', '....KKKKKK....'].forEach((r, y) => { for (let x = 0; x < 14; x++) if (r[x] !== '.') b(x, y, 1, 1, r[x] === 'K' ? K : y < 6 ? '#6fc98a' : '#3f9a62'); });
   if (kind === 'close') { for (let i = 0; i < 8; i++) { b(3 + i, 3 + i, 2, 1, '#fff3d8'); b(9 - i, 3 + i, 2, 1, '#fff3d8'); } }
   return g.canvas.toDataURL();
 }

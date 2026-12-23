@@ -12,9 +12,21 @@ const GOALS = [
   'Collect Mak Cik\'s fish from Pak Din at the end of the jetty',
   'Bring the fish to Mak Cik on Lorong 6',
   'Bring the susu pekat back to uncle in Kedai Kopi on Lorong 8',
-  'Kopi settled. Now go and meet the rest of the neighbours',
+  'Visit Nek Som in her house, at the far end of Lorong 6',
+  'Make a bouquet for Nek Som at Kedai Bunga on Lorong 7',
+  'Bring the bouquet to Nek Som at the far end of Lorong 6',
+  'Find everything for the kuih talam in Nek Som\'s house',
+  'Cook the kuih talam at Nek Som\'s stove',
+  'Take the kuih talam to Pak Din at the end of the jetty',
+  'Kak Melur at Kedai Bunga needs help. Go to Lorong 7',
+  'Deliver the flowers',
+  'Go back to Kak Melur at Kedai Bunga on Lorong 7',
+  'All the missions are done. Now meet the rest of the neighbours',
   'You know everyone on the lorong now. Stay as long as you like',
 ];
+
+// Where the story is up to when each mission ends, and the two stages after the last one
+const MISSIONS = [[4, 'One kopi, please'], [10, 'Kuih talam for Nek Som'], [13, 'Flowers for everyone']], FREE = 14, ALL = 15;
 
 const DRINKS = [
   { name: 'Kopi', note: 'with condensed milk', col: '#a5683c', reply: 'The classic. Thick, sweet, and thanks to you, it has milk.' },
@@ -48,6 +60,7 @@ async function talkUncle() {
 }
 
 async function talkMakcik() {
+  if (await handOver('makcik')) return;
   const missing = LIST.filter(([n]) => !cart?.items.some(i => i.name === n)).map(l => l[0]);
   if (stage !== 1 && cart?.items.length) { await pay('Mak Cik'); return; }
   if (stage === 0) {
@@ -77,7 +90,14 @@ async function talkMakcik() {
 }
 
 async function talkPakdin() {
-  if (stage < 2) {
+  if (stage === 10) {
+    await say('Pak Din', 'Kuih talam? (He opens the box and goes very quiet.)');
+    await say('Pak Din', 'Only one person puts this much santan on top. We sold this at the school canteen in 1972. She told everybody mine was too salty.');
+    const i = await ask('Pak Din', 'Who sent you?', [{ name: 'I promised not to say' }, { name: 'Nek Som. Obviously' }]);
+    await say('Pak Din', i ? 'Ha! I knew it. She still ties the box the same way.' : 'You don\'t have to. She still ties the box the same way.');
+    await say('Pak Din', 'Tell her I am coming for tea on Friday. I will even wear shoes.', 'I will tell her');
+    setStage(11); showCard('talam');
+  } else if (stage < 2) {
     await say('Pak Din', 'Shh. The fish are listening.');
     await say('Pak Din', 'Forty years I sit here. Best office in the world.', 'I believe you');
   } else if (stage === 2) {
@@ -90,6 +110,75 @@ async function talkPakdin() {
     await say('Pak Din', 'Sit, look at the water. See the small ones? They always swim together.');
   }
 }
+
+async function talkNeksom(p) {
+  if (stage === 5) {
+    await say('Nek Som', 'There you are! Uncle says you can find anything on this lorong.');
+    await say('Nek Som', 'My old school friends are coming for tea. Fifty years I have known them, and look at my table. So empty!');
+    await say('Nek Som', 'Get me a bouquet from Kedai Bunga on Lorong 7. One sunflower, one pink rose, one lavender. The rest, you choose.');
+    await say('Nek Som', 'Here is RM50. Make it pretty, ya.', 'Leave it to me');
+    setStage(6);
+  } else if (stage === 6) {
+    await say('Nek Som', 'Kedai Bunga is on Lorong 7, the green signboard. A sunflower, a pink rose and a lavender, and whatever else you like.');
+  } else if (stage === 7) {
+    await say('Nek Som', 'Wah. You made this yourself? The colours!');
+    rooms.rumah.props.push({ img: vaseOf(gift), x: 190, y: 162, z: 20, vase: 1 }); play('drop');
+    await say('Nek Som', 'I put it here on the coffee table, where nobody can miss it.');
+    await say('Nek Som', 'Now, the kuih talam. My hands are slow already, so today you are my hands.');
+    await say('Nek Som', 'Santan is in the fridge. Pandan grows in the pot by the front door. Flour and sugar are in the big jars, on the right side of the kitchen.', 'Okay, Nek');
+    setStage(8);
+  } else if (stage === 8) {
+    await say('Nek Som', `Still missing: ${TALAM.filter(([n]) => !kit.some(k => k.name === n)).map(([n]) => n.toLowerCase()).join(', ')}. Fridge, front door, big jars.`, 'Keep looking');
+  } else if (stage === 9) {
+    await say('Nek Som', 'Everything is here? Then come to the stove. I will tell you when.');
+  } else if (stage === 10) {
+    await say('Nek Som', 'Pak Din is at the end of the jetty. Go before it gets cold. The kuih, I mean.');
+  } else if (stage > 10 && p.said % 3 === 0) {
+    p.said++; await say('Nek Som', 'He is coming on Friday? In shoes? Hmph. (She is already looking for the good cups.)', 'Bye bye, Nek');
+  } else await chat(p);
+}
+
+async function talkMelur(p) {
+  if (cart?.items.length) {
+    await pay('Kak Melur');
+    if (stage === 6) { gift = bunch; await say('Kak Melur', 'For Nek Som? She will cry a little. Don\'t tell her I said so.', 'Off I go'); setStage(7); }
+    bunch = null; return;
+  }
+  if (stage === 6) {
+    await say('Kak Melur', 'A bouquet for Nek Som? She wants a sunflower, a pink rose and a lavender, right? Same as every year.');
+    await say('Kak Melur', 'Pick them from the flower wall. Add anything else you like, then choose the paper and the ribbon.', 'Fun!');
+  } else if (stage === 11) {
+    await say('Kak Melur', 'You came! Three orders, and I only have two hands.');
+    await say('Kak Melur', 'Jasmine for Aunty Devi. She is out walking somewhere. Sunflowers for Kak Aina in Kedai Buku. Orchids for Mak Cik in Kedai Runcit.');
+    await say('Kak Melur', 'Every one has a card. No peeking!', 'I will not peek');
+    given.clear(); setStage(12);
+  } else if (stage === 12) {
+    await say('Kak Melur', `Still to go: ${undelivered().map(id => ORDERS[id].who).join(', ')}. Hold them the right way up, ya.`);
+  } else if (stage === 13) {
+    await say('Kak Melur', 'All three? Already? You are faster than Arif, and he has a motorbike.');
+    await say('Kak Melur', 'I made you something. It is a flower pin, for your scarf. Or your hair, or anywhere.', 'It is so pretty!');
+    remember({ pinned: 1 }); dress({ ...saved.look, pin: saved.look.pin || '#f27a9c' }); play('done');
+    await say('Kak Melur', 'You can change the colour in your wardrobe, under Extras.', 'Thank you, kak');
+    setStage(FREE); showCard('bunga');
+  } else await chat(p);
+}
+
+// Handing over one of Kak Melur's orders. The first line is what they say, the second is the card.
+const CARDS = {
+  devi:   ['Is that jasmine? For me?', 'The card says: "Sorry I put your good saree in the washing machine. Love, Anand."', 'That man! Hmm. It smells lovely. I forgive him. Don\'t tell him yet.'],
+  aina:   ['Sunflowers! Who on earth...', 'The card says: "I finished all the comics. Thank you. From the girl behind the big shelf."', 'So she knows that I know! These are going right next to the comics.'],
+  makcik: ['Flowers? For me? Who died?', 'The card says: "For my tab. From Uncle, Kedai Kopi."', 'Twenty years of tab, and he sends orchids! They are nice, lah. Tell him he is paid up until 2009.'],
+};
+const undelivered = () => Object.keys(ORDERS).filter(id => !given.has(id));
+async function handOver(id) {
+  if (stage !== 12 || !ORDERS[id] || given.has(id)) return false;
+  const { who: name } = ORDERS[id], [a, card, c] = CARDS[id];
+  await say(name, a, 'Give the flowers'); given.add(id); who(id).holds = bouquetFor(id); play('pick'); showGoal();
+  await say('Card', card); await say(name, c, 'Bye bye');
+  if (!undelivered().length) setStage(13);
+  return true;
+}
+const carried = {}, bouquetFor = id => carried[id] ||= ORDERS[id].art();
 
 async function talkRaju() {
   await say('Uncle Raju', ['Ais krim, ais krim! Rain or shine, I am here.', 'Sirap, coklat or pandan? Trick question. Take all three.', 'Go over the red bridge. If you stand still, the koi come and look at you.'][rajuSaid++ % 3], 'Thank you, uncle');
@@ -123,6 +212,9 @@ const CHATS = {
   zati:   ['I came for one onion. Look at my basket.', 'Mak Cik knows what I need before I do. It is a little bit scary.'],
   johan:  ['I have two ringgit. This is the most important decision of my life.', 'Chocolate coins or ais gem? You choose. No, wait, I choose.'],
   farid:  ['Morning! Or evening! I lost count of my rounds.', 'I teach PJ. Today I am teaching myself not to stop at the cendol stall.', 'Run to the end of the jetty and back. Best view, free of charge.'],
+  melur:  ['Welcome to Kedai Bunga! Take what you like from the wall and make your own bouquet.', 'My name means jasmine. My mother had a plan, and it worked.', 'Bunga raya is the national flower, but it only lasts one day. So enjoy it today.'],
+  syafiq: ['First anniversary. She said "don\'t get me anything". That is a trap, right?', 'Roses or tulips? Roses. No, tulips. Kak, please choose for me.'],
+  alya:   ['I want one flower for my teacher. One only. It must be the best one.', 'This one has a small ant on it. It is his house. I will take another one.'],
   lina:   ['Hi, dik! I moved into the yellow house by the sea last month.', 'My zinc roof is so loud when it rains. But I sleep like a baby.', 'The chickens in the kampung? Not mine. I think they pay rent, though.'],
 };
 const FULL = { pakmat: 'Pak Mat', ahma: 'Ah Ma', devi: 'Aunty Devi', arif: 'Arif', mei: 'Mei', danial: 'Danial', farid: 'Cikgu Farid', lina: 'Kak Lina' };
@@ -131,6 +223,12 @@ const FULL = { pakmat: 'Pak Mat', ahma: 'Ah Ma', devi: 'Aunty Devi', arif: 'Arif
 const THINGS = {
   menu:     ['Menu', ['Kopi, teh, cendol, roti, kaya, telur. Prices last changed in 2009. Someone has drawn a smiley face next to the kaya.'], 'Good to know'],
   machine:  ['Coffee machine', ['Shiny, orange, and very loud. Uncle still makes the best kopi with his old cloth sock.', 'It hisses at you. Uncle says that means it likes you.'], 'Smells so good'],
+  ready:    ['Ready-made bouquets', ['Five little bouquets, wrapped and ready. Or you can make your own at the flower wall.', 'One has a card that says "Sorry about the cat". You would like to know more.'], 'So sweet'],
+  cactus:   ['Plant stand', ['Tiny cactus, tiny pots. One of them has a flower for a hat.', 'You touch a cactus, very gently. It is still a cactus.'], 'Ouch'],
+  cooler:   ['Flower fridge', ['Roses, lilies, tulips and orchids, keeping cool. Best spot in the shop on a hot day.', 'A bottle of sirap is hiding behind the tulips. Kak Melur\'s, probably.'], 'So fresh'],
+  pandan:   ['Pandan', ['It smells like every kuih you ever loved.', 'Nek Som waters it with leftover rice water. That is the secret.'], 'Mmm'],
+  jars:     ['Big jars', ['One is flour, one is sugar. Neither has a label. Nek Som says you should just know.'], 'Close the lid'],
+  stove:    ['Stove', ['The kettle is humming. It has been on that stove longer than you have been alive.'], 'Leave it'],
   newbooks: ['New arrivals', ['A stack of cookbooks, a stack of comics, and a poetry book with a Post-it: "Read this one first. Aina."'], 'Nice'],
   tv:       ['TV', ['A football match. Someone in red has been running for a very long time.', 'Now it is an ad for the same football match.'], 'Keep watching later'],
   kuih:     ['Tudung saji', ['Kuih lapis! You take one and peel it layer by layer, the correct way.', 'You take a second one. Nek Som smiles and pretends to look at the TV.', 'You reach for a third. Nek Som coughs.'], 'Put the cover back'],
@@ -148,10 +246,15 @@ async function nap() {
 }
 const looked = {};
 async function lookAt(id) {
+  // things for the kuih talam go on your tray
+  const need = stage === 8 ? TALAM.filter(([n, at]) => at === id && !kit.some(k => k.name === n)) : [];
+  if (need.length) { need.forEach(([n]) => takeForKuih(n)); await say(THINGS[id][0], id === 'jars' ? 'Two scoops of flour and two scoops of sugar. A little goes on your sleeve.' : 'You cut a few long leaves. Your hands smell amazing now.', 'Got it'); return ready(); }
   const [name, lines, reply] = THINGS[id];
   if (id === 'comel') comelAwake = clock + 6;
   await say(name, lines[(looked[id] = (looked[id] || 0) + 1, looked[id] - 1) % lines.length], reply);
 }
+const takeForKuih = n => { kit.push({ name: n, pic: KIT[n]() }); bagAt = calm ? 1 : 0; play('pick'); showGoal(); };
+async function ready() { if (stage === 8 && kit.length === TALAM.length) { await say('Nek Som', 'That is everything! Come, come. To the stove.', 'Coming, Nek'); setStage(9); } }
 let comelAwake = 0;
 
 // What neighbours say when they bump into each other: the first one speaks, the second replies.
@@ -205,6 +308,8 @@ const TOWN = { id: 'town', w: WORLD_W, h: WORLD_H, walls: WALLS, mw: MW, mh: MH 
 let here = TOWN, cameIn = null, fade = null;
 
 let stage = 0, drink = null, drinkArt = null, treat = null, catAwake = 0;
+let bunch = null, gift = null, kit = [], pan = null;   // the bouquet you are making, the one for Nek Som, what you found for the kuih, and what is cooking
+const given = new Set();           // whose flowers you have delivered
 let mode = 'card';                 // 'card', 'walk' or 'talk'
 let raining = true, brolly = 1, night = false, dark = 0, clock = 0, last = 0, near = null;
 let path = [], goalPerson = null;  // set when you tap to walk
@@ -236,17 +341,18 @@ const walkers = [
 function crossing(name, off) { return { x: NODES[name][0] + off * .7, y: NODES[name][1] + off }; }
 
 async function talkWalker(id) {
+  if (await handOver(id)) return;
   const w = walkers.find(w => w.id === id);
   await say(FULL[id], CHATS[id][w.said++ % CHATS[id].length], 'Bye bye');
 }
-const folk = Object.values(rooms).flatMap(r => r.folk.map(f => Object.assign(f, { room: r.id, label: 'Talk to ' + f.name, said: 0, run: { uncle: talkUncle, makcik: talkMakcik }[f.id] || (() => chat(f)) })));
+const folk = Object.values(rooms).flatMap(r => r.folk.map(f => Object.assign(f, { room: r.id, label: 'Talk to ' + f.name, said: 0, run: { uncle: talkUncle, makcik: talkMakcik, neksom: () => talkNeksom(f), melur: () => talkMelur(f), aina: async () => await handOver('aina') || chat(f) }[f.id] || (() => chat(f)) })));
 async function chat(p) { await say(p.name, CHATS[p.id][p.said++ % CHATS[p.id].length], 'Bye bye'); }
 const crew = [...folk, ...fixed, ...walkers], people = crew.filter(p => !p.extra);   // extras are customers: fun to talk to, but not on your list
 // Doors, exits and things to look at. You can use them, but they aren't neighbours.
 const stops = [
   ...DOORS.map(d => ({ ...d, room: 'town', leads: d.room, spot: { x: d.x, y: d.y + 9 } })),
   ...Object.values(rooms).filter(r => r.stairs).map(r => ({ ...r.stairs, room: r.id, stairs: 1 })),
-  ...Object.values(rooms).flatMap(r => [...!r.exit ? [] : [{ room: r.id, leads: 'town', x: r.exit.x, y: r.exit.y, h: -34, label: 'Go outside', spot: { x: r.exit.x, y: r.exit.y - 14 } }], ...r.things.map(t => ({ ...t, room: r.id, thing: 1, run: () => ZOOMS[t.id] || t.id === 'table' ? closeUp(t) : t.id === 'nap' ? nap() : t.id === 'wardrobe' ? openPanel('look') : t.id === 'basket' ? useBasket() : lookAt(t.id) }))]),
+  ...Object.values(rooms).flatMap(r => [...!r.exit ? [] : [{ room: r.id, leads: 'town', x: r.exit.x, y: r.exit.y, h: -34, label: 'Go outside', spot: { x: r.exit.x, y: r.exit.y - 14 } }], ...r.things.map(t => ({ ...t, room: r.id, thing: 1, run: () => ZOOMS[t.id] || t.id === 'table' ? closeUp(t) : t.id === 'nap' ? nap() : t.id === 'wardrobe' ? openPanel('look') : t.id === 'basket' ? useBasket() : t.id === 'stove' && stage === 9 ? cookWith(t) : lookAt(t.id) }))]),
 ];
 let crowd = [], spots = [];
 function gather() { crowd = crew.filter(p => (p.room || 'town') === here.id); spots = [...crowd, ...stops.filter(p => p.room === here.id)]; }
@@ -256,13 +362,17 @@ buildWalls();
 
 // While you shop, the goal follows what you still need
 function showGoal() {
-  const left = LIST.filter(([n]) => !cart?.items.some(i => i.name === n)).length;
-  $('goal').textContent = stage !== 1 || here !== rooms.runcit ? GOALS[stage] : !cart ? 'Take a basket by the door' : left ? `Find everything on uncle's list, ${LIST.length - left} of ${LIST.length} so far` : 'Pay Mak Cik at the counter';
+  const left = LIST.filter(([n]) => !cart?.items.some(i => i.name === n)).length; let text = GOALS[stage];
+  if (stage === 1 && here === rooms.runcit) text = !cart ? 'Take a basket by the door' : left ? `Find everything on uncle's list, ${LIST.length - left} of ${LIST.length} so far` : 'Pay Mak Cik at the counter';
+  if (stage === 6 && here === rooms.bunga) text = cart ? 'Pay Kak Melur at the counter' : 'Make a bouquet at the flower wall';
+  if (stage === 8) text += `, ${kit.length} of ${TALAM.length} so far`;
+  if (stage === 12) text += ': ' + undelivered().map(id => ORDERS[id].who + { devi: ' (out walking)', aina: ' (Kedai Buku)', makcik: ' (Kedai Runcit)' }[id]).join(', ');
+  $('goal').textContent = text;
 }
 function setStage(n) {
   if (n > stage) play('done');
   stage = n;
-  if (stage === 5 && met.size === people.length) stage = 6;
+  if (stage === FREE && met.size === people.length) stage = ALL;
   showGoal();
   $('met').textContent = `Neighbours met ${met.size}/${people.length}`;
 }
@@ -377,43 +487,57 @@ function flyToCart(i) {
 }
 // Everything on the paper and in the basket
 let bagKey = '';
+// What goes on the panel: a title, a list to tick off, the things you have, and a picture of them
+function bagView() {
+  if (here === TOWN || zoom && (!zoom.Z || zoom.id === 'cook') || innerWidth < 900 && mode === 'talk') return null;
+  if (stage === 8 && (here === rooms.rumah || here === rooms.atas)) return { title: 'For the kuih talam', list: TALAM.map(t => t[0]), items: kit, tray: 1, sum: `${kit.length} of ${TALAM.length} found` };
+  if (here === rooms.bunga) {
+    const making = zoom?.id === 'stems', list = stage === 6 ? WISH.map(k => FLOWERS[k].name) : [], items = making ? bill().filter(i => list.includes(i.name)) : cart?.items || [];
+    if (making && innerWidth < 900) return null;   // small screens need the room for the flowers
+    return list.length || cart ? { title: list.length ? 'Nek Som\'s list' : 'To pay', list, items, bunch: !making && cart ? bunch : 0, none: making || !cart, sum: cart ? 'RM' + rm(total()) : '' } : null;
+  }
+  const tray = here === rooms.kopi, n = cart?.items.length; if (!cart || tray && !n) return null;
+  return { title: !tray && stage === 1 ? 'Uncle\'s list' : tray ? 'To pay' : 'Your basket', list: !tray && stage === 1 ? LIST.map(l => l[0]) : [], items: cart.items, tray, sum: n ? `${n} ${n > 1 ? 'things' : 'thing'}, RM${rm(total())}` : 'Empty', undo: cart.items.some(i => !i.plate) };
+}
 function showBag() {
-  const tray = here === rooms.kopi, dining = zoom && !zoom.Z, narrow = innerWidth < 900, show = !!cart && here !== TOWN && !dining && (cart.items.length || !tray) && !(narrow && mode === 'talk');
-  const key = show && JSON.stringify([cart.items.map(i => i.name), stage, tray, narrow]);
+  const V = bagView(), key = V ? JSON.stringify([V.title, V.items.map(i => i.name), V.none, V.bunch && [V.bunch.paper, V.bunch.ribbon], stage, innerWidth < 900]) : '';
   if (key !== bagKey) {
-    bagKey = key; $('bag').hidden = !show; document.body.classList.toggle('has-bag', !!show);
-    if (show) {
-      const list = !tray && stage === 1 ? LIST.map(l => l[0]) : [], rows = [], extra = [...cart.items];
+    bagKey = key; $('bag').hidden = !V; document.body.classList.toggle('has-bag', !!V);
+    if (V) {
+      const { list, items } = V, rows = [], extra = [...items], last = items[items.length - 1]?.name;
       for (const n of list) { const k = extra.findIndex(i => i.name === n), hit = k >= 0 && extra.splice(k, 1)[0]; rows.push([n, hit && hit.price, hit]); }
-      for (const i of extra) rows.push([i.name, i.price]);
-      $('bag-title').textContent = list.length ? 'Uncle\'s list' : tray ? 'To pay' : 'Your basket';
-      $('list').replaceChildren(...rows.map(([n, p, done], i) => { const li = document.createElement('li'), a = document.createElement(done ? 's' : 'span'), b = document.createElement('span'); a.textContent = n; b.textContent = p ? rm(p) : ''; if (i < list.length) li.className = done ? 'got' + (n === cart.items[cart.items.length - 1].name && bagAt < 1 ? ' new' : '') : 'need'; if (done) a.setAttribute('aria-label', n + ', in the basket'); li.append(a, b); return li; }));
+      for (const i of extra) { const same = rows.slice(list.length).find(q => q[3] === i.name); if (same) { same[4]++; same[0] = `${i.name} x${same[4]}`; same[1] += i.price; } else rows.push([i.name, i.price, 0, i.name, 1]); }
+      $('bag-title').textContent = V.title;
+      $('list').replaceChildren(...rows.map(([n, p, done], i) => { const li = document.createElement('li'), a = document.createElement(done ? 's' : 'span'), b = document.createElement('span'); a.textContent = n; b.textContent = p ? rm(p) : ''; if (i < list.length) li.className = done ? 'got' + (n === last && bagAt < 1 ? ' new' : '') : 'need'; if (done) a.setAttribute('aria-label', n + ', done'); li.append(a, b); return li; }));
       if (!rows.length) { const li = document.createElement('li'); li.textContent = 'Nothing yet'; $('list').append(li); }
       if (!list.length) $('list').scrollTop = $('list').scrollHeight;
-      const n = cart.items.length; $('sum').textContent = n ? `${n} ${n > 1 ? 'things' : 'thing'}, RM${rm(total())}` : 'Empty'; $('undo').hidden = !cart.items.some(i => !i.plate);
-      $('basket').setAttribute('aria-label', n ? 'Holding ' + cart.items.map(i => i.name).join(', ') : 'An empty basket');
+      $('bag').querySelector('.hold').hidden = !!V.none; $('sum').textContent = V.sum; $('undo').hidden = !V.undo;
+      const c = $('basket'), big = !!V.bunch; c.width = big ? 124 : BW; c.height = big ? 168 : BH; c.classList.toggle('tall', big); if (big) c.getContext('2d').drawImage(wrapped(V.bunch), 0, 0);
+      c.setAttribute('aria-label', items.length ? 'Holding ' + items.map(i => i.name).join(', ') : V.tray ? 'An empty tray' : 'An empty basket');
       document.documentElement.style.setProperty('--bag-h', $('bag').offsetHeight + 'px');
     }
     fitZoom();
   }
-  if (show) { const g = $('basket').getContext('2d'); g.imageSmoothingEnabled = false; drawBasket(g, cart.items.map(i => i.pic), tray, bagAt); }
+  if (V && !V.bunch && !V.none) { const g = $('basket').getContext('2d'); g.imageSmoothingEnabled = false; drawBasket(g, V.items.map(i => i.pic), V.tray, bagAt); }
 }
 $('undo').onclick = () => { const k = cart.items.findLastIndex(i => !i.plate); if (k >= 0) cart.items.splice(k, 1); if (!cart.items.length && here === rooms.kopi) cart = null; showGoal(); showBag(); if (mode === 'walk') canvas.focus(); };
+// Who takes your money in each shop
+const TILLS = { kopi: { who: 'Uncle', id: 'uncle', at: 'Lorong 8' }, runcit: { who: 'Mak Cik', id: 'makcik', at: 'Lorong 6' }, bunga: { who: 'Kak Melur', id: 'melur', at: 'Lorong 7' } };
 // Nobody leaves without paying
 async function unpaid(door) {
   goalPerson = null; path = []; held.clear(); Object.assign(me, { moving: false, x: here.exit.x, y: here.h - 46, dir: 'u' }); near = null;
-  const kopi = here === rooms.kopi, eaten = cart.items.some(i => i.plate), who = kopi ? 'Uncle' : 'Mak Cik';
-  const i = await ask(who, 'Eh, eh! Pay first, ya!', [{ name: 'Oops, sorry', note: 'go back and pay' }, ...eaten ? [] : [{ name: 'Put it all back', note: 'and leave' }]]);
+  const eaten = cart.items.some(i => i.plate);
+  const i = await ask(TILLS[here.id].who, 'Eh, eh! Pay first, ya!', [{ name: 'Oops, sorry', note: 'go back and pay' }, ...eaten ? [] : [{ name: 'Put it all back', note: 'and leave' }]]);
   $('talk').hidden = true; mode = 'walk'; canvas.focus();
   if (i === 1) { cart = null; showGoal(); showBag(); goThrough(door); }
 }
 // At the counter: everything gets scanned, and the receipt rolls out
 async function pay(who) {
-  const kopi = here === rooms.kopi, items = cart.items, sum = total(), cash = [5, 10, 20, 50, 100, 200, 500].find(n => n >= (stage === 1 ? Math.max(50, sum) : sum)) || Math.ceil(sum);
+  const kopi = here === rooms.kopi, items = cart.items, sum = total(), cash = [5, 10, 20, 50, 100, 200, 500].find(n => n >= (stage === 1 || stage === 6 ? Math.max(50, sum) : sum)) || Math.ceil(sum);
   await say(who, kopi ? 'Finished? Let me count...' : 'Okay, put it here. Let me count...', 'Here you go'); $('talk').hidden = true;
   const rows = []; for (const i of items) { const r = rows.find(r => r.name === i.name); if (r) r.n++; else rows.push({ ...i, n: 1 }); }
   const row = (a, b, cls) => { const tr = document.createElement('tr'), x = document.createElement('td'), y = document.createElement('td'); x.textContent = a; y.textContent = b; if (cls) tr.className = cls; tr.append(x, y); return tr; };
-  $('slip-shop').textContent = kopi ? 'KEDAI KOPI' : 'KEDAI RUNCIT'; $('slip-by').textContent = kopi ? 'Lorong 8. Served by Uncle' : 'Lorong 6. Served by Mak Cik';
+  $('slip-shop').textContent = here.name.toUpperCase(); $('slip-by').textContent = `${TILLS[here.id].at}. Served by ${who}`;
   $('slip-rows').replaceChildren(...rows.map(r => row(r.n > 1 ? `${r.name} x${r.n}` : r.name, rm(r.price * r.n))));
   $('slip-sum').replaceChildren(row('TOTAL', 'RM' + rm(sum), 'big'), row('Cash', rm(cash)), row('Change', rm(cash - sum)));
   const lines = [...$('receipt').querySelectorAll('tr')], roll = $('receipt').querySelector('.till-roll'), ok = $('slip-ok');
@@ -423,7 +547,7 @@ async function pay(who) {
     lines.forEach((l, i) => setTimeout(() => { l.style.visibility = ''; roll.style.maxHeight = Math.round(70 + (full - 70) * (i + 1) / lines.length) + 'px'; play(i < rows.length ? 'beep' : i === lines.length - 1 ? 'till' : 'step'); if (i === lines.length - 1) { roll.style.maxHeight = ''; ok.style.visibility = ''; ok.focus({ preventScroll: true }); } }, 260 + i * 190));
   }
   await closed;
-  const last = items.findLast(i => !i.plate); if (last && stage !== 1) treat = { name: last.name, art: halfSize(last.pic) };
+  const last = items.findLast(i => !i.plate); if (here === rooms.bunga) treat = { name: 'bouquet', art: handBunch(bunch) }; else if (last && stage !== 1) treat = { name: last.name, art: halfSize(last.pic) };
   cart = null; showGoal(); showBag();
 }
 $('slip-ok').onclick = () => closePanel();
@@ -461,26 +585,34 @@ function bumpNeighbours() {
 function showCard(kind) {
   mode = 'card'; path = []; held.clear();
   $('talk').hidden = $('prompt').hidden = true; clearBubbles();
-  const end = kind === 'end';
-  $('card-title').textContent = end ? `${drink.name}, bungkus!` : 'Lorong 8-Bit';
-  $('card-text').textContent = end
-    ? `One long shopping list, one fish, one ${drink.name} (${drink.note}). You've met ${met.size} of ${people.length} neighbours, so keep exploring if you like.`
-    : GOALS[stage] + '.';
-  $('keys').hidden = end; $('card-pic').hidden = !end; if (end) { const g = $('card-pic').getContext('2d'); g.clearRect(0, 0, 92, 112); g.drawImage(kopiBag(drink.col), 0, 0); }
-  $('go').textContent = 'Keep walking'; $('restyle').hidden = end;
-  $('again').hidden = !end;
+  // the picture and the words at the end of each mission
+  const end = { end: [kopiBag, `${drink?.name}, bungkus!`, `One long shopping list, one fish, one ${drink?.name} (${drink?.note}). Next, Nek Som is asking for you. Her house is at the far end of Lorong 6.`],
+    talam: [() => talam(1.3), 'Kuih talam!', 'Two layers, one box, and one old friend coming for tea. Next, Kak Melur has too many orders and only two hands. Find her in Kedai Bunga on Lorong 7.'],
+    bunga: [() => wrapped(gift), 'Orang lorong!', `That means you are one of us now. All three missions are done, and you've met ${met.size} of ${people.length} neighbours. Stay as long as you like.`] }[kind];
+  $('card-title').textContent = end ? end[1] : 'Lorong 8-Bit';
+  $('card-text').textContent = end ? end[2] : $('goal').textContent + '.';
+  $('missions').hidden = !!end; $('missions').replaceChildren(...[...MISSIONS.map(([last, name]) => [name, stage > last]), [`Meet all ${people.length} neighbours, ${met.size} so far`, met.size === people.length]].map(([name, done]) => { const li = document.createElement('li'), t = document.createElement(done ? 's' : 'span'); t.textContent = name; li.className = done ? 'got' : 'need'; if (done) t.setAttribute('aria-label', name + ', done'); li.append(t); return li; }));
+  const pic = $('card-pic'); $('keys').hidden = !!end; pic.hidden = !end;
+  if (end) { const im = kind === 'end' ? kopiBag(drink.col) : end[0](), k = kind === 'talam' ? 2 : kind === 'bunga' ? 1.25 : 1.5; pic.width = im.width; pic.height = im.height; pic.style.width = im.width * k + 'px'; pic.style.height = im.height * k + 'px'; pic.classList.toggle('swing', kind === 'end'); pic.getContext('2d').drawImage(im, 0, 0); pic.setAttribute('aria-label', { end: 'Your drink in a plastic bag, tied at the side, with a straw', talam: 'Two slices of kuih talam on a plate', bunga: 'The bouquet you made for Nek Som' }[kind]); }
+  $('go').textContent = 'Keep walking'; $('restyle').hidden = !!end;
+  $('again').hidden = false; $('again').textContent = 'Start over';
   $('card').hidden = false;
   $('go').focus();
 }
 $('go').onclick = () => { wakeAudio(); $('card').hidden = true; $('hud').hidden = false; mode = 'walk'; canvas.focus(); };
-$('again').onclick = () => {
-  here = TOWN; gather(); Object.assign(me, START, { dir: 'd', flip: false }); drink = drinkArt = treat = cart = null; met.clear(); setStage(0); $('go').onclick();
-};
+// Back to the very beginning. Your clothes and settings stay.
+function startOver() {
+  here = TOWN; goalPerson = null; path = []; Object.assign(me, START, { dir: 'd', flip: false, moving: false }); drink = drinkArt = treat = cart = bunch = gift = pan = null; kit = []; given.clear(); met.clear();
+  for (const p of crew) { delete p.holds; if (p.said) p.said = 0; } for (const k in looked) delete looked[k]; rooms.rumah.props = rooms.rumah.props.filter(p => !p.vase);
+  gather(); setStage(0); showBag(); aim(1); $('go').onclick();
+}
+$('again').onclick = $('to-redo').onclick = () => openPanel('redo');
+$('redo-no').onclick = () => closePanel(); $('redo-yes').onclick = () => { closePanel(); startOver(); };
 $('help').onclick = () => { if (mode === 'walk') showCard('help'); };
 $('mapper').onclick = () => { if (mode === 'walk') openMap(); };
 function label(id, pic, text) { const im = document.createElement('img'), s = document.createElement('span'); im.src = icon(pic); im.alt = ''; s.textContent = text; $(id).replaceChildren(im, s); $(id).title = text; }
 label('rain', 'rain', 'Rain on'); label('sky', 'day', 'Day'); label('mapper', 'map', 'Map'); label('style', 'look', 'Look'); label('settings', 'gear', 'Settings'); label('help', 'help', 'Help');
-label('restyle', 'look', 'Change your look'); label('to-look', 'look', 'Change your look'); label('to-help', 'help', 'How to play'); label('shuffle', 'dice', 'Surprise me');
+label('restyle', 'look', 'Change your look'); label('to-look', 'look', 'Change your look'); label('to-help', 'help', 'How to play'); label('shuffle', 'dice', 'Surprise me'); label('to-redo', 'redo', 'Start over');
 for (const im of document.querySelectorAll('img[data-icon]')) im.src = icon(im.dataset.icon);
 for (const [name, pic] of Object.entries({ ...uiArt(), cross: icon('close') })) document.documentElement.style.setProperty('--' + ({ gold: 'gold-art', red: 'red-art' }[name] || name), `url(${pic})`);
 $('rain').onclick = toggleRain; $('sky').onclick = toggleNight;
@@ -511,7 +643,7 @@ function closePanel() {
   if (p.back === 'card') { mode = 'card'; $('card').hidden = false; $('go').focus(); } else { mode = 'walk'; canvas.focus(); }
   p.done();
 }
-for (const id of ['setup', 'look']) { $(id).addEventListener('pointerdown', e => { if (e.target === $(id)) closePanel(); }); $(id).querySelector('.x').onclick = closePanel; }
+for (const id of ['setup', 'look', 'redo']) { $(id).addEventListener('pointerdown', e => { if (e.target === $(id)) closePanel(); }); $(id).querySelector('.x').onclick = closePanel; }
 $('settings').onclick = () => { if (mode === 'walk') openPanel('setup'); };
 $('style').onclick = () => { if (mode === 'walk') openPanel('look'); };
 $('restyle').onclick = $('to-look').onclick = () => openPanel('look');
@@ -540,9 +672,9 @@ function showTab(n) {
     }
     parts.push(row);
   }
-  for (const c of [T.colours(look), T.more]) if (c) {
+  for (const c of [T.colours(look), T.more, saved.pinned && T.gift]) if (c) {
     const [key, name, list] = c, h = document.createElement('h3'), row = document.createElement('div'); h.textContent = name; row.className = 'colours';
-    list.forEach((col, i) => { const b = document.createElement('button'); b.style.setProperty('--c', col); b.setAttribute('aria-label', `${name} ${i + 1}`); b.setAttribute('aria-pressed', look[key] === col); b.onclick = () => pick({ [key]: col }); row.append(b); });
+    list.forEach((col, i) => { const b = document.createElement('button'); b.style.setProperty('--c', col || 'repeating-linear-gradient(45deg, #d8433f 0 4px, #fff8e8 4px 12px)'); b.setAttribute('aria-label', col ? `${name} ${i + 1}` : `No ${name.toLowerCase()}`); b.setAttribute('aria-pressed', look[key] === col); b.onclick = () => pick({ [key]: col }); row.append(b); });
     parts.push(h, row);
   }
   $('picks').replaceChildren(...parts);
@@ -572,7 +704,7 @@ function openMap() {
   }
   play('paper', 1); mode = 'map'; path = []; held.clear(); near = null; $('prompt').hidden = true; clearBubbles();
   const labels = [['LORONG 6', 700, 246], ['LORONG 7', 350, 480], ['LORONG 8', 640, 714], ['TAMAN', 1510, 560], ['PADANG', 850, 361], ['KAMPUNG', 640, 840], ['JETI', 1010, 1220]].map(([t, x, y]) => [t, x * k, y * k]);
-  for (const [t, x, y] of [['KOPI', 288, 548], ['BUKU', 744, 76], ['RUNCIT', 412, 76], ['NEK SOM', 1655, 70]]) labels.push([t, x * k, y * k, 1]);
+  for (const [t, x, y] of [['KOPI', 288, 548], ['BUKU', 744, 76], ['RUNCIT', 412, 76], ['BUNGA', 288, 312], ['NEK SOM', 1655, 70]]) labels.push([t, x * k, y * k, 1]);
   const want = target(), goal = want && (want.room && want.room !== 'town' ? DOORS.find(d => d.room === want.room) : want), you = here === TOWN ? me : cameIn;
   scroll = { t: 0, dir: 1, map: inked, labels, pins: [...goal ? [[goal.x * k, goal.y * k, '#f2a92a', 1]] : [], [you.x * k, you.y * k, '#d9343c']], pan: { x: 0, y: 0 }, you: { x: you.x * k, y: you.y * k } };
   $('scroll').hidden = false; fitMap(); $('unroll').focus({ preventScroll: true });
@@ -781,11 +913,13 @@ function findNear() {
   for (const s of spots) { if (s.id === 'basket' && cart && stage === 1) continue; const q = s.spot || s, d = Math.hypot(q.x - me.x, (q.y - me.y) * 1.2) / (s.leads ? 24 : s.spot ? 30 : 42); if (d < best) { best = d; near = s; } }
 }
 const who = id => people.find(p => p.id === id);
-const target = () => who(['uncle', 'makcik', 'pakdin', 'makcik', 'uncle'][stage]);
+const target = () => who(['uncle', 'makcik', 'pakdin', 'makcik', 'uncle', 'neksom', 'melur', 'neksom', 'neksom', 'neksom', 'pakdin', 'melur', undelivered()[0], 'melur'][stage]);
 // Where to go for that from here: the person, the door they are behind, or the way out
 function nextStop() {
   if (stage === 1 && here === rooms.runcit) { const next = !cart ? 'basket' : (LIST.find(([n]) => !cart.items.some(i => i.name === n)) || [])[1]; if (next) return stops.find(s => s.room === 'runcit' && s.id === next); }
-  if (cart?.items.length) return who(here === rooms.kopi ? 'uncle' : 'makcik');   // the counter first, if you owe money
+  if (stage === 6 && here === rooms.bunga && !cart) return stops.find(s => s.id === 'stems');
+  if (here === rooms.rumah && (stage === 8 || stage === 9)) { const id = stage === 9 ? 'stove' : TALAM.find(([n]) => !kit.some(k => k.name === n))?.[1]; if (id) return stops.find(s => s.room === 'rumah' && s.id === id); }
+  if (cart?.items.length) return who(TILLS[here.id].id);   // the counter first, if you owe money
   const p = target(); if (!p) return null;
   const room = p.room || 'town'; if (room === here.id) return p;
   return stops.find(s => s.room === here.id && s.leads === (here === TOWN ? room : 'town')) || stops.find(s => s.room === here.id && s.leads);
@@ -845,7 +979,7 @@ function closeUp(t) {
     // the camera moves in on the spot first, then the close-up opens
     const k = scale / dpr, x = ((t.hit ? (t.hit[0] + t.hit[2]) / 2 : t.x) - cam.x) * k, y = ((t.hit ? (t.hit[1] + t.hit[3]) / 2 : t.y - 20) - cam.y) * k;
     canvas.style.transformOrigin = `${x}px ${y}px`; canvas.classList.add('near');
-    setTimeout(() => { if (!zoom) return; $('zoom').hidden = false; showBag(); fitZoom(); if (first) { tableStart(); } else shelfStart(); }, calm ? 0 : 620);
+    setTimeout(() => { if (!zoom) return; $('zoom').hidden = false; showBag(); fitZoom(); if (first) tableStart(); else if (t.id === 'stems') { bunch ||= { stems: [], paper: 0, ribbon: 0 }; cart = null; showGoal(); showBag(); makeBunch(); } else if (t.id === 'cook') cooking(); else shelfStart(); }, calm ? 0 : 620);
   });
 }
 function leaveZoom() {
@@ -863,7 +997,7 @@ addEventListener('resize', fitZoom);
 
 // Buttons under the picture, and see-through buttons on top of the things in it
 function acts(list, grid) {
-  $('acts').className = grid ? 'grid' : '';
+  $('acts').className = grid ? grid > 1 ? 'grid five' : 'grid' : '';
   $('acts').replaceChildren(...list.map(([name, run, note, quiet]) => { const el = document.createElement('button'); el.textContent = name; if (note) { const s = document.createElement('small'); s.textContent = note; el.append(s); } if (quiet) el.classList.add('quiet'); el.onclick = run; return el; }));
   fitZoom();
 }
@@ -887,11 +1021,72 @@ function pickUp(i) {
   play('pick'); zoom.picked = i; zoom.at = clock; hotspots([]); $('close').setAttribute('aria-label', i.name);
   const list = [], bare = i.price && here === rooms.runcit && !cart, words = (i.price ? `RM${rm(i.price)}. ` : '') + (i.by ? `By ${i.by}. ` : '') + i.text;
   if (i.price && !bare) list.push([here === rooms.runcit ? 'Put it in the basket' : 'Take it', () => { flyToCart(i); addToCart(i); if (here === rooms.runcit) shelfStart(1); else leaveZoom(); }]);
+  if (stage === 8 && zoom.id === 'fridge' && i.name === 'Santan' && !kit.some(k => k.name === 'Santan')) list.push(['Take it for the kuih', () => { flyToCart(i); takeForKuih('Santan'); leaveZoom(); }]);
   list.push([zoom.id === 'fridge' ? 'Put it back quietly' : 'Put it back', () => shelfStart(1), 0, list.length]);
   acts(list); tell(i.name, bare ? words + ' You need a basket first. They are by the door.' : words); $('acts').firstChild.focus();
 }
 
+// Making a bouquet: tap the buckets, pick the paper and the ribbon, then wrap it
+const wraps = {}, wrapped = b => wraps[JSON.stringify([b.stems, b.paper, b.ribbon])] ||= bouquetArt(b);
+const bill = () => !bunch ? [] : [...bunch.stems.map(k => ({ name: FLOWERS[k].name, price: FLOWERS[k].price })), ...bunch.stems.length ? [{ name: 'Paper and ribbon', price: WRAP_PRICE }] : []];
+function makeBunch(text) {
+  const n = bunch.stems.length, inHot = [...$('hot').children].indexOf(document.activeElement), inActs = [...$('acts').children].indexOf(document.activeElement), left = stage === 6 ? WISH.filter(k => !bunch.stems.includes(k)) : [];
+  hotspots(KINDS.map((k, i) => { const [x, y] = bucketAt(i); return { name: `${FLOWERS[k].name}, RM${rm(FLOWERS[k].price)}`, x: x + 3, y: y + 3, w: CELL_W - 6, h: CELL_H - 7, run: () => stem(k) }; }));
+  tell(n ? `Your bouquet, RM${rm(bill().reduce((t, i) => t + i.price, 0))}` : 'Make a bouquet', text || (left.length && innerWidth < 900 ? `Still needed: ${left.map(k => FLOWERS[k].name.toLowerCase()).join(', ')}.` : n ? n < MOST ? 'Tap a bucket to add another flower.' : 'That is as many as your hand can hold.' : 'Tap a bucket to pick a flower.'));
+  const next = (key, list) => () => { bunch[key] = (bunch[key] + 1) % list.length; play('paper', 1); makeBunch(); };
+  acts([['Paper: ' + PAPERS[bunch.paper][0].toLowerCase(), next('paper', PAPERS)], ['Ribbon: ' + RIBBONS[bunch.ribbon][0], next('ribbon', RIBBONS)], ...n ? [['Take one out', () => { bunch.stems.pop(); bunch.at = 0; play('drop'); makeBunch(); }], ['Wrap it up', wrapUp]] : [], ['Step back', leaveZoom, 0, 1]], 2);
+  (inActs >= 0 ? $('acts').children[Math.min(inActs, $('acts').children.length - 1)] : $('hot').children[Math.max(0, inHot)]).focus({ preventScroll: true });
+}
+function stem(k) {
+  if (bunch.stems.length >= MOST) return makeBunch();
+  bunch.stems.push(k); bunch.at = clock; play('pick'); makeBunch();
+}
+function wrapUp() {
+  const left = stage === 6 ? WISH.filter(k => !bunch.stems.includes(k)) : [];
+  if (left.length) return makeBunch(`Not yet! Nek Som also asked for ${left.map(k => FLOWERS[k].name.toLowerCase()).join(', ')}.`);
+  if (bunch.stems.length < 3) return makeBunch('A little lonely. Pick at least three flowers.');
+  cart = { items: bill() }; play('done'); leaveZoom(); showGoal();
+}
+function drawBench() {
+  const n = bunch.stems.length, t = calm || !bunch.at ? 1 : Math.min(1, (clock - bunch.at) * 4), hot = zoom.hot;
+  zg.drawImage(wrapped(t < 1 ? { ...bunch, stems: bunch.stems.slice(0, -1) } : bunch), 58, 20);
+  if (t < 1) { const k = bunch.stems[n - 1], [x, y] = PLACED[n - 1], [bx, by] = bucketAt(KINDS.indexOf(k)), q = t * t; zg.drawImage(bloom(k), Math.round(bx + (36 + x - bx) * q), Math.round(by + (y - 2 - (FLOWERS[k].tall || 0) - by) * q - Math.sin(t * Math.PI) * 26)); }
+  if (hot >= 0) { const [x, y] = bucketAt(hot); for (const [a, b, w, h] of [[0, 0, CELL_W, 2], [0, CELL_H - 3, CELL_W, 2], [0, 0, 2, CELL_H - 1], [CELL_W - 2, 0, 2, CELL_H - 1]]) box(zg, x + a, y + b, w, h, '#ffd75a'); }
+}
+
+// Kuih talam, step by step. Steaming is about timing: lift the lid while the needle is in the green.
+async function cookWith(t) {
+  pan ||= { step: 'mix', stir: 0, go: 0, round: 0 };
+  await closeUp({ ...t, id: 'cook' });
+  if (pan?.step !== 'done') return;
+  await say('Nek Som', '(She closes her eyes and chews.) Salty on top, sweet below. Exactly right.');
+  await say('Nek Som', 'I packed one box for Pak Din, at the end of the jetty. Don\'t tell him who sent it. He will know.', 'Take the box');
+  pan = null; setStage(10);
+}
+function cooking(text) {
+  const P = pan, go = (title, words, list) => { hotspots([]); tell(title, text || words); acts([...list, ...P.step === 'done' ? [] : [['Step back', leaveZoom, 0, 1]]]); $('acts').firstChild.focus({ preventScroll: true }); };
+  if (P.step === 'mix') return go('Mix it', P.stir ? ['', 'Flour, sugar and santan. Keep going.', 'In goes the pandan juice.', 'Almost smooth. Nek Som nods.', 'So green, and no lumps!'][P.stir] : 'Everything is in the bowl. Give it a good stir.', [P.stir < 4 ? ['Stir', () => { P.stir++; P.go = clock + .6; play('sip'); cooking(); }] : ['Pour the green layer', () => pour(0)]]);
+  if (P.step === 'pour') return go(P.pour ? 'The white layer' : 'The green layer', P.pour ? 'Thick santan with a little salt. Slowly, slowly.' : 'It spreads out by itself, all the way to the edge.', [['Put it in the steamer', steam]]);
+  if (P.step === 'steam') return go(P.round ? 'Steam it again' : 'Steam it', P.round ? 'The white layer cooks faster. Lift the lid in the green!' : 'Watch the needle. Lift the lid when it is in the green part.', [['Lift the lid', lift]]);
+  if (P.step === 'cut') return go('Cut it', P.cuts ? 'Now across, so every piece comes out slanted.' : 'Let it cool first. Okay, it is cool enough.', [[P.cuts ? 'Cut across' : 'Cut', () => { P.cuts++; play('switch', 1); if (P.cuts > 1) { const z = zoom; acts([]); setTimeout(() => { P.step = 'done'; play('done'); if (zoom === z) cooking(); }, calm ? 200 : 900); } else cooking(); }]]);
+  go('Kuih talam!', 'Two layers, no cracks. Nek Som is very quiet. Good sign!', [['Give Nek Som a taste', leaveZoom]]);
+}
+function pour(n) { Object.assign(pan, { step: 'pour', pour: n, at: clock }); play('sip'); cooking(); }
+function steam() { pan[pan.pour ? 'white' : 'green'] = 1; Object.assign(pan, { step: 'steam', at: clock, secs: (pan.round ? 1.5 : 2) * (calm ? 1.6 : 1), lift: 0, tries: 0 }); play('stairs'); cooking(); }
+function lift() {
+  if (pan.lift > clock) return;
+  const P = pan, z = zoom, at = needleAt(P, clock), good = at >= OKAY[0] && at <= OKAY[1] || ++P.tries > 3;
+  P.stop = at; P.lift = clock + (calm ? .3 : .9); play(good ? 'order' : 'drop'); acts([]); tell($('zoom-title').textContent, good ? 'Steady... and done!' : 'Hmm, let me see...');
+  setTimeout(() => {
+    if (good && !P.round++) { if (zoom === z) return pour(1); return void Object.assign(P, { step: 'pour', pour: 1, at: clock }); }
+    if (good) { Object.assign(P, { step: 'cut', cuts: 0 }); delete P.pour; }
+    else P.at = clock - at * P.secs;
+    if (zoom === z) cooking(good ? '' : P.tries > 2 ? 'Nek Som holds your hand this time. "Any moment now... just lift it."' : at < OKAY[0] ? 'Still wobbly! Close it, close it. Try again.' : 'A bit too long, but Nek Som pretends not to see. Try again.');
+  }, calm ? 300 : 900);
+}
+
 // Sitting down in Kedai Kopi
+const TOOLS = { mee: 0, nasi: 1, telur: 1, laksa: 1, cendol: 1 };   // what you eat it with, if not your hands
 const PLACES = [[78, 112], [2, 84], [152, 98]];
 function tableStart() {
   hotspots(zoom.plates.map((p, i) => ({ name: 'Your ' + p.name, x: PLACES[i][0] + 6, y: PLACES[i][1] + 8, w: 72, h: 48, run: () => bite(i) })));
@@ -936,10 +1131,15 @@ function drawZoom() {
   const back = zoomBacks[zoom.id] || (zoomBacks[zoom.id] = (() => { const c = sheet(ZW, ZH); zoom.Z ? zoom.Z.back(c) : tableTop(c); return c.canvas; })());
   zg.drawImage(back, 0, 0);
   const t = calm ? 0 : clock, curl = (x, y, n = 16) => { for (let i = 0; i < 3; i++) for (let k = 0; k < n; k++) { zg.globalAlpha = (1 - k / n) * .55; box(zg, Math.round(x + (i - 1) * 7 + Math.sin(k * .4 - t * 2.6 + i * 2) * 3), y - k * 2, 2 + (k >> 3), 2, '#ffffff'); } zg.globalAlpha = 1; };
+  if (zoom.id === 'stems') return drawBench();
+  if (zoom.id === 'cook') return drawCook(zg, pan, clock, calm);
   if (!zoom.Z) {
+    // the fork or spoon leaves the napkin while you use it
+    const busy = !calm && zoom.plates[zoom.last], tool = busy && busy.eaten && clock - busy.at < .6 ? TOOLS[busy.id] : undefined; for (const k of [0, 1]) if (tool !== k) zg.drawImage(fork(k), 61 + k * 17, 81);
     // steam only while there is something hot left
     const seq = [1, 2, 0].filter(i => zoom.plates[i]);
     for (const i of seq) { const p = zoom.plates[i], [x, y] = PLACES[i], drop = calm ? 0 : Math.max(0, 1 - (clock - p.at) * 6), key = p.id + p.eaten; if (zoom.hot === i && p.eaten < 3) oval(zg, x + 42, y + 42, 41, 17, '#f6c94e'); zg.drawImage(picks[key] || (picks[key] = dish(p.id, p.eaten)), x, y - Math.round((p.eaten ? 3 : 14) * drop)); if (p.eaten < 3 && p.id !== 'cendol') curl(x + 42, y + (isDrink(p) ? 14 : 22)); }
+    if (tool !== undefined) { const [x, y] = PLACES[zoom.last], q = (clock - busy.at) / .6; zg.save(); zg.translate(x + 33, y + 24 - Math.round(Math.sin(q * Math.PI) * -10)); zg.scale(1, -1); zg.drawImage(fork(tool), 0, 0); zg.restore(); }
     return;
   }
   const { Z, picked } = zoom, grow = picked && !calm ? Math.min(1, (clock - zoom.at) * 5) : 1;
@@ -1000,15 +1200,16 @@ function drawTree(p, x, y) {
   for (let i = 0; i < 4; i++) g.drawImage(p.img, 0, cut[i], w, cut[i + 1] - cut[i], x + Math.round(t * [1.4, 1, .5, 0][i]), y + cut[i], w, cut[i + 1] - cut[i]);
 }
 
-const bagArt = shopBag();
+const bagArt = shopBag(), boxArt = kuihBox(), hands = new Map(), handOf = b => hands.get(b) || (hands.set(b, handBunch(b)), hands.get(b));
 function drawPerson(p, x, y) {
   const blink = !calm && (clock + p.id.length * 1.7 + p.id.charCodeAt(1)) % 4.3 < .13, f = p.moving ? 1 + Math.floor(p.walked / 4.6) % STEPS : blink ? 9 : 0, up = here === TOWN && art.brolly[p.id];
   shadow(x, y, 18);
   sprite(art.people[p.id](p.dir || 'd', f), x - 18, y - 44, p.flip);
   if (p === me) {
-    const hold = cart && here === rooms.runcit ? handBasket(cart.items.map(i => GOODS[i.name.length % 7])) : stage === 2 ? bagArt : stage === 3 ? art.fish : stage === 4 ? art.tin : treat ? treat.art : drinkArt;
+    const hold = cart && here === rooms.runcit ? handBasket(cart.items.map(i => GOODS[i.name.length % 7])) : stage === 2 ? bagArt : stage === 3 ? art.fish : stage === 4 ? art.tin : stage === 7 ? handOf(gift) : stage === 10 ? boxArt : stage === 12 && undelivered().length ? bouquetFor(undelivered()[0]) : treat ? treat.art : drinkArt;
     if (hold && me.dir !== 'u') sprite(hold, me.dir === 'd' ? x - 9 - hold.width / 2 : x + (me.flip ? -10 : 10) - hold.width / 2, y - 18, me.flip);
   }
+  if (p.holds && p.dir !== 'u') sprite(p.holds, (p.dir || 'd') === 'd' ? x - 9 - p.holds.width / 2 : x + (p.flip ? -10 : 10) - p.holds.width / 2, y - 22, p.flip);
   if (p.id === 'pakdin') { // fishing rod and a bobbing float
     const bob = calm ? 0 : Math.round(Math.sin(clock * 2.2) * 1.5); for (let i = 0; i < 26; i++) box(g, Math.round(x) + 9 + i, Math.round(y) - 15 - (i * .75 | 0), 2, 1, '#8a5a3a');
     for (let i = 0; i < 59; i += 2) box(g, Math.round(x) + 35, Math.round(y) - 34 + i, 1, 1, '#ffffffaa'); box(g, Math.round(x) + 33, Math.round(y) + 25 + bob, 5, 3, '#e0403c'); box(g, Math.round(x) + 33, Math.round(y) + 28 + bob, 5, 2, '#ffffff'); box(g, Math.round(x) + 29, Math.round(y) + 31, 13, 1, '#d8f4f499');
@@ -1179,7 +1380,7 @@ function drawRoom(cx, cy) {
   g.drawImage(here.floor, -cx, -cy);
   if (dark > 0) for (const [x, y, w, h] of here.windows) { g.globalAlpha = dark * .82; box(g, x - cx, y - cy, w, h, '#1c2a60'); g.globalAlpha = dark; for (const [a, b] of [[.2, .2], [.7, .3], [.45, .15]]) box(g, Math.round(x + w * a) - cx, Math.round(y + h * b) - cy, 1, 1, '#fff6dc'); g.globalAlpha = 1; }
   if (raining && !calm) for (const [x, y, w, h] of here.windows) for (let i = 0; i < 9; i++) box(g, x + (i * 17 + 5) % w - cx, y + Math.floor((clock * 60 + i * 13) % (h - 4)) - cy, 1, 4, '#ffffffaa');
-  const items = here.props.map(p => ({ y: p.y, go: () => p.box && p.box === openBox ? (sprite(p.img, p.x - p.img.width / 2 - cx, p.y - p.img.height + 2 - cy), drawOpenBox(p, cx, cy)) : sprite(p.frames ? p.frames[calm ? 0 : Math.floor(clock * p.fps) % p.frames.length] : p.img, p.x - p.img.width / 2 - cx, p.y - p.img.height + 2 - cy) }));
+  const items = here.props.map(p => ({ y: p.y + (p.z || 0), go: () => p.box && p.box === openBox ? (sprite(p.img, p.x - p.img.width / 2 - cx, p.y - p.img.height + 2 - cy), drawOpenBox(p, cx, cy)) : sprite(p.frames ? p.frames[calm ? 0 : Math.floor(clock * p.fps) % p.frames.length] : p.img, p.x - p.img.width / 2 - cx, p.y - p.img.height + 2 - cy) }));
   for (const p of here.folk) items.push(p.sit ? { y: p.z, go: () => drawSitting(p, art.seat[p.id], p.sit > 0, cx, cy) } : { y: p.y, go: () => { if (mode === 'talk' && talkingTo === p || Math.hypot(me.x - p.x, me.y - p.y) < 46) face(p, me); else if (!p.path) { p.dir = p.up ? 'u' : 'd'; p.flip = false; } drawPerson(p, p.x - cx, p.y - cy, 0); if (p.tray) { const y = Math.round(p.y - cy) - 18, x = Math.round(p.x - cx) + (p.flip ? -12 : 12); oval(g, x, y, 9, 3, '#8a93a0'); oval(g, x, y - 1, 8, 2, '#dfe5ec'); cup(g, x - 6, y - 5); cup(g, x + 1, y - 5, '#c08a5a'); } } });
   for (const t of here.things) if (t.cat) items.push({ y: t.z || t.y, go: () => { shadow(t.x - cx, t.y - cy, 24); sprite(art.comel[clock < comelAwake ? 2 + (Math.floor(clock * 3) & 1) : calm ? 0 : Math.floor(clock * .9) & 1], t.x - 16 - cx, t.y - 21 - cy, me.x < t.x); } });
   items.push(me.seat ? { y: me.seat.z, go: () => drawSitting(me.seat, art.seat.you, true, cx, cy, sipping) } : { y: me.climb ? 999 : me.y, go: () => drawPerson(me, me.x - cx, me.y - cy, 0) });
@@ -1255,6 +1456,7 @@ function placeLabels() {
 
 let treadWas = -1;
 function frame(now) {
+  requestAnimationFrame(frame);
   const dt = Math.min(.05, (now - last) / 1000 || 0);
   last = now; clock += dt;
   brolly = calm ? +raining : Math.max(0, Math.min(1, brolly + (raining ? dt : -dt) * 5));
@@ -1276,10 +1478,9 @@ function frame(now) {
     }
   }
   aim(calm ? 1 : Math.min(1, dt * 9));
-  draw(); drawZoom(); placeLabels(); tellOn(); rollMap(dt); drawLook(dt); if (cart || bagKey) { bagAt = Math.min(1, bagAt + dt * 2.1); showBag(); }
+  draw(); drawZoom(); placeLabels(); tellOn(); rollMap(dt); drawLook(dt); bagAt = Math.min(1, bagAt + dt * 2.1); showBag();
   const tread = me.moving ? Math.floor(me.walked / 18.4) : -1; if (tread >= 0 && tread !== treadWas) play('step', raining && here === TOWN); treadWas = tread;
   mixSound({ rain: raining, night, inside: here !== TOWN, sea: Math.max(0, Math.min(1, (me.y - 880) / 220)) });
-  requestAnimationFrame(frame);
 }
 
 setStage(0);

@@ -98,7 +98,7 @@ function shophouse(g, x, front, n, kind) {
   if (!s) return;
   GLOWS.push([x + 8, fy + 1, w - 16, 11]); sign(g, s[0], x + w / 2, fy + 3, s[2], dk(bg, .35));
   awning(g, x + 5, gy, w - 10, kind === 'gunting' ? '#4a7ec0' : kind === 'kek' ? '#ee8aa4' : bg, '#fbf3e0', 6);
-  if (kind === 'kopi' || kind === 'buku' || kind === 'runcit') { door(g, x + 53, gy + 9, 18, 20, { kopi: '#8a3a34', buku: '#3f7a6a', runcit: '#2f7f8f' }[kind], { f: p.trim, glass: 1 }); }
+  if (kind === 'kopi' || kind === 'buku' || kind === 'runcit' || kind === 'bunga') { door(g, x + 53, gy + 9, 18, 20, { kopi: '#8a3a34', buku: '#3f7a6a', runcit: '#2f7f8f', bunga: '#c85a7c' }[kind], { f: p.trim, glass: 1 }); }
   if (kind === 'bakar') SMOKE.push([x + 84, front - 20]);
   if (kind === 'kopi') SMOKE.push([x + 86, front - 22, 1]);
 }
@@ -398,7 +398,8 @@ function furnish() {
 
   // Lorong 6, 7 and 8
   for (const [x, y] of [[96, 210], [350, 210], [590, 210], [860, 210], [1170, 210], [1420, 210], [1760, 210], [112, 444], [470, 444], [690, 444], [1010, 444], [1186, 444], [96, 678], [440, 678], [720, 678], [980, 678], [1180, 678], [1290, 678], [1640, 678], [110, 912], [420, 912], [700, 912], [1010, 912], [1262, 912], [1500, 912], [1750, 912], [300, 992], [600, 992], [840, 992], [1180, 992], [1420, 992], [1700, 992]]) light(x, y);
-  [[238, 0, 0], [366, 0, 1], [486, 0, 2], [812, 0, 0], [932, 0, 1], [1064, 0, 0], [226, 1, 2], [342, 1, 0], [484, 1, 1], [216, 2, 0], [348, 2, 1], [474, 2, 2], [812, 2, 1], [936, 2, 0], [1052, 2, 2], [1386, 3, 1], [1516, 3, 0], [1636, 3, 2]].forEach(([x, r, k]) => potted(k, x, ROWS[r] + 7));
+  [[238, 0, 0], [366, 0, 1], [486, 0, 2], [812, 0, 0], [932, 0, 1], [1064, 0, 0], [484, 1, 1], [216, 2, 0], [348, 2, 1], [474, 2, 2], [812, 2, 1], [936, 2, 0], [1052, 2, 2], [1386, 3, 1], [1516, 3, 0], [1636, 3, 2]].forEach(([x, r, k]) => potted(k, x, ROWS[r] + 7));
+  put(flowerCart(['mawar', 'matahari']), 240, 446, { solid: [22, 7], shade: 20 }); put(flowerCart(['lavender', 'tulip']), 336, 446, { solid: [22, 7], shade: 20 });
   LANES.forEach((x, i) => { tree(street[i & 1], x, 150); potted(i, x - 32, 184); potted(i + 1, x + 32, 184); });
   put(benchImg, 640, 104, { solid: [19, 6] }); put(benchImg, 1220, 104, { solid: [19, 6] });
   const signs = NAMES.map(roadSign); put(signs[0], 712, 290, { solid: [28, 3], shade: 0 }); put(signs[1], 560, 522, { solid: [28, 3], shade: 0 }); put(signs[2], 98, 752, { solid: [28, 3], shade: 0 }); put(signs[2], 678, 752, { solid: [28, 3], shade: 0 }); put(signs[3], 1240, 992, { solid: [36, 3], shade: 0 });

@@ -23,13 +23,6 @@ function tinned(col, o = {}) {
 function jarOf(col, o = {}) {
   const g = sheet(28, 36), b = (...a) => box(g, ...a); turned(g, 14, 9, 33, y => y < 12 ? 8 + (y - 9) : 11, y => y < 13 ? '#e4f0f4' : col); turned(g, 14, 3, 9, () => 9, () => o.cap || '#d8433f'); b(5, 3, 18, 1, lt(o.cap || '#d8433f', .6)); turned(g, 14, 18, 27, () => 11, () => '#fffaf0'); tiny(g, o.text, 14, 20, o.ink || dk(col, .3)); b(6, 14, 1, 3, '#ffffff'); if (o.art) o.art(g, b); return finish(g, .05, .14, .84);
 }
-// A loaf in a clear bag, with two slices showing at the front
-function loaf() {
-  const g = sheet(50, 38), b = (...a) => box(g, ...a);
-  part(g, s => { for (let y = 0; y < 24; y++) for (let x = 0; x < 34; x++) { const top = 5 - Math.round(Math.sin((x % 9) / 9 * 3.14) * 2); if (y < top) continue; box(s, 12 + x, 6 + y, 1, 1, y < top + 3 ? '#f0a050' : toneOf('#d07a34', .5 - y / 16 - (x % 9 === 0 ? .5 : 0))); } });
-  part(g, s => { for (let y = 0; y < 25; y++) for (let x = 0; x < 21; x++) { const e = y < 9 ? Math.abs(x - 10) > 10 - (y < 2 ? 3 - y : 0) : Math.abs(x - 10) > 9; if (e) continue; const crust = y < 2 || y > 22 || Math.abs(x - 10) > (y < 9 ? 8 : 7); box(s, 4 + x, 9 + y, 1, 1, crust ? '#c87834' : hash(x, y) > .82 ? '#f0cf90' : '#fbe4b4'); } });
-  b(30, 13, 13, 10, '#e8503a'); b(30, 13, 13, 1, '#ffa08a'); tiny(g, 'ROT', 37, 15, '#ffffff'); for (let i = 0; i < 4; i++) b(26 + i * 6, 9, 3, 1, '#fff0d0'); part(g, (s, q) => { q(44, 17, 4, 5, '#d8eef4'); q(47, 14, 2, 11, '#c4e0ea'); q(44, 18, 2, 3, '#4a98d0'); }); return g.canvas;
-}
 // Chillies: a curved, tapering pod with a green cap
 function pod(g, x, y, ang, len, r, col, curve = .5) {
   part(g, s => {
@@ -54,10 +47,52 @@ function melon() {
   }, .86);
   wedge(24, 15, 21, -.42, [[2.7, .55], [2.2, .42], [1.6, .3], [.9, .5]]); wedge(33, 21, 23, -.5, [[2.75, .6], [2.3, .42], [1.9, .66], [1.4, .4], [1.1, .66], [.6, .5], [.35, .68]]); return g.canvas;
 }
-const heap = (cols, r, green) => { const g = sheet(44, 36); for (const [x, y, k] of [[14, 16, 0], [28, 15, 1], [9, 26, 1], [21, 27, 2], [34, 26, 0]]) part(g, s => { lump(s, x, y, r, r - 1, cols[k % cols.length], .3, x); box(s, x - 4, y - 4, 3, 1, '#ffffffcc'); if (green) { box(s, x - 2, y - r + 1, 5, 1, green); box(s, x, y - r - 1, 1, 3, green); } }); return g.canvas; };
-function greens() { const g = sheet(42, 44); for (const [x, y, r, c] of [[13, 15, 9, '#4f9a3e'], [28, 14, 9, '#5fae48'], [20, 11, 10, '#6fbc52']]) part(g, s => { lump(s, x, y, r, r, c, .9, x); for (let i = -r + 2; i < r; i++) box(s, x, y + i, 1, 1, '#d8f0a8'); }); part(g, (s, b) => { for (const x of [13, 18, 23]) { for (let i = 0; i < 20; i++) b(x + Math.round((x - 18) * -i * .012), 21 + i, 5, 1, i > 16 ? '#c4d898' : '#eef6d4'); b(x + 1, 22, 1, 16, '#ffffff'); } b(11, 29, 19, 3, '#d8433f'); }); return g.canvas; }
-function carrots() { const g = sheet(44, 44); for (const [x, a] of [[11, 1.75], [31, 1.35], [21, 1.57]]) { part(g, (s, b) => { for (let i = 0; i < 12; i++) b(x - 4 + (i * 5 % 9), 2 + i % 7, 2, 9, i % 2 ? '#4f9a3e' : '#7fc05a'); }, .7); part(g, s => { for (let i = 0; i < 29; i++) { const h = 5 * Math.pow(1 - i / 30, .6), X = x + Math.cos(a) * i; for (let d = -h; d < h; d++) box(s, Math.round(X + d), 11 + i, 1, 1, i % 7 === 5 && d < 1 ? '#c8601c' : toneOf('#f0842c', -d / h * .8)); } }); } return g.canvas; }
-function bananas() { const g = sheet(50, 38); for (let k = 0; k < 3; k++) part(g, q => { const R = 31 - k * 6; for (let i = 0; i <= 60; i++) { const a = .42 + i / 60 * 2.05, X = 24 + Math.cos(a) * R * .8, Y = -2 + Math.sin(a) * R + k * 2, h = Math.min(4.2, 1.6 + Math.sin(i / 60 * 3.14) * 4); for (let d = -h; d < h; d += .5) box(q, Math.round(X + Math.cos(a) * d), Math.round(Y + Math.sin(a) * d), 1, 1, i > 57 ? '#5a3a24' : toneOf('#f6cc3a', -d / h * .85)); } }); part(g, (q, b) => { b(39, 3, 7, 9, '#a89838'); b(39, 3, 2, 9, '#d0c060'); b(39, 3, 7, 2, '#6b5a24'); }); return g.canvas; }
+// Fresh things. orb, tube and blade are in bunga.js; they shade round and long shapes with a shine and a dark side.
+const star = (s, x, y, c = '#4f9a3e') => { for (const [a, b, w, h] of [[-4, 0, 9, 1], [-1, -3, 2, 4], [-3, 1, 2, 2], [2, 1, 2, 2], [0, 1, 1, 3]]) box(s, x + a, y + b, w, h, c); box(s, x - 3, y, 3, 1, lt(c, .4)); box(s, x - 1, y - 3, 1, 3, lt(c, .3)); };
+const shine = (s, x, y) => { box(s, x, y, 3, 2, '#ffffff'); box(s, x - 1, y + 2, 1, 2, '#ffffffcc'); };
+function tomatoes() { const g = sheet(48, 42); for (const [x, y, c] of [[15, 14, '#d8301e'], [33, 13, '#e2391f'], [24, 28, '#ea4022']]) part(g, s => { orb(s, x, y, 12, 10, c, (a, b) => Math.abs(a) < 1 && b < 2 ? dk(c, .12) : 0); star(s, x + 1, y - 7); shine(s, x - 7, y - 4); }); return g.canvas; }
+function greens() {
+  const g = sheet(46, 46); for (const [x, y, a, l, c] of [[23, 27, -2.5, 24, '#3f8f3c'], [23, 27, -.64, 24, '#3f8f3c'], [22, 27, -2, 27, '#4f9f42'], [24, 27, -1.14, 27, '#4f9f42'], [23, 28, -1.57, 27, '#62b04c']]) blade(g, x, y, a, l, 8, c, { vein: '#d4ecac', veins: 1, round: .55 });
+  part(g, (s, b) => { for (const x of [12, 18, 24, 30]) for (let i = 0; i < 20; i++) b(Math.round(x + (21 - x) * i / 26), 24 + i, 6 - (i > 16 ? 1 : 0), 1, i > 17 ? '#b8d08a' : i < 4 ? '#cfe6a4' : '#f0f6dc'); for (const x of [13, 19, 25, 31]) for (let i = 2; i < 17; i++) b(Math.round(x + (21 - x) * i / 26), 24 + i, 1, 1, '#ffffff'); b(11, 32, 24, 4, '#d8433f'); b(11, 32, 24, 1, '#f59a8a'); }); return g.canvas;
+}
+function carrots() {
+  const g = sheet(50, 46); for (const [x, y, a] of [[33, 13, 2.45], [40, 17, 2.1], [28, 11, 2.75]]) { for (const q of [-1.1, -.55, 0]) blade(g, x, y, a + Math.PI + q + .5, 13, 2.6, q ? '#5fae48' : '#3f8f3c', { vein: '#a5dc7a' }); part(g, s => { tube(s, x, y, a, 32, t => 5.4 * Math.pow(1 - t, .55) + .5, '#f07f22', .1, (t, u) => (t * 32 | 0) % 6 === 3 && u < .3 ? '#c4581a' : 0); }); } return g.canvas;
+}
+function bananas() {
+  const g = sheet(52, 42); for (const [y, c, l] of [[7, '#e0ac22', 40], [10, '#efc02a', 43], [14, '#fbd23c', 45]]) part(g, s => { const [x, Y] = tube(s, 42, y - 2, 1.75, l, t => t < .08 ? 2.2 : 1.6 + Math.sin(Math.min(1, t * 1.06) * 3.14) * 4.2, c, 1.72, (t, u) => t > .96 ? '#4a3020' : t < .06 ? '#a5a03a' : Math.abs(u - .25) < .1 ? dk(c, .14) : t > .3 && t < .8 && hash(t * 40 | 0, u * 6 | 0) > .95 ? '#a5742a' : 0); box(s, x - 1, Y - 1, 2, 2, '#3a2418'); });
+  part(g, (s, b) => { b(38, 2, 8, 7, '#8a8a34'); b(38, 2, 8, 2, '#5a4424'); b(39, 4, 2, 4, '#c0bc58'); }); return g.canvas;
+}
+function onions() { const g = sheet(48, 42); for (const [x, y, c] of [[14, 17, '#a03a68'], [34, 16, '#b84a78'], [24, 29, '#ac4070']]) part(g, s => { for (let i = 0; i < 7; i++) box(s, x - 1 - (i > 4 ? 2 : 0), y - 17 + i, 3 + (i > 4 ? 4 : 0), 1, i < 3 ? '#c89a58' : '#d88aa4'); orb(s, x, y, 11, 10, c, (a, b) => { const w = Math.sqrt(Math.max(.02, 1 - (b / 10.4) ** 2)) * 11; return Math.round(Math.asin(Math.max(-1, Math.min(1, a / w))) * 5) % 3 === 0 ? dk(c, .26) : 0; }); shine(s, x - 6, y - 5); for (const d of [-2, 0, 2]) box(s, x + d, y + 10, 1, 2, '#e8d0a0'); }); return g.canvas; }
+function limes() {
+  const g = sheet(48, 40); for (const [x, y] of [[14, 14], [33, 13]]) part(g, s => { orb(s, x, y, 11, 9, '#58ae34', (a, b) => hash(a + x, b) > .88 ? '#3f8f2a' : 0); shine(s, x - 6, y - 4); box(s, x + 9, y - 2, 3, 3, '#7fc84a'); });
+  part(g, s => { orb(s, 17, 28, 11, 9, '#4f9f30'); }); part(g, s => { oval(s, 32, 28, 12, 10, '#4a9a2e'); oval(s, 32, 28, 11, 9, '#eef8c8'); for (let y = -8; y <= 8; y++) for (let x = -10; x <= 10; x++) { const d = Math.hypot(x / 10, y / 8), a = ((Math.atan2(y, x) + TAU) % (TAU / 8)) / (TAU / 8); if (d < .92 && d > .12 && a > .14 && a < .9) box(s, 32 + x, 28 + y, 1, 1, hash(x, y) > .7 ? '#d4ee7a' : '#b4dc4e'); } }); blade(g, 24, 8, -.5, 13, 3.6, '#3f8f3c', { veins: 1 }); return g.canvas;
+}
+function brinjals() { const g = sheet(50, 44); for (const [x, y, a, c] of [[36, 11, 2.5, '#4a2260'], [44, 17, 2.25, '#5a2a72']]) { part(g, s => { tube(s, x, y, a, 32, t => 3.4 + Math.sin(Math.min(1, t * 1.02) * 2.75) * (3 + t * 4), c, .34, (t, u) => u < -.38 && u > -.62 && t > .14 && t < .8 ? '#c49ae0' : u < -.2 && u > -.75 && t > .1 && t < .86 ? '#7a48a0' : 0); }); part(g, s => { tube(s, x + 5, y - 7, a - .1, 7, () => 1.6, '#4f8a3a'); orb(s, x, y - 1, 5, 4, '#5f9f42'); for (const d of [-4, 0, 3]) box(s, x + d - 2, y + 2 + Math.abs(d) % 3, 2, 3, '#4f8a3a'); }); } return g.canvas; }
+function corn() {
+  const g = sheet(52, 46); for (const [x, y] of [[13, 34], [26, 38]]) { blade(g, x - 1, y, -1.2, 30, 6, '#4f9a3e', { veins: 1, vein: '#a5dc7a' }); part(g, s => { tube(s, x, y, -.95, 34, t => t < .8 ? 5.6 + Math.sin(t * 2.6) * 1.2 : 6.4 * Math.pow((1 - t) / .2, .55), '#f8c22a', .08, (t, u) => { const k = t * 34, r = Math.round(u * 6.5); return (k | 0) % 3 === 0 || r % 3 === 0 && k % 3 < 2 ? '#d8921a' : hash(k / 3 | 0, r / 3 | 0) > .7 ? '#ffe37a' : 0; }); }); blade(g, x - 1, y + 2, -.5, 24, 5.4, '#66b04a', { veins: 1, vein: '#b8e48a', bend: -2 }); blade(g, x - 3, y + 2, -1.5, 17, 4.6, '#7fc25a', { veins: 1, vein: '#c8ec9a' }); } return g.canvas;
+}
+function cucumbers() { const g = sheet(52, 40); for (const [x, y, c] of [[45, 9, '#2f7a3a'], [48, 20, '#3a8a42']]) part(g, s => { tube(s, x, y, 2.72, 42, t => 4.6 + Math.sin(t * 3.14) * 1.8, c, .28, (t, u) => (Math.round(u * 5) + 8) % 3 === 0 && t > .1 && t < .92 && (t * 60 | 0) % 7 ? '#8fcf6a' : hash(t * 70 | 0, u * 5 | 0) > .93 ? '#c4e89a' : 0); box(s, x + 1, y - 2, 3, 3, '#a5b85a'); }); part(g, s => { oval(s, 13, 31, 8, 7, '#3a8a42'); oval(s, 13, 31, 7, 6, '#e2f2b4'); oval(s, 13, 31, 4, 4, '#c4e48a'); for (let i = 0; i < 6; i++) box(s, Math.round(13 + Math.cos(i * 1.05) * 3), Math.round(31 + Math.sin(i * 1.05) * 2.4), 1, 1, '#fffbe0'); }); return g.canvas; }
+function cabbage() {
+  const g = sheet(48, 44); for (const [a, l] of [[2.9, 20], [.24, 20], [2.1, 17], [1.04, 17], [-2.6, 20], [-.54, 20]]) blade(g, 24, 24, a, l + 2, 10, '#4f9a48', { veins: 1, vein: '#c4e8a4', round: .5 });
+  part(g, s => { orb(s, 24, 21, 17, 16, '#93cc6a', (x, y) => { const d = Math.hypot(x + 3, y - 14), a = Math.atan2(y - 14, x + 3); return Math.abs(Math.sin(a * 4.5)) < .1 + d * .002 ? '#dff4b8' : Math.abs(Math.sin(a * 4.5 + d * .32)) < .12 && d > 10 ? '#c0e494' : 0; }); });
+  part(g, s => { for (let y = -13; y <= 14; y++) { const h = 9 * Math.sqrt(Math.max(0, 1 - (y / 14.4) ** 2)); for (let x = 0; x < h; x++) box(s, 27 + x - (y * y / 30 | 0), 22 + y, 1, 1, x < 1 ? '#e8f8c8' : x > h - 3 ? '#6fb050' : (y + x + 30) % 7 === 0 ? '#c4e89a' : '#84c25c'); } }, .6); return g.canvas;
+}
+// A rough sack, rolled open at the top. fill is what you see inside
+function gunny(text, fill, o = {}) {
+  const w = o.w || 44, h = o.h || 46, g = sheet(w + 4, h + 4), cx = 2 + (w >> 1), c = '#c4945a', R = w / 2;
+  part(g, s => { for (let y = 10; y < h; y++) { const t = (y - 10) / (h - 10), q = R * (.84 + Math.sin(t * 2.7) * .16); for (let x = -q; x < q; x++) { const X = Math.round(cx + x), k = Math.sin(x * .32 + t * 2) * .13 + (t < .25 ? Math.sin(x * .8) * .12 : 0); box(s, X, 2 + y, 1, 1, (X + y) % 3 === 0 && y % 2 ? dk(c, .16) : shadeOf(c, glow(x / q * .92, (t - .4) * .9) + k, X, y)); } } box(s, cx + (R * .84 | 0), h - 4, 4, 5, dk(c, .1)); });
+  part(g, s => { oval(s, cx, 12, Math.round(R * .92), 9, lt(c, .2)); for (let i = 0; i < 40; i++) { const a = i / 40 * TAU, r = i % 4; box(s, Math.round(cx + Math.cos(a) * R * .85) - 1, Math.round(12 + Math.sin(a) * 7.6) - 1, 3, 2, r ? lt(c, .3) : dk(c, .14)); } oval(s, cx, 12, Math.round(R * .75), 6, '#3a2418'); fill(s, cx, 11, Math.round(R * .72), 6); });
+  if (text) { box(g, cx - 13, 27, 26, 11, '#fbf3e0'); box(g, cx - 13, 27, 26, 1, '#ffffff'); box(g, cx - 13, 37, 26, 1, '#d8c8a8'); tiny(g, text, cx, 30, o.ink || '#6b3a22'); } return g.canvas;
+}
+const beans = (s, cx, cy, rx, ry) => { for (let i = 0; i < 60; i++) { const a = hash(i, 7) * TAU, r = Math.sqrt(hash(i, 8)), x = Math.round(cx + Math.cos(a) * r * (rx - 2)), y = Math.round(cy + Math.sin(a) * r * (ry - 1)); box(s, x - 1, y - 1, 4, 3, i % 3 ? '#6b3a20' : '#86502c'); box(s, x - 1, y - 1, 2, 1, '#b87a48'); box(s, x, y, 2, 1, '#3a1c10'); } };
+const grains = (s, cx, cy, rx, ry) => { oval(s, cx, cy, rx, ry, '#f4ecd8'); for (let i = 0; i < 90; i++) { const a = hash(i, 17) * TAU, r = Math.sqrt(hash(i, 18)); box(s, Math.round(cx + Math.cos(a) * r * (rx - 1)), Math.round(cy + Math.sin(a) * r * (ry - 1)), 2, 1, i % 3 ? '#ffffff' : '#d8c8a4'); } };
+// Bread in a woven basket
+function breadBasket() {
+  const g = sheet(54, 44), w = '#a9743c'; part(g, s => { oval(s, 27, 21, 24, 9, dk(w, .3)); oval(s, 27, 21, 21, 7, '#3a2418'); });
+  const crust = (t, u) => (t * 40 | 0) % 9 < 2 && u < .5 && u > -.7 ? '#fbdc9a' : 0; for (const [x, y, a, l, r] of [[10, 19, -.62, 30, 6], [20, 21, -.75, 30, 6]]) part(g, s => tube(s, x, y, a, l, t => r * Math.pow(Math.sin(Math.min(.97, t * .9 + .08) * 3.14), .4), '#e08a34', .2, crust));
+  for (const [x, y] of [[14, 20], [38, 20], [27, 23]]) part(g, s => { orb(s, x, y, 9, 7, '#e8963c', (a, b) => Math.abs(b + 2 + Math.abs(a) * .3) < 1 ? '#fbd894' : 0); });
+  part(g, s => { for (let y = 0; y < 18; y++) { const q = 24 - Math.pow(y / 18, 2) * 4; for (let x = -q; x < q; x++) { const X = Math.round(27 + x), v = (X >> 2) + (y >> 2) & 1; box(s, X, 23 + y + Math.round(3 * Math.sqrt(Math.max(0, 1 - (x / 24.5) ** 2))), 1, 1, shadeOf(v ? w : lt(w, .22), glow(x / 25, y / 18 - .3) + (y % 4 === 3 ? -.3 : 0), X, y)); } } for (let x = -24; x < 24; x++) box(s, 27 + x, 22 + Math.round(3 * Math.sqrt(1 - (x / 24.5) ** 2)), 1, 3, x % 5 ? lt(w, .35) : dk(w, .1)); }); return g.canvas;
+}
 function potong(col, dots) { const g = sheet(24, 44), b = (...a) => box(g, ...a); part(g, (s, q) => { q(10, 28, 4, 14, '#e8c890'); q(10, 28, 1, 14, '#fbe4b8'); }); part(g, (s, q) => { for (let y = 0; y < 27; y++) for (let x = 0; x < 16; x++) q(4 + x, 3 + y, 1, 1, toneOf(col, x < 2 ? .5 : x < 5 ? .3 : x > 13 ? -.5 : 0)); specks(s, 14, 12, 16, 6, 11, dots, 9, 2); q(6, 5, 2, 9, '#ffffffaa'); }); b(4, 28, 3, 3, lt(col, .3)); return g.canvas; }
 function cone() { const g = sheet(28, 46); part(g, s => { for (let y = 0; y < 23; y++) { const h = 9 * (1 - y / 24); for (let x = -h; x < h; x++) box(s, Math.round(14 + x), 21 + y, 1, 1, (x + y + 60 | 0) % 5 === 0 || (x - y + 60 | 0) % 5 === 0 ? '#b8742c' : '#e8ac5a'); } }); part(g, s => { lump(s, 14, 16, 11, 9, '#6b3a22', .4); specks(s, 14, 14, 14, 8, 6, ['#f6c94e', '#f08aa8', '#8fd0a0', '#ffffff'], 4, 2); }); part(g, s => { lump(s, 14, 6, 3, 3, '#e0303a'); }); return g.canvas; }
 const lolly = () => { const g = sheet(22, 44); part(g, (s, b) => b(9, 30, 4, 12, '#e8c890')); part(g, s => { for (let y = 0; y < 28; y++) { const h = y < 4 ? 5 + y : 8; for (let x = -h; x < h; x++) box(s, 11 + x, 3 + y, 1, 1, toneOf(y < 10 ? '#e8404a' : y < 19 ? '#f8d050' : '#5fb84e', x < -5 ? .5 : Math.abs(x) === 3 ? -.3 : x > 5 ? -.4 : .1)); } box(s, 6, 7, 2, 10, '#ffffffbb'); }); return g.canvas; };
@@ -65,7 +100,7 @@ const cup2 = () => { const g = sheet(34, 34); part(g, s => { lump(s, 17, 11, 12,
 const sandwich = () => { const g = sheet(42, 32); for (const [y, c, h] of [[18, '#6b3a22', 8], [11, '#fff4dc', 8], [5, '#6b3a22', 7]]) part(g, s => { pill(s, 3, y, 36, h, 2, c); box(s, 5, y, 32, 2, lt(c, .3)); if (c === '#6b3a22') for (let i = 8; i < 36; i += 6) box(s, i, y + 3, 1, 1, '#2a1410'); }); return g.canvas; };
 
 const GOODS_DRY = [
-  { name: 'Serbuk kopi', price: 8.5, art: () => packet('#6b3a22', { text: 'KOPI', label: '#f6c94e', ink: '#4a2414', art: (g, b, x, y) => { b(x - 6, y - 3, 10, 7, '#ffffff'); b(x + 4, y - 2, 3, 4, '#ffffff'); b(x - 5, y - 3, 8, 2, '#3a1c12'); } }), text: 'Ground kopi, the strong kind. The whole shelf smells of it.' },
+  { name: 'Serbuk kopi', price: 8.5, art: () => gunny('KOPI', beans, { w: 38, h: 44 }), text: 'Dark roasted beans, ground while you wait. The whole shelf smells of it.' },
   { name: 'Gula', price: 2.85, art: () => packet('#eef2f8', { text: 'GULA', label: '#3a78c8', ink: '#ffffff', h: 36, art: (g, b, x, y) => { specks(g, 26, x, y, 9, 5, ['#ffffff', '#c4d0e0'], 8, 2); } }), text: 'One kilo of sugar. Uncle goes through one of these every three days.' },
   { name: 'Tepung', price: 3.2, art: () => packet('#f4e4c4', { text: 'TPG', label: '#d8433f', ink: '#ffffff', h: 38, art: (g, b, x, y) => { for (let i = 0; i < 4; i++) { b(x - 1, y - 6 + i * 3, 2, 2, '#d8a040'); b(x - 4, y - 5 + i * 3, 3, 2, '#e8b858'); b(x + 1, y - 5 + i * 3, 3, 2, '#e8b858'); } } }), text: 'Flour. Every kuih starts here.' },
   { name: 'Minyak masak', price: 6.9, art: () => flask('#f6c430', { cap: '#d8433f', pet: 1, text: 'OIL', ink: '#b85a10' }), text: 'Cooking oil. Heavy. Hold the basket with two hands.' },
@@ -75,24 +110,28 @@ const GOODS_DRY = [
   { name: 'Garam', price: 1.2, art: () => packet('#7fc4dc', { text: 'GRM', w: 24, h: 32, ink: '#2f6f90', art: (g, b, x, y) => b(x - 4, y - 2, 8, 5, '#ffffff') }), text: 'Salt. You will use it for the next ten years.' },
 ];
 const GOODS_PANTRY = [
-  { name: 'Roti', price: 3.8, art: loaf, text: 'White bread, still soft. For roti bakar, of course.' },
+  { name: 'Roti', price: 3.8, art: breadBasket, text: 'Bread, baked this morning. For roti bakar, of course.' },
   { name: 'Telur', price: 6.5, art: () => eggBox(), text: 'Eggs. Put them on top. On TOP.' },
   { name: 'Mee segera', price: 4.2, art: () => packet('#e8402a', { text: 'MEE', w: 34, h: 32, label: '#f8d048', art: (g, b, x, y) => { oval(g, x, y + 1, 10, 4, '#fffaf0'); for (let i = -8; i < 8; i++) b(x + i, y + Math.round(Math.sin(i) * 1.2), 1, 2, '#f0b040'); } }), text: 'Instant noodles. Every student\'s best friend.' },
   { name: 'Kaya', price: 5.5, art: () => jarOf('#8fae3e', { cap: '#e8a03a', text: 'KAYA' }), text: 'Pandan kaya. It never lasts until the date on the lid.' },
   { name: 'Biskut', price: 3.9, art: () => tinned('#4a78b8', { h: 25, art: (g, b) => { oval(g, 14, 15, 7, 4, '#f0d090'); oval(g, 14, 15, 5, 3, '#e0b060'); for (const x of [11, 14, 17]) b(x, 15, 1, 1, '#8a5a28'); }, text: 'YUM' }), text: 'A tin of biscuits. In two months it will hold sewing things.' },
   { name: 'Sos cili', price: 3.6, art: () => flask('#d82a1e', { cap: '#5fae4a', text: 'CILI', ink: '#d82a1e' }), text: 'Chilli sauce. The last drop always needs a slap.' },
-  { name: 'Beras', price: 12, art: () => packet('#f0e2c0', { text: 'BERAS', w: 36, h: 42, label: '#3f8a4e', ink: '#ffffff', art: (g, b, x, y) => specks(g, 30, x, y, 11, 5, ['#ffffff', '#d8c498'], 5, 2) }), text: 'Rice. Two kilos. Your arm will remember this.' },
+  { name: 'Beras', price: 12, art: () => gunny('BERAS', grains, { w: 42, h: 46, ink: '#2f6f3e' }), text: 'Rice. Two kilos. Your arm will remember this.' },
   { name: 'Sabun', price: 4.9, art: () => carton3('#8fd0e8', 28, 18, { text: 'SBN', ink: '#2f6fa0' }), text: 'Washing powder. Smells like a very clean aunty.' },
 ];
 const GOODS_VEG = [
   { name: 'Cili padi', price: 2.5, art: chillies, text: 'Small but dangerous. Do not touch your eyes.' },
   { name: 'Tembikai', price: 6, art: melon, text: 'Watermelon, cut and ready. Sweet all the way to the white part.' },
-  { name: 'Tomato', price: 3, art: () => heap(['#e8402a', '#d8301e', '#f05a34'], 8, '#4f9a3e'), text: 'Tomatoes. You press one gently, like you know what you are doing.' },
+  { name: 'Tomato', price: 3, art: tomatoes, text: 'Tomatoes. You press one gently, like you know what you are doing.' },
   { name: 'Sawi', price: 2.2, art: greens, text: 'Fresh sawi, tied with a red band.' },
   { name: 'Lobak', price: 2.4, art: carrots, text: 'Carrots with their hair still on.' },
-  { name: 'Bawang', price: 2.8, art: () => heap(['#a8487a', '#c8608a', '#8a3a68'], 7, '#d8b070'), text: 'Red onions. You feel emotional already.' },
-  { name: 'Limau', price: 1.9, art: () => heap(['#5fae3a', '#7fc84a', '#4f9a30'], 7), text: 'Little limes. Teh O ais limau, coming up.' },
+  { name: 'Bawang', price: 2.8, art: onions, text: 'Red onions. You feel emotional already.' },
+  { name: 'Limau', price: 1.9, art: limes, text: 'Little limes. Teh O ais limau, coming up.' },
   { name: 'Pisang', price: 4, art: bananas, text: 'Bananas. One day green, one day perfect, one day kuih.' },
+  { name: 'Terung', price: 3.2, art: brinjals, text: 'So shiny you can check your scarf in it.' },
+  { name: 'Jagung', price: 3.5, art: corn, text: 'Sweet corn. Boil it, butter it, get it stuck in your teeth.' },
+  { name: 'Timun', price: 1.8, art: cucumbers, text: 'Cucumbers. No nasi lemak is complete without three thin slices.' },
+  { name: 'Kubis', price: 2.6, art: cabbage, text: 'A whole cabbage. Heavier than Comel.' },
 ];
 const GOODS_ICE = [
   { name: 'Potong kacang', price: 1.5, art: () => potong('#c88a90', ['#7a2f3a', '#e8b4b8']), text: 'Red bean ice cream on a stick. Melts on the left side first.' },
@@ -114,19 +153,23 @@ const LIST = [['Serbuk kopi', 'dry'], ['Gula', 'dry'], ['Roti', 'pantry'], ['Tel
 /* ---------- Shelves you can look at closely ---------- */
 
 function tag(g, x, y, price) { box(g, x - 13, y, 27, 9, OUT); box(g, x - 12, y + 1, 25, 7, '#fff6d0'); box(g, x - 12, y + 1, 25, 1, '#ffffff'); tiny(g, rm(price), x + .5, y + 2, '#b8323a'); }
-const twoRows = (list, cols, first, gap) => list.map((d, i) => ({ ...d, mid: first + (i % cols) * gap, base: 80 + (i / cols | 0) * 88 }));
+const inRows = (list, cols, first, gap, top = 80, row = 88) => list.map((d, i) => ({ ...d, mid: first + (i % cols) * gap, base: top + (i / cols | 0) * row }));
 function shopRack(g, frame, inside, items) {
   box(g, 0, 0, ZW, ZH, frame); box(g, 0, 0, ZW, 2, lt(frame, .5)); box(g, 0, 0, 3, ZH, lt(frame, .3)); box(g, ZW - 3, 0, 3, ZH, dk(frame, .25)); box(g, 7, 7, ZW - 14, ZH - 12, OUT); box(g, 8, 8, ZW - 16, ZH - 14, inside);
   for (let y = 12; y < ZH - 8; y += 9) for (let x = 13; x < ZW - 12; x += 9) box(g, x, y, 2, 2, dk(inside, .16));
   for (const y of [80, 168]) { g.fillStyle = '#1c142844'; g.fillRect(8, y - 6, ZW - 16, 6); box(g, 6, y, ZW - 12, 11, OUT); box(g, 7, y + 1, ZW - 14, 9, '#fbf3e4'); box(g, 7, y + 1, ZW - 14, 2, '#ffffff'); box(g, 7, y + 8, ZW - 14, 2, '#d8c8b0'); } for (const d of items) tag(g, d.mid, d.base + 1, d.price);
 }
 Object.assign(ZOOMS, {
-  dry: { title: 'Dry goods', text: 'Kopi, sugar, flour, sauces. Tap something to pick it up.', done: 'Step back', items: twoRows(GOODS_DRY, 4, 35, 57), back(g) { shopRack(g, '#5a8fa0', '#a8ccd4', this.items); } },
-  pantry: { title: 'Bread, eggs and more', text: 'The shelf everybody comes for.', done: 'Step back', items: twoRows(GOODS_PANTRY, 4, 35, 57), back(g) { shopRack(g, '#5a8fa0', '#f0dcb0', this.items); } },
-  veg: { title: 'Fruit and vegetables', text: 'Came in this morning, Mak Cik says.', done: 'Step back', items: twoRows(GOODS_VEG, 4, 35, 57), back(g) {
-    planks(g, 0, 0, ZW, ZH, '#8a5a34', 5); for (const y of [80, 168]) for (let i = 0; i < 4; i++) { const x = 7 + i * 57; box(g, x, y - 34, 55, 45, OUT); box(g, x + 1, y - 33, 53, 43, '#5a3820'); box(g, x + 1, y - 33, 53, 4, '#d8a468'); for (let k = 0; k < 9; k++) box(g, x + 4 + k * 5, y - 6 + k % 2, 6, 4, k % 2 ? '#e8d090' : '#d0b468'); box(g, x + 1, y, 53, 10, '#c08a4c'); box(g, x + 1, y, 53, 1, '#f0c890'); box(g, x + 1, y + 5, 53, 1, '#8a5a30'); } for (const d of this.items) tag(g, d.mid, d.base + 1, d.price);
+  dry: { title: 'Dry goods', text: 'Kopi, sugar, flour, sauces. Tap something to pick it up.', done: 'Step back', items: inRows(GOODS_DRY, 4, 35, 57), back(g) { shopRack(g, '#5a8fa0', '#a8ccd4', this.items); } },
+  pantry: { title: 'Bread, eggs and more', text: 'The shelf everybody comes for.', done: 'Step back', items: inRows(GOODS_PANTRY, 4, 35, 57), back(g) { shopRack(g, '#5a8fa0', '#f0dcb0', this.items); } },
+  veg: { title: 'Fruit and vegetables', text: 'Came in this morning, Mak Cik says.', done: 'Step back', items: inRows(GOODS_VEG, 4, 34, 57, 49, 63), back(g) {
+    // wooden crates: slats at the back, two posts and three boards in front
+    const w = '#c98f4c'; box(g, 0, 0, ZW, ZH, '#6b4428'); for (const base of [49, 112, 175]) for (let i = 0; i < 4; i++) {
+      const x = 6 + i * 57, b = (dx, dy, bw, bh, c) => box(g, x + dx, base + dy, bw, bh, c); b(0, -44, 56, 58, OUT); b(1, -43, 54, 45, '#4a2a1c'); for (const y of [-41, -29, -17]) { b(3, y, 50, 9, '#7a4a2a'); b(3, y, 50, 1, '#a5683c'); b(3, y + 8, 50, 1, '#5a3420'); } for (const k of [1, 52]) { b(k, -43, 3, 45, lt(w, .1)); b(k, -43, 1, 45, lt(w, .5)); }
+      for (let k = 0; k < 12; k++) b(4 + k * 4, -4 - k % 3, 5, 5, k % 2 ? '#e4c878' : '#c8a452');
+      for (const [y, h] of [[1, 6], [8, 5]]) { b(1, y, 54, h, w); b(1, y, 54, 1, lt(w, .55)); b(1, y + h - 1, 54, 1, dk(w, .3)); for (let k = 0; k < 5; k++) b(4 + hash(k, x + base) * 44 | 0, y + 2, 7, 1, dk(w, .14)); } for (const k of [4, 46]) { b(k, 0, 7, 13, lt(w, .16)); b(k, 0, 1, 13, lt(w, .6)); b(k + 6, 0, 1, 13, dk(w, .35)); b(k + 3, 3, 1, 1, '#5a3420'); b(k + 3, 9, 1, 1, '#5a3420'); } } for (const d of this.items) tag(g, d.mid, d.base + 2, d.price);
   } },
-  freezer: { title: 'Freezer', text: 'Ice cream in every colour. Choose fast, the lid is open.', done: 'Close the lid', cold: 1, items: twoRows(GOODS_ICE, 3, 44, 76), back(g) {
+  freezer: { title: 'Freezer', text: 'Ice cream in every colour. Choose fast, the lid is open.', done: 'Close the lid', cold: 1, items: inRows(GOODS_ICE, 3, 44, 76), back(g) {
     box(g, 0, 0, ZW, ZH, '#e4eef4'); box(g, 0, 0, ZW, 4, '#ffffff'); box(g, 9, 9, ZW - 18, ZH - 16, OUT); for (let y = 10; y < ZH - 8; y++) box(g, 10, y, ZW - 20, 1, mix('#4a9ac0', '#a9dcec', y / ZH)); for (let i = 0; i < 90; i++) box(g, 11 + hash(i, 41) * (ZW - 24) | 0, 11 + hash(i, 42) * (ZH - 22) | 0, 2 + i % 3, 1, '#ffffffaa'); for (const y of [80, 168]) { box(g, 10, y, ZW - 20, 11, '#d8ecf4'); box(g, 10, y, ZW - 20, 2, '#ffffff'); for (let x = 12; x < ZW - 12; x += 5) box(g, x, y + 10, 3, 1 + (hash(x, y) * 5 | 0), '#ffffff'); } for (const d of this.items) tag(g, d.mid, d.base + 1, d.price);
   } },
 });

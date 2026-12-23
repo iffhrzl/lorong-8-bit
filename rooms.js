@@ -31,9 +31,32 @@ function kopiCounter() {
   return finish(g, .05, .16);
 }
 // Shelves of tins, packets and jars for the kedai runcit
-function goods(g, x, y, w, h, seed) { for (let i = 0, k = 0; i < w - 5; k++) { const n = hash(k, seed), c = GOODS[(n * 97 | 0) % 7], t = (hash(k, seed + 2) * 3) | 0, gw = 6 + t, gh = Math.min(h, 7 + (hash(k, seed + 1) * (h - 6) | 0)), px = x + i, py = y + h - gh; box(g, px, py, gw, gh, c); box(g, px, py, 1, gh, lt(c, .5)); box(g, px + gw - 1, py, 1, gh, dk(c, .3)); if (t === 0) { box(g, px, py, gw, 1, '#e4eaf0'); box(g, px + 1, py + 3, gw - 2, Math.max(2, gh - 6), '#fff6e4'); } else if (t === 1) { box(g, px + 1, py + 2, gw - 2, 2, lt(c, .7)); box(g, px + 2, py + 5, 3, 2, '#fff0b0'); } else { box(g, px, py, gw, 2, '#d8433f'); box(g, px + 1, py + 3, gw - 2, gh - 4, lt(c, .3)); } i += gw + 1; } }
+// One row of a shelf. Shops line up two or three of the same thing, so this does too.
+function goods(g, x, y, w, h, seed) {
+  for (let i = 0, k = 0; ; k++) {
+    const n = hash(k, seed), c = GOODS[(n * 97 | 0) % 7], kind = hash(k, seed + 2) * 6 | 0, gw = [6, 5, 8, 7, 6, 9][kind], gh = Math.min(h, [9, 13, 10, 12, 8, 7][kind] - (hash(k, seed + 3) * 2 | 0)), many = 2 + (hash(k, seed + 1) * 2 | 0);
+    for (let m = 0; m < many; m++) {
+      if (i + gw > w) return; const px = x + i, py = y + h - gh, b = (dx, dy, bw, bh, q) => box(g, px + dx, py + dy, bw, bh, q); i += gw + (m === many - 1 ? 2 : kind === 3 ? 0 : 1);
+      if (kind === 0) { b(0, 0, 6, gh, c); b(0, 0, 6, 1, '#eef3f8'); b(0, gh - 1, 6, 1, '#9aa6b6'); b(1, 1, 1, gh - 2, lt(c, .55)); b(4, 1, 2, gh - 2, dk(c, .22)); b(1, 3, 4, 2, '#fff6e4'); }          // tin
+      else if (kind === 1) { b(1, 3, 3, 2, c); b(0, 5, 5, gh - 5, c); b(1, 1, 3, 2, k % 2 ? '#fbf3e4' : '#d8433f'); b(0, 5, 1, gh - 5, lt(c, .6)); b(4, 5, 1, gh - 5, dk(c, .34)); b(0, 7, 5, 3, '#fff6e4'); b(1, 8, 3, 1, dk(c, .1)); }                  // bottle
+      else if (kind === 2) { b(0, 0, 8, gh, c); b(0, 0, 8, 1, lt(c, .6)); b(6, 1, 2, gh - 1, dk(c, .24)); b(1, 2, 4, 2, '#fff6e4'); b(1, 5, 4, 3, lt(c, .7)); b(2, 6, 2, 1, dk(c, .3)); }                       // box
+      else if (kind === 3) { b(0, 1, 7, gh - 1, c); for (let q = 0; q < 7; q += 2) b(q, 0, 1, 1, lt(c, .3)); b(0, 1, 1, gh - 1, lt(c, .5)); b(5, 1, 2, gh - 1, dk(c, .18)); b(1, 3, 5, 3, '#ffe9a0'); b(2, 7, 3, 3, lt(c, .75)); }              // packet
+      else if (kind === 4) { b(0, 2, 6, gh - 2, '#d8eef2'); b(1, 3, 5, gh - 4, c); b(0, 0, 6, 2, '#e0a040'); b(0, 0, 6, 1, '#fbe0a0'); b(1, 3, 1, gh - 4, '#ffffff'); }                                    // jar
+      else { b(0, 1, 9, gh - 1, c); b(0, 1, 9, 1, lt(c, .5)); b(1, 0, 7, 1, lt(c, .7)); b(1, 3, 7, 2, '#fff6e4'); b(7, 2, 2, gh - 2, dk(c, .2)); }                                           // tub
+    }
+  }
+}
 function goodsShelf(g, x, y, w, h, seed) { const c = '#5a8fa0'; slab(g, x, y, w, 6, h - 6, c); box(g, x + 3, y + 8, w - 6, h - 12, '#3a5468'); const rh = (h - 12) / 3; for (let r = 0; r < 3; r++) { const ry = Math.round(y + 8 + r * rh); goods(g, x + 5, ry + 2, w - 10, Math.round(rh - 5), seed + r * 11); box(g, x + 3, Math.round(ry + rh - 3), w - 6, 3, '#fbf3e4'); for (let i = 8; i < w - 12; i += 18) box(g, x + i, Math.round(ry + rh - 3), 8, 3, '#f6c94e'); } }
-function gondola(seed) { const g = sheet(104, 56); slab(g, 2, 6, 100, 11, 36, '#5a8fa0'); box(g, 5, 20, 94, 30, '#3a5468'); for (const r of [0, 1]) { goods(g, 7, 21 + r * 15, 90, 12, seed + r * 5); box(g, 5, 33 + r * 15, 94, 2, '#fbf3e4'); } for (let i = 0; i < 7; i++) { const c = GOODS[(i + seed) % 7]; box(g, 8 + i * 13, 4, 10, 11, dk(c, .25)); box(g, 8 + i * 13, 3, 10, 9, c); box(g, 8 + i * 13, 3, 10, 1, lt(c, .5)); box(g, 10 + i * 13, 6, 6, 3, lt(c, .7)); } return finish(g, .05, .14); }
+// The shelves in the middle of the shop. kind 0 has bread on top, kind 1 has bottles and jars.
+function gondola(seed, kind) {
+  const g = sheet(104, 64), b = (...a) => box(g, ...a), c = '#5a8fa0'; slab(g, 2, 14, 100, 11, 36, c); b(5, 28, 94, 30, '#3a5468'); for (const r of [0, 1]) { goods(g, 7, 29 + r * 15, 90, 12, seed + r * 5); b(5, 41 + r * 15, 94, 2, '#fbf3e4'); for (let i = 9; i < 90; i += 17) b(i, 41 + r * 15, 8, 2, '#f6c94e'); }
+  if (!kind) for (const [x, k] of [[5, 0], [37, 1], [69, 0]]) part(g, (s, q) => {   // baskets of bread and buns
+    if (k) for (let i = 0; i < 7; i++) { orb(s, x + 5 + i * 3 + i % 2, 10 + i % 2 * 4, 4, 3, '#e8963c'); q(x + 3 + i * 3, 8 + i % 2 * 4, 3, 1, '#fbe0a4'); } else for (const [a, d] of [[4, 2], [2, 6], [5, 10]]) part(s, (t, p) => { pill(t, x + a, d, 23, 7, 3, '#dc8a34'); p(x + a + 3, d + 1, 17, 1, '#f8c47a'); for (let i = 0; i < 4; i++) { p(x + a + 4 + i * 5, d + 1, 2, 2, '#fbe4b0'); p(x + a + 3 + i * 5, d + 3, 2, 1, '#fbe4b0'); } }, .6);
+    for (let y = 0; y < 9; y++) for (let i = 0; i < 29; i++) q(x + i, 14 + y, 1, 1, y === 0 ? '#d8a868' : (i >> 1) + (y >> 1) & 1 ? '#a9743c' : '#c08a4c');
+  });
+  else for (let i = 0; i < 15; i++) part(g, (s, q) => { const x = 5 + i * 6.3 | 0, k = i / 5 | 0; if (k === 1) { q(x, 13, 6, 8, '#d8eef2'); q(x + 1, 15, 5, 5, ['#8fae3e', '#e8a03a', '#d8433f', '#8fae3e', '#e8a03a'][i % 5]); q(x, 10, 6, 3, '#c08a4c'); q(x + 1, 14, 1, 6, '#ffffff'); } else { const h = k ? '#5a2a1c' : '#b8283a'; q(x + 1, 3, 3, 6, h); q(x + 1, 2, 3, 2, '#f2c14a'); q(x, 8, 5, 13, h); q(x, 8, 1, 13, lt(h, .5)); q(x, 12, 5, 5, '#fff6e4'); q(x + 1, 14, 3, 1, h); } }, .7);
+  return finish(g, .05, .14);
+}
 function shopCounter() {
   const g = sheet(164, 42), b = (...a) => box(g, ...a); slab(g, 2, 12, 160, 9, 19, '#3f8a96', '#fbf3e4'); for (let i = 6; i < 158; i += 19) { b(i, 24, 16, 11, '#337682'); b(i, 24, 16, 1, '#7fc4cc'); }
   [['#f2c14a', 1], ['#f090b0', 2], ['#9a4a5a', 3], ['#8fd0a0', 4]].forEach(([c], i) => { const x = 84 + i * 18; pill(g, x, 3, 14, 15, 2, '#d8eef2'); for (let k = 0; k < 9; k++) b(x + 2 + k % 3 * 3, 8 + (k / 3 | 0) * 3, 2, 2, k % 2 ? c : lt(c, .4)); b(x + 1, 1, 12, 4, '#d8433f'); b(x + 1, 1, 12, 1, '#f49a8a'); });
@@ -41,8 +64,22 @@ function shopCounter() {
   return finish(g, .05, .16);
 }
 function freezer() { const g = sheet(88, 48), b = (...a) => box(g, ...a); slab(g, 2, 3, 84, 19, 23, '#eef4f8', '#d8e6ee'); b(6, 5, 76, 15, '#5fa8c4'); b(7, 6, 36, 13, '#bfe8f4'); b(45, 6, 36, 13, '#bfe8f4'); for (let i = 0; i < 10; i++) { const c = ['#f08aa8', '#8a5a3a', '#9ad48a', '#f6c94e', '#e0504a'][i % 5]; b(9 + i * 7 + (i > 4 ? 3 : 0), 8 + i % 2 * 4, 6, 5, c); b(9 + i * 7 + (i > 4 ? 3 : 0), 8 + i % 2 * 4, 6, 1, lt(c, .5)); } for (let i = 0; i < 12; i++) { b(28 - i, 6 + i, 2, 1, '#ffffff'); b(68 - i, 6 + i, 2, 1, '#ffffff'); } b(12, 27, 64, 13, '#f08aa8'); b(12, 27, 64, 1, '#fbd0dc'); sign(g, 'AIS KRIM', 44, 30, '#ffffff', '#b8506e'); return finish(g, .06, .16); }
-function riceSacks() { const g = sheet(62, 48), b = (...a) => box(g, ...a); for (const [x, y, c] of [[3, 17, '#e0504a'], [31, 17, '#3e8fb0'], [17, 3, '#5ba05a']]) { pill(g, x, y, 27, 27, 3, '#efe2c4'); b(x + 2, y + 1, 23, 3, '#fff6e0'); b(x + 1, y + 9, 25, 11, c); b(x + 1, y + 9, 25, 1, lt(c, .5)); sign(g, 'RICE', x + 14, y + 11, '#fff'); b(x + 24, y + 3, 2, 22, '#c8b48c'); } return finish(g, .06, .16); }
-function vegCrates() { const g = sheet(84, 44); [['#e0504a', 'round'], ['#5fa84a', 'leaf'], ['#f0903a', 'long']].forEach(([c, k], i) => { const x = 3 + i * 27; slab(g, x, 10, 25, 16, 13, '#c08a4c', '#8a5a30'); box(g, x, 31, 25, 1, '#8a5a30'); for (let n = 0; n < 11; n++) { const px = x + 4 + n % 4 * 6, py = 12 + (n / 4 | 0) * 5; if (k === 'round') { oval(g, px, py, 3, 3, c); box(g, px - 1, py - 2, 2, 1, lt(c, .6)); } else if (k === 'leaf') { oval(g, px, py - 1, 4, 3, n % 2 ? c : lt(c, .25)); box(g, px - 1, py + 1, 2, 3, '#e4f4c8'); } else { box(g, px - 2, py - 2, 3, 7, c); box(g, px - 2, py - 2, 1, 7, lt(c, .4)); box(g, px - 2, py - 5, 3, 3, '#6fb050'); } } }); return finish(g, .06, .16); }
+// Two open sacks and one still tied
+function riceSacks() {
+  const g = sheet(74, 56), sack = (x, y, col, dots, name) => part(g, (s, q) => { const c = '#c4945a'; for (let j = 0; j < 28; j++) { const h = 14 + Math.sin(j / 28 * 2.8) * 2.4; for (let i = -h; i < h; i++) q(Math.round(x + i), y + j, 1, 1, (i + j | 0) % 3 === 0 && j % 2 ? dk(c, .14) : shadeOf(c, glow(i / h * .9, (j - 10) / 24) + Math.sin(i * .6) * .1, i | 0, j)); } oval(s, x, y + 1, 14, 6, lt(c, .3)); oval(s, x, y + 1, 11, 4, dk(col, .35)); oval(s, x, y, 11, 4, col); specks(s, 34, x, y, 9, 3, dots, name.length, 2); q(x - 11, y + 13, 22, 9, '#fbf3e0'); q(x - 11, y + 21, 22, 1, '#d8c8a8'); tiny(s, name, x, y + 15, '#6b3a22'); });
+  part(g, (s, q) => { const c = '#d8b07a'; for (let j = 0; j < 26; j++) { const h = j < 5 ? 5 : 13 + Math.sin(j / 26 * 3) * 2; for (let i = -h; i < h; i++) q(Math.round(37 + i), 2 + j, 1, 1, shadeOf(c, glow(i / h * .9, (j - 10) / 24) + Math.sin(i * .7) * .12, i | 0, j)); } q(31, 6, 12, 2, '#a83a3a'); });
+  sack(18, 22, '#f4ecd8', ['#ffffff', '#d8c8a4'], 'BERAS'); sack(55, 22, '#6b3a20', ['#a5683c', '#3a1c10'], 'KOPI'); return g.canvas;
+}
+// The market stand: three crates at the back, three in front, each piled with one thing
+function vegCrates() {
+  const g = sheet(96, 66), w = '#c98f4c', b = (...a) => box(g, ...a);
+  const pile = { tomato: (s, x, y) => { orb(s, x, y, 4, 4, '#e0381f'); box(s, x - 1, y - 4, 3, 1, '#4f9a3e'); box(s, x - 2, y - 2, 1, 1, '#ffffff'); }, corn: (s, x, y) => { for (let i = 0; i < 9; i++) { box(s, x - 3 + (i >> 1), y + 4 - i, 4, 1, i % 2 ? '#f8c832' : '#e0981c'); } box(s, x - 4, y + 1, 3, 4, '#4f9a3e'); box(s, x + 1, y + 2, 2, 3, '#6fb84a'); }, terung: (s, x, y) => { orb(s, x, y + 1, 3, 5, '#5a2a72'); box(s, x - 2, y - 1, 1, 3, '#b48ad8'); box(s, x - 2, y - 5, 4, 2, '#5f9f42'); }, kubis: (s, x, y) => { orb(s, x, y, 5, 5, '#8fcc68'); box(s, x, y - 4, 1, 8, '#dff4b8'); box(s, x - 3, y - 2, 2, 1, '#dff4b8'); box(s, x + 2, y - 1, 2, 1, '#dff4b8'); }, lobak: (s, x, y) => { for (let i = 0; i < 9; i++) box(s, x - (4 - i / 2.4 | 0) + 2, y - 3 + i, Math.max(1, 6 - i * .6 | 0), 1, i % 3 === 2 ? '#c8601c' : '#f08426'); box(s, x - 2, y - 6, 5, 3, '#5fae48'); }, limau: (s, x, y) => { orb(s, x, y, 4, 3, '#5fb438'); box(s, x - 2, y - 2, 2, 1, '#e4f8b4'); } };
+  [['kubis', 'corn', 'terung'], ['tomato', 'limau', 'lobak']].forEach((L, r) => L.forEach((k, i) => {
+    const x = 3 + i * 30, y = 14 + r * 23; b(x, y - 4, 29, 14, '#4a2a1c'); b(x, y - 5, 29, 2, lt(w, .2));
+    for (const [a, d] of [[4, 0], [11, -2], [18, 0], [24, -1], [7, 5], [14, 4], [22, 5]]) part(g, s => pile[k](s, x + a, y + d), .66);
+    b(x, y + 9, 29, 12 + r * 5, w); for (const q of [9, 14, 19]) if (q < 21 + r * 5) { b(x, y + q, 29, 1, lt(w, .5)); b(x, y + q + 4, 29, 1, dk(w, .4)); } for (const q of [2, 23]) { b(x + q, y + 9, 4, 12 + r * 5, lt(w, .2)); b(x + q, y + 9, 1, 12 + r * 5, lt(w, .6)); b(x + q + 3, y + 9, 1, 12 + r * 5, dk(w, .3)); } b(x + 10, y + 11, 10, 6, '#fff6d0'); b(x + 12, y + 13, 6, 1, '#b8323a'); b(x + 28, y - 4, 1, 25 + r * 5, dk(w, .5));
+  })); return finish(g, .05, .14);
+}
 function chiller() {
   const g = sheet(52, 86), b = (...a) => box(g, ...a); slab(g, 3, 3, 46, 9, 70, '#d8393c'); b(6, 15, 40, 9, '#fbf3e4'); sign(g, 'SEJUK', 26, 16, '#d8393c'); b(6, 26, 40, 50, '#33405e'); b(8, 28, 36, 46, '#c4ecf4');
   for (let r = 0; r < 3; r++) { for (let i = 0; i < 6; i++) farDrink(g, 9 + i * 6, 41 + r * 15, i + r * 4); b(8, 41 + r * 15, 36, 2, '#8ab8c8'); b(8, 41 + r * 15, 36, 1, '#eafafe'); } for (let i = 0; i < 40; i++) b(38 - (i >> 1), 30 + i, 2, 1, '#ffffff66'); b(42, 46, 2, 12, '#f3f0ea');
@@ -95,43 +132,39 @@ function tv(f) {
   b(6, 28, 9, 10, '#f3ead8'); b(7, 29, 7, 7, '#9ac4a8'); oval(g, 81, 34, 5, 4, '#c0603e'); b(78, 24, 2, 8, '#5f9f50'); b(82, 22, 2, 10, '#7cbc6c'); return finish(g, .05, .14);
 }
 function fishTank(f) { const g = sheet(56, 62), b = (...a) => box(g, ...a); slab(g, 3, 32, 50, 7, 20, '#7a4a34'); b(5, 8, 46, 28, '#33405e'); b(7, 10, 42, 24, '#5fc0dc'); b(7, 10, 42, 3, '#a9e8f4'); b(7, 30, 42, 4, '#e8cf9a'); for (const [x, h] of [[11, 12], [15, 8], [41, 13], [37, 7]]) b(x + (f & 1), 30 - h, 2, h, '#4f9a50'); [['#f4803a', 14, 16, 1], ['#ffd75a', 30, 22, -1], ['#f08ab0', 22, 26, 1]].forEach(([c, x, y, d], i) => { const p = x + Math.round(Math.sin(f / 8 * 6.28 + i * 2) * 7); b(p, y, 6, 3, c); b(d > 0 ? p - 2 : p + 6, y - 1 + f % 2, 2, 4, lt(c, .3)); b(d > 0 ? p + 4 : p + 1, y, 1, 1, OUT); }); for (let i = 0; i < 3; i++) b(33, 28 - (f * 2 + i * 6) % 17, 2, 2, '#e4fafe'); for (let i = 0; i < 16; i++) b(20 - (i >> 1), 12 + i, 1, 1, '#ffffff88'); b(4, 5, 48, 4, '#33283f'); return finish(g, .05, .12); }
+// The fan in the living room: a small round head on a tall pole
 function standFan(f) {
-  const g = sheet(52, 60), b = (...a) => box(g, ...a), c = '#3f8f98', cx = 26, cy = 24, R = 21;
-  pill(g, 11, 51, 30, 6, 1, dk(c, .25)); b(12, 51, 28, 2, lt(c, .2)); pill(g, 18, 47, 16, 5, 1, c); b(19, 47, 14, 1, lt(c, .4)); b(23, 44, 6, 4, dk(c, .3));
+  const g = sheet(30, 62), b = (...a) => box(g, ...a), c = '#3f8f98', cx = 15, cy = 13, R = 11;
+  b(13, 24, 4, 31, '#c4ccd8'); b(13, 24, 1, 31, '#ffffff'); b(16, 24, 1, 31, '#7f8a9c'); b(12, 38, 6, 3, c); b(12, 38, 6, 1, lt(c, .5)); b(11, 23, 8, 5, dk(c, .16)); b(11, 23, 8, 1, lt(c, .3)); b(13, 25, 1, 1, '#ffd75a'); b(16, 25, 1, 1, '#ffffff');
+  oval(g, 15, 57, 10, 3, dk(c, .34)); oval(g, 15, 56, 10, 2, c); b(8, 55, 10, 1, lt(c, .4)); b(12, 52, 6, 3, dk(c, .1));
   for (let y = -R; y <= R; y++) for (let x = -R; x <= R; x++) {
-    const d = Math.hypot(x, y); if (d > R + .4) continue; let col;
-    if (d > R - 2.6) col = -x - y > 8 ? lt(c, .35) : x + y > 12 ? dk(c, .25) : c;
+    const d = Math.hypot(x, y); if (d > R + .3) continue; let col;
+    if (d > R - 1.6) col = -x - y > 5 ? lt(c, .4) : x + y > 7 ? dk(c, .25) : c;
     else {
-      // each blade is widest near its tip and sweeps back a little
-      const a = ((Math.atan2(y, x) - f * Math.PI / 12 - d * .035) % (Math.PI / 2) + Math.PI) % (Math.PI / 2), half = d < 5 ? 0 : .26 + Math.min(d, 13) * .031;
-      const wire = Math.round(d) % 4 === 3 || Math.abs(x) < .6 || Math.abs(y) < .6;
-      if (a < half * 1.5 && d < R - 4) col = a < half * .55 ? '#c4f2f0' : a < half ? '#86d8da' : '#56b0b8'; else col = wire ? '#3a6f7c' : '#1c3440';
-      if (wire && a < half * 1.5 && d < R - 4 && Math.round(d) % 8 === 7) col = '#6cc0c6';
+      const a = ((Math.atan2(y, x) - f * TAU / 18 - d * .05) % (TAU / 3) + TAU) % (TAU / 3), on = d > 2 && d < R - 2.2 && a < 1.32, wire = Math.round(d) % 4 === 3 || Math.abs(x) < .6 || Math.abs(y) < .6;
+      col = on ? (a < .5 ? '#c4f2f0' : a < .95 ? '#86d8da' : '#56b0b8') : wire ? '#3f7380' : '#1f3a46';
     }
     b(cx + x, cy + y, 1, 1, col);
   }
-  for (const [x, y, w, h] of [[-1, -R + 1, 3, 4], [-1, R - 5, 3, 4], [-R + 1, -1, 4, 3], [R - 5, -1, 4, 3]]) b(cx + x, cy + y, w, h, lt(c, .15)); lump(g, cx, cy, 5, 5, '#7accd0'); b(cx - 3, cy - 3, 3, 1, '#e8fffc');
-  return finish(g, .05, .1, .84);
+  lump(g, cx, cy, 3, 3, '#7accd0'); b(cx - 2, cy - 2, 2, 1, '#e8fffc'); return finish(g, .05, .1, .84);
 }
 // The coffee machine: two cups warming on top, a handle, two steam wands, and coffee dripping out
 function espresso(f) {
-  const g = sheet(68, 58), b = (...a) => box(g, ...a), c = '#e8963a', k = '#6b3420', s = '#c4ccd8';
-  b(52, 13, 11, 40, k); b(53, 14, 9, 1, lt(k, .3)); b(61, 14, 2, 38, dk(k, .3)); for (let y = 28; y < 45; y++) b(11, y, 41, 1, y < 31 ? '#98a2b4' : '#e4e9f0'); for (let y = 31; y < 45; y++) b(33 - (y - 31 >> 2), y, 19, 1, '#b8c0ce'); b(10, 28, 2, 18, c); b(50, 28, 3, 18, dk(c, .2));
-  pill(g, 5, 12, 50, 17, 1, c); b(6, 12, 48, 1, lt(c, .7)); b(8, 14, 17, 1, '#fff3d8'); b(28, 14, 4, 1, '#fff3d8'); b(5, 26, 50, 3, dk(c, .22)); b(18, 17, 24, 8, '#2a2a3c'); for (let i = 0; i < 6; i++) b(20 + i * 3 + (i > 2 ? 3 : 0), 19, 2, 4, '#eef2f6'); b(29, 20, 2, 2, f % 2 ? '#ff5a48' : '#8a2a2a'); for (const x of [11, 48]) { oval(g, x, 21, 4, 4, '#2a2a3c'); oval(g, x, 21, 2, 2, '#f4f0ea'); }
-  b(21, 29, 18, 3, '#8a94a6'); b(21, 29, 18, 1, '#eef2f6'); b(23, 32, 14, 3, s); b(26, 35, 8, 2, '#7a8496'); b(8, 33, 17, 4, '#241c2a'); b(8, 33, 17, 1, '#5a5268'); b(27, 37, 2, 2, s); b(31, 37, 2, 2, s);
-  for (const [x, d] of [[9, -1], [50, 1]]) { b(x - 1, 29, 4, 2, s); for (let i = 0; i < 11; i++) b(x + (d * i / 4 | 0), 31 + i, 2, 1, i > 3 && i < 7 ? '#33283f' : i % 3 ? s : '#ffffff'); }
-  // the cup being filled
-  b(26, 41, 9, 5, '#ffffff'); b(35, 42, 2, 3, '#d8dce4'); b(27, 41, 7, 1, '#5a2f1c'); for (const x of [28, 32]) b(x, 38 + f % 3, 1, 2, '#7a4020');
-  oval(g, 15, 40, 3, 3, k); oval(g, 15, 40, 2, 2, '#ffffff'); b(15, 39, 1, 1, OUT);
-  b(4, 46, 52, 3, '#d5dbe4'); b(4, 46, 52, 1, '#ffffff'); for (let i = 7; i < 54; i += 5) b(i, 47, 3, 1, '#8a94a6'); b(4, 49, 52, 5, c); b(4, 49, 52, 1, lt(c, .4)); b(56, 46, 7, 7, k); for (const x of [8, 45]) b(x, 54, 9, 2, '#241c2a');
-  for (const x of [19, 37]) { b(x, 3, 11, 9, '#e8eef4'); b(x + 1, 5, 9, 6, '#8a4a26'); b(x + 1, 5, 3, 6, '#b8703c'); b(x, 3, 11, 1, '#ffffff'); b(x - 3, 5, 3, 1, '#c4ccd8'); b(x - 3, 5, 1, 4, '#c4ccd8'); b(x - 3, 8, 3, 1, '#c4ccd8'); }
+  const g = sheet(46, 40), b = (...a) => box(g, ...a), c = '#e8963a', k = '#6b3420', s = '#c4ccd8';
+  b(35, 10, 7, 26, k); b(41, 11, 1, 25, dk(k, .3)); b(7, 18, 29, 13, '#e4e9f0'); b(7, 18, 29, 2, '#98a2b4'); b(22, 21, 13, 10, '#c4ccd8'); b(6, 18, 2, 14, c); b(34, 18, 2, 14, dk(c, .2));
+  pill(g, 3, 9, 34, 10, 1, c); b(4, 9, 32, 1, lt(c, .7)); b(3, 17, 34, 2, dk(c, .22)); b(13, 12, 14, 4, '#2a2a3c'); for (let i = 0; i < 4; i++) b(15 + i * 3, 13, 2, 2, '#eef2f6'); b(25, 13, 1, 2, f % 2 ? '#ff5a48' : '#8a2a2a'); for (const x of [8, 32]) { oval(g, x, 14, 3, 3, '#2a2a3c'); b(x - 1, 13, 2, 2, '#f4f0ea'); }
+  b(14, 19, 14, 2, '#8a94a6'); b(14, 19, 14, 1, '#eef2f6'); b(16, 21, 10, 2, s); b(5, 22, 11, 2, '#241c2a'); b(5, 22, 11, 1, '#5a5268'); b(19, 23, 1, 2, '#7a8496'); b(22, 23, 1, 2, '#7a8496');
+  for (const x of [31]) for (let i = 0; i < 8; i++) b(x + (i >> 2), 20 + i, 1, 1, i > 2 && i < 5 ? '#33283f' : s);
+  b(17, 27, 7, 4, '#ffffff'); b(24, 28, 1, 2, '#d8dce4'); b(18, 27, 5, 1, '#5a2f1c'); for (const x of [19, 22]) b(x, 24 + f % 3, 1, 2, '#7a4020');
+  b(2, 31, 36, 2, '#d5dbe4'); b(2, 31, 36, 1, '#ffffff'); for (let i = 4; i < 36; i += 4) b(i, 32, 2, 1, '#8a94a6'); b(2, 33, 36, 3, c); b(2, 33, 36, 1, lt(c, .4)); b(38, 31, 4, 5, k); for (const x of [5, 30]) b(x, 36, 6, 1, '#241c2a');
+  for (const x of [11, 23]) { b(x, 2, 7, 7, '#e8eef4'); b(x + 1, 4, 5, 4, '#8a4a26'); b(x + 1, 4, 2, 4, '#b8703c'); b(x - 2, 4, 2, 1, s); b(x - 2, 4, 1, 3, s); b(x - 2, 6, 2, 1, s); }
   return finish(g, .05, .14, .84);
 }
 // A drip coffee maker with a glass jug
 function dripper(f) {
-  const g = sheet(36, 40), b = (...a) => box(g, ...a), c = '#7d84a4'; pill(g, 3, 3, 30, 5, 1, c); b(4, 3, 26, 1, lt(c, .6)); b(6, 3, 6, 4, lt(c, .35)); for (let y = 8; y < 16; y++) { const o = (y - 8) / 3 | 0; b(4 + o, y, 16 - o * 2, 1, c); b(6 + o, y, 4, 1, lt(c, .45)); b(16 - o, y, 3, 1, dk(c, .25)); } b(8, 15, 8, 1, '#eef2f6'); b(11, 16, 3, 2, dk(c, .3));
-  b(22, 8, 10, 28, c); b(29, 8, 3, 28, dk(c, .3)); b(22, 8, 1, 28, dk(c, .4)); b(24, 11, 4, 11, '#dfe5ee'); b(25, 13, 2, 1, '#33283f'); b(25, 16, 2, 1, '#33283f'); b(24, 26, 4, 4, '#dfe5ee'); b(25, 27, 2, 2, f % 4 < 2 ? '#ff5a48' : '#8a2a2a');
-  b(7, 18, 11, 3, '#a9b0c8'); b(7, 18, 11, 1, '#f3f6fa'); b(18, 18, 2, 1, '#f3f6fa'); pill(g, 5, 21, 15, 12, 2, '#c98a72'); b(6, 23, 13, 9, '#4a2024'); b(6, 23, 3, 9, '#a5603c'); b(14, 24, 3, 7, '#7a3c2c'); b(2, 20, 3, 2, '#33283f'); b(1, 21, 2, 8, '#33283f'); b(2, 28, 3, 2, '#33283f'); b(12, 17 + f % 3, 1, 2, '#6b3020'); b(3, 33, 30, 4, c); b(3, 33, 30, 1, lt(c, .4)); return finish(g, .06, .16, .84);
+  const g = sheet(26, 30), b = (...a) => box(g, ...a), c = '#7d84a4'; pill(g, 2, 2, 22, 4, 1, c); b(3, 2, 19, 1, lt(c, .6)); for (let y = 6; y < 11; y++) { const o = (y - 6) >> 1; b(3 + o, y, 11 - o * 2, 1, c); b(4 + o, y, 3, 1, lt(c, .45)); } b(8, 11, 2, 2, dk(c, .3));
+  b(16, 6, 7, 20, c); b(21, 6, 2, 20, dk(c, .3)); b(16, 6, 1, 20, dk(c, .4)); b(18, 8, 2, 7, '#dfe5ee'); b(18, 18, 2, 2, f % 4 < 2 ? '#ff5a48' : '#8a2a2a');
+  b(5, 13, 8, 2, '#a9b0c8'); b(5, 13, 8, 1, '#f3f6fa'); pill(g, 4, 15, 10, 9, 2, '#c98a72'); b(5, 17, 8, 6, '#4a2024'); b(5, 17, 2, 6, '#a5603c'); b(2, 15, 1, 6, '#33283f'); b(2, 15, 2, 1, '#33283f'); b(2, 20, 2, 1, '#33283f'); b(8, 12 + f % 3, 1, 2, '#6b3020'); b(2, 24, 21, 3, c); b(2, 24, 21, 1, lt(c, .4)); return finish(g, .06, .16, .84);
 }
 function bed() { const g = sheet(72, 104), b = (...a) => box(g, ...a), C = ['#e88aa0', '#f6d06a', '#7fbcc8', '#fbf3e4', '#9ac47a', '#b89ae0']; pill(g, 3, 3, 66, 20, 3, '#8a5236'); b(6, 5, 60, 2, '#c48a60'); pill(g, 5, 14, 62, 82, 3, '#fbf6ee'); for (const x of [9, 38]) { pill(g, x, 18, 25, 16, 3, '#ffffff'); b(x + 3, 30, 19, 2, '#dcd6e2'); } for (let r = 0; r < 5; r++) for (let i = 0; i < 6; i++) { const c = C[(i * 2 + r * 3) % 6]; b(5 + i * 10.4 | 0, 40 + r * 10, 11, 10, c); b(5 + i * 10.4 | 0, 40 + r * 10, 11, 1, lt(c, .4)); b((5 + i * 10.4 | 0) + 3, 43 + r * 10, 4, 4, lt(c, .5)); } b(5, 38, 62, 4, '#ffffff'); b(5, 90, 62, 7, dk('#e88aa0', .25)); b(5, 97, 5, 4, '#6b4028'); b(62, 97, 5, 4, '#6b4028'); return finish(g, .06, .16); }
 function wardrobe() { const g = sheet(64, 80), b = (...a) => box(g, ...a); slab(g, 3, 3, 58, 9, 64, '#9a6444'); for (const x of [6, 33]) { b(x, 15, 25, 54, dk('#9a6444', .18)); b(x + 2, 17, 21, 24, '#b57e58'); b(x + 2, 44, 21, 22, '#b57e58'); b(x + 2, 17, 21, 1, '#dca880'); b(x + 2, 44, 21, 1, '#dca880'); } b(29, 40, 2, 7, '#f2c14a'); b(34, 40, 2, 7, '#f2c14a'); return finish(g, .06, .16); }
@@ -246,7 +279,7 @@ function makeRooms() {
     for (const sy of [30, 48]) { for (let i = 7; i < 15; i++) { const c = GOODS[(i * 3 + sy) % 7], th = 8 + i * 5 % 5; b(272 + i * 10, sy - th, 8, th, c); b(272 + i * 10, sy - th, 1, th, lt(c, .5)); b(272 + i * 10, sy - th, 8, 1, '#d5dbe4'); b(273 + i * 10, sy - th + 3, 6, 3, lt(c, .7)); } b(338, sy, 88, 3, '#8a5a3c'); b(338, sy, 88, 1, '#c48a60'); }
     // stove and kopi pots along the wall
     slab(g, 266, 64, 162, 16, 14, '#8a93a0', '#d5dbe4'); r.solid.push([266, 64, 162, 32]);
-    r.put([0, 1, 2, 3, 4, 5].map(espresso), 302, 79, { fps: 5 }); r.put([0, 1, 2, 3, 4, 5].map(dripper), 354, 79, { fps: 4 }); r.steam.push([292, 24], [310, 24], [346, 58]);
+    r.put([0, 1, 2, 3, 4, 5].map(espresso), 296, 78, { fps: 5 }); r.put([0, 1, 2, 3, 4, 5].map(dripper), 340, 78, { fps: 4 }); r.steam.push([287, 40], [299, 40], [334, 62]);
     b(376, 60, 24, 14, '#b9402f'); b(376, 60, 24, 2, '#e88a6a'); b(376, 73, 24, 1, '#6b2018'); b(397, 65, 2, 3, '#f3f0ea'); b(379, 56, 7, 4, '#e8b878'); b(379, 56, 7, 1, '#b87434'); b(389, 56, 7, 4, '#e8b878'); b(389, 56, 7, 1, '#b87434'); for (const x of [404, 415]) { b(x, 62, 9, 12, '#d5ecf0'); b(x + 1, 66, 7, 7, x > 410 ? '#f0c98a' : '#5a3020'); b(x + 1, 63, 1, 10, '#ffffff'); b(x, 61, 9, 2, '#8a5a3c'); }
     r.put(kopiCounter(), 346, 148, { solid: [80, 24] }); r.solid.push([264, 80, 164, 60]);
     r.put(chiller(), 42, 110, { solid: [22, 14], box: 'chiller' }); r.put(pot(1), 252, 104, { solid: [7, 5] }); r.put(pot(0), 28, 280, { solid: [7, 5] }); r.put(pot(2), 270, 284, { solid: [7, 5] });
@@ -256,7 +289,7 @@ function makeRooms() {
     for (const [id, name, x, y, s] of [['lim', 'Uncle Lim', 153, 176, -1], ['muthu', 'Uncle Muthu', 153, 176, 1], ['hana', 'Hana', 153, 252, -1], ['sofea', 'Sofea', 153, 252, 1], ['razak', 'Encik Razak', 316, 212, 1]]) r.folk.push({ id, name, extra: 1, x: x + s * 31, y: y - 10, z: y + 1, h: 37, sit: s, spot: { x: x + s * 18, y: y + 14 } });
     r.folk.push({ id: 'faiz', name: 'Faiz', extra: 1, x: 240, y: 176, h: 40, tray: 1, path: [[240, 172], [218, 206], [108, 210], [218, 206], [240, 172], [250, 210], [262, 246], [250, 210]] });
     r.folk.push({ id: 'uncle', name: 'Uncle', x: 330, y: 122, h: 37, spot: { x: 330, y: 160 } }, { id: 'pakabu', name: 'Pak Abu', x: 64, y: 157, h: 37, spot: { x: 64, y: 190 } });
-    r.things.push({ id: 'menu', x: 134, y: 78, h: 8, hit: [76, 12, 194, 52], label: 'Read the menu', spot: { x: 134, y: 96 } }, { id: 'chiller', x: 42, y: 108, h: 80, label: 'Open the chiller', hit: [18, 24, 68, 112], spot: { x: 42, y: 122 } }, { id: 'machine', x: 300, y: 80, h: 46, label: 'Look at the coffee machine', hit: [270, 20, 372, 82], spot: { x: 284, y: 160 } });
+    r.things.push({ id: 'menu', x: 134, y: 78, h: 8, hit: [76, 12, 194, 52], label: 'Read the menu', spot: { x: 134, y: 96 } }, { id: 'chiller', x: 42, y: 108, h: 80, label: 'Open the chiller', hit: [18, 24, 68, 112], spot: { x: 42, y: 122 } }, { id: 'machine', x: 296, y: 80, h: 38, label: 'Look at the coffee machine', hit: [270, 38, 356, 82], spot: { x: 284, y: 160 } });
   });
 
   const buku = makeRoom('buku', 'Kedai Buku', 400, 290, 200, { wall: '#c4dcd0', dado: '#7fa898', floor: 'parquet', mat: '#3f8a7a' }, (g, r) => {
@@ -301,12 +334,12 @@ function makeRooms() {
     roomWindow(r, g, 148, 18, 22, 24); for (const [x, y, w, h, c] of [[226, 16, 22, 18, '#9ac4a8'], [230, 38, 16, 14, '#e8c48a'], [104, 14, 18, 22, '#e8a0a8']]) { b(x, y, w, h, wood); b(x + 2, y + 2, w - 4, h - 4, c); oval(g, x + (w >> 1), y + (h >> 1) + 1, 4, 4, '#c98a5e'); b(x + (w >> 1) - 4, y + h - 7, 9, 4, '#4a86a8'); }
     rug(g, 122, 136, 132, 92, '#4f8a72', '#f3e6c8');
     r.put(Array.from({ length: 4 }, (_, f) => tv(f)), 196, 112, { solid: [44, 20], fps: 3 }); r.put(coffeeTable(), 190, 180, { solid: [30, 14] }); r.put(sofaBack('#6fa07c'), 190, 236, { solid: [48, 20] }); r.put(armchair('#d08a5a'), 96, 206, { solid: [20, 16] });
-    r.put(Array.from({ length: 8 }, (_, f) => fishTank(f)), 42, 184, { solid: [25, 16], fps: 5 }); r.put(floorLamp(), 32, 236, { solid: [5, 4] }); r.put(pot(1), 248, 162, { solid: [7, 5] }); r.put([0, 1, 2, 3, 4, 5].map(standFan), 246, 264, { solid: [14, 7], fps: 16 });
-    r.put(shoeRack(), 56, 350, { solid: [20, 9] }); r.put(pot(0), 88, 350, { solid: [7, 5] }); r.put(pot(2), 172, 350, { solid: [7, 5] });
+    r.put(Array.from({ length: 8 }, (_, f) => fishTank(f)), 42, 184, { solid: [25, 16], fps: 5 }); r.put(floorLamp(), 32, 236, { solid: [5, 4] }); r.put(pot(1), 248, 162, { solid: [7, 5] }); r.put([0, 1, 2, 3, 4, 5].map(standFan), 250, 268, { solid: [10, 6], fps: 14 });
+    r.put(shoeRack(), 56, 350, { solid: [20, 9] }); r.put(pot(0), 88, 350, { solid: [7, 5] }); r.put(pandanPot(), 174, 352, { solid: [9, 6] });
     // dining table on its striped rug
     rug(g, 290, 232, 184, 116, '#f3ecdc', '#d8b488', 1); r.put(diningSet(green), 382, 336, { solid: [62, 72] });
     r.folk.push({ id: 'neksom', name: 'Nek Som', x: 274, y: 226, h: 37 });
-    r.things.push({ id: 'tv', x: 196, y: 110, h: 66, label: 'Watch TV', hit: [150, 46, 242, 114], spot: { x: 146, y: 128 } }, { id: 'kuih', x: 382, y: 300, h: 40, label: 'Peek under the cover', hit: [342, 262, 424, 318], spot: { x: 382, y: 252 } }, { id: 'fridge', x: 293, y: 114, h: 90, label: 'Open the fridge', hit: [270, 22, 316, 118], spot: { x: 292, y: 130 } }, { id: 'comel', x: 356, y: 182, h: 20, z: 212, label: 'Pat Comel', cat: 1, hit: [336, 156, 378, 186], spot: { x: 356, y: 224 } });
+    r.things.push({ id: 'tv', x: 196, y: 110, h: 66, label: 'Watch TV', hit: [150, 46, 242, 114], spot: { x: 146, y: 128 } }, { id: 'kuih', x: 382, y: 300, h: 40, label: 'Peek under the cover', hit: [342, 262, 424, 318], spot: { x: 382, y: 252 } }, { id: 'fridge', x: 293, y: 114, h: 90, label: 'Open the fridge', hit: [270, 22, 316, 118], spot: { x: 292, y: 130 } }, { id: 'pandan', x: 174, y: 350, h: 48, label: 'Smell the pandan', hit: [152, 302, 196, 354], spot: { x: 154, y: 342 } }, { id: 'jars', x: 472, y: 122, h: 38, label: 'Open the big jars', hit: [460, 84, 490, 126], spot: { x: 444, y: 130 } }, { id: 'stove', x: 402, y: 106, h: 54, label: 'Look at the stove', hit: [384, 46, 420, 110], spot: { x: 402, y: 126 } }, { id: 'comel', x: 356, y: 182, h: 20, z: 212, label: 'Pat Comel', cat: 1, hit: [336, 156, 378, 186], spot: { x: 356, y: 224 } });
     r.stairs = { x: 130, y: 112, h: 40, label: 'Go upstairs', hit: [14, 20, 132, 118], spot: { x: 142, y: 114 }, leads: 'atas', climb: [30, 42], arrive: [136, 122] };
   });
   // Upstairs: a landing with a desk, a bathroom, and the bedroom with a view of the sea
@@ -336,12 +369,24 @@ function makeRooms() {
     for (let i = 0; i < 9; i++) { const x = 270 + i * 12; b(x + 3, 10, 1, 40, '#8a5a3c'); for (let k = 0; k < 4; k++) { const c = GOODS[(i + k * 2) % 7]; b(x, 16 + k * 9, 8, 7, c); b(x, 16 + k * 9, 8, 1, lt(c, .5)); b(x + 2, 19 + k * 9, 4, 2, lt(c, .7)); } }
     b(388, 14, 24, 30, '#fff'); b(388, 14, 24, 8, '#3f8a96'); sign(g, '23', 400, 27, '#3f8a96'); slab(g, 266, 64, 162, 14, 16, '#5a8fa0', '#e8f0f2'); goods(g, 270, 52, 100, 16, 71); goods(g, 270, 80, 154, 12, 90); r.solid.push([266, 64, 162, 32], [264, 80, 164, 60]);
     r.put(shopCounter(), 346, 148, { solid: [80, 24] }); r.put(chiller(), 42, 110, { solid: [22, 14], box: 'chiller' });
-    const s = [gondola(2), gondola(6)]; r.put(s[0], 92, 172, { solid: [50, 20] }); r.put(s[1], 92, 240, { solid: [50, 20] });
-    r.put(freezer(), 344, 214, { solid: [42, 24] }); r.put(vegCrates(), 344, 274, { solid: [40, 20] }); r.put(riceSacks(), 176, 168, { solid: [28, 18] }); r.put(pot(1), 412, 246, { solid: [7, 5] }); r.put(crates(), 162, 282, { solid: [17, 6] }); r.put(basketStack(), 272, 282, { solid: [14, 8] });
+    const s = [gondola(2, 0), gondola(6, 1)]; r.put(s[0], 92, 172, { solid: [50, 20] }); r.put(s[1], 92, 240, { solid: [50, 20] });
+    r.put(freezer(), 344, 214, { solid: [42, 24] }); r.put(vegCrates(), 344, 276, { solid: [44, 22] }); r.put(riceSacks(), 184, 170, { solid: [32, 16] }); r.put(pot(1), 412, 246, { solid: [7, 5] }); r.put(crates(), 162, 282, { solid: [17, 6] }); r.put(basketStack(), 272, 282, { solid: [14, 8] });
     r.folk.push({ id: 'makcik', name: 'Mak Cik', x: 312, y: 122, h: 37, spot: { x: 312, y: 160 } }, { id: 'zati', name: 'Zati', extra: 1, x: 120, y: 118, h: 37, up: 1 }, { id: 'johan', name: 'Johan', extra: 1, x: 402, y: 162, h: 32, up: 1, spot: { x: 404, y: 178 } });
-    r.things.push({ id: 'snacks', x: 368, y: 146, h: 34, label: 'Pick a snack', hit: [342, 104, 424, 150], spot: { x: 368, y: 160 } }, { id: 'chiller', x: 42, y: 108, h: 80, label: 'Open the chiller', hit: [18, 24, 68, 112], spot: { x: 42, y: 122 } }, { id: 'freezer', x: 344, y: 212, h: 38, label: 'Open the freezer', hit: [300, 168, 388, 216], spot: { x: 344, y: 228 } }, { id: 'dry', x: 206, y: 88, h: 60, label: 'Look at the dry goods', hit: [76, 12, 250, 92], spot: { x: 206, y: 104 } }, { id: 'pantry', x: 92, y: 172, h: 48, label: 'Bread, eggs and more', hit: [40, 118, 144, 174], spot: { x: 92, y: 186 } }, { id: 'pantry', x: 92, y: 240, h: 48, label: 'Bread, eggs and more', hit: [40, 186, 144, 242], spot: { x: 92, y: 254 } }, { id: 'veg', x: 344, y: 272, h: 36, label: 'Fruit and vegetables', hit: [302, 232, 388, 276], spot: { x: 294, y: 268 } }, { id: 'basket', x: 272, y: 280, h: 30, label: 'Take a basket', hit: [254, 248, 291, 284], spot: { x: 250, y: 272 } });
+    r.things.push({ id: 'snacks', x: 368, y: 146, h: 34, label: 'Pick a snack', hit: [342, 104, 424, 150], spot: { x: 368, y: 160 } }, { id: 'chiller', x: 42, y: 108, h: 80, label: 'Open the chiller', hit: [18, 24, 68, 112], spot: { x: 42, y: 122 } }, { id: 'freezer', x: 344, y: 212, h: 38, label: 'Open the freezer', hit: [300, 168, 388, 216], spot: { x: 344, y: 228 } }, { id: 'dry', x: 206, y: 88, h: 60, label: 'Look at the dry goods', hit: [76, 12, 250, 92], spot: { x: 206, y: 104 } }, { id: 'pantry', x: 92, y: 172, h: 48, label: 'Bread, eggs and more', hit: [40, 118, 144, 174], spot: { x: 92, y: 186 } }, { id: 'pantry', x: 92, y: 240, h: 48, label: 'Bread, eggs and more', hit: [40, 186, 144, 242], spot: { x: 92, y: 254 } }, { id: 'veg', x: 344, y: 272, h: 36, label: 'Fruit and vegetables', hit: [296, 214, 392, 278], spot: { x: 288, y: 266 } }, { id: 'basket', x: 272, y: 280, h: 30, label: 'Take a basket', hit: [254, 248, 291, 284], spot: { x: 250, y: 272 } });
   });
-  return { kopi, buku, rumah, atas, runcit };
+  const bunga = makeRoom('bunga', 'Kedai Bunga', 440, 300, 222, { wall: '#fbe2dc', dado: '#9ac8a0', kind: 'tiles', floor: 'mint', mat: '#c85a7c' }, (g, r) => {
+    const b = (...a) => box(g, ...a);
+    // rolls of wrapping paper and ribbon behind the counter
+    for (let k = 0; k < 3; k++) { const y = 18 + k * 13; b(272, y + 9, 108, 2, '#8a5a3c'); for (let i = 0; i < 3; i++) { const c = [['#f4b4c6', '#f6e4b0', '#a4d6c2'], ['#c6b2e6', '#f0a08a', '#8fc4e0'], ['#c99a66', '#ffffff', '#f4b4c6']][k][i], x = 274 + i * 35; b(x, y, 32, 9, dk(c, .2)); b(x, y, 32, 7, c); b(x, y, 32, 2, lt(c, .55)); b(x, y, 3, 9, '#fbf3e4'); b(x + 1, y + 3, 1, 3, '#8a5a3c'); for (let q = 7; q < 30; q += 5) b(x + q, y + 3 + q % 2, 2, 2, lt(c, .5)); } }
+    for (let i = 0; i < 6; i++) { const c = ['#cf2e3c', '#e0a83a', '#3f9a62', '#7a62b4', '#e0668c', '#4a86c8'][i], x = 392 + i % 2 * 18, y = 24 + (i >> 1) * 15; b(x - 1, y - 8, 1, 4, '#8a5a3c'); oval(g, x, y, 6, 6, dk(c, .2)); oval(g, x, y - 1, 6, 5, c); oval(g, x, y - 1, 2, 2, '#fbf3e4'); b(x + 4, y, 2, 8, c); }
+    slab(g, 266, 64, 162, 14, 16, '#9a6a48', '#f0d8b8'); for (const [x, k] of [[272, 'mawar'], [296, 'daisi'], [320, 'merah'], [380, 'lili'], [404, 'orkid']]) bucket(g, x, 42, k, x % 3, x); r.solid.push([266, 64, 162, 32], [264, 80, 164, 60]);
+    r.put(flowerWall(), 134, 114, { solid: [116, 34] }); r.put(flowerCounter(), 346, 148, { solid: [80, 24] });
+    r.put(bunchTable(), 74, 214, { solid: [40, 18] }); r.put(plantStand(), 178, 222, { solid: [42, 12] }); r.put(flowerCooler(), 394, 268, { solid: [28, 14] });
+    r.put(flowerCart(['raya', 'melur']), 316, 282, { solid: [23, 8] }); r.put(pot(0), 30, 280, { solid: [7, 5] }); r.put(pot(1), 56, 284, { solid: [7, 5] }); r.put(pot(2), 264, 112, { solid: [7, 5] });
+    r.folk.push({ id: 'melur', name: 'Kak Melur', x: 318, y: 122, h: 37, spot: { x: 318, y: 160 } }, { id: 'syafiq', name: 'Syafiq', extra: 1, x: 336, y: 214, h: 38 }, { id: 'alya', name: 'Alya', extra: 1, x: 60, y: 142, h: 31, up: 1 });
+    r.things.push({ id: 'stems', x: 134, y: 112, h: 70, label: 'Make a bouquet', hit: [16, 18, 252, 114], spot: { x: 142, y: 128 } }, { id: 'ready', x: 74, y: 212, h: 52, label: 'Look at the bouquets', hit: [28, 150, 120, 216], spot: { x: 74, y: 230 } }, { id: 'cactus', x: 178, y: 220, h: 56, label: 'Look at the plants', hit: [134, 160, 224, 224], spot: { x: 178, y: 238 } }, { id: 'cooler', x: 394, y: 266, h: 84, label: 'Look in the flower fridge', hit: [364, 178, 424, 270], spot: { x: 394, y: 280 } });
+  });
+  return { kopi, buku, rumah, atas, runcit, bunga };
 }
 
 // Where each front door is out in the town, and which room is behind it
@@ -349,5 +394,6 @@ const DOORS = [
   { room: 'kopi', x: 288, y: 668, h: 36, label: 'Go inside Kedai Kopi' },
   { room: 'buku', x: 744, y: 200, h: 36, label: 'Go inside Kedai Buku' },
   { room: 'runcit', x: 412, y: 200, h: 36, label: 'Go inside Kedai Runcit' },
+  { room: 'bunga', x: 288, y: 434, h: 36, label: 'Go inside Kedai Bunga' },
   { room: 'rumah', x: 1675, y: 180, h: 40, label: 'Knock on the door' },
 ];

@@ -71,7 +71,7 @@ const FRIDGE = [
   { name: 'Asam pedas', x: 24, y: 40, art: () => pot3('#d8584a', '#c8401e'), text: 'Mak Cik\'s asam pedas. So this is where your fish ends up.' },
   { name: 'Ice cream?', x: 80, y: 40, art: () => tub('#f4a0b8', 'AIS'), text: 'You open the ice cream tub. It is sambal. It is always sambal.' },
   { name: 'More ice cream?', x: 130, y: 40, art: () => tub('#8fc4e0', 'AIS'), text: 'This one must be ice cream. No. Frozen curry leaves.' },
-  { name: 'Kuih seri muka', x: 24, y: 92, art: () => { const g = sheet(50, 34); oval(g, 25, 26, 23, 6, '#eef4f6'); for (const x of [6, 19, 32]) { box(g, x, 10, 12, 8, '#7fc050'); box(g, x, 10, 12, 1, '#b8e88a'); box(g, x, 18, 12, 7, '#fffaf0'); box(g, x + 10, 10, 2, 15, '#00000022'); } return finish(g); }, text: 'Kuih seri muka. Nek Som\'s voice from the sofa: "Take, take!" How did she know?' },
+  { name: 'Kuih talam', x: 22, y: 77, art: () => talam(.8), text: 'Kuih talam: salty santan on top, pandan below. Nek Som\'s voice from the sofa: "Take, take!" How did she know?' },
   { name: 'Eggs', x: 79, y: 82, art: eggBox, text: 'Kampung eggs. The chickens outside look very proud of themselves.' },
   { name: 'Watermelon', x: 119, y: 82, art: () => melon(), text: 'Cold watermelon, already cut. The bigger slice is for guests. That is you.' },
   { name: 'Santan', x: 30, y: 142, art: () => carton('#6fb084', { text: 'SAN', art: (g, b) => { lump(g, 10, 29, 6, 6, '#8a5a3c'); oval(g, 10, 29, 4, 4, '#ffffff'); b(8, 27, 3, 1, '#e4f0e8'); } }), text: 'Coconut milk. If this runs out, the whole house stops.' },
@@ -131,10 +131,21 @@ function tableTop(g) {
   const w = '#8a5236'; for (const x of [88, 144]) { box(g, x, 6, 9, 62, OUT); box(g, x + 1, 7, 7, 60, w); box(g, x + 1, 7, 2, 60, lt(w, .3)); } pill(g, 84, 0, 73, 16, 5, OUT); pill(g, 85, 0, 71, 14, 5, lt(w, .12)); box(g, 90, 2, 58, 2, lt(w, .45)); for (const x of [108, 128]) box(g, x, 14, 6, 50, dk(w, .1)); pill(g, 78, 56, 85, 22, 6, OUT); pill(g, 79, 56, 83, 19, 6, lt(w, .26));
   oval(g, 120, 142, 119, 68, OUT); oval(g, 120, 141, 118, 67, '#8a5230'); oval(g, 120, 136, 118, 66, '#b87a4a'); oval(g, 120, 134, 114, 63, '#fbf8f6'); oval(g, 112, 128, 96, 50, '#ffffff');
   for (let i = 0; i < 26; i++) { let x = 20 + hash(i, 21) * 190, y = 84 + hash(i, 22) * 96; for (let k = 0; k < 22; k++) { x += 1; y += (hash(i * 40 + k, 23) - .45) * 1.6; if (((x - 120) / 108) ** 2 + ((y - 134) / 57) ** 2 < 1) box(g, x | 0, y | 0, 2, 1, i % 3 ? '#e6e0ea' : '#d4ccda'); } }
-  // spoon, fork and a tissue box
-  for (const [x, c] of [[88, 0], [99, 1]]) { box(g, x, 98, 3, 26, '#a4aebc'); box(g, x, 98, 1, 26, '#e4eaf0'); if (c) { oval(g, x + 1, 94, 4, 7, '#b0bac8'); oval(g, x, 92, 2, 4, '#eef2f6'); } else for (const d of [-3, 0, 3]) box(g, x + d, 86, 2, 13, '#b0bac8'); }
+  // a folded napkin for the fork and spoon, and a tissue box
+  box(g, 59, 88, 38, 42, OUT); box(g, 60, 89, 36, 40, '#f4e6d0'); for (let y = 0; y < 40; y += 4) for (let x = 0; x < 36; x += 4) if ((x + y) % 8 === 0) box(g, 60 + x, 89 + y, 4, 4, '#e89a90'); else if ((x >> 2) % 2) box(g, 60 + x, 89 + y, 4, 4, '#f4c4b8'); box(g, 60, 89, 36, 1, '#ffffff'); box(g, 60, 127, 36, 2, '#c8a490');
   box(g, 184, 84, 30, 18, OUT); box(g, 185, 85, 28, 9, '#8fd0c0'); box(g, 185, 94, 28, 7, '#5fa898'); pill(g, 193, 78, 13, 11, 2, '#ffffff');
 }
+
+// Fork and spoon, with warm wooden handles. kind 0 is the fork, 1 is the spoon
+function cutlery(kind) {
+  const g = sheet(18, 58), b = (...a) => box(g, ...a), m = '#b4a6bc', hi = '#ffffff', lo = '#6a5a74';
+  if (kind) { orb(g, 9, 11, 6, 9, '#c4bccc'); oval(g, 9, 11, 4, 7, '#9a8ea6'); oval(g, 10, 12, 3, 5, '#d8d0de'); b(6, 6, 1, 7, hi); b(11, 15, 1, 3, hi); }
+  else { for (const x of [3, 8, 13]) { b(x, 2, 2, 12, m); b(x, 2, 1, 11, hi); b(x + 1, 10, 1, 3, lo); } b(3, 13, 12, 4, m); b(4, 17, 10, 2, m); b(6, 19, 6, 1, m); b(4, 14, 1, 3, hi); b(7, 16, 6, 1, hi); b(5, 18, 8, 1, lo); }
+  b(7, 20, 4, 9, m); b(7, 20, 1, 9, hi); b(10, 20, 1, 9, lo); b(8, 23, 1, 3, lo); b(6, 28, 6, 2, hi); b(6, 30, 6, 1, lo); b(6, 31, 6, 2, '#dcd4e4'); b(7, 33, 4, 1, lo);
+  for (let y = 34; y < 55; y++) { const o = y > 52 ? 1 : 0; b(5 + o, y, 8 - o * 2, 1, '#e8a452'); b(5 + o, y, 1, 1, '#b8702c'); b(7, y, 1, 1, '#a55f28'); b(8, y, 2, 1, '#fff2c8'); b(10, y, 1, 1, '#ffd890'); b(12 - o, y, 1, 1, '#9a5524'); } b(6, 53, 6, 2, '#5a2f24');
+  return finish(g, .05, .1, .9);
+}
+const cutleryArt = [], fork = k => cutleryArt[k] ||= cutlery(k);
 
 /* ---------- Fish leaping out of the sea ---------- */
 

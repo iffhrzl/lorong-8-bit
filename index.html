@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <title>Lorong 8-Bit</title>
-<meta name="claude:search" content="A pixel art exploring game seen from above, set in a Malaysian neighbourhood by the sea. Walk between lorong of colourful shophouses, a park with a koi pond, kampung houses and a fishing jetty, bump into neighbours, step inside a kopitiam, a bookshop, a grocery shop and a house, and run an errand to earn a kopi. Retro role-playing game look with rain, day and night, boats and a cat.">
-<meta name="description" content="A tiny pixel art walk around a Malaysian neighbourhood. Run one errand, meet the neighbours, learn to order kopi.">
+<meta name="claude:search" content="A pixel art exploring game seen from above, set in a Malaysian neighbourhood by the sea. Walk between lorong of colourful shophouses, a park with a koi pond, kampung houses and a fishing jetty, bump into neighbours, step inside a kopitiam, a bookshop, a grocery shop, a flower shop and a house. Three missions: earn a kopi, cook kuih talam, and make and deliver bouquets. Retro role-playing game look with rain, day and night, boats and a cat.">
+<meta name="description" content="A tiny pixel art walk around a Malaysian neighbourhood. Do uncle's shopping, cook kuih talam, make a bouquet and meet the neighbours.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preload" href="fonts/jersey-10-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
@@ -68,7 +68,16 @@
     <div class="stack">
       <button id="to-look" class="gold"></button>
       <button id="to-help"></button>
+      <button id="to-redo" class="quiet"></button>
     </div>
+  </div>
+</section>
+
+<section id="redo" class="veil" role="alertdialog" aria-labelledby="redo-title" aria-describedby="redo-text" hidden>
+  <div class="panel">
+    <h2 class="bar" id="redo-title">Start over?</h2><button class="x" aria-label="Close"></button>
+    <p id="redo-text">You go back to the beginning, and your missions and the neighbours you met are cleared. Your outfit and settings stay.</p>
+    <div class="stack"><button id="redo-yes">Yes, start over</button><button id="redo-no" class="gold">No, keep playing</button></div>
   </div>
 </section>
 
@@ -106,9 +115,10 @@
 </section>
 
 <section id="card" role="dialog" aria-labelledby="card-title">
-  <canvas id="card-pic" width="92" height="112" role="img" aria-label="Your drink in a plastic bag, tied at the side, with a straw" hidden></canvas>
+  <canvas id="card-pic" width="92" height="112" role="img" aria-label="" hidden></canvas>
   <h1 id="card-title">Lorong 8-Bit</h1>
   <p id="card-text">It's a hujan panas kind of day, sunny and raining at the same time, and you want one kopi. Wander the lorong, the park and the jetty, and say hi to the neighbours. If a door has a yellow mat, you can go inside.</p>
+  <ul id="missions" aria-label="Missions" hidden></ul>
   <ul id="keys">
     <li class="kb"><span class="sr">Arrow keys or W, A, S, D</span><span class="caps" aria-hidden="true"><span class="pad"><kbd data-k="ArrowUp"><img data-icon="up" alt=""></kbd><kbd data-k="ArrowLeft"><img data-icon="left" alt=""></kbd><kbd data-k="ArrowDown"><img data-icon="down" alt=""></kbd><kbd data-k="ArrowRight"><img data-icon="right" alt=""></kbd></span><i>or</i><span class="pad"><kbd data-k="KeyW">W</kbd><kbd data-k="KeyA">A</kbd><kbd data-k="KeyS">S</kbd><kbd data-k="KeyD">D</kbd></span></span><span>to walk</span></li>
     <li class="kb"><kbd class="space" data-k="Space">Space</kbd><span>to talk, sit down or open things</span></li>
@@ -118,7 +128,7 @@
   <div class="row">
     <button id="go">Start walking</button>
     <button id="restyle" class="gold">Change your look</button>
-    <button id="again" class="quiet" hidden>Play again</button>
+    <button id="again" class="quiet" hidden>Start over</button>
   </div>
   <footer>
     <span>2026 A project by Iffah Rezali</span>
@@ -138,6 +148,8 @@
 <script src="food.js"></script>
 <script src="zoom.js"></script>
 <script src="shop.js"></script>
+<script src="bunga.js"></script>
+<script src="dapur.js"></script>
 <script src="faces.js"></script>
 <script src="paper.js"></script>
 <script src="sound.js"></script>

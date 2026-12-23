@@ -162,7 +162,7 @@ kbd img { width: 28px; height: 28px; image-rendering: pixelated; filter: drop-sh
 
 /* When space is tight the toolbar keeps its icons and drops the words */
 @media (max-width: 1180px) { .tools span { display: none; } .tools button { padding: 0; } }
-@media (min-width: 900px) { #zoom:has(#acts.grid) #note { width: min(880px, 100%); } #acts.grid { grid-template-columns: repeat(4, 1fr); } }
+@media (min-width: 900px) { #zoom:has(#acts.grid) #note { width: min(880px, 100%); } #acts.grid { grid-template-columns: repeat(4, 1fr); } #acts.five { grid-template-columns: repeat(5, 1fr); } #acts.five { gap: 4px; } #acts.five button { text-align: center; padding: 0; white-space: nowrap; } }
 @media (hover: none) and (pointer: coarse) { #keys .kb { display: none; } }
 @media (max-width: 620px) {
   #hud { flex-direction: column; gap: 8px; }
@@ -210,15 +210,19 @@ kbd img { width: 28px; height: 28px; image-rendering: pixelated; filter: drop-sh
 .paper h2 { font-size: 27px; line-height: 1; color: var(--red); }
 #list { list-style: none; padding: 0; margin: 4px 0 0; max-height: 210px; overflow: auto; font-size: 23px; line-height: 1.15; }
 #list li { display: flex; justify-content: space-between; gap: 8px; border-bottom: 2px dotted #d8b884; padding: 1px 0; }
-#list .need > :first-child::before, #list .got::before { content: ""; flex: none; display: inline-block; width: 13px; height: 13px; margin-right: 7px; border: 2px solid var(--ink); background: #fff8e8; }
+#missions { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 2px; } #missions li { display: flex; align-items: center; }
+#list .need > :first-child::before, #list .got::before, #missions li::before { content: ""; flex: none; display: inline-block; width: 13px; height: 13px; margin-right: 7px; border: 2px solid var(--ink); background: #fff8e8; }
 #list .got { color: #7a5f52; justify-content: flex-start; align-items: center; gap: 0; }
-#list .got::before { background: linear-gradient(#3a9a62 0 0) center / 7px 7px no-repeat #fff8e8; }
+#list .got::before, #missions .got::before { background: linear-gradient(#3a9a62 0 0) center / 7px 7px no-repeat #fff8e8; }
 #list .got > :last-child { margin-left: auto; }
-#list s { text-decoration: none; background: linear-gradient(var(--red) 0 0) 0 55% / 100% 3px no-repeat; }
+#missions .got { color: #7a5f52; }
+#list s, #missions s { text-decoration: none; background: linear-gradient(var(--red) 0 0) 0 55% / 100% 3px no-repeat; }
 #list .new s { animation: cross .3s steps(6) .4s both; }
 @keyframes cross { from { background-size: 0 3px; } }
 .hold { text-align: center; }
+.paper:has(+ .hold[hidden]) { grid-column: 1 / -1; }
 #basket { display: block; width: 174px; height: 138px; margin: 0 auto; image-rendering: pixelated; }
+#basket.tall { width: 155px; height: 210px; }
 #sum { font-size: 23px; margin: 2px 0 4px; }
 #undo { min-height: 0; font-size: 22px; padding: 0 4px; }
 .flying { position: fixed; left: 0; top: 0; z-index: 5; pointer-events: none; image-rendering: pixelated; }
@@ -226,7 +230,7 @@ kbd img { width: 28px; height: 28px; image-rendering: pixelated; filter: drop-sh
 @media (max-width: 899px) {
   #bag { left: 8px; right: 8px; top: auto; bottom: 8px; width: auto; grid-template-columns: minmax(0, 1fr) 150px; gap: 0; }
   #list { max-height: 176px; font-size: 21px; } .paper, .hold { border-width: 10px; border-image-width: 10px; }
-  #basket { width: 116px; height: 92px; } #sum { font-size: 20px; line-height: 1; } #undo { font-size: 20px; border-width: 6px 6px 12px; padding: 0 2px; }
+  #basket { width: 116px; height: 92px; } #basket.tall { width: 93px; height: 126px; } #sum { font-size: 20px; line-height: 1; } #undo { font-size: 20px; border-width: 6px 6px 12px; padding: 0 2px; }
   .has-bag #zoom { bottom: calc(var(--bag-h, 200px) + 8px); }
 }
 
@@ -239,9 +243,11 @@ kbd img { width: 28px; height: 28px; image-rendering: pixelated; filter: drop-sh
 .bars { height: 34px; margin: 10px 20px 0; background: repeating-linear-gradient(90deg, #33283f 0 3px, #0000 3px 5px, #33283f 5px 6px, #0000 6px 10px, #33283f 10px 14px, #0000 14px 17px); }
 #slip-ok { flex: none; margin-top: 14px; }
 
-/* Your drink on the last card */
-#card-pic { display: block; width: 138px; height: 168px; margin: -4px auto 4px; image-rendering: pixelated; transform-origin: 34% 0; animation: swing 2.4s steps(8) infinite alternate; }
+/* The picture on the card at the end of a mission */
+#card-pic { display: block; margin: -4px auto 4px; image-rendering: pixelated; }
+#card-pic.swing { transform-origin: 34% 0; animation: swing 2.4s steps(8) infinite alternate; }
+#redo .panel { width: min(430px, 100%); }
 @keyframes swing { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
 #card:has(#card-pic:not([hidden])) { text-align: center; } #card:has(#card-pic:not([hidden])) :is(.row, nav) { justify-content: center; }
-@media (prefers-reduced-motion: reduce) { #card-pic, #list .new s { animation: none; } }
+@media (prefers-reduced-motion: reduce) { #card-pic.swing, #list .new s { animation: none; } }
 #talk { z-index: 2; } .veil, #scroll, #card { z-index: 3; }

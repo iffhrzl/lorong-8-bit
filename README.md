@@ -1,6 +1,14 @@
 # Lorong 8-Bit
 
-A pixel art walk around a Malaysian neighbourhood by the sea, seen from above. Do uncle's shopping, meet 16 neighbours and earn a kopi. Doors with a yellow mat lead inside: Kedai Kopi, Kedai Buku, Kedai Runcit and Nek Som's house, which has an upstairs.
+A pixel art walk around a Malaysian neighbourhood by the sea, seen from above. Doors with a yellow mat lead inside: Kedai Kopi, Kedai Buku, Kedai Runcit, Kedai Bunga and Nek Som's house, which has an upstairs.
+
+## Missions
+
+1. **One kopi, please.** Do uncle's shopping, fetch a fish and earn your kopi.
+2. **Kuih talam for Nek Som.** Make her a bouquet at Kedai Bunga, find the ingredients in her house, then cook with her.
+3. **Flowers for everyone.** Deliver three bouquets for Kak Melur.
+
+There are also 17 neighbours to meet.
 
 ## Play
 
@@ -12,7 +20,7 @@ Open `index.html` in a browser. There is nothing to install or build.
 - Walk up the stairs in Nek Som's house to reach the second floor
 - M rolls the map open and shut, R toggles the rain, N switches between day and night
 - C opens your wardrobe: change your scarf or hair, specs, clothes, bag and umbrella. The wardrobe upstairs in Nek Som's house works too
-- Esc opens the settings, where you can turn the music and the sounds on or off
+- Esc opens the settings, where you can turn the music and the sounds on or off, or start over from the beginning
 - On a phone, tap a spot to walk there or tap a person to talk
 
 ## Files
@@ -26,10 +34,12 @@ All the art is original and drawn in code, so the game loads no images. The musi
 - `food.js` draws every dish (`MENU`) and cold drink (`DRINKS_COLD`).
 - `zoom.js` has the close-ups: the bookshelf (`BOOKS`), the chiller, the snacks and the fridge. The jumping fish are here too, in `LEAPERS`.
 - `shop.js` has the groceries and their prices, uncle's shopping list (`LIST`), the baskets and the kopi bungkus.
+- `bunga.js` has the flowers and their prices (`FLOWERS`), the bouquets, Kak Melur's deliveries (`ORDERS`) and the furniture in Kedai Bunga.
+- `dapur.js` has the kuih talam: what goes in it (`TALAM`) and every step of the cooking.
 - `faces.js` has the portraits for conversations. Each person's features are in `FACES`.
 - `paper.js` has the conversation frame, the button icons and the map scroll.
 - `sound.js` makes the music and every sound effect with the browser's own synth.
-- `game.js` has walking, talking, animals and weather. All the dialogue is at the top.
+- `game.js` has walking, talking, animals and weather. All the dialogue is at the top, with the goals in `GOALS` and the missions in `MISSIONS`.
 - `style.css` styles the panels and buttons.
 - `fonts/` has Jersey 10, under the SIL Open Font License.
 

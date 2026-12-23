@@ -3,7 +3,7 @@
 
 const FACES = {
   uncle:  { old: 1, jaw: 1 }, pakmat: { old: 1, jaw: 1 }, ahma: { old: 1 }, neksom: { old: 1 }, pakdin: { old: 1, jaw: 1, stubble: 1 }, lim: { old: 1, jaw: 1 }, muthu: { old: 1, jaw: 1 }, pakabu: { old: 1, jaw: 1 },
-  arif: { jaw: 1 }, farid: { jaw: 1 }, raju: { jaw: 1 }, razak: { jaw: 1, collar: 1 }, faiz: { jaw: 1 }, makcik: { lips: '#c84a5a' }, devi: { lips: '#b83a4a', earring: 1 }, lina: { lips: '#c86a6a' }, aina: { lips: '#b85a62' }, hana: { lips: '#c86a7a' }, sofea: { lips: '#c86a6a' }, zati: { lips: '#c85a6a' }, mei: { lips: '#d0707a' },
+  syafiq: { jaw: 1, collar: 1 }, melur: { lips: '#d05a6e' }, arif: { jaw: 1 }, farid: { jaw: 1 }, raju: { jaw: 1 }, razak: { jaw: 1, collar: 1 }, faiz: { jaw: 1 }, makcik: { lips: '#c84a5a' }, devi: { lips: '#b83a4a', earring: 1 }, lina: { lips: '#c86a6a' }, aina: { lips: '#b85a62' }, hana: { lips: '#c86a7a' }, sofea: { lips: '#c86a6a' }, zati: { lips: '#c85a6a' }, mei: { lips: '#d0707a' },
 };
 const FW = 124, FH = 128;
 

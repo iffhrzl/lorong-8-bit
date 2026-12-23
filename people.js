@@ -122,6 +122,8 @@ function person(dir, f, p) {
   }
 
   /* face */
+  // the flower pin, near the ear
+  if (p.pin) { const x = side ? 8 : back ? 3 : 17, y = 2, c = p.pin; b(x + 1, y - 1, 2, 6, dk(c, .3)); b(x - 1, y + 1, 6, 2, dk(c, .3)); b(x + 1, y, 2, 4, c); b(x, y + 1, 4, 2, c); b(x + 1, y + 1, 2, 2, c === '#ffc21c' ? '#8a4a1c' : '#ffd23e'); }
   const dark = '#2a1826', iris = p.eyes || '#6b3f2a', brow = p.brow || (H ? dk(H, .1) : '#4a3228'), blush = mix(S, '#ee5f62', .42), eye = (x, lens) => {
     if (blink) { b(x, 10, 2, 1, dark); return; }
     b(x, 8, 2, 4, dark); b(x, 10, 2, 1, iris); b(x, 8, 1, 1, '#ffffff'); if (!lens) b(x, 11, 2, 1, mix(iris, dark, .4));
@@ -165,6 +167,9 @@ const LOOKS = {
   irfan:  { skin: '#d9a078', hair: '#3a2a30', small: 1, specs: '#d8433f', top: '#5ab0d0', legs: '#5a5470', shoe: '#ffffff' },
   zati:   { skin: '#d9a078', scarf: '#4f6fae', fold: '#38548c', top: '#f0b8c4', long: '#f0b8c4', trim: '#ffffff', shoe: '#7a4630' },
   johan:  { skin: '#b87a50', hair: '#2b1d28', small: 1, cap: '#3f9a5c', top: '#e8705a', legs: '#3b496a', shoe: '#ffffff' },
+  melur:  { skin: '#e0a880', scarf: '#f4c4d0', fold: '#d898ac', top: '#7fae7a', apron: '#fbf3e4', long: '#5f8f6a', trim: '#f4c4d0', shoe: '#7a4630' },
+  syafiq: { skin: '#c98a5e', hair: '#2b1d28', specs: '#2b2338', top: '#7aa8d8', legs: '#3b3a56', shoe: '#5a4636' },
+  alya:   { skin: '#d9a078', hair: '#3a2a30', tails: '#e88ab0', small: 1, top: '#f6d06a', legs: '#7a62b4', shoe: '#ffffff' },
   raju:   { skin: '#7d4e33', hair: '#2b1d28', cap: '#ffffff', top: '#fdf3e6', apron: '#f08aa8', legs: '#4a6a8a', shoe: '#2b2338', tache: 1 },
 };
 
@@ -194,9 +199,9 @@ const WARDROBE = [
   { name: 'Top', key: 'top', styles: { plain: 'Shirt', tee: 'T-shirt', stripe: 'Stripes', heart: 'Heart', jacket: 'Jacket', bib: 'Overalls', kurung: 'Kurung' }, colours: () => ['topCol', 'Top colour', CLOTH] },
   { name: 'Bottom', key: 'bottom', styles: { pants: 'Pants', wide: 'Wide', kain: 'Maxi', skirt: 'Skirt', shorts: 'Shorts' }, colours: () => ['bottomCol', 'Bottom colour', ['#f8f4ec', '#33364f', '#4a6fa8', '#8fb8dc', '#3a2c38', '#a5764e', '#6f8a4a', '#d9343c', '#ee7fa0', '#7a62b4', '#3f9a92', '#f2bd3e']] },
   { name: 'Bag', key: 'bag', styles: { none: 'No bag', cross: 'Crossbody', back: 'Backpack', tote: 'Tote' }, colours: a => a.bag === 'none' ? null : ['bagCol', 'Bag colour', CLOTH] },
-  { name: 'Extras', key: null, colours: () => ['shoe', 'Shoes', ['#6b4636', '#ffffff', '#2b2338', '#d9343c', '#f2bd3e', '#4a86c8', '#ee7fa0', '#5fae6c']], more: ['brolly', 'Umbrella', ['#f6bc3a', '#d9343c', '#ee7fa0', '#4a86c8', '#4a9a5c', '#7a62b4', '#fbf3e4', '#3a3650']] },
+  { name: 'Extras', key: null, colours: () => ['shoe', 'Shoes', ['#6b4636', '#ffffff', '#2b2338', '#d9343c', '#f2bd3e', '#4a86c8', '#ee7fa0', '#5fae6c']], more: ['brolly', 'Umbrella', ['#f6bc3a', '#d9343c', '#ee7fa0', '#4a86c8', '#4a9a5c', '#7a62b4', '#fbf3e4', '#3a3650']], gift: ['pin', 'Flower pin from Kak Melur', ['', '#ffffff', '#f27a9c', '#cf2338', '#ffc21c', '#9a72d8', '#6fb4e8']] },
 ];
-const FIRST_LOOK = { head: 'shawl', scarf: '#8a9446', hair: '#2b1d28', skin: '#e6ad84', specs: 'square', specsCol: '#7a3a2a', top: 'plain', topCol: '#d9343c', bottom: 'pants', bottomCol: '#f8f4ec', bag: 'none', bagCol: '#4a9a5c', shoe: '#6b4636', brolly: '#f6bc3a' };
+const FIRST_LOOK = { head: 'shawl', scarf: '#8a9446', hair: '#2b1d28', skin: '#e6ad84', specs: 'square', specsCol: '#7a3a2a', top: 'plain', topCol: '#d9343c', bottom: 'pants', bottomCol: '#f8f4ec', bag: 'none', bagCol: '#4a9a5c', shoe: '#6b4636', brolly: '#f6bc3a', pin: '' };
 // Turns those choices into an entry like the ones in LOOKS
 function wear(a) {
   const p = { skin: a.skin, shoe: a.shoe, top: a.topCol, legs: a.bottomCol };
@@ -206,6 +211,7 @@ function wear(a) {
   if (a.top === 'tee') p.tee = 1; if (a.top === 'stripe') p.stripe = contrast; if (a.top === 'heart') Object.assign(p, { tee: 1, heart: contrast });
   if (a.top === 'jacket') Object.assign(p, { jacket: a.topCol, top: a.topCol === cream ? '#8fb8dc' : cream }); if (a.top === 'bib') Object.assign(p, { bib: a.topCol, top: a.topCol === cream ? '#d9343c' : cream }); if (a.top === 'kurung') p.tunic = 1;
   if (a.bottom === 'wide') p.wide = 1; if (a.bottom === 'shorts') p.shorts = 1; if (a.bottom === 'skirt') Object.assign(p, { skirt: 1, skirtCol: a.bottomCol }); if (a.bottom === 'kain') Object.assign(p, { long: a.bottomCol, trim: a.top === 'kurung' ? lt(a.bottomCol, .5) : dk(a.bottomCol, .2) });
+  if (a.pin) p.pin = a.pin;
   if (a.bag === 'cross') p.cross = a.bagCol; if (a.bag === 'back') p.bag = a.bagCol; if (a.bag === 'tote') p.tote = a.bagCol;
   return p;
 }
@@ -213,7 +219,7 @@ const anyOf = list => list[Math.random() * list.length | 0];
 function surprise() {
   const a = { ...FIRST_LOOK };
   for (const t of WARDROBE) if (t.key) a[t.key] = anyOf(Object.keys(t.styles));
-  for (const t of WARDROBE) for (const c of [t.colours(a), t.more]) if (c) a[c[0]] = anyOf(c[2]);
+  for (const t of WARDROBE) for (const c of [t.colours(a), t.more, saved.pinned && t.gift]) if (c) a[c[0]] = anyOf(c[2]);
   return a;
 }
 LOOKS.you = wear(FIRST_LOOK);
