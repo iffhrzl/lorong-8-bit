@@ -98,7 +98,7 @@ function shophouse(g, x, front, n, kind) {
   if (!s) return;
   GLOWS.push([x + 8, fy + 1, w - 16, 11]); sign(g, s[0], x + w / 2, fy + 3, s[2], dk(bg, .35));
   awning(g, x + 5, gy, w - 10, kind === 'gunting' ? '#4a7ec0' : kind === 'kek' ? '#ee8aa4' : bg, '#fbf3e0', 6);
-  if (kind === 'kopi' || kind === 'buku') { door(g, x + 53, gy + 9, 18, 20, kind === 'kopi' ? '#8a3a34' : '#3f7a6a', { f: p.trim, glass: 1 }); }
+  if (kind === 'kopi' || kind === 'buku' || kind === 'runcit') { door(g, x + 53, gy + 9, 18, 20, { kopi: '#8a3a34', buku: '#3f7a6a', runcit: '#2f7f8f' }[kind], { f: p.trim, glass: 1 }); }
   if (kind === 'bakar') SMOKE.push([x + 84, front - 20]);
   if (kind === 'kopi') SMOKE.push([x + 86, front - 22, 1]);
 }
@@ -408,7 +408,7 @@ function furnish() {
   put(cycle[0], 786, 208, { solid: [18, 5], shade: 16 }); put(cycle[1], 1150, 292, { solid: [18, 5], shade: 16 }); put(cycle[0], 760, 990, { solid: [18, 5], shade: 16 });
   put(postbox(), 620, 440, { solid: [6, 4], shade: 6 }); put(postbox(), 1246, 206, { solid: [6, 4], shade: 6 });
   const bins = [bin('#4f9a62'), bin('#4a86b0'), bin('#e0a040')]; [[1150, 760], [566, 292], [1500, 990]].forEach(([x, y]) => bins.forEach((b, i) => put(b, x + i * 15 - 15, y, { solid: [6, 4], shade: 6 })));
-  const boxes = crates(); put(boxes, 390, 212, { solid: [17, 6] }); put(boxes, 1062, 680, { solid: [17, 6] }); put(boxes, 1282, 914, { solid: [17, 6] });
+  const boxes = crates(); put(boxes, 454, 212, { solid: [17, 6] }); put(boxes, 1062, 680, { solid: [17, 6] }); put(boxes, 1282, 914, { solid: [17, 6] });
   const tables = [cafeTable('#d8433f'), cafeTable('#4f9a7a'), cafeTable('#f0a83a')];
   put(tables[0], 318, 760, { solid: [18, 8], shade: 18 }); put(tables[0], 376, 760, { solid: [18, 8], shade: 18 }); put(tables[1], 790, 760, { solid: [18, 8], shade: 18 }); put(tables[1], 850, 760, { solid: [18, 8], shade: 18 }); put(tables[2], 1430, 992, { solid: [18, 8], shade: 18 }); put(tables[2], 1590, 992, { solid: [18, 8], shade: 18 });
   [[250, 292], [420, 292], [860, 292], [1000, 292]].forEach(([x, y], i) => tree(street[i & 1], x, y)); [[200, 524], [330, 524], [460, 524], [820, 524], [960, 524], [1100, 524]].forEach(([x, y], i) => i % 2 ? put(benchImg, x, y, { solid: [19, 6] }) : tree(street[i >> 1 & 1], x, y));

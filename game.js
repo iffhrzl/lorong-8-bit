@@ -103,20 +103,28 @@ const CHATS = {
   pakabu: ['The paper says rain until Friday. The paper also said that last Friday.', 'This table is mine since 1987. Uncle never put my name on it, but everybody knows.', 'Uncle\'s kopi is so thick, your spoon can stand up by itself.'],
   aina:   ['Welcome! Read as long as you like. Nobody here has ever been chased out.', 'Mei comes after school and reads comics behind the big shelf. She thinks I don\'t know.', 'I started with one shelf. Now I have to climb a ladder to find my own books.'],
   neksom: ['Come in, come in! Shoes on the rack, ya. You want tea?', 'My late husband made that sofa. It squeaks, but I would never change it.', 'There is kuih under the cover on the table. Take two. I am not counting. I am counting a little.'],
+  lim:    ['Shh. Three moves and he is finished. He has been finished since Tuesday.', 'Loser pays for the kopi. I have not paid since March.'],
+  muthu:  ['I let him win. It keeps him happy.', 'You see that move? No? Good, he also did not see it.'],
+  hana:   ['We are studying. The toast is part of the studying.', 'Exam next week. Kopi now, panic later.'],
+  sofea:  ['She has read the same page for one hour. I am timing it.', 'The table near the door has the best view. You can sit there, it is free!'],
+  razak:  ['Working from kopitiam. Best office, free gossip.', 'My boss thinks that is the sound of a meeting room. It is Uncle Lim shouting about dam.'],
+  faiz:   ['Sit anywhere, kak! I will come and take your order.', 'I can carry six cups. Seven, if nobody talks to me.'],
+  irfan:  ['I am at the good part. The chicken is about to move in.', 'Kak Aina says I can live here if I sweep the floor.'],
+  zati:   ['I came for one onion. Look at my basket.', 'Mak Cik knows what I need before I do. It is a little bit scary.'],
+  johan:  ['I have two ringgit. This is the most important decision of my life.', 'Chocolate coins or ais gem? You choose. No, wait, I choose.'],
   farid:  ['Morning! Or evening! I lost count of my rounds.', 'I teach PJ. Today I am teaching myself not to stop at the cendol stall.', 'Run to the end of the jetty and back. Best view, free of charge.'],
   lina:   ['Hi, dik! I moved into the yellow house by the sea last month.', 'My zinc roof is so loud when it rains. But I sleep like a baby.', 'The chickens in the kampung? Not mine. I think they pay rent, though.'],
 };
-const FULL = { pakmat: 'Pak Mat', ahma: 'Ah Ma', devi: 'Aunty Devi', arif: 'Arif', mei: 'Mei', danial: 'Danial', farid: 'Cikgu Farid', lina: 'Kak Lina', pakabu: 'Pak Abu', aina: 'Kak Aina', neksom: 'Nek Som' };
+const FULL = { pakmat: 'Pak Mat', ahma: 'Ah Ma', devi: 'Aunty Devi', arif: 'Arif', mei: 'Mei', danial: 'Danial', farid: 'Cikgu Farid', lina: 'Kak Lina' };
 
 // Things you can look at indoors. They also go through their lines in order.
 const THINGS = {
   menu:     ['Menu', ['Kopi, teh, cendol, roti, kaya, telur. Prices last changed in 2009. Someone has drawn a smiley face next to the kaya.'], 'Good to know'],
-  chiller:  ['Chiller', ['Rows of soy milk, chrysanthemum tea and one mystery bottle with no label. You leave that one alone.'], 'Close the door'],
-  shelf:    ['Bookshelf', ['You pull out "The Umbrella That Came Back". A detective story, and quite an emotional one.', 'You pull out "101 Ways to Order Kopi". Page 74 is just the word "kosong", very big.', 'You pull out "Cats Who Own Fishermen". There is a photo of Oyen on the cover.', 'You pull out "How to Finish Your Side Projects". It ends halfway.'], 'Put it back'],
+  freezer:  ['Freezer', ['Ice cream in every colour. Your hand is already cold from thinking about it.', 'One ice cream has a sticky note on it: "Danial\'s. Do not sell."'], 'Close the lid'],
+  goods:    ['Shelf', ['Sardines, biscuits, matches, birthday candles, one very old board game. Mak Cik has everything.'], 'Nice'],
   newbooks: ['New arrivals', ['A stack of cookbooks, a stack of comics, and a poetry book with a Post-it: "Read this one first. Aina."'], 'Nice'],
   tv:       ['TV', ['A football match. Someone in red has been running for a very long time.', 'Now it is an ad for the same football match.'], 'Keep watching later'],
   kuih:     ['Tudung saji', ['Kuih lapis! You take one and peel it layer by layer, the correct way.', 'You take a second one. Nek Som smiles and pretends to look at the TV.', 'You reach for a third. Nek Som coughs.'], 'Put the cover back'],
-  fridge:   ['Fridge', ['Asam pedas from Mak Cik, santan, and seven ice cream tubs. Six of them are frozen sambal.'], 'Close the fridge'],
   quilt:    ['Quilt', ['Every square is from an old baju. Nek Som can tell you who wore each one.'], 'Beautiful'],
   comel:    ['Comel', ['Prrr. (She is Oyen\'s sister. She does not talk about him.)', 'Prrr. (She rolls over. It might be a trap.)'], 'Pat her'],
 };
@@ -171,7 +179,7 @@ const rooms = makeRooms();
 const TOWN = { id: 'town', w: WORLD_W, h: WORLD_H, walls: WALLS, mw: MW, mh: MH };
 let here = TOWN, cameIn = null, fade = null;
 
-let stage = 0, drink = null, drinkArt = null, catAwake = 0;
+let stage = 0, drink = null, drinkArt = null, treat = null, catAwake = 0;
 let mode = 'card';                 // 'card', 'walk' or 'talk'
 let raining = true, brolly = 1, night = false, dark = 0, clock = 0, last = 0, near = null;
 let path = [], goalPerson = null;  // set when you tap to walk
@@ -181,7 +189,6 @@ const me = { id: 'you', ...START, dir: 'd', flip: false, walked: 0, moving: fals
 
 // People who stay in one place
 const fixed = [
-  { id: 'makcik', x: 424, y: 208, h: 44, label: 'Talk to Mak Cik',    run: talkMakcik },
   { id: 'pakdin', x: 972, y: 1294, h: 48, label: 'Talk to Pak Din',   run: talkPakdin },
   { id: 'raju',   x: 1642, y: 536, h: 46, label: 'Talk to Uncle Raju', run: talkRaju },
   { id: 'cat',    x: 886, y: 1298, h: 22, label: 'Pat Oyen',          run: patCat },
@@ -207,16 +214,16 @@ async function talkWalker(id) {
   const w = walkers.find(w => w.id === id);
   await say(FULL[id], CHATS[id][w.said++ % CHATS[id].length], 'Bye bye');
 }
-const folk = Object.values(rooms).flatMap(r => r.folk.map(f => Object.assign(f, { room: r.id, label: 'Talk to ' + f.name, said: 0, run: f.id === 'uncle' ? talkUncle : () => chat(f) })));
-async function chat(p) { await say(FULL[p.id], CHATS[p.id][p.said++ % CHATS[p.id].length], 'Bye bye'); }
-const people = [...folk, ...fixed, ...walkers];
+const folk = Object.values(rooms).flatMap(r => r.folk.map(f => Object.assign(f, { room: r.id, label: 'Talk to ' + f.name, said: 0, run: { uncle: talkUncle, makcik: talkMakcik }[f.id] || (() => chat(f)) })));
+async function chat(p) { await say(p.name, CHATS[p.id][p.said++ % CHATS[p.id].length], 'Bye bye'); }
+const crew = [...folk, ...fixed, ...walkers], people = crew.filter(p => !p.extra);   // extras are customers: fun to talk to, but not on your list
 // Doors, exits and things to look at. You can use them, but they aren't neighbours.
 const stops = [
   ...DOORS.map(d => ({ ...d, room: 'town', leads: d.room, spot: { x: d.x, y: d.y + 9 } })),
-  ...Object.values(rooms).flatMap(r => [{ room: r.id, leads: 'town', x: r.exit.x, y: r.exit.y, h: -34, label: 'Go outside', spot: { x: r.exit.x, y: r.exit.y - 14 } }, ...r.things.map(t => ({ ...t, room: r.id, thing: 1, run: () => lookAt(t.id) }))]),
+  ...Object.values(rooms).flatMap(r => [{ room: r.id, leads: 'town', x: r.exit.x, y: r.exit.y, h: -34, label: 'Go outside', spot: { x: r.exit.x, y: r.exit.y - 14 } }, ...r.things.map(t => ({ ...t, room: r.id, thing: 1, run: () => ZOOMS[t.id] || t.id === 'table' ? closeUp(t) : lookAt(t.id) }))]),
 ];
 let crowd = [], spots = [];
-function gather() { crowd = people.filter(p => (p.room || 'town') === here.id); spots = [...crowd, ...stops.filter(p => p.room === here.id)]; }
+function gather() { crowd = crew.filter(p => (p.room || 'town') === here.id); spots = [...crowd, ...stops.filter(p => p.room === here.id)]; }
 gather();
 for (const f of fixed) block(f.x - 5, f.y - 4, 10, 5);
 buildWalls();
@@ -275,7 +282,7 @@ async function interact(p) {
   goalPerson = null; path = []; held.clear();
   face(me, p); if (p.pace) face(p, me);
   standAt = beside(p); talkingTo = p;
-  if (!p.thing) { met.add(p.id); setStage(stage); }
+  if (!p.thing && !p.extra) { met.add(p.id); setStage(stage); }
   await p.run();
   $('talk').hidden = true;
   p.ignoreMe = clock + 4; p.busy = 0;
@@ -343,7 +350,7 @@ function showCard(kind) {
 }
 $('go').onclick = () => { $('card').hidden = true; $('hud').hidden = false; mode = 'walk'; canvas.focus(); };
 $('again').onclick = () => {
-  here = TOWN; gather(); Object.assign(me, START, { dir: 'd', flip: false }); drink = drinkArt = null; met.clear(); setStage(0); $('go').onclick();
+  here = TOWN; gather(); Object.assign(me, START, { dir: 'd', flip: false }); drink = drinkArt = treat = null; met.clear(); setStage(0); $('go').onclick();
 };
 $('help').onclick = () => { if (mode === 'walk') showCard('help'); };
 $('mapper').onclick = () => { if (mode === 'walk') showCard('map'); };
@@ -370,7 +377,7 @@ function drawMap() {
   }
   c.width = mini.canvas.width; c.height = mini.canvas.height; m.drawImage(mini.canvas, 0, 0);
   const pin = (x, y, col) => { pill(m, x * k - 6 | 0, y * k - 6 | 0, 12, 12, 3, OUT); pill(m, x * k - 5 | 0, y * k - 5 | 0, 10, 10, 3, '#fff'); pill(m, x * k - 3 | 0, y * k - 3 | 0, 6, 6, 2, col); };
-  for (const [t, x, y] of [['KEDAI KOPI', 288, 596], ['KEDAI BUKU', 744, 128], ['NEK SOM', 1675, 96]]) { const w = t.length * 6 + 7; pill(m, x * k - w / 2 | 0, y * k - 7 | 0, w, 13, 1, OUT); pill(m, (x * k - w / 2 | 0) + 1, (y * k - 7 | 0) + 1, w - 2, 11, 1, '#c0343c'); sign(m, t, x * k, y * k - 4 | 0, '#fff1d6'); }
+  for (const [t, x, y] of [['KEDAI KOPI', 288, 596], ['KEDAI BUKU', 744, 128], ['KEDAI RUNCIT', 412, 128], ['NEK SOM', 1675, 96]]) { const w = t.length * 6 + 7; pill(m, x * k - w / 2 | 0, y * k - 7 | 0, w, 13, 1, OUT); pill(m, (x * k - w / 2 | 0) + 1, (y * k - 7 | 0) + 1, w - 2, 11, 1, '#c0343c'); sign(m, t, x * k, y * k - 4 | 0, '#fff1d6'); }
   const want = target(), at = p => p && (p.room && p.room !== 'town' ? DOORS.find(d => d.room === p.room) : p), goal = at(want); if (goal) pin(goal.x, goal.y, '#f2a92a');
   const you = here === TOWN ? me : cameIn; pin(you.x, you.y, '#d9343c');
 }
@@ -392,6 +399,7 @@ addEventListener('keydown', e => {
     }
     return;
   }
+  if (mode === 'zoom') return;
   // holding a key down must not skip through the conversation
   if (e.repeat && (e.code === 'Enter' || e.code === 'Space')) { e.preventDefault(); return; }
   if (mode === 'talk') {
@@ -406,10 +414,13 @@ addEventListener('blur', () => held.clear());
 let pressing = false, lastPath = 0;
 const point = e => ({ x: e.clientX * dpr / scale + cam.x, y: e.clientY * dpr / scale + cam.y });
 canvas.addEventListener('pointerdown', e => {
+  // tapping anywhere moves a conversation along, unless there is something to choose
+  if (mode === 'talk' && $('choices').children.length === 1) return void $('choices').firstChild.click();
   if (mode !== 'walk') return;
   canvas.setPointerCapture(e.pointerId);
   const p = point(e);
-  goalPerson = spots.find(s => Math.abs(p.x - s.x) < (s.w || 20) && p.y < s.y + 8 && p.y > s.y - s.h - 8) || null;
+  const inside = ([x0, y0, x1, y1]) => p.x > x0 && p.x < x1 && p.y > y0 && p.y < y1;
+  goalPerson = spots.find(s => s.hit ? inside(s.hit) : Math.abs(p.x - s.x) < (s.sit ? 14 : 20) && p.y < s.y + 8 && p.y > s.y - Math.abs(s.h) - 8) || null;
   pressing = !goalPerson;
   if (goalPerson?.pace) goalPerson.busy = Math.max(goalPerson.busy, clock + 9);   // they wait for you
   path = route(goalPerson ? beside(goalPerson) : p);
@@ -491,15 +502,22 @@ function walk(dt) {
   }
   me.moving = false;
   if (!dx && !dy) return;
-  // walking into someone starts a conversation
-  const ahead = p => (p.x - me.x) * dx + (p.y - me.y) * dy > 0;
-  const across = p => p.over && dy < 0 && Math.abs(p.x - me.x) < 18 && me.y > p.y && me.y - p.y < 32;
   // walking into a doorway takes you through it
   const way = stops.find(d => d.leads && d.room === here.id && Math.abs(d.x - me.x) < 13 && Math.abs(dy) >= Math.abs(dx) && (here === TOWN ? dy < 0 && me.y > d.y - 4 && me.y < d.y + 9 : dy > 0 && me.y > d.y - 8));
   if (way) return void goThrough(way);
-  const bumped = crowd.find(p => (p.ignoreMe || 0) < clock && across(p)) || crowd.find(p => (p.ignoreMe || 0) < clock && ahead(p) && Math.abs(p.x - me.x) < 19 && Math.abs(p.y - me.y) < 11);
-  if (bumped) return void interact(bumped);
+  greet();
   if (step(me, dx, dy, dist, blocked) < dist * .1 && path.length) path = [];
+}
+
+// Brush past a neighbour and they say a quick hello. Nothing to click: to talk properly, tap them or press Space.
+const HELLOS = ['Eh, hello!', 'Hi, dik!', 'Oops, sorry!', 'Careful, careful!', 'Hi hi!', 'Nice umbrella!'];
+let hellos = 0;
+function greet() {
+  if (here !== TOWN) return;
+  const p = walkers.find(w => Math.hypot(w.x - me.x, w.y - me.y) < 17 && w.busy < clock && (w.hello || 0) < clock);
+  if (!p) return;
+  let line = HELLOS[hellos++ % HELLOS.length]; if (line === 'Nice umbrella!' && !raining) line = 'Hello, hello!';
+  p.hello = clock + 45; bubble(p, line, 1.8);
 }
 
 function stroll(dt) {
@@ -507,7 +525,7 @@ function stroll(dt) {
     w.moving = false;
     if (w.busy > clock) continue;
     // stop and look at you when you are right in front of them
-    if (mode === 'walk' && w.ignoreMe < clock && Math.hypot(me.x - w.x, me.y - w.y) < 25) { face(w, me); continue; }
+    if (mode === 'walk' && !me.moving && w.ignoreMe < clock && Math.hypot(me.x - w.x, me.y - w.y) < 25) { face(w, me); continue; }
     const t = crossing(w.to, w.off), dx = t.x - w.x, dy = t.y - w.y, d = Math.hypot(dx, dy);
     if (d < 1) {
       // pick the next point, without turning straight back unless it is a dead end
@@ -515,6 +533,15 @@ function stroll(dt) {
       w.seed = (w.seed * 73 + 41) % 997;
       w.at = w.to; w.to = next[w.seed % next.length];
     } else step(w, dx, dy, Math.min(d, w.pace * dt), () => false);
+  }
+}
+
+// People who walk around inside a room, like Faiz with his tray
+function serve(dt) {
+  for (const p of here.folk) if (p.path) {
+    p.moving = false; p.leg ||= 0; if ((p.rest = (p.rest || 0) - dt) > 0 || goalPerson === p) continue;
+    const [x, y] = p.path[p.leg], d = Math.hypot(x - p.x, y - p.y);
+    if (d < 1) { p.leg = (p.leg + 1) % p.path.length; if (p.leg % 2 === 0) { p.rest = 2.4; p.dir = 'd'; } } else { p.walked ||= 0; step(p, x - p.x, y - p.y, Math.min(d, 34 * dt), () => false); }
   }
 }
 
@@ -565,7 +592,131 @@ function roam(dt) {
 }
 const gulls = Array.from({ length: 5 }, (_, i) => ({ x: i * 420, y: 1030 + i * 71 % 300, v: 34 + i * 6 }));
 const wings = [[1330, 455, '#ffd75a'], [1650, 455, '#f08aa8'], [1640, 585, '#ffffff'], [1410, 508, '#b48ae0'], [390, 880, '#ffd75a'], [890, 880, '#f08aa8']];
-let leap = null;                   // a fish jumping out of the sea
+const leaps = [];                  // fish jumping out of the sea, often a few in a row
+
+/* ---------- Close-ups ---------- */
+
+let openBox = null, zoom = null, sipping = 0;
+const halfSize = im => { const g = sheet(Math.ceil(im.width / 2), Math.ceil(im.height / 2)); g.drawImage(im, 0, 0, im.width / 2, im.height / 2); return g.canvas; };
+const picks = {};                  // drawn the first time you see them
+const pic = i => picks[i.name] || (picks[i.name] = i.art());
+const zg = $('close').getContext('2d');
+
+function closeUp(t) {
+  return new Promise(done => {
+    const Z = ZOOMS[t.id], first = t.id === 'table';
+    path = []; near = null; $('prompt').hidden = true; clearBubbles(); mode = 'zoom';
+    if (Z && Z.cold) openBox = t.id;
+    if (first) { standAt = null; me.seat = t.seat; me.back = { x: t.spot.x, y: t.spot.y }; }
+    zoom = { id: t.id, Z, done, picked: null, plates: [], hot: -1, was: document.activeElement };
+    // the camera moves in on the spot first, then the close-up opens
+    const k = scale / dpr, x = ((t.hit ? (t.hit[0] + t.hit[2]) / 2 : t.x) - cam.x) * k, y = ((t.hit ? (t.hit[1] + t.hit[3]) / 2 : t.y - 20) - cam.y) * k;
+    canvas.style.transformOrigin = `${x}px ${y}px`; canvas.classList.add('near');
+    setTimeout(() => { if (!zoom) return; $('zoom').hidden = false; fitZoom(); if (first) { tableStart(); } else shelfStart(); }, calm ? 0 : 620);
+  });
+}
+function leaveZoom() {
+  const z = zoom; if (!z) return;
+  zoom = null; openBox = null; sipping = 0; $('zoom').hidden = true; canvas.classList.remove('near');
+  if (me.seat) { me.seat = null; Object.assign(me, me.back, { dir: 'd', flip: false }); }
+  mode = 'walk'; canvas.focus(); z.done();
+}
+function fitZoom() {
+  if (!zoom) return;
+  const room = innerHeight - $('note').offsetHeight - 40, k = Math.max(1, Math.floor(Math.min((innerWidth - 24) * dpr / ZW, room * dpr / ZH))) / dpr;
+  $('stage').style.width = ZW * k + 'px'; $('stage').style.height = ZH * k + 'px';
+}
+addEventListener('resize', fitZoom);
+
+// Buttons under the picture, and see-through buttons on top of the things in it
+function acts(list, grid) {
+  $('acts').className = grid ? 'grid' : '';
+  $('acts').replaceChildren(...list.map(([name, run, note, quiet]) => { const el = document.createElement('button'); el.textContent = name; if (note) { const s = document.createElement('small'); s.textContent = note; el.append(s); } if (quiet) el.classList.add('quiet'); el.onclick = run; return el; }));
+  fitZoom();
+}
+function hotspots(list) {
+  $('hot').replaceChildren(...list.map(({ name, x, y, w, h, run }, i) => {
+    const el = document.createElement('button'); el.setAttribute('aria-label', name);
+    Object.assign(el.style, { left: (x - 3) / ZW * 100 + '%', top: (y - 3) / ZH * 100 + '%', width: (w + 6) / ZW * 100 + '%', height: (h + 6) / ZH * 100 + '%' });
+    el.onclick = run; el.onpointerenter = el.onfocus = () => { if (zoom) zoom.hot = i; }; el.onpointerleave = el.onblur = () => { if (zoom && zoom.hot === i) zoom.hot = -1; };
+    return el;
+  }));
+}
+function tell(title, text) { $('zoom-title').textContent = title; $('zoom-text').textContent = text; fitZoom(); }
+
+function shelfStart(again) {
+  const { Z } = zoom, back = zoom.picked; zoom.picked = null; zoom.hot = -1;
+  hotspots(Z.items.map(i => { if (!i.w) { const c = pic(i); i.w = c.width; i.h = c.height; } return { ...i, run: () => pickUp(i) }; }));
+  acts([[Z.done, leaveZoom, 0, 1]]); tell(Z.title, Z.text);
+  $('hot').children[again ? Z.items.indexOf(back) : 0].focus({ preventScroll: true });
+}
+function pickUp(i) {
+  zoom.picked = i; zoom.at = clock; hotspots([]); $('close').setAttribute('aria-label', i.name);
+  const list = [];
+  if (zoom.Z.take) list.push([zoom.Z.take, () => { treat = { name: i.name, art: halfSize(pic(i)) }; leaveZoom(); }]);
+  list.push([zoom.id === 'fridge' ? 'Put it back quietly' : 'Put it back', () => shelfStart(1), 0, zoom.Z.take]);
+  acts(list); tell(i.name, i.by ? `By ${i.by}. ${i.text}` : i.text); $('acts').firstChild.focus();
+}
+
+// Sitting down in Kedai Kopi
+const PLACES = [[78, 112], [2, 84], [152, 98]];
+function tableStart() {
+  hotspots(zoom.plates.map((p, i) => ({ name: 'Your ' + p.name, x: PLACES[i][0] + 6, y: PLACES[i][1] + 8, w: 72, h: 48, run: () => bite(i) })));
+  const n = zoom.plates.length;
+  tell(n ? 'Anything else?' : 'Your table', n ? 'Faiz has his notebook ready.' : 'Faiz comes over with a notebook. "Yes, kak? What would you like?"');
+  acts([...MENU.map(m => [m.name, () => order(m), m.note]), [n ? 'Back to my food' : 'Leave the table', n ? eating : leaveZoom, n ? 'no more for now' : 'maybe later', 1]], 1);
+  $('acts').firstChild.focus({ preventScroll: true });
+}
+function order(m) {
+  if (m.id === 'kopi' && stage < 5) return tell('No kopi yet', 'Faiz whispers: "Sorry, kak. No susu pekat. Uncle is waiting for somebody very kind to get some."');
+  // a finished plate gets cleared first; the table holds three
+  let i = zoom.plates.findIndex(p => p.eaten > 2); if (i < 0) i = zoom.plates.length < 3 ? zoom.plates.length : 0;
+  const z = zoom; acts([]); hotspots([]); tell(`"Satu ${m.name.toLowerCase()}!"`, 'Faiz shouts it across the shop. Something sizzles.');
+  setTimeout(() => { if (zoom !== z) return; z.plates[i] = { ...m, eaten: 0, at: clock }; z.last = i; eating(); }, calm ? 300 : 1300);
+}
+const isDrink = p => p.id === 'kopi' || p.id === 'teh';
+function eating(text) {
+  const p = zoom.plates[zoom.last], left = zoom.plates.some(q => q.eaten < 3);
+  hotspots(zoom.plates.map((q, i) => ({ name: (isDrink(q) ? 'Sip your ' : 'Eat your ') + q.name, x: PLACES[i][0] + 6, y: PLACES[i][1] + 8, w: 72, h: 48, run: () => bite(i) })));
+  tell(p.name, typeof text === 'string' ? text : p.eaten ? 'Still good.' : isDrink(p) ? 'Hot! Blow on it first.' : 'Here you go, kak. Careful, it is hot.');
+  const next = p.eaten < 3 ? zoom.last : zoom.plates.findIndex(q => q.eaten < 3), list = [];
+  if (left) list.push([isDrink(zoom.plates[next]) ? 'Take a sip' : 'Take a bite', () => bite(next)]);
+  list.push(['Order something else', tableStart, 0, left], ['Leave the table', leaveZoom, 0, 1]);
+  acts(list); $('acts').firstChild.focus({ preventScroll: true });
+}
+function bite(i) {
+  const p = zoom.plates[i]; zoom.last = i;
+  if (p.eaten > 2) return eating('All finished. The plate is so clean, Faiz thinks it is new.');
+  p.eaten++; p.at = clock; if (isDrink(p)) { sipping = 1; const z = zoom; setTimeout(() => { if (zoom === z) sipping = 0; }, 900); }
+  eating(p.say[p.eaten - 1]);
+}
+$('zoom').addEventListener('keydown', e => {
+  if (e.code === 'Escape') { e.preventDefault(); e.stopPropagation(); return zoom.picked ? shelfStart(1) : leaveZoom(); }
+  const d = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[e.code]; if (!d) return;
+  const all = [...$('zoom').querySelectorAll('button')]; e.preventDefault(); all[(all.indexOf(document.activeElement) + d + all.length) % all.length].focus();
+});
+
+const zoomBacks = {};
+function drawZoom() {
+  if (!zoom || $('zoom').hidden) return;
+  zg.imageSmoothingEnabled = false; zg.globalAlpha = 1;
+  const back = zoomBacks[zoom.id] || (zoomBacks[zoom.id] = (() => { const c = sheet(ZW, ZH); zoom.Z ? zoom.Z.back(c) : tableTop(c); return c.canvas; })());
+  zg.drawImage(back, 0, 0);
+  const t = calm ? 0 : clock, curl = (x, y, n = 16) => { for (let i = 0; i < 3; i++) for (let k = 0; k < n; k++) { zg.globalAlpha = (1 - k / n) * .55; box(zg, Math.round(x + (i - 1) * 7 + Math.sin(k * .4 - t * 2.6 + i * 2) * 3), y - k * 2, 2 + (k >> 3), 2, '#ffffff'); } zg.globalAlpha = 1; };
+  if (!zoom.Z) {
+    // steam only while there is something hot left
+    const seq = [1, 2, 0].filter(i => zoom.plates[i]);
+    for (const i of seq) { const p = zoom.plates[i], [x, y] = PLACES[i], drop = calm ? 0 : Math.max(0, 1 - (clock - p.at) * 6), key = p.id + p.eaten; if (zoom.hot === i && p.eaten < 3) oval(zg, x + 42, y + 42, 41, 17, '#f6c94e'); zg.drawImage(picks[key] || (picks[key] = dish(p.id, p.eaten)), x, y - Math.round((p.eaten ? 3 : 14) * drop)); if (p.eaten < 3 && p.id !== 'cendol') curl(x + 42, y + (isDrink(p) ? 14 : 22)); }
+    return;
+  }
+  const { Z, picked } = zoom, grow = picked && !calm ? Math.min(1, (clock - zoom.at) * 5) : 1;
+  Z.items.forEach((i, n) => { if (i === picked) return; const up = zoom.hot === n && !picked ? 4 : 0; if (Z.item) Z.item(zg, i, up); else { const c = pic(i); if (up) { zg.globalAlpha = .6; oval(zg, i.x + (c.width >> 1), i.y + c.height - 2, (c.width >> 1) + 4, 4, '#f6c94e'); zg.globalAlpha = 1; } zg.drawImage(c, i.x, i.y - up); } });
+  if (Z.cold && !calm) for (let i = 0; i < 12; i++) { const q = (clock * .22 + i / 12) % 1; zg.globalAlpha = (1 - q) * .3; pill(zg, Math.round(20 + i * 13 + Math.sin(clock + i) * 6), Math.round(150 + q * 40), 26, 9, 4, '#ffffff'); } zg.globalAlpha = 1;
+  if (!picked) return;
+  zg.globalAlpha = .66 * grow; box(zg, 0, 0, ZW, ZH, '#1c1428'); zg.globalAlpha = 1;
+  if (Z.item) { const c = zoom.cover === picked ? zoom.page : ((zoom.cover = picked), (zoom.page = (() => { const p = sheet(ZW, ZH + 6); drawCover(p, picked); return p.canvas; })())); const w = Math.round(ZW * (.55 + grow * .45)), h = Math.round((ZH + 6) * (.55 + grow * .45)); zg.drawImage(c, (ZW - w) / 2, (ZH - h) / 2 + 1, w, h); }
+  else { const c = pic(picked), m = c.height > 44 ? 3 : c.width > 40 ? 3 : 4, k = 1 + (m - 1) * grow, bob = calm ? 0 : Math.round(Math.sin(clock * 2) * 2); for (let i = 0; i < 12; i++) { zg.globalAlpha = .16; for (let q = 30; q < 95; q += 3) box(zg, Math.round(120 + Math.cos(i / 12 * 6.283 + clock * .3) * q), Math.round(94 + Math.sin(i / 12 * 6.283 + clock * .3) * q * .8), 4, 4, '#ffe9a0'); } zg.globalAlpha = 1; zg.drawImage(c, Math.round(120 - c.width * k / 2), Math.round(94 - c.height * k / 2) + bob, Math.round(c.width * k), Math.round(c.height * k)); }
+}
 
 /* ---------- Drawing ---------- */
 
@@ -619,7 +770,7 @@ function drawPerson(p, x, y, idle) {
   shadow(x, y, 18);
   sprite(art.people[p.id][p.dir || 'd'][f], x - 16, y - 48, p.flip);
   if (p === me) {
-    const hold = stage === 3 ? art.fish : stage === 4 ? art.tin : drinkArt;
+    const hold = stage === 3 ? art.fish : stage === 4 ? art.tin : treat ? treat.art : drinkArt;
     if (hold && me.dir !== 'u') sprite(hold, me.dir === 'd' ? x - 8 - hold.width / 2 : x + (me.flip ? -11 : 11) - hold.width / 2, y - 21, me.flip);
   }
   if (p.id === 'pakdin') { // fishing rod and a bobbing float
@@ -685,6 +836,31 @@ function drawMarker() {
   }
 }
 
+// Out of the water, body whipping from side to side, and back in with a splash
+const blocked2 = f => PROPS.some(p => p.wet && Math.abs(p.x - f.x - f.way * 33) < p.img.width / 2 + 40 && f.y > p.y - p.img.height && f.y < p.y + 16);
+function splash(x, y, t) {
+  if (t < 0 || t > .75) return;
+  const e = t / .75, r = 5 + e * 17 | 0; g.globalAlpha = 1 - e * .8;
+  for (const [k, c] of [[1, '#ffffff'], [.6, '#c9f2f8']]) { const q = r * k | 0; g.fillStyle = c; g.fillRect(x - q, y, 5, 1); g.fillRect(x + q - 5, y, 5, 1); g.fillRect(x - q / 2 | 0, y - 1 - q / 5 | 0, q, 1); g.fillRect(x - q / 2 | 0, y + 1 + q / 5 | 0, q, 1); }
+  // a crown of drops flying up and out
+  for (let i = 0; i < 15; i++) { const s = (i - 7) / 7, h = 17 + hash(i, 3) * 15, u = e * (1 + hash(i, 4) * .3), dy = h * 4 * u * (1 - u), dx = s * (8 + 18 * u); if (u < 1) box(g, Math.round(x + dx), Math.round(y - dy), i % 3 ? 2 : 3, i % 3 ? 2 : 3, i % 2 ? '#ffffff' : '#bfeef8'); }
+  if (e < .35) for (let i = -4; i <= 4; i++) { const h = (5 - Math.abs(i)) * (1 - e / .35) * 3 | 0; box(g, x + i * 3, y - h, 3, h, i % 2 ? '#ffffff' : '#d8f6fb'); }
+  g.globalAlpha = 1;
+}
+function drawLeaps(cx, cy) {
+  for (let i = leaps.length - 1; i >= 0; i--) {
+    const f = leaps[i], t = (clock - f.at) / 1.15; if (t < 0) continue;
+    if (t > 1.8) { leaps.splice(i, 1); continue; }
+    if (t < 1) {
+      const pose = art.leaps[f.k][Math.min(12, Math.floor(t * 13))], x = Math.round(f.x + f.way * t * 66 - cx), y = Math.round(f.y - Math.sin(t * Math.PI) * 58 - cy), sea = f.y - cy + 2;
+      g.save(); g.beginPath(); g.rect(0, 0, vw, sea); g.clip(); sprite(pose, x - 30, y - 30, f.way < 0); g.restore();                      // the part still under water stays hidden
+      g.fillStyle = '#16335a44'; g.fillRect(x - 11, sea + 1, 22, 2);
+      for (let d = 0; d < 5; d++) { const q = (t * 3 + d / 5) % 1; box(g, x - f.way * (8 + d * 3), Math.round(y + 12 + q * 22), 2, 2, '#e4fafe'); }
+    }
+    splash(f.x - cx, f.y - cy, (clock - f.at)); splash(f.x + f.way * 66 - cx, f.y - cy, (clock - f.at) - 1.1);
+  }
+}
+
 // The same town after dark, with the windows lit. Made the first time it is needed.
 let nightTown;
 function makeNight() {
@@ -743,7 +919,7 @@ function draw() {
   if (!calm) {
     for (const [x, y] of [[1694, 634], [1448, 624], [1428, 140]]) if (seen(x, y)) for (let i = 0; i < 7; i++) { const t = (clock * .16 + i / 7) % 1; box(g, Math.round(x - 32 + i * 11 + Math.sin(t * 9 + i) * 7) - cx, Math.round(y - 66 + t * 68) - cy, 2, 1 + (Math.floor(t * 20) & 1), i % 2 ? '#ffc4d4' : '#f48aac'); }
     if (!raining) wings.forEach(([x, y, col], i) => { if (seen(x, y)) sprite(art.wing(col)[Math.floor(clock * 8 + i) & 1], x + Math.sin(clock * .7 + i) * 22 - cx, y - 16 + Math.sin(clock * 1.9 + i * 2) * 8 - cy); });
-    if (leap) { const t = (clock - leap.at) / .8, x = leap.x + t * 34 - cx, y = leap.y - Math.sin(t * Math.PI) * 26 - cy; if (t < 1) sprite(art.fish, x - 12, y - 8, true); for (const [d, x0] of [[t, leap.x], [t - 1, leap.x + 34]]) if (d > 0 && d < .7) { const r = 3 + d * 14 | 0; g.fillStyle = '#ffffffcc'; g.fillRect(x0 - r - cx, leap.y - cy, r, 1); g.fillRect(x0 + 2 - cx, leap.y - cy, r, 1); g.fillRect(x0 - r / 2 - cx, leap.y + 3 - cy, r, 1); } if (t > 1.8) leap = null; }
+    drawLeaps(cx, cy);
   }
   if (dark > 0) { g.globalCompositeOperation = 'source-atop'; g.globalAlpha = dark * .54; box(g, 0, 0, vw, vh, '#1c1c5c'); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; }
   // gulls fly above everything, with their shadow below
@@ -761,20 +937,40 @@ function draw() {
   drawMarker(); drawFade(cx, cy);
 }
 
-// Indoors: the floor and walls, then furniture and people back to front, then the ceiling fans
+// Indoors: the floor and walls, then furniture and people back to front
 function drawRoom(cx, cy) {
   g = view; g.globalAlpha = 1; box(g, 0, 0, vw, vh, '#1c1428');
   g.drawImage(here.floor, -cx, -cy);
   if (dark > 0) for (const [x, y, w, h] of here.windows) { g.globalAlpha = dark * .82; box(g, x - cx, y - cy, w, h, '#1c2a60'); g.globalAlpha = dark; for (const [a, b] of [[.2, .2], [.7, .3], [.45, .15]]) box(g, Math.round(x + w * a) - cx, Math.round(y + h * b) - cy, 1, 1, '#fff6dc'); g.globalAlpha = 1; }
   if (raining && !calm) for (const [x, y, w, h] of here.windows) for (let i = 0; i < 9; i++) box(g, x + (i * 17 + 5) % w - cx, y + Math.floor((clock * 60 + i * 13) % (h - 4)) - cy, 1, 4, '#ffffffaa');
-  const items = here.props.map(p => ({ y: p.y, go: () => sprite(p.frames ? p.frames[calm ? 0 : Math.floor(clock * p.fps) % p.frames.length] : p.img, p.x - p.img.width / 2 - cx, p.y - p.img.height + 2 - cy) }));
-  for (const p of here.folk) items.push({ y: p.y, go: () => { if (mode === 'talk' && talkingTo === p || Math.hypot(me.x - p.x, me.y - p.y) < 46) face(p, me); else { p.dir = 'd'; p.flip = false; } drawPerson(p, p.x - cx, p.y - cy, 0); } });
+  const items = here.props.map(p => ({ y: p.y, go: () => p.box && p.box === openBox ? (sprite(p.img, p.x - p.img.width / 2 - cx, p.y - p.img.height + 2 - cy), drawOpenBox(p, cx, cy)) : sprite(p.frames ? p.frames[calm ? 0 : Math.floor(clock * p.fps) % p.frames.length] : p.img, p.x - p.img.width / 2 - cx, p.y - p.img.height + 2 - cy) }));
+  for (const p of here.folk) items.push(p.sit ? { y: p.z, go: () => drawSitting(p, art.seat[p.id], p.sit > 0, cx, cy) } : { y: p.y, go: () => { if (mode === 'talk' && talkingTo === p || Math.hypot(me.x - p.x, me.y - p.y) < 46) face(p, me); else if (!p.path) { p.dir = p.up ? 'u' : 'd'; p.flip = false; } drawPerson(p, p.x - cx, p.y - cy, 0); if (p.tray) { const y = Math.round(p.y - cy) - 22, x = Math.round(p.x - cx) + (p.flip ? -12 : 12); oval(g, x, y, 9, 3, '#8a93a0'); oval(g, x, y - 1, 8, 2, '#dfe5ec'); cup(g, x - 6, y - 5); cup(g, x + 1, y - 5, '#c08a5a'); } } });
   for (const t of here.things) if (t.cat) items.push({ y: t.y, go: () => { shadow(t.x - cx, t.y - cy, 24); sprite(art.comel[clock < comelAwake ? 2 + (Math.floor(clock * 3) & 1) : calm ? 0 : Math.floor(clock * .9) & 1], t.x - 16 - cx, t.y - 21 - cy, me.x < t.x); } });
-  items.push({ y: me.y, go: () => drawPerson(me, me.x - cx, me.y - cy, 0) });
+  items.push(me.seat ? { y: me.seat.z, go: () => drawSitting(me.seat, art.seat.you, true, cx, cy, sipping) } : { y: me.y, go: () => drawPerson(me, me.x - cx, me.y - cy, 0) });
   items.sort((a, b) => a.y - b.y).forEach(i => i.go());
-  puffs(here.smoke, cx, cy);
-  g.globalAlpha = .42; for (const [x, y] of here.fans) g.drawImage(art.fan[calm ? 0 : Math.floor(clock * 16) % 4], x - 46 - cx, y - 30 - cy); g.globalAlpha = 1;
+  puffs(here.smoke, cx, cy); wisps(here.steam, cx, cy);
   tapMark(cx, cy); drawMarker(); drawFade(cx, cy);
+}
+// Everyone lifts their cup now and then, each at their own time
+function drawSitting(p, img, flip, cx, cy, up) {
+  const sip = up !== undefined ? up : !calm && (clock * .8 + p.x * .37) % 5 < 1.1;
+  sprite(img[sip ? 1 : 0], p.x - cx + (flip ? -26 : -16), p.y - 48 - cy, flip);
+}
+// Thin curls of steam above hot drinks
+function wisps(list, cx, cy) {
+  for (const [x, y] of list) for (let i = 0; i < 3; i++) for (let k = 0; k < 13; k++) {
+    const t = calm ? 0 : clock, a = (1 - k / 13) * (.35 + .3 * Math.sin(t * 1.7 + i * 2 + x)); if (a <= .04) continue;
+    g.globalAlpha = a; box(g, Math.round(x + (i - 1) * 3 + Math.sin(k * .55 - t * 3 + i * 1.7) * 1.8) - cx, y - k - cy, k > 7 ? 2 : 1, 1, '#ffffff');
+  }
+  g.globalAlpha = 1;
+}
+// The fridge door really opens
+function drawOpenBox(p, cx, cy) {
+  const w = p.img.width - 10, h = p.img.height - 14, x = Math.round(p.x - w / 2) - cx, y = p.y - p.img.height + 14 - cy, c = openBox === 'fridge' ? '#a9d0cc' : '#d8393c';
+  box(g, x, y, w, h - 4, OUT); box(g, x + 1, y + 1, w - 2, h - 6, '#eefafc'); box(g, x + 1, y + 1, w - 2, 5, '#fffbd8');
+  for (let r = 0; r < 3; r++) { const sy = y + 20 + r * 17; box(g, x + 1, sy, w - 2, 2, '#9cc4d0'); for (let i = 0; i < 4; i++) { const q = GOODS[(i * 2 + r) % 7]; box(g, x + 4 + i * (w - 8) / 4 | 0, sy - 10, 5, 10, q); box(g, x + 4 + i * (w - 8) / 4 | 0, sy - 10, 1, 10, lt(q, .5)); } }
+  for (let i = 0; i < 17; i++) { const o = i >> 2; box(g, x - i - 1, y + o, 1, h - 4, i === 16 || !i ? OUT : i > 13 ? lt(c, .4) : dk(c, .1)); }
+  g.globalAlpha = .28; for (let i = 0; i < 16; i++) box(g, x - i, y + h - 4 + i, w + i * 2, 1, '#fffbd8'); g.globalAlpha = 1;
 }
 function drawFade(cx, cy) {
   if (!fade) return;
@@ -829,13 +1025,17 @@ function frame(now) {
   if (mode === 'walk') { walk(dt); findNear(); } else if (mode === 'talk') settle(dt);
   if (fade) { fade.t += dt * 2.6; if (fade.swap && fade.t >= 1) { fade.swap(); fade.swap = null; } if (fade.t >= 2) { fade = null; mode = 'walk'; } }
   if (mode === 'walk' && here === TOWN) { stroll(dt); bumpNeighbours(); }
+  if (here !== TOWN && (mode === 'walk' || mode === 'zoom')) serve(dt);
   if (!calm && here === TOWN) {
     swim(dt); roam(dt);
     for (const b of gulls) { b.x += b.v * dt; if (b.x > WORLD_W + 60) { b.x = -60; b.y = rnd(1010, 1340); } }
-    if (!leap && Math.random() < dt / 4 && cam.y + vh > 1160) { const x = rnd(cam.x + 40, cam.x + vw - 60), y = rnd(Math.max(1130, cam.y + 60), cam.y + vh - 20); if (!onJetty(x, y, -20) && !onJetty(x + 34, y, -20)) leap = { x: x | 0, y: y | 0, at: clock }; }
+    if (!leaps.length && Math.random() < dt / 2.2 && cam.y + vh > 1170) {
+      const x = rnd(cam.x + 50, cam.x + vw - 150) | 0, y = rnd(Math.max(1140, cam.y + 90), cam.y + vh - 20) | 0, n = 1 + (Math.random() * 3 | 0), way = Math.random() < .5 ? 1 : -1, k = Math.random() < .7 ? 0 : 1;
+      for (let i = 0; i < n; i++) { const f = { x: x + way * i * 40, y: y + i * 11, at: clock + i * .42, way, k }; if (!onJetty(f.x, f.y, -34) && !onJetty(f.x + way * 66, f.y, -34) && !blocked2(f)) leaps.push(f); }
+    }
   }
   aim(calm ? 1 : Math.min(1, dt * 9));
-  draw(); placeLabels();
+  draw(); drawZoom(); placeLabels();
   requestAnimationFrame(frame);
 }
 

@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <title>Lorong 8-Bit</title>
-<meta name="claude:search" content="A pixel art exploring game seen from above, set in a Malaysian neighbourhood by the sea. Walk between lorong of colourful shophouses, a park with a koi pond, kampung houses and a fishing jetty, bump into neighbours, step inside a kopitiam, a bookshop and a house, and run an errand to earn a kopi. Retro role-playing game look with rain, day and night, boats and a cat.">
+<meta name="claude:search" content="A pixel art exploring game seen from above, set in a Malaysian neighbourhood by the sea. Walk between lorong of colourful shophouses, a park with a koi pond, kampung houses and a fishing jetty, bump into neighbours, step inside a kopitiam, a bookshop, a grocery shop and a house, and run an errand to earn a kopi. Retro role-playing game look with rain, day and night, boats and a cat.">
 <meta name="description" content="A tiny pixel art walk around a Malaysian neighbourhood. Run one errand, meet the neighbours, learn to order kopi.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="preload" href="fonts/pixelify-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/jersey-10-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -34,15 +34,24 @@
   <div id="choices"></div>
 </section>
 
+<section id="zoom" role="dialog" aria-labelledby="zoom-title" hidden>
+  <div id="stage"><canvas id="close" width="240" height="190" role="img" aria-label="Close-up"></canvas><div id="hot"></div></div>
+  <div id="note">
+    <h2 id="zoom-title"></h2>
+    <p id="zoom-text" aria-live="polite"></p>
+    <div id="acts"></div>
+  </div>
+</section>
+
 <section id="card" role="dialog" aria-labelledby="card-title">
   <h1 id="card-title">Lorong 8-Bit</h1>
   <p id="card-text">It's a hujan panas kind of day, sunny and raining at the same time, and you want one kopi. Wander the lorong, the park and the jetty, and say hi to the neighbours. If a door has a yellow mat, you can go inside.</p>
   <canvas id="chart" hidden role="img" aria-label="Map of the neighbourhood. The red dot is you, the yellow dot is where to go next."></canvas>
   <ul id="keys">
     <li class="kb"><b>Arrows or WASD</b> to walk</li>
-    <li class="kb"><b>Bump into people</b> or press <b>Space</b> to talk</li>
+    <li class="kb"><b>Space</b> to talk, sit down or open things</li>
     <li class="kb"><b>M</b> for the map</li>
-    <li><b>Tap or click</b> a spot to walk there, or a person to talk</li>
+    <li><b>Tap or click</b> a spot to walk there, a person to talk, or a thing to look closer</li>
   </ul>
   <div class="row">
     <button id="go">Start walking</button>
@@ -62,6 +71,7 @@
 <script src="art.js"></script>
 <script src="map.js"></script>
 <script src="rooms.js"></script>
+<script src="zoom.js"></script>
 <script src="game.js"></script>
 </body>
 </html>
