@@ -1,6 +1,6 @@
 # Lorong 8-Bit
 
-A pixel art walk around a Malaysian neighbourhood by the sea, seen from above. Run an errand, meet 16 neighbours and earn a kopi. Doors with a yellow mat lead inside: Kedai Kopi, Kedai Buku, Kedai Runcit and Nek Som's house, which has an upstairs.
+A pixel art walk around a Malaysian neighbourhood by the sea, seen from above. Do uncle's shopping, meet 16 neighbours and earn a kopi. Doors with a yellow mat lead inside: Kedai Kopi, Kedai Buku, Kedai Runcit and Nek Som's house, which has an upstairs.
 
 ## Play
 
@@ -25,6 +25,7 @@ All the art is original and drawn in code, so the game loads no images. The musi
 - `rooms.js` has the rooms you can walk into. Each one is a `makeRoom` with its own walls, furniture and people.
 - `food.js` draws every dish (`MENU`) and cold drink (`DRINKS_COLD`).
 - `zoom.js` has the close-ups: the bookshelf (`BOOKS`), the chiller, the snacks and the fridge. The jumping fish are here too, in `LEAPERS`.
+- `shop.js` has the groceries and their prices, uncle's shopping list (`LIST`), the baskets and the kopi bungkus.
 - `faces.js` has the portraits for conversations. Each person's features are in `FACES`.
 - `paper.js` has the conversation frame, the button icons and the map scroll.
 - `sound.js` makes the music and every sound effect with the browser's own synth.

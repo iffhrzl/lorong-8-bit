@@ -73,9 +73,9 @@ const FRIDGE = [
   { name: 'More ice cream?', x: 130, y: 40, art: () => tub('#8fc4e0', 'AIS'), text: 'This one must be ice cream. No. Frozen curry leaves.' },
   { name: 'Kuih seri muka', x: 24, y: 92, art: () => { const g = sheet(50, 34); oval(g, 25, 26, 23, 6, '#eef4f6'); for (const x of [6, 19, 32]) { box(g, x, 10, 12, 8, '#7fc050'); box(g, x, 10, 12, 1, '#b8e88a'); box(g, x, 18, 12, 7, '#fffaf0'); box(g, x + 10, 10, 2, 15, '#00000022'); } return finish(g); }, text: 'Kuih seri muka. Nek Som\'s voice from the sofa: "Take, take!" How did she know?' },
   { name: 'Eggs', x: 79, y: 82, art: eggBox, text: 'Kampung eggs. The chickens outside look very proud of themselves.' },
-  { name: 'Watermelon', x: 128, y: 92, art: () => { const g = sheet(50, 34); for (let i = 0; i < 44; i++) { const h = Math.round(Math.sqrt(1 - ((i - 21.5) / 22) ** 2) * 21); box(g, 3 + i, 9, 1, h, '#3f8a44'); if (h > 4) box(g, 3 + i, 9, 1, h - 3, '#e8f4c8'); if (h > 6) box(g, 3 + i, 9, 1, h - 5, '#f0485a'); } for (const [x, y] of [[14, 14], [22, 19], [30, 14], [24, 12], [36, 13], [18, 21]]) box(g, x, y, 2, 3, '#3a1c24'); return finish(g); }, text: 'Half a watermelon with one spoon standing in it. No explanation.' },
+  { name: 'Watermelon', x: 119, y: 82, art: () => melon(), text: 'Cold watermelon, already cut. The bigger slice is for guests. That is you.' },
   { name: 'Santan', x: 30, y: 142, art: () => carton('#6fb084', { text: 'SAN', art: (g, b) => { lump(g, 10, 29, 6, 6, '#8a5a3c'); oval(g, 10, 29, 4, 4, '#ffffff'); b(8, 27, 3, 1, '#e4f0e8'); } }), text: 'Coconut milk. If this runs out, the whole house stops.' },
-  { name: 'Cili padi', x: 74, y: 154, art: () => { const g = sheet(44, 30); pill(g, 2, 12, 40, 15, 3, '#7fb4d8'); for (let i = 0; i < 9; i++) { const c = i % 3 ? '#e03a2e' : '#4fa03e'; for (let k = 0; k < 9; k++) box(g, 5 + i * 4 + (k >> 2), 14 - k + i % 2 * 2, 3, 2, c); } box(g, 2, 15, 40, 1, '#c4e2f4'); return finish(g); }, text: 'Small but dangerous. Like Nek Som.' },
+  { name: 'Cili padi', x: 72, y: 139, art: () => chillies(), text: 'Small but dangerous. Like Nek Som.' },
   { name: 'Teh bunga', x: 132, y: 142, art: () => flask('#f0c040', { cap: '#5fa84a', text: 'TEH' }), text: 'Homemade chrysanthemum tea, sweet enough to wake the whole street.' },
 ];
 
@@ -110,12 +110,12 @@ const ZOOMS = {
     item(g, b, up) { drawSpine(g, b.x, b.y - up, b, 44 + b.i % 3 * 3); },
   },
   chiller: {
-    title: 'Drinks chiller', text: 'So cold! Pick something to drink.', done: 'Close the chiller', take: 'Take it', cold: 1,
+    title: 'Drinks chiller', text: 'So cold! Pick something to drink.', done: 'Close the chiller', cold: 1,
     items: DRINKS_COLD.map((d, i) => ({ ...d, mid: 36 + (i % 5) * 30, base: 66 + (i / 5 | 0) * 58 })),   // they stand on the racks
     back(g) { coldBox(g, '#d8393c', '#d8f0f6', 1); for (const y of [66, 124, 182]) { rack(g, y); for (let i = 0; i < 5; i++) { g.fillStyle = '#5f8a9a44'; g.fillRect(25 + i * 30, y - 2, 24, 3); } } },
   },
   snacks: {
-    title: 'Mak Cik\'s snack shelf', text: '"Pick one, dik. Today I treat you."', done: 'Maybe later', take: 'Take it',
+    title: 'Mak Cik\'s snack shelf', text: '"Pick one, dik. Today I treat you."', done: 'Maybe later',
     items: SNACKS.map((d, i) => ({ ...d, x: 28 + (i % 3) * 70, y: 32 + (i / 3 | 0) * 78, w: 34, h: 40 })),
     back(g) { planks(g, 0, 0, ZW, ZH, '#c08a5a', 3); box(g, 10, 8, ZW - 20, ZH - 16, '#6b4030'); box(g, 13, 11, ZW - 26, ZH - 22, '#e8c08a'); for (let r = 0; r < 2; r++) { const y = 72 + r * 78; g.fillStyle = '#6b403030'; g.fillRect(13, y - 60, ZW - 26, 8); box(g, 10, y, ZW - 20, 8, '#a5683c'); box(g, 10, y, ZW - 20, 1, '#e8b888'); for (let i = 0; i < 3; i++) { box(g, 30 + i * 70, y + 1, 30, 9, '#fff3c8'); box(g, 30 + i * 70, y + 1, 30, 1, '#ffffff'); sign(g, 'RM' + [2, 3, 2, 1, 1, 2][i + r * 3], 45 + i * 70, y + 2, '#c0343c'); } } },
   },
