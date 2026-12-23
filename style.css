@@ -12,8 +12,8 @@
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html, body { height: 100%; margin: 0; overflow: hidden; background: var(--night); }
-body { font: 18px/1.45 Pixelify, ui-monospace, monospace; color: var(--ink); }
-canvas { position: fixed; inset: 0; image-rendering: pixelated; touch-action: none; outline: 0; cursor: pointer; }
+body { font: 18px/1.45 Pixelify, ui-monospace, monospace; font-variant-ligatures: none; color: var(--ink); }
+#game { position: fixed; inset: 0; image-rendering: pixelated; touch-action: none; outline: 0; cursor: pointer; }
 h1, h2, p, ul { margin: 0; }
 
 /* Every panel shares one frame: solid fill, so text never fights the street */
@@ -24,7 +24,7 @@ h1, h2, p, ul { margin: 0; }
 }
 button { font: inherit; color: inherit; cursor: pointer; min-height: 44px; padding: 6px 14px; }
 :focus-visible { outline: 4px solid var(--gold); outline-offset: 2px; }
-canvas:focus-visible { outline: 0; }
+#game:focus-visible { outline: 0; }
 
 #hud { position: fixed; inset: 12px 12px auto; display: flex; gap: 12px; justify-content: space-between; align-items: flex-start; pointer-events: none; }
 #goal { padding: 8px 14px; }
@@ -51,6 +51,8 @@ canvas:focus-visible { outline: 0; }
 #choices :focus-visible, .row :focus-visible { outline-color: var(--ink); }
 
 #card { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(500px, calc(100% - 24px)); max-height: calc(100% - 24px); overflow: auto; padding: 24px 28px 20px; }
+#card.wide { width: min(760px, calc(100% - 24px)); padding: 18px 20px; }
+#chart { display: block; width: 100%; height: auto; margin-top: 12px; border: 3px solid var(--ink); }
 #card h1 { font-size: clamp(38px, 10vw, 52px); line-height: 1; color: var(--red); margin-bottom: 12px; }
 #keys { list-style: none; padding: 0; margin: 14px 0 0; }
 .row { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 10px; }
@@ -65,6 +67,8 @@ canvas:focus-visible { outline: 0; }
 @media (max-width: 560px) {
   #hud { flex-direction: column; gap: 8px; }
   #goal { font-size: 16px; padding: 6px 12px; }
+  .tools { gap: 6px; }
+  .tools button { padding: 6px 10px; }
   #talk { bottom: 12px; padding: 12px 14px 16px; }
   #choices.many { grid-template-columns: 1fr; gap: 6px; }
 }
