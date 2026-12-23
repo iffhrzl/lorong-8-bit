@@ -568,7 +568,7 @@ function makeArt() {
   for (const who in LOOKS) people[who] = frames(LOOKS[who]);
   for (const [who, c] of [['you', '#f6bc3a'], ['pakmat', '#4a5f98'], ['ahma', '#ee7f9c'], ['devi', '#3f9a92'], ['mei', '#b48ae0'], ['lina', '#e8705a']]) brolly[who] = [umbrella(c, 0), umbrella(c, 1)];
   return {
-    people, brolly, seat: Object.fromEntries(['you', 'lim', 'muthu', 'hana', 'sofea', 'razak'].map(w => [w, [seated(LOOKS[w], 0), seated(LOOKS[w], 1)]])), leaps: ['#e8765a', '#5f9ac0'].map(leapPoses), water: Array.from({ length: 12 }, (_, f) => waterTile(f)), cat: [cat(0), cat(1), cat(2), cat(3)], comel: [0, 1, 2, 3].map(f => cat(f, '#b4b0c0', '#8a859c')),
+    people, brolly, seat: Object.fromEntries(['you', 'lim', 'muthu', 'hana', 'sofea', 'razak'].map(w => [w, [seated(LOOKS[w], 0), seated(LOOKS[w], 1)]])), water: Array.from({ length: 12 }, (_, f) => waterTile(f)), cat: [cat(0), cat(1), cat(2), cat(3)], comel: [0, 1, 2, 3].map(f => cat(f, '#b4b0c0', '#8a859c')),
     hen: two(f => chicken(f)), chick: two(f => chicken(f, 1)), duck: two(duck), crab: two(crab), gull: [gull(0), gull(1), gull(2), gull(3)],
     koi: [['#f4803a', '#fff6ee'], ['#fff6ee', '#e8503a'], ['#f6c03a', 0]].map(([a, b]) => two(f => fish(f, a, b))),
     fishes: [['#5f8fc0', '#a9d4ea', 12], ['#f0a03a', '#fff0c0', 11], ['#7f6fc0', '#c4b4f0', 15]].map(([a, b, n]) => two(f => fish(f, a, b, n))),

@@ -45,15 +45,41 @@ function riceSacks() { const g = sheet(62, 48), b = (...a) => box(g, ...a); for 
 function vegCrates() { const g = sheet(84, 44); [['#e0504a', 'round'], ['#5fa84a', 'leaf'], ['#f0903a', 'long']].forEach(([c, k], i) => { const x = 3 + i * 27; slab(g, x, 10, 25, 16, 13, '#c08a4c', '#8a5a30'); box(g, x, 31, 25, 1, '#8a5a30'); for (let n = 0; n < 11; n++) { const px = x + 4 + n % 4 * 6, py = 12 + (n / 4 | 0) * 5; if (k === 'round') { oval(g, px, py, 3, 3, c); box(g, px - 1, py - 2, 2, 1, lt(c, .6)); } else if (k === 'leaf') { oval(g, px, py - 1, 4, 3, n % 2 ? c : lt(c, .25)); box(g, px - 1, py + 1, 2, 3, '#e4f4c8'); } else { box(g, px - 2, py - 2, 3, 7, c); box(g, px - 2, py - 2, 1, 7, lt(c, .4)); box(g, px - 2, py - 5, 3, 3, '#6fb050'); } } }); return finish(g, .06, .16); }
 function chiller() {
   const g = sheet(52, 86), b = (...a) => box(g, ...a); slab(g, 3, 3, 46, 9, 70, '#d8393c'); b(6, 15, 40, 9, '#fbf3e4'); sign(g, 'SEJUK', 26, 16, '#d8393c'); b(6, 26, 40, 50, '#33405e'); b(8, 28, 36, 46, '#c4ecf4');
-  for (let r = 0; r < 3; r++) { for (let i = 0; i < 6; i++) { const c = GOODS[(i + r * 2) % 7]; b(10 + i * 6, 31 + r * 15, 4, 10, c); b(10 + i * 6, 31 + r * 15, 1, 10, lt(c, .5)); b(11 + i * 6, 29 + r * 15, 2, 2, '#fff'); b(10 + i * 6, 34 + r * 15, 4, 3, '#fff'); } b(8, 41 + r * 15, 36, 2, '#8ab8c8'); } for (let i = 0; i < 40; i++) b(38 - (i >> 1), 30 + i, 2, 1, '#ffffff66'); b(42, 46, 2, 12, '#f3f0ea');
+  for (let r = 0; r < 3; r++) { for (let i = 0; i < 6; i++) farDrink(g, 9 + i * 6, 41 + r * 15, i + r * 4); b(8, 41 + r * 15, 36, 2, '#8ab8c8'); b(8, 41 + r * 15, 36, 1, '#eafafe'); } for (let i = 0; i < 40; i++) b(38 - (i >> 1), 30 + i, 2, 1, '#ffffff66'); b(42, 46, 2, 12, '#f3f0ea');
   return finish(g, .06, .16);
 }
-function spines(g, x, y, w, h, seed) { for (let i = 0, k = 0; i < w - 2; k++) { const n = hash(k, seed), sw = 3 + (n * 3 | 0), bh = Math.round(h * (.72 + hash(k, seed + 3) * .28)), c = GOODS[(n * 97 | 0) % 7]; if (n > .93) { i += 4; continue; } const r = Math.min(sw, w - i); box(g, x + i, y + h - bh, r, bh, c); box(g, x + i, y + h - bh, 1, bh, lt(c, .4)); box(g, x + i + r - 1, y + h - bh, 1, bh, dk(c, .3)); box(g, x + i, y + h - bh + 2, r, 1, lt(c, .7)); if (bh > 8) box(g, x + i + 1, y + h - 4, Math.max(1, r - 2), 1, lt(c, .6)); i += sw; } }
-function tallShelf(g, x, y, w, h, seed) {
-  const c = '#8a5a3c'; slab(g, x, y, w, 6, h - 6, c); box(g, x + 3, y + 8, w - 6, h - 12, '#4a2f28');
-  const rows = 4, rh = (h - 12) / rows; for (let r = 0; r < rows; r++) { const ry = Math.round(y + 8 + r * rh); for (let s = 0, sw = (w - 6) / 2; s < 2; s++) spines(g, Math.round(x + 4 + s * sw), ry + 2, Math.round(sw - 3), Math.round(rh - 4), seed + r * 7 + s); box(g, x + 3, Math.round(ry + rh - 2), w - 6, 2, lt(c, .16)); } box(g, x + (w >> 1) - 1, y + 8, 3, h - 12, c);
+const INKS = ['#c8402e', '#e8963a', '#f0c850', '#5fa84a', '#2f7a5a', '#3a8fc0', '#2f4f8f', '#7a4a9a', '#d86a8a', '#8a5236', '#a9b4c8', '#e8dcc0'];
+// One shelf of books: thick ones, thin ones, matching sets, ones that lean, little piles, and things people keep between books
+function spines(g, x, y, w, h, seed) {
+  const b = (...a) => box(g, ...a), end = x + w, base = y + h, ink = k => INKS[hash(k, seed + 3) * INKS.length | 0];
+  const book = (X, W, H, c, k) => { b(X, base - H, W, H, c); b(X, base - H, 1, H, lt(c, .4)); if (W > 2) b(X + W - 1, base - H, 1, H, dk(c, .35)); if (H > 7) { b(X, base - H + 2, W, 1, k % 3 ? lt(c, .6) : '#f2c14a'); b(X, base - 3, W, 1, k % 3 ? lt(c, .6) : '#f2c14a'); } if (W > 4 && k % 2) b(X + 2, base - H + 5, W - 3, 2, lt(c, .7)); };
+  for (let k = 0; x < end - 2; k++) {
+    const n = hash(k, seed), left = end - x, H = h - 1 - (hash(k, seed + 1) * h * .34 | 0), c = ink(k);
+    if (n < .56 || left < 9) { const W = Math.min(left, 3 + (hash(k, seed + 2) * 3 | 0)); book(x, W, H, c, k); x += W + (hash(k, seed + 4) > .8 ? 1 : 0); }
+    else if (n < .7) { for (let i = 0; i < 3 && x < end - 3; i++) { book(x, 3, h - 3, c, 0); x += 3; } x++; }
+    else if (n < .84) { const s = Math.min(5, left - 4); for (let j = 0; j < H; j++) { const o = Math.round(s * j / H); b(x + o, base - H + j, 3, 1, j === 2 || j === H - 3 ? lt(c, .6) : c); b(x + o, base - H + j, 1, 1, lt(c, .35)); } x += s + 3; }
+    else if (n < .94) { for (let i = 0; i < 3; i++) { const C = ink(k + i * 7); b(x + i % 2, base - 3 - i * 3, 9, 3, C); b(x + i % 2, base - 3 - i * 3, 9, 1, lt(C, .4)); b(x + 7 + i % 2, base - 2 - i * 3, 2, 1, '#fbf3e4'); } x += 11; }
+    else { b(x + 2, base - 4, 5, 4, '#c8683a'); b(x + 1, base - 5, 7, 2, '#e08a50'); for (const [a, q] of [[1, 8], [4, 10], [7, 8], [3, 7], [6, 7]]) b(x + a, base - q, 2, 3, a % 2 ? '#5fae4a' : '#3f8a3e'); x += 10; }
+  }
 }
-function lowShelf(seed) { const g = sheet(104, 52); slab(g, 2, 4, 100, 12, 34, '#9a6644'); box(g, 5, 19, 94, 28, '#4a2f28'); for (const r of [0, 1]) { spines(g, 6, 20 + r * 14, 44, 11, seed + r); spines(g, 54, 20 + r * 14, 44, 11, seed + r + 5); box(g, 5, 31 + r * 14, 94, 2, '#b57e58'); } box(g, 51, 19, 2, 28, '#9a6644'); for (const [x, c] of [[12, '#e0503f'], [34, '#3e8fb0'], [70, '#f2b632']]) { box(g, x, 5, 13, 9, dk(c, .3)); box(g, x, 4, 13, 8, c); box(g, x + 2, 6, 9, 1, lt(c, .7)); box(g, x + 4, 8, 5, 2, lt(c, .5)); } return finish(g, .05, .14); }
+// A row of two bookcases, with drawers along the bottom
+function tallShelf(g, x, y, w, h, seed) {
+  const W = '#c98550', half = w >> 1;
+  for (const [n, X] of [[0, x], [1, x + half]]) {
+    const b = (a, c, ...r) => box(g, X + a, y + c, ...r), S = half;
+    b(0, 0, S, h, OUT); b(1, 1, S - 2, h - 5, W); b(1, 1, S - 2, 1, lt(W, .6)); b(1, 2, S - 2, 2, lt(W, .22)); b(1, 4, S - 2, 1, dk(W, .3)); b(1, 5, 1, h - 10, lt(W, .4)); b(S - 3, 5, 2, h - 10, dk(W, .22));
+    for (let r = 0; r < 3; r++) { const Y = 6 + r * 18; b(4, Y, S - 9, 16, '#2e1a1e'); b(4, Y, S - 9, 2, '#1c1016'); spines(g, X + 5, y + Y + 1, S - 11, 15, seed + n * 17 + r * 5); b(3, Y + 16, S - 7, 2, lt(W, .25)); b(3, Y + 17, S - 7, 1, dk(W, .3)); }
+    for (const a of [4, 4 + (S - 9 >> 1) + 1]) { const L = (S - 9 >> 1) - 1; b(a, 60, L, 8, dk(W, .42)); b(a + 1, 61, L - 2, 6, lt(W, .1)); b(a + 1, 61, L - 2, 1, lt(W, .5)); b(a + 3, 64, 8, 1, dk(W, .14)); b(a + (L >> 1) - 3, 62, 6, 2, '#fbe8c0'); }
+    b(2, h - 4, S - 4, 2, dk(W, .5)); for (const a of [1, S - 7]) b(a, h - 4, 6, 4, '#5a2f24');
+  }
+}
+function lowShelf(seed) {
+  const g = sheet(104, 56), W = '#c98550', b = (...a) => box(g, ...a); slab(g, 2, 8, 100, 12, 32, W, lt(W, .2)); b(4, 10, 96, 1, lt(W, .55)); for (let i = 0; i < 7; i++) b(8 + i * 14, 13 + i % 3 * 2, 9, 1, dk(W, .06));
+  b(2, 20, 100, 1, dk(W, .4)); for (const x of [5, 53]) for (const r of [0, 1]) { b(x, 22 + r * 14, 46, 12, '#2e1a1e'); spines(g, x + 1, 22 + r * 14, 44, 12, seed + r + x); b(x - 1, 34 + r * 14, 48, 2, lt(W, .25)); b(x - 1, 35 + r * 14, 48, 1, dk(W, .3)); } b(2, 50, 100, 2, dk(W, .5));
+  // books standing on top, cover out
+  for (const [x, c, k] of [[10, '#e0503f', 0], [30, '#3e8fb0', 1], [72, '#f2b632', 2]]) { b(x, 3, 13, 15, dk(c, .4)); b(x, 2, 12, 15, c); b(x, 2, 2, 15, dk(c, .22)); b(x + 3, 4, 8, 2, '#fff3d8'); if (k === 0) oval(g, x + 7, 11, 3, 3, '#ffd88a'); else if (k === 1) { b(x + 4, 11, 7, 2, '#fff'); b(x + 7, 7, 1, 4, '#fff'); } else { b(x + 5, 8, 4, 6, '#5a8a3e'); b(x + 4, 9, 6, 3, '#7fbc5a'); } }
+  b(52, 12, 13, 4, '#c8402e'); b(52, 12, 13, 1, '#f08a70'); b(53, 9, 11, 3, '#2f7a5a'); b(53, 9, 11, 1, '#6fba8a'); return finish(g, .05, .14, .8);
+}
 function bookTable() { const g = sheet(68, 44), b = (...a) => box(g, ...a); slab(g, 3, 8, 62, 17, 5, '#b57e58'); for (const x of [5, 59]) { b(x, 30, 4, 11, '#8a5a3c'); } b(3, 28, 62, 3, dk('#b57e58', .2)); [[8, '#e0503f', 3], [24, '#5ba05a', 2], [40, '#a34d8f', 4]].forEach(([x, c, n]) => { for (let i = 0; i < n; i++) { b(x + i % 2, 18 - i * 3, 14, 3, i % 2 ? '#f3f0ea' : dk(c, .2)); } b(x, 10 - n * 3 + 3, 14, 9, dk(c, .3)); b(x, 9 - n * 3 + 3, 14, 9, c); b(x + 2, 11 - n * 3 + 3, 10, 1, lt(c, .7)); b(x + 4, 13 - n * 3 + 3, 6, 3, lt(c, .5)); }); b(56, 12, 6, 9, '#fbf3e4'); return finish(g, .06, .16); }
 function desk(w, c) { const g = sheet(w + 4, 38), b = (...a) => box(g, ...a); slab(g, 2, 8, w, 9, 19, c); for (let i = 5; i < w - 10; i += 20) { b(i, 20, 17, 11, dk(c, .16)); b(i, 20, 17, 1, lt(c, .2)); } b(w - 32, 1, 22, 13, '#4a4a66'); b(w - 32, 1, 22, 1, '#7a7a98'); b(w - 30, 3, 11, 5, '#a9d8a0'); for (let i = 0; i < 6; i++) b(w - 17 + i % 3 * 2, 4 + (i / 3 | 0) * 3, 1, 2, '#f3f0ea'); b(10, 9, 14, 6, '#3e8fb0'); b(10, 6, 14, 7, '#5ab0d0'); b(12, 8, 9, 1, '#e4f6fa'); b(32, 6, 6, 8, '#e0a040'); b(33, 2, 1, 5, '#d8433f'); b(35, 1, 1, 6, '#3e8fb0'); return finish(g, .05, .16); }
 function armchair(c) { const g = sheet(50, 52), b = (...a) => box(g, ...a); pill(g, 6, 3, 38, 28, 5, dk(c, .1)); pill(g, 8, 4, 34, 20, 4, lt(c, .12)); pill(g, 10, 22, 30, 16, 3, lt(c, .3)); b(12, 24, 26, 1, lt(c, .6)); for (const x of [3, 37]) { pill(g, x, 17, 10, 26, 3, c); pill(g, x + 1, 17, 8, 13, 3, lt(c, .24)); } b(12, 37, 26, 8, dk(c, .18)); for (const x of [6, 40]) b(x, 44, 4, 5, '#5a3a2c'); pill(g, 17, 14, 16, 12, 2, '#f6d06a'); b(19, 17, 12, 1, '#e8953a'); b(19, 21, 12, 1, '#e8953a'); return finish(g, .08, .16); }
@@ -69,7 +95,44 @@ function tv(f) {
   b(6, 28, 9, 10, '#f3ead8'); b(7, 29, 7, 7, '#9ac4a8'); oval(g, 81, 34, 5, 4, '#c0603e'); b(78, 24, 2, 8, '#5f9f50'); b(82, 22, 2, 10, '#7cbc6c'); return finish(g, .05, .14);
 }
 function fishTank(f) { const g = sheet(56, 62), b = (...a) => box(g, ...a); slab(g, 3, 32, 50, 7, 20, '#7a4a34'); b(5, 8, 46, 28, '#33405e'); b(7, 10, 42, 24, '#5fc0dc'); b(7, 10, 42, 3, '#a9e8f4'); b(7, 30, 42, 4, '#e8cf9a'); for (const [x, h] of [[11, 12], [15, 8], [41, 13], [37, 7]]) b(x + (f & 1), 30 - h, 2, h, '#4f9a50'); [['#f4803a', 14, 16, 1], ['#ffd75a', 30, 22, -1], ['#f08ab0', 22, 26, 1]].forEach(([c, x, y, d], i) => { const p = x + Math.round(Math.sin(f / 8 * 6.28 + i * 2) * 7); b(p, y, 6, 3, c); b(d > 0 ? p - 2 : p + 6, y - 1 + f % 2, 2, 4, lt(c, .3)); b(d > 0 ? p + 4 : p + 1, y, 1, 1, OUT); }); for (let i = 0; i < 3; i++) b(33, 28 - (f * 2 + i * 6) % 17, 2, 2, '#e4fafe'); for (let i = 0; i < 16; i++) b(20 - (i >> 1), 12 + i, 1, 1, '#ffffff88'); b(4, 5, 48, 4, '#33283f'); return finish(g, .05, .12); }
-function standFan(f) { const g = sheet(38, 66), b = (...a) => box(g, ...a); oval(g, 19, 59, 10, 4, '#4a86a8'); b(17, 30, 4, 28, '#dfe3ea'); oval(g, 19, 18, 15, 15, '#8a93a8'); oval(g, 19, 18, 13, 13, '#e8eef4'); for (let k = 0; k < 3; k++) for (let i = 2; i < 12; i++) { const a = k * 2.094 + f * .7; oval(g, Math.round(19 + Math.cos(a) * i), Math.round(18 + Math.sin(a) * i), 2, 2, '#7fc0dc'); } oval(g, 19, 18, 3, 3, '#4a86a8'); return finish(g, .06, .16); }
+function standFan(f) {
+  const g = sheet(52, 60), b = (...a) => box(g, ...a), c = '#3f8f98', cx = 26, cy = 24, R = 21;
+  pill(g, 11, 51, 30, 6, 1, dk(c, .25)); b(12, 51, 28, 2, lt(c, .2)); pill(g, 18, 47, 16, 5, 1, c); b(19, 47, 14, 1, lt(c, .4)); b(23, 44, 6, 4, dk(c, .3));
+  for (let y = -R; y <= R; y++) for (let x = -R; x <= R; x++) {
+    const d = Math.hypot(x, y); if (d > R + .4) continue; let col;
+    if (d > R - 2.6) col = -x - y > 8 ? lt(c, .35) : x + y > 12 ? dk(c, .25) : c;
+    else {
+      // each blade is widest near its tip and sweeps back a little
+      const a = ((Math.atan2(y, x) - f * Math.PI / 12 - d * .035) % (Math.PI / 2) + Math.PI) % (Math.PI / 2), half = d < 5 ? 0 : .26 + Math.min(d, 13) * .031;
+      const wire = Math.round(d) % 4 === 3 || Math.abs(x) < .6 || Math.abs(y) < .6;
+      if (a < half * 1.5 && d < R - 4) col = a < half * .55 ? '#c4f2f0' : a < half ? '#86d8da' : '#56b0b8'; else col = wire ? '#3a6f7c' : '#1c3440';
+      if (wire && a < half * 1.5 && d < R - 4 && Math.round(d) % 8 === 7) col = '#6cc0c6';
+    }
+    b(cx + x, cy + y, 1, 1, col);
+  }
+  for (const [x, y, w, h] of [[-1, -R + 1, 3, 4], [-1, R - 5, 3, 4], [-R + 1, -1, 4, 3], [R - 5, -1, 4, 3]]) b(cx + x, cy + y, w, h, lt(c, .15)); lump(g, cx, cy, 5, 5, '#7accd0'); b(cx - 3, cy - 3, 3, 1, '#e8fffc');
+  return finish(g, .05, .1, .84);
+}
+// The coffee machine: two cups warming on top, a handle, two steam wands, and coffee dripping out
+function espresso(f) {
+  const g = sheet(68, 58), b = (...a) => box(g, ...a), c = '#e8963a', k = '#6b3420', s = '#c4ccd8';
+  b(52, 13, 11, 40, k); b(53, 14, 9, 1, lt(k, .3)); b(61, 14, 2, 38, dk(k, .3)); for (let y = 28; y < 45; y++) b(11, y, 41, 1, y < 31 ? '#98a2b4' : '#e4e9f0'); for (let y = 31; y < 45; y++) b(33 - (y - 31 >> 2), y, 19, 1, '#b8c0ce'); b(10, 28, 2, 18, c); b(50, 28, 3, 18, dk(c, .2));
+  pill(g, 5, 12, 50, 17, 1, c); b(6, 12, 48, 1, lt(c, .7)); b(8, 14, 17, 1, '#fff3d8'); b(28, 14, 4, 1, '#fff3d8'); b(5, 26, 50, 3, dk(c, .22)); b(18, 17, 24, 8, '#2a2a3c'); for (let i = 0; i < 6; i++) b(20 + i * 3 + (i > 2 ? 3 : 0), 19, 2, 4, '#eef2f6'); b(29, 20, 2, 2, f % 2 ? '#ff5a48' : '#8a2a2a'); for (const x of [11, 48]) { oval(g, x, 21, 4, 4, '#2a2a3c'); oval(g, x, 21, 2, 2, '#f4f0ea'); }
+  b(21, 29, 18, 3, '#8a94a6'); b(21, 29, 18, 1, '#eef2f6'); b(23, 32, 14, 3, s); b(26, 35, 8, 2, '#7a8496'); b(8, 33, 17, 4, '#241c2a'); b(8, 33, 17, 1, '#5a5268'); b(27, 37, 2, 2, s); b(31, 37, 2, 2, s);
+  for (const [x, d] of [[9, -1], [50, 1]]) { b(x - 1, 29, 4, 2, s); for (let i = 0; i < 11; i++) b(x + (d * i / 4 | 0), 31 + i, 2, 1, i > 3 && i < 7 ? '#33283f' : i % 3 ? s : '#ffffff'); }
+  // the cup being filled
+  b(26, 41, 9, 5, '#ffffff'); b(35, 42, 2, 3, '#d8dce4'); b(27, 41, 7, 1, '#5a2f1c'); for (const x of [28, 32]) b(x, 38 + f % 3, 1, 2, '#7a4020');
+  oval(g, 15, 40, 3, 3, k); oval(g, 15, 40, 2, 2, '#ffffff'); b(15, 39, 1, 1, OUT);
+  b(4, 46, 52, 3, '#d5dbe4'); b(4, 46, 52, 1, '#ffffff'); for (let i = 7; i < 54; i += 5) b(i, 47, 3, 1, '#8a94a6'); b(4, 49, 52, 5, c); b(4, 49, 52, 1, lt(c, .4)); b(56, 46, 7, 7, k); for (const x of [8, 45]) b(x, 54, 9, 2, '#241c2a');
+  for (const x of [19, 37]) { b(x, 3, 11, 9, '#e8eef4'); b(x + 1, 5, 9, 6, '#8a4a26'); b(x + 1, 5, 3, 6, '#b8703c'); b(x, 3, 11, 1, '#ffffff'); b(x - 3, 5, 3, 1, '#c4ccd8'); b(x - 3, 5, 1, 4, '#c4ccd8'); b(x - 3, 8, 3, 1, '#c4ccd8'); }
+  return finish(g, .05, .14, .84);
+}
+// A drip coffee maker with a glass jug
+function dripper(f) {
+  const g = sheet(36, 40), b = (...a) => box(g, ...a), c = '#7d84a4'; pill(g, 3, 3, 30, 5, 1, c); b(4, 3, 26, 1, lt(c, .6)); b(6, 3, 6, 4, lt(c, .35)); for (let y = 8; y < 16; y++) { const o = (y - 8) / 3 | 0; b(4 + o, y, 16 - o * 2, 1, c); b(6 + o, y, 4, 1, lt(c, .45)); b(16 - o, y, 3, 1, dk(c, .25)); } b(8, 15, 8, 1, '#eef2f6'); b(11, 16, 3, 2, dk(c, .3));
+  b(22, 8, 10, 28, c); b(29, 8, 3, 28, dk(c, .3)); b(22, 8, 1, 28, dk(c, .4)); b(24, 11, 4, 11, '#dfe5ee'); b(25, 13, 2, 1, '#33283f'); b(25, 16, 2, 1, '#33283f'); b(24, 26, 4, 4, '#dfe5ee'); b(25, 27, 2, 2, f % 4 < 2 ? '#ff5a48' : '#8a2a2a');
+  b(7, 18, 11, 3, '#a9b0c8'); b(7, 18, 11, 1, '#f3f6fa'); b(18, 18, 2, 1, '#f3f6fa'); pill(g, 5, 21, 15, 12, 2, '#c98a72'); b(6, 23, 13, 9, '#4a2024'); b(6, 23, 3, 9, '#a5603c'); b(14, 24, 3, 7, '#7a3c2c'); b(2, 20, 3, 2, '#33283f'); b(1, 21, 2, 8, '#33283f'); b(2, 28, 3, 2, '#33283f'); b(12, 17 + f % 3, 1, 2, '#6b3020'); b(3, 33, 30, 4, c); b(3, 33, 30, 1, lt(c, .4)); return finish(g, .06, .16, .84);
+}
 function bed() { const g = sheet(72, 104), b = (...a) => box(g, ...a), C = ['#e88aa0', '#f6d06a', '#7fbcc8', '#fbf3e4', '#9ac47a', '#b89ae0']; pill(g, 3, 3, 66, 20, 3, '#8a5236'); b(6, 5, 60, 2, '#c48a60'); pill(g, 5, 14, 62, 82, 3, '#fbf6ee'); for (const x of [9, 38]) { pill(g, x, 18, 25, 16, 3, '#ffffff'); b(x + 3, 30, 19, 2, '#dcd6e2'); } for (let r = 0; r < 5; r++) for (let i = 0; i < 6; i++) { const c = C[(i * 2 + r * 3) % 6]; b(5 + i * 10.4 | 0, 40 + r * 10, 11, 10, c); b(5 + i * 10.4 | 0, 40 + r * 10, 11, 1, lt(c, .4)); b((5 + i * 10.4 | 0) + 3, 43 + r * 10, 4, 4, lt(c, .5)); } b(5, 38, 62, 4, '#ffffff'); b(5, 90, 62, 7, dk('#e88aa0', .25)); b(5, 97, 5, 4, '#6b4028'); b(62, 97, 5, 4, '#6b4028'); return finish(g, .06, .16); }
 function wardrobe() { const g = sheet(64, 80), b = (...a) => box(g, ...a); slab(g, 3, 3, 58, 9, 64, '#9a6444'); for (const x of [6, 33]) { b(x, 15, 25, 54, dk('#9a6444', .18)); b(x + 2, 17, 21, 24, '#b57e58'); b(x + 2, 44, 21, 22, '#b57e58'); b(x + 2, 17, 21, 1, '#dca880'); b(x + 2, 44, 21, 1, '#dca880'); } b(29, 40, 2, 7, '#f2c14a'); b(34, 40, 2, 7, '#f2c14a'); return finish(g, .06, .16); }
 function sewing() { const g = sheet(54, 54), b = (...a) => box(g, ...a); slab(g, 3, 20, 48, 9, 4, '#a56a44'); for (const x of [6, 44]) b(x, 33, 3, 17, '#33283f'); b(6, 44, 41, 2, '#33283f'); b(16, 10, 24, 5, '#33283f'); b(16, 10, 6, 14, '#33283f'); b(35, 10, 5, 10, '#33283f'); b(37, 20, 1, 4, '#c4ccd4'); b(18, 11, 14, 1, '#f2c14a'); b(12, 23, 34, 4, '#33283f'); b(26, 24, 20, 8, '#e88aa0'); b(26, 24, 20, 1, '#fbd0dc'); b(28, 7, 3, 3, '#e0504a'); return finish(g, .06, .16); }
@@ -180,11 +243,11 @@ function makeRooms() {
     b(206, 14, 22, 28, '#fff'); b(206, 14, 22, 8, '#d8433f'); sign(g, '23', 217, 26, '#d8433f'); b(208, 37, 18, 1, '#c9c0c8');
     oval(g, 246, 28, 11, 11, '#6b4028'); oval(g, 246, 28, 9, 9, '#fff'); b(246, 21, 1, 8, OUT); b(246, 28, 6, 1, OUT);
     // tins and jars above the stove
-    for (const sy of [30, 48]) { for (let i = 0; i < 15; i++) { const c = GOODS[(i * 3 + sy) % 7], th = 8 + i * 5 % 5; b(272 + i * 10, sy - th, 8, th, c); b(272 + i * 10, sy - th, 1, th, lt(c, .5)); b(272 + i * 10, sy - th, 8, 1, '#d5dbe4'); b(273 + i * 10, sy - th + 3, 6, 3, lt(c, .7)); } b(268, sy, 156, 3, '#8a5a3c'); b(268, sy, 156, 1, '#c48a60'); }
+    for (const sy of [30, 48]) { for (let i = 7; i < 15; i++) { const c = GOODS[(i * 3 + sy) % 7], th = 8 + i * 5 % 5; b(272 + i * 10, sy - th, 8, th, c); b(272 + i * 10, sy - th, 1, th, lt(c, .5)); b(272 + i * 10, sy - th, 8, 1, '#d5dbe4'); b(273 + i * 10, sy - th + 3, 6, 3, lt(c, .7)); } b(338, sy, 88, 3, '#8a5a3c'); b(338, sy, 88, 1, '#c48a60'); }
     // stove and kopi pots along the wall
     slab(g, 266, 64, 162, 16, 14, '#8a93a0', '#d5dbe4'); r.solid.push([266, 64, 162, 32]);
-    for (const x of [286, 316]) { oval(g, x + 7, 73, 11, 5, '#4a4a66'); b(x - 1, 73, 17, 2, '#5ab4e8'); b(x, 52, 14, 20, '#c4ccd4'); b(x, 52, 3, 20, '#f6f9fb'); b(x + 11, 52, 3, 20, '#8a93a0'); oval(g, x + 7, 52, 7, 3, '#e8eef2'); b(x + 14, 56, 5, 2, '#c4ccd4'); b(x - 3, 56, 3, 9, '#8a93a0'); r.smoke.push([x + 7, 50, 1]); }
-    b(346, 60, 26, 14, '#b9402f'); b(346, 60, 26, 2, '#e88a6a'); b(350, 57, 7, 4, '#e8b878'); b(361, 57, 7, 4, '#e8b878'); for (const x of [384, 396, 408]) { b(x, 62, 9, 12, '#d5ecf0'); b(x + 1, 66, 7, 7, ['#8a5a30', '#f0c98a', '#5a3020'][x / 12 % 3 | 0]); b(x, 61, 9, 2, '#8a5a3c'); }
+    r.put([0, 1, 2, 3, 4, 5].map(espresso), 302, 79, { fps: 5 }); r.put([0, 1, 2, 3, 4, 5].map(dripper), 354, 79, { fps: 4 }); r.steam.push([292, 24], [310, 24], [346, 58]);
+    b(376, 60, 24, 14, '#b9402f'); b(376, 60, 24, 2, '#e88a6a'); b(376, 73, 24, 1, '#6b2018'); b(397, 65, 2, 3, '#f3f0ea'); b(379, 56, 7, 4, '#e8b878'); b(379, 56, 7, 1, '#b87434'); b(389, 56, 7, 4, '#e8b878'); b(389, 56, 7, 1, '#b87434'); for (const x of [404, 415]) { b(x, 62, 9, 12, '#d5ecf0'); b(x + 1, 66, 7, 7, x > 410 ? '#f0c98a' : '#5a3020'); b(x + 1, 63, 1, 10, '#ffffff'); b(x, 61, 9, 2, '#8a5a3c'); }
     r.put(kopiCounter(), 346, 148, { solid: [80, 24] }); r.solid.push([264, 80, 164, 60]);
     r.put(chiller(), 42, 110, { solid: [22, 14], box: 'chiller' }); r.put(pot(1), 252, 104, { solid: [7, 5] }); r.put(pot(0), 28, 280, { solid: [7, 5] }); r.put(pot(2), 270, 284, { solid: [7, 5] });
     const t = [0, 1, 2, 3, 4, 5].map(kopiTable), steamy = (x, y, k) => { if (k < 5) r.steam.push([x - 9, y - 30]); if (k === 0 || k === 2) r.steam.push([x + 10, y - 27]); if (k === 3) r.steam.push([x + 16, y - 30]); };
@@ -193,7 +256,7 @@ function makeRooms() {
     for (const [id, name, x, y, s] of [['lim', 'Uncle Lim', 153, 176, -1], ['muthu', 'Uncle Muthu', 153, 176, 1], ['hana', 'Hana', 153, 252, -1], ['sofea', 'Sofea', 153, 252, 1], ['razak', 'Encik Razak', 316, 212, 1]]) r.folk.push({ id, name, extra: 1, x: x + s * 31, y: y - 10, z: y + 1, h: 37, sit: s, spot: { x: x + s * 18, y: y + 14 } });
     r.folk.push({ id: 'faiz', name: 'Faiz', extra: 1, x: 240, y: 176, h: 40, tray: 1, path: [[240, 172], [218, 206], [108, 210], [218, 206], [240, 172], [250, 210], [262, 246], [250, 210]] });
     r.folk.push({ id: 'uncle', name: 'Uncle', x: 330, y: 122, h: 37, spot: { x: 330, y: 160 } }, { id: 'pakabu', name: 'Pak Abu', x: 64, y: 157, h: 37, spot: { x: 64, y: 190 } });
-    r.things.push({ id: 'menu', x: 134, y: 78, h: 8, hit: [76, 12, 194, 52], label: 'Read the menu', spot: { x: 134, y: 96 } }, { id: 'chiller', x: 42, y: 108, h: 80, label: 'Open the chiller', hit: [18, 24, 68, 112], spot: { x: 42, y: 122 } });
+    r.things.push({ id: 'menu', x: 134, y: 78, h: 8, hit: [76, 12, 194, 52], label: 'Read the menu', spot: { x: 134, y: 96 } }, { id: 'chiller', x: 42, y: 108, h: 80, label: 'Open the chiller', hit: [18, 24, 68, 112], spot: { x: 42, y: 122 } }, { id: 'machine', x: 300, y: 80, h: 46, label: 'Look at the coffee machine', hit: [270, 20, 372, 82], spot: { x: 284, y: 160 } });
   });
 
   const buku = makeRoom('buku', 'Kedai Buku', 400, 290, 200, { wall: '#c4dcd0', dado: '#7fa898', floor: 'parquet', mat: '#3f8a7a' }, (g, r) => {
@@ -238,7 +301,7 @@ function makeRooms() {
     roomWindow(r, g, 148, 18, 22, 24); for (const [x, y, w, h, c] of [[226, 16, 22, 18, '#9ac4a8'], [230, 38, 16, 14, '#e8c48a'], [104, 14, 18, 22, '#e8a0a8']]) { b(x, y, w, h, wood); b(x + 2, y + 2, w - 4, h - 4, c); oval(g, x + (w >> 1), y + (h >> 1) + 1, 4, 4, '#c98a5e'); b(x + (w >> 1) - 4, y + h - 7, 9, 4, '#4a86a8'); }
     rug(g, 122, 136, 132, 92, '#4f8a72', '#f3e6c8');
     r.put(Array.from({ length: 4 }, (_, f) => tv(f)), 196, 112, { solid: [44, 20], fps: 3 }); r.put(coffeeTable(), 190, 180, { solid: [30, 14] }); r.put(sofaBack('#6fa07c'), 190, 236, { solid: [48, 20] }); r.put(armchair('#d08a5a'), 96, 206, { solid: [20, 16] });
-    r.put(Array.from({ length: 8 }, (_, f) => fishTank(f)), 42, 184, { solid: [25, 16], fps: 5 }); r.put(floorLamp(), 32, 236, { solid: [5, 4] }); r.put(pot(1), 248, 162, { solid: [7, 5] }); r.put([0, 1, 2].map(standFan), 242, 262, { solid: [9, 6], fps: 14 });
+    r.put(Array.from({ length: 8 }, (_, f) => fishTank(f)), 42, 184, { solid: [25, 16], fps: 5 }); r.put(floorLamp(), 32, 236, { solid: [5, 4] }); r.put(pot(1), 248, 162, { solid: [7, 5] }); r.put([0, 1, 2, 3, 4, 5].map(standFan), 246, 264, { solid: [14, 7], fps: 16 });
     r.put(shoeRack(), 56, 350, { solid: [20, 9] }); r.put(pot(0), 88, 350, { solid: [7, 5] }); r.put(pot(2), 172, 350, { solid: [7, 5] });
     // dining table on its striped rug
     rug(g, 290, 232, 184, 116, '#f3ecdc', '#d8b488', 1); r.put(diningSet(green), 382, 336, { solid: [62, 72] });

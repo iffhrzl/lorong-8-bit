@@ -23,7 +23,8 @@ All the art is original and drawn in code, so the game loads no images. The musi
 - `people.js` draws the little people and their walk. What everyone wears is in `LOOKS`, and what you can choose is in `WARDROBE`.
 - `map.js` has the map: the shop list is `SHOPS`, the houses are `HOMES`, and everything else is placed in `furnish()`.
 - `rooms.js` has the rooms you can walk into. Each one is a `makeRoom` with its own walls, furniture and people.
-- `zoom.js` has the close-ups: the books (`BOOKS`), the food (`MENU`), the drinks, the snacks and the fridge.
+- `food.js` draws every dish (`MENU`) and cold drink (`DRINKS_COLD`).
+- `zoom.js` has the close-ups: the bookshelf (`BOOKS`), the chiller, the snacks and the fridge. The jumping fish are here too, in `LEAPERS`.
 - `faces.js` has the portraits for conversations. Each person's features are in `FACES`.
 - `paper.js` has the conversation frame, the button icons and the map scroll.
 - `sound.js` makes the music and every sound effect with the browser's own synth.

@@ -160,6 +160,7 @@ kbd img { width: 28px; height: 28px; image-rendering: pixelated; filter: drop-sh
 
 /* When space is tight the toolbar keeps its icons and drops the words */
 @media (max-width: 1180px) { .tools span { display: none; } .tools button { padding: 0; } }
+@media (min-width: 900px) { #zoom:has(#acts.grid) #note { width: min(880px, 100%); } #acts.grid { grid-template-columns: repeat(4, 1fr); } }
 @media (hover: none) and (pointer: coarse) { #keys .kb { display: none; } }
 @media (max-width: 620px) {
   #hud { flex-direction: column; gap: 8px; }

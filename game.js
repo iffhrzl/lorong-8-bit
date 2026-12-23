@@ -120,6 +120,7 @@ const FULL = { pakmat: 'Pak Mat', ahma: 'Ah Ma', devi: 'Aunty Devi', arif: 'Arif
 // Things you can look at indoors. They also go through their lines in order.
 const THINGS = {
   menu:     ['Menu', ['Kopi, teh, cendol, roti, kaya, telur. Prices last changed in 2009. Someone has drawn a smiley face next to the kaya.'], 'Good to know'],
+  machine:  ['Coffee machine', ['Shiny, orange, and very loud. Uncle still makes the best kopi with his old cloth sock.', 'It hisses at you. Uncle says that means it likes you.'], 'Smells so good'],
   freezer:  ['Freezer', ['Ice cream in every colour. Your hand is already cold from thinking about it.', 'One ice cream has a sticky note on it: "Danial\'s. Do not sell."'], 'Close the lid'],
   goods:    ['Shelf', ['Sardines, biscuits, matches, birthday candles, one very old board game. Mak Cik has everything.'], 'Nice'],
   newbooks: ['New arrivals', ['A stack of cookbooks, a stack of comics, and a poetry book with a Post-it: "Read this one first. Aina."'], 'Nice'],
@@ -789,7 +790,7 @@ function tell(title, text) { $('zoom-title').textContent = title; $('zoom-text')
 
 function shelfStart(again) {
   const { Z } = zoom, back = zoom.picked; zoom.picked = null; zoom.hot = -1;
-  hotspots(Z.items.map(i => { if (!i.w) { const c = pic(i); i.w = c.width; i.h = c.height; } return { ...i, run: () => pickUp(i) }; }));
+  hotspots(Z.items.map(i => { if (!i.w) { const c = pic(i); i.w = c.width; i.h = c.height; if (i.base) { i.x = i.mid - (c.width >> 1); i.y = i.base - c.height + 2; } } return { ...i, run: () => pickUp(i) }; }));
   acts([[Z.done, leaveZoom, 0, 1]]); tell(Z.title, Z.text);
   $('hot').children[again ? Z.items.indexOf(back) : 0].focus({ preventScroll: true });
 }
@@ -980,27 +981,27 @@ function drawMarker() {
 }
 
 // Out of the water, body whipping from side to side, and back in with a splash
-const blocked2 = f => PROPS.some(p => p.wet && Math.abs(p.x - f.x - f.way * 33) < p.img.width / 2 + 40 && f.y > p.y - p.img.height && f.y < p.y + 16);
-function splash(x, y, t) {
+const blocked2 = f => PROPS.some(p => p.wet && Math.abs(p.x - f.x - f.way * f.kind.far / 2) < p.img.width / 2 + f.kind.far * .6 + 6 && f.y > p.y - p.img.height && f.y < p.y + 16);
+function splash(x, y, t, big) {
   if (t < 0 || t > .75) return;
-  const e = t / .75, r = 5 + e * 17 | 0; g.globalAlpha = 1 - e * .8;
-  for (const [k, c] of [[1, '#ffffff'], [.6, '#c9f2f8']]) { const q = r * k | 0; g.fillStyle = c; g.fillRect(x - q, y, 5, 1); g.fillRect(x + q - 5, y, 5, 1); g.fillRect(x - q / 2 | 0, y - 1 - q / 5 | 0, q, 1); g.fillRect(x - q / 2 | 0, y + 1 + q / 5 | 0, q, 1); }
+  const e = t / .75, r = (4 + e * 17) * big + 1 | 0, s2 = big > .6 ? 2 : 1; g.globalAlpha = 1 - e * .8; x = Math.round(x);
+  for (const [k, c] of [[1, '#ffffff'], [.6, '#c9f2f8']]) { const q = r * k | 0, l = Math.max(2, 5 * big | 0); g.fillStyle = c; g.fillRect(x - q, y, l, 1); g.fillRect(x + q - l, y, l, 1); g.fillRect(x - q / 2 | 0, y - 1 - q / 5 | 0, q, 1); g.fillRect(x - q / 2 | 0, y + 1 + q / 5 | 0, q, 1); }
   // a crown of drops flying up and out
-  for (let i = 0; i < 15; i++) { const s = (i - 7) / 7, h = 17 + hash(i, 3) * 15, u = e * (1 + hash(i, 4) * .3), dy = h * 4 * u * (1 - u), dx = s * (8 + 18 * u); if (u < 1) box(g, Math.round(x + dx), Math.round(y - dy), i % 3 ? 2 : 3, i % 3 ? 2 : 3, i % 2 ? '#ffffff' : '#bfeef8'); }
-  if (e < .35) for (let i = -4; i <= 4; i++) { const h = (5 - Math.abs(i)) * (1 - e / .35) * 3 | 0; box(g, x + i * 3, y - h, 3, h, i % 2 ? '#ffffff' : '#d8f6fb'); }
+  const n = Math.round(5 + big * 10); for (let i = 0; i < n; i++) { const s = i / (n - 1) * 2 - 1, h = (15 + hash(i, 3) * 13) * big, u = e * (1 + hash(i, 4) * .3), dy = h * 4 * u * (1 - u), dx = s * (8 + 16 * u) * big; if (u < 1) box(g, Math.round(x + dx), Math.round(y - dy), i % 3 ? s2 : s2 + (big > .8), s2, i % 2 ? '#ffffff' : '#bfeef8'); }
+  if (e < .35) for (let i = -3; i <= 3; i++) { const h = (4 - Math.abs(i)) * (1 - e / .35) * 3 * big | 0; box(g, Math.round(x + i * 3 * big), y - h, Math.ceil(3 * big), h, i % 2 ? '#ffffff' : '#d8f6fb'); }
   g.globalAlpha = 1;
 }
 function drawLeaps(cx, cy) {
   for (let i = leaps.length - 1; i >= 0; i--) {
-    const f = leaps[i], t = (clock - f.at) / 1.15; if (t < 0) continue;
-    if (t > 1.8) { leaps.splice(i, 1); continue; }
+    const f = leaps[i], K = f.kind, t = (clock - f.at) / K.secs, big = K.size / 27; if (t < 0) continue;
+    if (t > 1 + .8 / K.secs) { leaps.splice(i, 1); continue; }
     if (t < 1) {
-      const pose = art.leaps[f.k][Math.min(12, Math.floor(t * 13))], x = Math.round(f.x + f.way * t * 66 - cx), y = Math.round(f.y - Math.sin(t * Math.PI) * 58 - cy), sea = f.y - cy + 2;
-      g.save(); g.beginPath(); g.rect(0, 0, vw, sea); g.clip(); sprite(pose, x - 30, y - 30, f.way < 0); g.restore();                      // the part still under water stays hidden
-      g.fillStyle = '#16335a44'; g.fillRect(x - 11, sea + 1, 22, 2);
-      for (let d = 0; d < 5; d++) { const q = (t * 3 + d / 5) % 1; box(g, x - f.way * (8 + d * 3), Math.round(y + 12 + q * 22), 2, 2, '#e4fafe'); }
+      const pose = leaper(K, f.col)[Math.min(12, Math.floor(t * 13))], x = Math.round(f.x + f.way * t * K.far - cx), y = Math.round(f.y - Math.sin(t * Math.PI) * K.high - cy), sea = f.y - cy + 2, w = Math.round(18 * big);
+      g.save(); g.beginPath(); g.rect(0, 0, vw, sea); g.clip(); sprite(pose, x - pose.width / 2, y - pose.height / 2, f.way < 0); g.restore();                      // the part still under water stays hidden
+      g.fillStyle = '#16335a44'; g.fillRect(x - (w >> 1), sea + 1, w, big > .6 ? 2 : 1);
+      for (let d = 0; d < 1 + big * 4; d++) { const q = (t * 3 + d / 5) % 1; box(g, x - f.way * Math.round((6 + d * 3) * big), Math.round(y + 12 * big + q * 20 * big), big > .6 ? 2 : 1, big > .6 ? 2 : 1, '#e4fafe'); }
     }
-    splash(f.x - cx, f.y - cy, (clock - f.at)); splash(f.x + f.way * 66 - cx, f.y - cy, (clock - f.at) - 1.1);
+    splash(f.x - cx, f.y - cy, clock - f.at, big); splash(f.x + f.way * K.far - cx, f.y - cy, clock - f.at - K.secs * .96, big);
   }
 }
 
@@ -1111,7 +1112,7 @@ function wisps(list, cx, cy) {
 function drawOpenBox(p, cx, cy) {
   const w = p.img.width - 10, h = p.img.height - 14, x = Math.round(p.x - w / 2) - cx, y = p.y - p.img.height + 14 - cy, c = openBox === 'fridge' ? '#e4c49a' : '#d8393c';
   box(g, x, y, w, h - 4, OUT); box(g, x + 1, y + 1, w - 2, h - 6, '#eefafc'); box(g, x + 1, y + 1, w - 2, 5, '#fffbd8');
-  for (let r = 0; r < 3; r++) { const sy = y + 20 + r * 17; box(g, x + 1, sy, w - 2, 2, '#9cc4d0'); for (let i = 0; i < 4; i++) { const q = GOODS[(i * 2 + r) % 7]; box(g, x + 4 + i * (w - 8) / 4 | 0, sy - 10, 5, 10, q); box(g, x + 4 + i * (w - 8) / 4 | 0, sy - 10, 1, 10, lt(q, .5)); } }
+  for (let r = 0; r < 3; r++) { const sy = y + 20 + r * 17; box(g, x + 1, sy, w - 2, 2, '#9cc4d0'); for (let i = 0; i < 4; i++) { farDrink(g, x + 4 + i * (w - 8) / 4 | 0, sy, i * 3 + r * 2); } }
   for (let i = 0; i < 17; i++) { const o = i >> 2; box(g, x - i - 1, y + o, 1, h - 4, i === 16 || !i ? OUT : i > 13 ? lt(c, .4) : dk(c, .1)); }
   g.globalAlpha = .28; for (let i = 0; i < 16; i++) box(g, x - i, y + h - 4 + i, w + i * 2, 1, '#fffbd8'); g.globalAlpha = 1;
 }
@@ -1174,9 +1175,12 @@ function frame(now) {
   if (!calm && here === TOWN) {
     swim(dt); roam(dt);
     for (const b of gulls) { b.x += b.v * dt; if (b.x > WORLD_W + 60) { b.x = -60; b.y = rnd(1010, 1340); } }
-    if (!leaps.length && Math.random() < dt / 2.2 && cam.y + vh > 1170) {
-      const x = rnd(cam.x + 50, cam.x + vw - 150) | 0, y = rnd(Math.max(1140, cam.y + 90), cam.y + vh - 20) | 0, n = 1 + (Math.random() * 3 | 0), way = Math.random() < .5 ? 1 : -1, k = Math.random() < .7 ? 0 : 1;
-      for (let i = 0; i < n; i++) { const f = { x: x + way * i * 40, y: y + i * 11, at: clock + i * .42, way, k }; if (!onJetty(f.x, f.y, -34) && !onJetty(f.x + way * 66, f.y, -34) && !blocked2(f)) leaps.push(f); }
+    if (!leaps.length && Math.random() < dt / 1.3 && cam.y + vh > 1170) {
+      let pick = Math.random() * 10; const K = LEAPERS.find(k => (pick -= k.often) < 0), col = anyOf(K.cols), way = Math.random() < .5 ? 1 : -1, n = K.group[0] + (Math.random() * (K.group[1] - K.group[0] + 1) | 0);
+      // look for open water, away from the jetty and the boats
+      const open = f => !onJetty(f.x, f.y, -34) && !onJetty(f.x + way * K.far, f.y, -34) && !blocked2(f), low = Math.max(1130, cam.y + 80);
+      let at; for (let k = 0; k < 14 && !(at && open(at)); k++) at = { kind: K, way, x: rnd(cam.x + 40, cam.x + vw - 40) | 0, y: rnd(low, Math.max(low + 10, cam.y + vh - 20)) | 0 };
+      for (let i = 0; i < n; i++) { const f = { ...at, col, x: at.x + way * i * K.size * 1.3 + rnd(-4, 4) | 0, y: at.y + (i % 3) * K.size * .6 | 0, at: clock + i * .16 + Math.random() * .1 }; if (open(f)) leaps.push(f); }
     }
   }
   aim(calm ? 1 : Math.min(1, dt * 9));
