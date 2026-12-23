@@ -18,10 +18,12 @@
     <p id="stats"><span id="place"></span><span id="met"></span></p>
   </div>
   <div class="tools">
-    <button id="rain" aria-pressed="true">Rain on</button>
-    <button id="sky" aria-pressed="false" aria-label="Night">Day</button>
-    <button id="mapper">Map</button>
-    <button id="help">Help</button>
+    <button id="rain" aria-pressed="true" aria-label="Rain"></button>
+    <button id="sky" aria-pressed="false" aria-label="Night"></button>
+    <button id="mapper" aria-label="Map"></button>
+    <button id="style" aria-label="Change your look"></button>
+    <button id="settings" aria-label="Settings"></button>
+    <button id="help" aria-label="Help"></button>
   </div>
 </header>
 
@@ -51,17 +53,53 @@
   </div>
 </section>
 
+<section id="setup" class="veil" role="dialog" aria-labelledby="setup-title" hidden>
+  <div class="panel">
+    <h2 class="bar" id="setup-title">Settings</h2><button class="x" aria-label="Close settings"></button>
+    <button id="sw-music" class="switch" role="switch" aria-checked="true"><img data-icon="music" alt=""><span>Music</span><i aria-hidden="true"><b>On</b></i></button>
+    <button id="sw-sound" class="switch" role="switch" aria-checked="true"><img data-icon="sound" alt=""><span>Sounds</span><i aria-hidden="true"><b>On</b></i></button>
+    <button id="sw-rain" class="switch" role="switch" aria-checked="true"><img data-icon="rain" alt=""><span>Rain</span><i aria-hidden="true"><b>On</b></i></button>
+    <button id="sw-night" class="switch" role="switch" aria-checked="true"><img data-icon="night" alt=""><span>Night</span><i aria-hidden="true"><b>On</b></i></button>
+    <div class="stack">
+      <button id="to-look" class="gold"></button>
+      <button id="to-help"></button>
+    </div>
+  </div>
+</section>
+
+<section id="look" class="veil" role="dialog" aria-labelledby="look-title" hidden>
+  <div class="panel">
+    <h2 class="bar" id="look-title">Your look</h2><button class="x" aria-label="Close"></button>
+    <div class="dress">
+      <div class="mirror">
+        <canvas id="mirror" width="60" height="66" role="img" aria-label="Your character in the clothes you picked"></canvas>
+        <div><button id="left" class="quiet" aria-label="Turn left"><img data-icon="left" alt=""></button><button id="right" class="quiet" aria-label="Turn right"><img data-icon="right" alt=""></button></div>
+      </div>
+      <div class="pick">
+        <div id="tabs" role="group" aria-label="What to change"></div>
+        <div id="picks"></div>
+      </div>
+    </div>
+    <div class="row">
+      <button id="done">Done</button>
+      <button id="shuffle" class="gold"></button>
+      <button id="reset" class="quiet">Reset</button>
+    </div>
+  </div>
+</section>
+
 <section id="card" role="dialog" aria-labelledby="card-title">
   <h1 id="card-title">Lorong 8-Bit</h1>
   <p id="card-text">It's a hujan panas kind of day, sunny and raining at the same time, and you want one kopi. Wander the lorong, the park and the jetty, and say hi to the neighbours. If a door has a yellow mat, you can go inside.</p>
   <ul id="keys">
-    <li class="kb"><b>Arrows or WASD</b> to walk</li>
-    <li class="kb"><b>Space</b> to talk, sit down or open things</li>
-    <li class="kb"><b>M</b> for the map</li>
-    <li><b>Tap or click</b> a spot to walk there, a person to talk, or a thing to look closer</li>
+    <li class="kb"><span class="sr">Arrow keys or W, A, S, D</span><span class="caps" aria-hidden="true"><span class="pad"><kbd data-k="ArrowUp"><img data-icon="up" alt=""></kbd><kbd data-k="ArrowLeft"><img data-icon="left" alt=""></kbd><kbd data-k="ArrowDown"><img data-icon="down" alt=""></kbd><kbd data-k="ArrowRight"><img data-icon="right" alt=""></kbd></span><i>or</i><span class="pad"><kbd data-k="KeyW">W</kbd><kbd data-k="KeyA">A</kbd><kbd data-k="KeyS">S</kbd><kbd data-k="KeyD">D</kbd></span></span><span>to walk</span></li>
+    <li class="kb"><kbd class="space" data-k="Space">Space</kbd><span>to talk, sit down or open things</span></li>
+    <li class="kb"><kbd data-k="KeyM">M</kbd><span>for the map</span></li>
+    <li><img class="tap" data-icon="tap" alt=""><span><b>Tap or click</b> a spot to walk there, a person to talk, or a thing to look closer</span></li>
   </ul>
   <div class="row">
     <button id="go">Start walking</button>
+    <button id="restyle" class="gold">Change your look</button>
     <button id="again" class="quiet" hidden>Play again</button>
   </div>
   <footer>
@@ -76,11 +114,13 @@
 </section>
 
 <script src="art.js"></script>
+<script src="people.js"></script>
 <script src="map.js"></script>
 <script src="rooms.js"></script>
 <script src="zoom.js"></script>
 <script src="faces.js"></script>
 <script src="paper.js"></script>
+<script src="sound.js"></script>
 <script src="game.js"></script>
 </body>
 </html>

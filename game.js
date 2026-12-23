@@ -133,7 +133,7 @@ const THINGS = {
 // Five more minutes: a nap upstairs turns day into night, and night into day
 async function nap() {
   await say('Bed', 'Every square of the quilt is from an old baju. So soft. Just five minutes...', 'Take a nap');
-  $('talk').hidden = true;
+  $('talk').hidden = true; play('sleep');
   if (calm) toggleNight(); else await new Promise(done => { mode = 'door'; fade = { t: 0, swap: toggleNight, done }; });
   await say('Bed', night ? 'You wake up and it is already dark. That was not five minutes.' : 'Good morning! The whole house smells like nasi lemak.', 'Get up');
 }
@@ -182,7 +182,14 @@ const BUMPS = {
 furnish();
 const town = groundArt();
 buildWalls();
+LOOKS.you = wear(saved.look = { ...FIRST_LOOK, ...saved.look });
 const art = makeArt();
+// Put on whatever you picked in the wardrobe
+function dress(look) {
+  remember({ look }); LOOKS.you = wear(look); art.people.you = frames(LOOKS.you);
+  art.seat.you = [seated(LOOKS.you, 0), seated(LOOKS.you, 1)]; art.brolly.you = [umbrella(look.brolly, 0), umbrella(look.brolly, 1)];
+}
+dress(saved.look);
 const rooms = makeRooms();
 // The place you are in right now: the town, or one of the rooms
 const TOWN = { id: 'town', w: WORLD_W, h: WORLD_H, walls: WALLS, mw: MW, mh: MH };
@@ -193,13 +200,13 @@ let mode = 'card';                 // 'card', 'walk' or 'talk'
 let raining = true, brolly = 1, night = false, dark = 0, clock = 0, last = 0, near = null;
 let path = [], goalPerson = null;  // set when you tap to walk
 const met = new Set();
-const START = { x: 150, y: 726 };
+const START = { x: 420, y: 716 };
 const me = { id: 'you', ...START, dir: 'd', flip: false, walked: 0, moving: false };
 
 // People who stay in one place
 const fixed = [
-  { id: 'pakdin', x: 972, y: 1294, h: 48, label: 'Talk to Pak Din',   run: talkPakdin },
-  { id: 'raju',   x: 1642, y: 536, h: 46, label: 'Talk to Uncle Raju', run: talkRaju },
+  { id: 'pakdin', x: 972, y: 1294, h: 40, label: 'Talk to Pak Din',   run: talkPakdin },
+  { id: 'raju',   x: 1642, y: 536, h: 40, label: 'Talk to Uncle Raju', run: talkRaju },
   { id: 'cat',    x: 886, y: 1298, h: 22, label: 'Pat Oyen',          run: patCat },
 ];
 // Neighbours who wander between the points in map.js. pace is their speed.
@@ -214,7 +221,7 @@ const walkers = [
   { id: 'lina',   at: '03', to: '13', pace: 28, off: 0, start: .5 },
 ].map((w, i) => {
   const from = crossing(w.at, w.off), to = crossing(w.to, w.off), s = w.start || 0;
-  return { ...w, x: from.x + (to.x - from.x) * s, y: from.y + (to.y - from.y) * s, h: w.id === 'danial' ? 38 : 46, dir: 'r', flip: false, walked: 0, moving: false,
+  return { ...w, x: from.x + (to.x - from.x) * s, y: from.y + (to.y - from.y) * s, h: w.id === 'danial' ? 33 : w.id === 'pakmat' || w.id === 'arif' ? 40 : 37, dir: 'r', flip: false, walked: 0, moving: false,
     label: 'Talk to ' + FULL[w.id], said: 0, ignoreMe: 0, busy: 0, seed: i * 7 + 3, run: () => talkWalker(w.id) };
 });
 function crossing(name, off) { return { x: NODES[name][0] + off * .7, y: NODES[name][1] + off }; }
@@ -230,7 +237,7 @@ const crew = [...folk, ...fixed, ...walkers], people = crew.filter(p => !p.extra
 const stops = [
   ...DOORS.map(d => ({ ...d, room: 'town', leads: d.room, spot: { x: d.x, y: d.y + 9 } })),
   ...Object.values(rooms).filter(r => r.stairs).map(r => ({ ...r.stairs, room: r.id, stairs: 1 })),
-  ...Object.values(rooms).flatMap(r => [...!r.exit ? [] : [{ room: r.id, leads: 'town', x: r.exit.x, y: r.exit.y, h: -34, label: 'Go outside', spot: { x: r.exit.x, y: r.exit.y - 14 } }], ...r.things.map(t => ({ ...t, room: r.id, thing: 1, run: () => ZOOMS[t.id] || t.id === 'table' ? closeUp(t) : t.id === 'nap' ? nap() : lookAt(t.id) }))]),
+  ...Object.values(rooms).flatMap(r => [...!r.exit ? [] : [{ room: r.id, leads: 'town', x: r.exit.x, y: r.exit.y, h: -34, label: 'Go outside', spot: { x: r.exit.x, y: r.exit.y - 14 } }], ...r.things.map(t => ({ ...t, room: r.id, thing: 1, run: () => ZOOMS[t.id] || t.id === 'table' ? closeUp(t) : t.id === 'nap' ? nap() : t.id === 'wardrobe' ? openPanel('look') : lookAt(t.id) }))]),
 ];
 let crowd = [], spots = [];
 function gather() { crowd = crew.filter(p => (p.room || 'town') === here.id); spots = [...crowd, ...stops.filter(p => p.room === here.id)]; }
@@ -239,6 +246,7 @@ for (const f of fixed) block(f.x - 5, f.y - 4, 10, 5);
 buildWalls();
 
 function setStage(n) {
+  if (n > stage) play('done');
   stage = n;
   if (stage === 5 && met.size === people.length) stage = 6;
   $('goal').textContent = GOALS[stage];
@@ -269,14 +277,15 @@ let speech = null;
 const portraitOf = who => who === 'Oyen' ? 'cat' : who === 'Comel' ? 'comel' : (crew.find(p => (p.name || FULL[p.id] || p.label.replace('Talk to ', '')) === who) || {}).id;
 function speak(who, text) {
   const id = portraitOf(who), face = $('face').getContext('2d');
-  speech = { id, text, at: performance.now(), shown: -1, mood: -1, blink: 1500 + Math.random() * 2500 };
+  if (id === 'cat' || id === 'comel') play('meow');
+  speech = { id, pitch: id && LOOKS[id] ? (LOOKS[id].small ? 420 : LOOKS[id].scarf || LOOKS[id].bun || LOOKS[id].tails ? 330 : 210) + id.length * 9 : 0, text, at: performance.now(), shown: -1, mood: -1, blink: 1500 + Math.random() * 2500 };
   $('talk').classList.toggle('plain', !id); $('face').hidden = !id; face.imageSmoothingEnabled = false;
   tellOn();
 }
 function tellOn() {
   if (!speech || mode !== 'talk') return;
   const t = performance.now() - speech.at, n = calm ? speech.text.length : Math.min(speech.text.length, Math.floor(t / 13)), talking = n < speech.text.length;
-  if (n !== speech.shown) { speech.shown = n; $('typed').textContent = speech.text.slice(0, n); $('rest').textContent = speech.text.slice(n); }
+  if (n !== speech.shown) { if (speech.id && talking && !/cat|comel/.test(speech.id) && (n >> 2) !== (speech.shown >> 2)) play('talk', speech.pitch); speech.shown = n; $('typed').textContent = speech.text.slice(0, n); $('rest').textContent = speech.text.slice(n); }
   if (!speech.id) return;
   const mood = talking ? Math.floor(t / 110) % 2 : !calm && (t + speech.blink) % 3400 < 140 ? 2 : 0;
   if (mood !== speech.mood) { speech.mood = mood; const f = $('face').getContext('2d'); f.clearRect(0, 0, FW, FH); f.drawImage(faceFor(speech.id, mood), 0, 0); }
@@ -319,7 +328,7 @@ async function interact(p) {
 
 // Going through a door: the picture closes in a circle, then opens on the other side
 function goThrough(door) {
-  goalPerson = null; path = []; me.moving = false; near = null; $('prompt').hidden = true; clearBubbles();
+  play(door.stairs ? 'stairs' : 'door'); goalPerson = null; path = []; me.moving = false; near = null; $('prompt').hidden = true; clearBubbles();
   const swap = () => {
     me.climb = null;
     if (door.arrive) { here = rooms[door.leads]; Object.assign(me, { x: door.arrive[0], y: door.arrive[1], dir: 'r', flip: false, moving: false }); }
@@ -370,31 +379,96 @@ function showCard(kind) {
     ? `Three errands, one ${drink.name} (${drink.note}). You've met ${met.size} of ${people.length} neighbours, so keep exploring if you like.`
     : GOALS[stage] + '.';
   $('keys').hidden = end;
-  $('go').textContent = 'Keep walking';
+  $('go').textContent = 'Keep walking'; $('restyle').hidden = end;
   $('again').hidden = !end;
   $('card').hidden = false;
   $('go').focus();
 }
-$('go').onclick = () => { $('card').hidden = true; $('hud').hidden = false; mode = 'walk'; canvas.focus(); };
+$('go').onclick = () => { wakeAudio(); $('card').hidden = true; $('hud').hidden = false; mode = 'walk'; canvas.focus(); };
 $('again').onclick = () => {
   here = TOWN; gather(); Object.assign(me, START, { dir: 'd', flip: false }); drink = drinkArt = treat = null; met.clear(); setStage(0); $('go').onclick();
 };
 $('help').onclick = () => { if (mode === 'walk') showCard('help'); };
 $('mapper').onclick = () => { if (mode === 'walk') openMap(); };
-function label(id, pic, text) { const im = document.createElement('img'); im.src = icon(pic); im.alt = ''; $(id).replaceChildren(im, text); }
-label('rain', 'rain', 'Rain on'); label('sky', 'day', 'Day'); label('mapper', 'map', 'Map'); label('help', 'help', 'Help');
-$('unroll').style.backgroundImage = `url(${icon('close')})`;
-document.documentElement.style.setProperty('--frame', `url(${frameArt('#25304e', '#dcb468')})`); document.documentElement.style.setProperty('--plate', `url(${frameArt('#3a2846', '#dcb468', 1)})`);
+function label(id, pic, text) { const im = document.createElement('img'), s = document.createElement('span'); im.src = icon(pic); im.alt = ''; s.textContent = text; $(id).replaceChildren(im, s); $(id).title = text; }
+label('rain', 'rain', 'Rain on'); label('sky', 'day', 'Day'); label('mapper', 'map', 'Map'); label('style', 'look', 'Look'); label('settings', 'gear', 'Settings'); label('help', 'help', 'Help');
+label('restyle', 'look', 'Change your look'); label('to-look', 'look', 'Change your look'); label('to-help', 'help', 'How to play'); label('shuffle', 'dice', 'Surprise me');
+for (const im of document.querySelectorAll('img[data-icon]')) im.src = icon(im.dataset.icon);
+for (const [name, pic] of Object.entries({ ...uiArt(), cross: icon('close') })) document.documentElement.style.setProperty('--' + ({ gold: 'gold-art', red: 'red-art' }[name] || name), `url(${pic})`);
 $('rain').onclick = toggleRain; $('sky').onclick = toggleNight;
 function toggleRain() {
   raining = !raining;
-  label('rain', raining ? 'rain' : 'dry', raining ? 'Rain on' : 'Rain off'); $('rain').setAttribute('aria-pressed', raining);
+  label('rain', raining ? 'rain' : 'dry', raining ? 'Rain on' : 'Rain off'); $('rain').setAttribute('aria-pressed', raining); switches();
   if (mode === 'walk') canvas.focus();
 }
 function toggleNight() {
   night = !night;
-  label('sky', night ? 'night' : 'day', night ? 'Night' : 'Day'); $('sky').setAttribute('aria-pressed', night);
+  label('sky', night ? 'night' : 'day', night ? 'Night' : 'Day'); $('sky').setAttribute('aria-pressed', night); switches();
   if (mode === 'walk') canvas.focus();
+}
+
+/* ---------- Settings and wardrobe ---------- */
+
+let panel = null;                  // which one is open, and where to go back to
+function openPanel(id) {
+  return new Promise(done => {
+    const back = panel ? panel.back : mode === 'card' ? 'card' : 'walk'; if (panel) $(panel.id).hidden = true;
+    panel = { id, back, done }; mode = 'panel'; path = []; goalPerson = null; held.clear(); near = null; me.moving = false; $('prompt').hidden = $('card').hidden = true; clearBubbles();
+    $(id).hidden = false; if (id === 'look') showTab(0); else switches();
+    $(id).querySelector('.x').focus({ preventScroll: true });
+  });
+}
+function closePanel() {
+  const p = panel; if (!p) return; panel = null; $(p.id).hidden = true;
+  if (p.back === 'card') { mode = 'card'; $('card').hidden = false; $('go').focus(); } else { mode = 'walk'; canvas.focus(); }
+  p.done();
+}
+for (const id of ['setup', 'look']) { $(id).addEventListener('pointerdown', e => { if (e.target === $(id)) closePanel(); }); $(id).querySelector('.x').onclick = closePanel; }
+$('settings').onclick = () => { if (mode === 'walk') openPanel('setup'); };
+$('style').onclick = () => { if (mode === 'walk') openPanel('look'); };
+$('restyle').onclick = $('to-look').onclick = () => openPanel('look');
+$('to-help').onclick = () => { closePanel(); if (mode === 'walk') showCard('help'); };
+$('done').onclick = closePanel;
+
+const SWITCHES = { 'sw-music': [() => audio.music, () => setAudio('music', !audio.music)], 'sw-sound': [() => audio.sound, () => setAudio('sound', !audio.sound)], 'sw-rain': [() => raining, () => toggleRain()], 'sw-night': [() => night, () => toggleNight()] };
+function switches() { for (const id in SWITCHES) { const on = SWITCHES[id][0](); $(id).setAttribute('aria-checked', on); $(id).querySelector('b').textContent = on ? 'On' : 'Off'; } }
+for (const id in SWITCHES) $(id).onclick = () => { SWITCHES[id][1](); switches(); play('switch', SWITCHES[id][0]()); };
+// Every other button makes a small click
+addEventListener('click', e => { const b = e.target.closest?.('button'); if (b) { wakeAudio(); if (!b.matches('[role=switch], #mapper, #unroll, #choices button')) play('click'); } }, true);
+
+let tab = 0, turn = 0, stroll2 = 0;
+const VIEWS = 'drul';              // the ways you can turn in the mirror
+const CROPS = { head: [3, 0, 30, 27], specs: [6, 7, 24, 17], top: [5, 19, 26, 17], bottom: [5, 28, 26, 16], bag: [1, 18, 34, 22] };
+function showTab(n) {
+  tab = n; const look = saved.look, T = WARDROBE[n];
+  $('tabs').replaceChildren(...WARDROBE.map((t, i) => { const b = document.createElement('button'); b.textContent = t.name; b.setAttribute('aria-pressed', i === n); b.onclick = () => { showTab(i); $('tabs').children[i].focus(); }; return b; }));
+  const parts = [], pick = change => { const at = [...$('picks').querySelectorAll('button')].indexOf(document.activeElement); dress({ ...saved.look, ...change }); showTab(n); $('picks').querySelectorAll('button')[at]?.focus({ preventScroll: true }); };
+  if (T.key) {
+    const row = document.createElement('div'); row.className = 'styles';
+    for (const [id, name] of Object.entries(T.styles)) {
+      const b = document.createElement('button'), [x, y, w, h] = CROPS[T.key], c = sheet(w, h);
+      // a snug scarf in the little pictures, so it doesn't cover the clothes
+      c.drawImage(person('d', 0, wear({ ...look, ...(T.key === 'top' && { head: isScarf(look.head) ? 'sport' : 'short' }), [T.key]: id })), -x, -y); b.append(c.canvas, name); b.setAttribute('aria-pressed', look[T.key] === id); b.onclick = () => pick({ [T.key]: id }); row.append(b);
+    }
+    parts.push(row);
+  }
+  for (const c of [T.colours(look), T.more]) if (c) {
+    const [key, name, list] = c, h = document.createElement('h3'), row = document.createElement('div'); h.textContent = name; row.className = 'colours';
+    list.forEach((col, i) => { const b = document.createElement('button'); b.style.setProperty('--c', col); b.setAttribute('aria-label', `${name} ${i + 1}`); b.setAttribute('aria-pressed', look[key] === col); b.onclick = () => pick({ [key]: col }); row.append(b); });
+    parts.push(h, row);
+  }
+  $('picks').replaceChildren(...parts);
+}
+$('left').onclick = () => turn = (turn + 3) % 4; $('right').onclick = () => turn = (turn + 1) % 4;
+$('shuffle').onclick = () => { dress(surprise()); showTab(tab); };
+$('reset').onclick = () => { dress({ ...FIRST_LOOK }); showTab(tab); };
+// The mirror: you, walking on the spot
+function drawLook(dt) {
+  if (!panel || panel.id !== 'look') return;
+  stroll2 += dt * 9; const c = $('mirror').getContext('2d'), v = VIEWS['drul'[turn] === 'l' ? 1 : turn], f = calm ? 0 : 1 + Math.floor(stroll2) % STEPS;
+  c.imageSmoothingEnabled = false; c.clearRect(0, 0, 60, 66);
+  floorTiles(c, 0, 44, 60, 22, 'mosaic'); box(c, 0, 0, 60, 44, '#a9d4cc'); for (let i = 0; i < 60; i += 10) box(c, i, 0, 5, 38, '#b8ded6'); box(c, 0, 38, 60, 5, '#7fb8ac'); box(c, 0, 43, 60, 1, '#4a7a74'); oval(c, 30, 58, 10, 3, '#2a1c4844');
+  const im = art.people.you(v, f); c.save(); if (turn === 3) { c.translate(60, 0); c.scale(-1, 1); } c.drawImage(im, 12, 15); c.restore();
 }
 
 /* ---------- The map: a paper scroll that rolls open and shut ---------- */
@@ -408,7 +482,7 @@ function openMap() {
     [...PROPS].sort((a, b) => a.y - b.y).forEach(p => mini.drawImage(p.img, p.x - p.img.width / 2, p.y - p.img.height + 2));
     inked = inkMap(mini.canvas);
   }
-  mode = 'map'; path = []; held.clear(); near = null; $('prompt').hidden = true; clearBubbles();
+  play('paper', 1); mode = 'map'; path = []; held.clear(); near = null; $('prompt').hidden = true; clearBubbles();
   const labels = [['LORONG 6', 700, 246], ['LORONG 7', 350, 480], ['LORONG 8', 640, 714], ['TAMAN', 1510, 560], ['PADANG', 850, 361], ['KAMPUNG', 640, 840], ['JETI', 1010, 1220]].map(([t, x, y]) => [t, x * k, y * k]);
   for (const [t, x, y] of [['KOPI', 288, 548], ['BUKU', 744, 76], ['RUNCIT', 412, 76], ['NEK SOM', 1655, 70]]) labels.push([t, x * k, y * k, 1]);
   const want = target(), goal = want && (want.room && want.room !== 'town' ? DOORS.find(d => d.room === want.room) : want), you = here === TOWN ? me : cameIn;
@@ -425,7 +499,7 @@ function fitMap() {
 }
 function panMap(x, y) { const S = scroll; S.pan = { x: Math.round(Math.max(0, Math.min(S.map.width - S.w + 52, x))), y: Math.round(Math.max(0, Math.min(S.map.height - S.h + 28, y))) }; if (S.map.width < S.w - 52) S.pan.x = (S.map.width - S.w + 52) / 2 | 0; if (S.map.height < S.h - 28) S.pan.y = (S.map.height - S.h + 28) / 2 | 0; }
 addEventListener('resize', fitMap);
-function closeMap() { if (scroll) scroll.dir = -1; }
+function closeMap() { if (scroll && scroll.dir > 0) { scroll.dir = -1; play('paper'); } }
 function rollMap(dt) {
   if (!scroll) return;
   const S = scroll; S.t = calm ? (S.dir > 0 ? 1 : 0) : Math.max(0, Math.min(1, S.t + S.dir * dt * 1.7));
@@ -446,12 +520,16 @@ $('scroll').addEventListener('pointerdown', e => { if (e.target === $('scroll'))
 const KEYS = { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd' };
 const held = new Set();
 
+// The keys drawn on the instructions go down when you press the real ones
+const capsFor = e => document.querySelectorAll(`kbd[data-k="${e.code}"]`);
+addEventListener('keydown', e => capsFor(e).forEach(k => k.classList.add('down')));
+addEventListener('keyup', e => capsFor(e).forEach(k => k.classList.remove('down')));
 addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   const k = KEYS[e.code], onButton = document.activeElement?.matches('button, a');
   if (mode === 'walk') {
     if (k) { held.add(k); path = []; goalPerson = null; e.preventDefault(); }
-    else if (e.code === 'KeyR') toggleRain(); else if (e.code === 'KeyN') toggleNight(); else if (e.code === 'KeyM') openMap();
+    else if (e.code === 'KeyR') toggleRain(); else if (e.code === 'KeyN') toggleNight(); else if (e.code === 'KeyM') openMap(); else if (e.code === 'KeyC') openPanel('look'); else if (e.code === 'Escape') openPanel('setup');
     else if ((e.code === 'Space' || e.code === 'Enter') && !(onButton && document.activeElement.id !== 'prompt')) {
       e.preventDefault();
       if (near && !e.repeat) interact(near);
@@ -459,6 +537,7 @@ addEventListener('keydown', e => {
     return;
   }
   if (mode === 'zoom') return;
+  if (mode === 'panel') { if (e.code === 'Escape') { e.preventDefault(); closePanel(); } return; }
   if (mode === 'map') {
     if (e.code === 'Escape' || e.code === 'KeyM') closeMap();
     else if (k) { e.preventDefault(); panMap(scroll.pan.x + ((k === 'r') - (k === 'l')) * 40, scroll.pan.y + ((k === 'd') - (k === 'u')) * 40); }
@@ -581,7 +660,7 @@ function greet() {
   const p = walkers.find(w => Math.hypot(w.x - me.x, w.y - me.y) < 17 && w.busy < clock && (w.hello || 0) < clock);
   if (!p) return;
   let line = HELLOS[hellos++ % HELLOS.length]; if (line === 'Nice umbrella!' && !raining) line = 'Hello, hello!';
-  p.hello = clock + 45; bubble(p, line, 1.8);
+  play('hello'); p.hello = clock + 45; bubble(p, line, 1.8);
 }
 
 function stroll(dt) {
@@ -715,7 +794,7 @@ function shelfStart(again) {
   $('hot').children[again ? Z.items.indexOf(back) : 0].focus({ preventScroll: true });
 }
 function pickUp(i) {
-  zoom.picked = i; zoom.at = clock; hotspots([]); $('close').setAttribute('aria-label', i.name);
+  play('pick'); zoom.picked = i; zoom.at = clock; hotspots([]); $('close').setAttribute('aria-label', i.name);
   const list = [];
   if (zoom.Z.take) list.push([zoom.Z.take, () => { treat = { name: i.name, art: halfSize(pic(i)) }; leaveZoom(); }]);
   list.push([zoom.id === 'fridge' ? 'Put it back quietly' : 'Put it back', () => shelfStart(1), 0, zoom.Z.take]);
@@ -735,7 +814,7 @@ function order(m) {
   if (m.id === 'kopi' && stage < 5) return tell('No kopi yet', 'Faiz whispers: "Sorry, kak. No susu pekat. Uncle is waiting for somebody very kind to get some."');
   // a finished plate gets cleared first; the table holds three
   let i = zoom.plates.findIndex(p => p.eaten > 2); if (i < 0) i = zoom.plates.length < 3 ? zoom.plates.length : 0;
-  const z = zoom; acts([]); hotspots([]); tell(`"Satu ${m.name.toLowerCase()}!"`, 'Faiz shouts it across the shop. Something sizzles.');
+  play('order'); const z = zoom; acts([]); hotspots([]); tell(`"Satu ${m.name.toLowerCase()}!"`, 'Faiz shouts it across the shop. Something sizzles.');
   setTimeout(() => { if (zoom !== z) return; z.plates[i] = { ...m, eaten: 0, at: clock }; z.last = i; eating(); }, calm ? 300 : 1300);
 }
 const isDrink = p => p.id === 'kopi' || p.id === 'teh';
@@ -751,7 +830,7 @@ function eating(text) {
 function bite(i) {
   const p = zoom.plates[i]; zoom.last = i;
   if (p.eaten > 2) return eating('All finished. The plate is so clean, Faiz thinks it is new.');
-  p.eaten++; p.at = clock; if (isDrink(p)) { sipping = 1; const z = zoom; setTimeout(() => { if (zoom === z) sipping = 0; }, 900); }
+  play(isDrink(p) ? 'sip' : 'bite'); p.eaten++; p.at = clock; if (isDrink(p)) { sipping = 1; const z = zoom; setTimeout(() => { if (zoom === z) sipping = 0; }, 900); }
   eating(p.say[p.eaten - 1]);
 }
 $('zoom').addEventListener('keydown', e => {
@@ -829,19 +908,19 @@ function drawTree(p, x, y) {
   for (let i = 0; i < 4; i++) g.drawImage(p.img, 0, cut[i], w, cut[i + 1] - cut[i], x + Math.round(t * [1.4, 1, .5, 0][i]), y + cut[i], w, cut[i + 1] - cut[i]);
 }
 
-function drawPerson(p, x, y, idle) {
-  const f = p.moving ? Math.floor(p.walked / 9) % 4 : idle, up = here === TOWN && art.brolly[p.id];
+function drawPerson(p, x, y) {
+  const blink = !calm && (clock + p.id.length * 1.7 + p.id.charCodeAt(1)) % 4.3 < .13, f = p.moving ? 1 + Math.floor(p.walked / 4.6) % STEPS : blink ? 9 : 0, up = here === TOWN && art.brolly[p.id];
   shadow(x, y, 18);
-  sprite(art.people[p.id][p.dir || 'd'][f], x - 16, y - 48, p.flip);
+  sprite(art.people[p.id](p.dir || 'd', f), x - 18, y - 44, p.flip);
   if (p === me) {
     const hold = stage === 3 ? art.fish : stage === 4 ? art.tin : treat ? treat.art : drinkArt;
-    if (hold && me.dir !== 'u') sprite(hold, me.dir === 'd' ? x - 8 - hold.width / 2 : x + (me.flip ? -11 : 11) - hold.width / 2, y - 21, me.flip);
+    if (hold && me.dir !== 'u') sprite(hold, me.dir === 'd' ? x - 9 - hold.width / 2 : x + (me.flip ? -10 : 10) - hold.width / 2, y - 18, me.flip);
   }
   if (p.id === 'pakdin') { // fishing rod and a bobbing float
-    const bob = calm ? 0 : Math.round(Math.sin(clock * 2.2) * 1.5); for (let i = 0; i < 26; i++) box(g, Math.round(x) + 9 + i, Math.round(y) - 22 - (i * .75 | 0), 2, 1, '#8a5a3a');
-    for (let i = 0; i < 66; i += 2) box(g, Math.round(x) + 35, Math.round(y) - 41 + i, 1, 1, '#ffffffaa'); box(g, Math.round(x) + 33, Math.round(y) + 25 + bob, 5, 3, '#e0403c'); box(g, Math.round(x) + 33, Math.round(y) + 28 + bob, 5, 2, '#ffffff'); box(g, Math.round(x) + 29, Math.round(y) + 31, 13, 1, '#d8f4f499');
+    const bob = calm ? 0 : Math.round(Math.sin(clock * 2.2) * 1.5); for (let i = 0; i < 26; i++) box(g, Math.round(x) + 9 + i, Math.round(y) - 15 - (i * .75 | 0), 2, 1, '#8a5a3a');
+    for (let i = 0; i < 59; i += 2) box(g, Math.round(x) + 35, Math.round(y) - 34 + i, 1, 1, '#ffffffaa'); box(g, Math.round(x) + 33, Math.round(y) + 25 + bob, 5, 3, '#e0403c'); box(g, Math.round(x) + 33, Math.round(y) + 28 + bob, 5, 2, '#ffffff'); box(g, Math.round(x) + 29, Math.round(y) + 31, 13, 1, '#d8f4f499');
   }
-  if (up && brolly > .15) sprite(up[brolly > .6 ? 1 : 0], x + (p.flip ? -20 : -26), y - 66 + (p.moving ? f % 2 : 0) + (p.id === 'pakmat' ? -4 : 0), p.flip);
+  if (up && brolly > .15) sprite(up[brolly > .6 ? 1 : 0], x + (p.flip ? -20 : -26), y - 57 + (p.moving && f % 4 === 1 ? 1 : 0) + (p.id === 'pakmat' ? -3 : 0), p.flip);
 }
 
 // The water: a repeating tile with twelve frames, fish under the surface, and foam at the shore
@@ -1008,7 +1087,7 @@ function drawRoom(cx, cy) {
   if (dark > 0) for (const [x, y, w, h] of here.windows) { g.globalAlpha = dark * .82; box(g, x - cx, y - cy, w, h, '#1c2a60'); g.globalAlpha = dark; for (const [a, b] of [[.2, .2], [.7, .3], [.45, .15]]) box(g, Math.round(x + w * a) - cx, Math.round(y + h * b) - cy, 1, 1, '#fff6dc'); g.globalAlpha = 1; }
   if (raining && !calm) for (const [x, y, w, h] of here.windows) for (let i = 0; i < 9; i++) box(g, x + (i * 17 + 5) % w - cx, y + Math.floor((clock * 60 + i * 13) % (h - 4)) - cy, 1, 4, '#ffffffaa');
   const items = here.props.map(p => ({ y: p.y, go: () => p.box && p.box === openBox ? (sprite(p.img, p.x - p.img.width / 2 - cx, p.y - p.img.height + 2 - cy), drawOpenBox(p, cx, cy)) : sprite(p.frames ? p.frames[calm ? 0 : Math.floor(clock * p.fps) % p.frames.length] : p.img, p.x - p.img.width / 2 - cx, p.y - p.img.height + 2 - cy) }));
-  for (const p of here.folk) items.push(p.sit ? { y: p.z, go: () => drawSitting(p, art.seat[p.id], p.sit > 0, cx, cy) } : { y: p.y, go: () => { if (mode === 'talk' && talkingTo === p || Math.hypot(me.x - p.x, me.y - p.y) < 46) face(p, me); else if (!p.path) { p.dir = p.up ? 'u' : 'd'; p.flip = false; } drawPerson(p, p.x - cx, p.y - cy, 0); if (p.tray) { const y = Math.round(p.y - cy) - 22, x = Math.round(p.x - cx) + (p.flip ? -12 : 12); oval(g, x, y, 9, 3, '#8a93a0'); oval(g, x, y - 1, 8, 2, '#dfe5ec'); cup(g, x - 6, y - 5); cup(g, x + 1, y - 5, '#c08a5a'); } } });
+  for (const p of here.folk) items.push(p.sit ? { y: p.z, go: () => drawSitting(p, art.seat[p.id], p.sit > 0, cx, cy) } : { y: p.y, go: () => { if (mode === 'talk' && talkingTo === p || Math.hypot(me.x - p.x, me.y - p.y) < 46) face(p, me); else if (!p.path) { p.dir = p.up ? 'u' : 'd'; p.flip = false; } drawPerson(p, p.x - cx, p.y - cy, 0); if (p.tray) { const y = Math.round(p.y - cy) - 18, x = Math.round(p.x - cx) + (p.flip ? -12 : 12); oval(g, x, y, 9, 3, '#8a93a0'); oval(g, x, y - 1, 8, 2, '#dfe5ec'); cup(g, x - 6, y - 5); cup(g, x + 1, y - 5, '#c08a5a'); } } });
   for (const t of here.things) if (t.cat) items.push({ y: t.z || t.y, go: () => { shadow(t.x - cx, t.y - cy, 24); sprite(art.comel[clock < comelAwake ? 2 + (Math.floor(clock * 3) & 1) : calm ? 0 : Math.floor(clock * .9) & 1], t.x - 16 - cx, t.y - 21 - cy, me.x < t.x); } });
   items.push(me.seat ? { y: me.seat.z, go: () => drawSitting(me.seat, art.seat.you, true, cx, cy, sipping) } : { y: me.climb ? 999 : me.y, go: () => drawPerson(me, me.x - cx, me.y - cy, 0) });
   items.sort((a, b) => a.y - b.y).forEach(i => i.go());
@@ -1038,7 +1117,7 @@ function drawOpenBox(p, cx, cy) {
 }
 function drawFade(cx, cy) {
   if (!fade) return;
-  const k = Math.min(1, Math.abs(1 - fade.t)), r = k * k * Math.hypot(vw, vh) * .62, x = me.x - cx, y = me.y - 22 - cy;
+  const k = Math.min(1, Math.abs(1 - fade.t)), r = k * k * Math.hypot(vw, vh) * .62, x = me.x - cx, y = me.y - 18 - cy;
   g.fillStyle = '#1c1428';
   for (let j = 0; j < vh; j += 2) { const d = r * r - (j - y) * (j - y), h = d > 0 ? Math.round(Math.sqrt(d) / 2) * 2 : -1; if (h < 0) g.fillRect(0, j, vw, 2); else { g.fillRect(0, j, x - h, 2); g.fillRect(x + h, j, vw, 2); } }
 }
@@ -1081,6 +1160,7 @@ function placeLabels() {
   if ($('place').textContent !== place) $('place').textContent = place;
 }
 
+let treadWas = -1;
 function frame(now) {
   const dt = Math.min(.05, (now - last) / 1000 || 0);
   last = now; clock += dt;
@@ -1100,7 +1180,9 @@ function frame(now) {
     }
   }
   aim(calm ? 1 : Math.min(1, dt * 9));
-  draw(); drawZoom(); placeLabels(); tellOn(); rollMap(dt);
+  draw(); drawZoom(); placeLabels(); tellOn(); rollMap(dt); drawLook(dt);
+  const tread = me.moving ? Math.floor(me.walked / 18.4) : -1; if (tread >= 0 && tread !== treadWas) play('step', raining && here === TOWN); treadWas = tread;
+  mixSound({ rain: raining, night, inside: here !== TOWN, sea: Math.max(0, Math.min(1, (me.y - 880) / 220)) });
   requestAnimationFrame(frame);
 }
 

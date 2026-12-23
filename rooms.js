@@ -190,9 +190,9 @@ function makeRooms() {
     const t = [0, 1, 2, 3, 4, 5].map(kopiTable), steamy = (x, y, k) => { if (k < 5) r.steam.push([x - 9, y - 30]); if (k === 0 || k === 2) r.steam.push([x + 10, y - 27]); if (k === 3) r.steam.push([x + 16, y - 30]); };
     [[64, 176, 1], [153, 176, 3], [64, 252, 5], [153, 252, 2], [316, 212, 4], [382, 270, 5]].forEach(([x, y, k]) => { r.put(t[k], x, y, { solid: [32, 20] }); steamy(x, y, k); if (k === 5) r.things.push({ id: 'table', x, y, h: 34, label: 'Sit down', hit: [x - 40, y - 56, x + 40, y + 2], spot: { x, y: y + 14 }, seat: { x: x + 31, y: y - 10, z: y + 1 } }); });
     // customers: s is the chair they sit on, -1 left and 1 right of the table
-    for (const [id, name, x, y, s] of [['lim', 'Uncle Lim', 153, 176, -1], ['muthu', 'Uncle Muthu', 153, 176, 1], ['hana', 'Hana', 153, 252, -1], ['sofea', 'Sofea', 153, 252, 1], ['razak', 'Encik Razak', 316, 212, 1]]) r.folk.push({ id, name, extra: 1, x: x + s * 31, y: y - 10, z: y + 1, h: 42, sit: s, spot: { x: x + s * 18, y: y + 14 } });
-    r.folk.push({ id: 'faiz', name: 'Faiz', extra: 1, x: 240, y: 176, h: 46, tray: 1, path: [[240, 172], [218, 206], [108, 210], [218, 206], [240, 172], [250, 210], [262, 246], [250, 210]] });
-    r.folk.push({ id: 'uncle', name: 'Uncle', x: 330, y: 122, h: 44, spot: { x: 330, y: 160 } }, { id: 'pakabu', name: 'Pak Abu', x: 64, y: 157, h: 44, spot: { x: 64, y: 190 } });
+    for (const [id, name, x, y, s] of [['lim', 'Uncle Lim', 153, 176, -1], ['muthu', 'Uncle Muthu', 153, 176, 1], ['hana', 'Hana', 153, 252, -1], ['sofea', 'Sofea', 153, 252, 1], ['razak', 'Encik Razak', 316, 212, 1]]) r.folk.push({ id, name, extra: 1, x: x + s * 31, y: y - 10, z: y + 1, h: 37, sit: s, spot: { x: x + s * 18, y: y + 14 } });
+    r.folk.push({ id: 'faiz', name: 'Faiz', extra: 1, x: 240, y: 176, h: 40, tray: 1, path: [[240, 172], [218, 206], [108, 210], [218, 206], [240, 172], [250, 210], [262, 246], [250, 210]] });
+    r.folk.push({ id: 'uncle', name: 'Uncle', x: 330, y: 122, h: 37, spot: { x: 330, y: 160 } }, { id: 'pakabu', name: 'Pak Abu', x: 64, y: 157, h: 37, spot: { x: 64, y: 190 } });
     r.things.push({ id: 'menu', x: 134, y: 78, h: 8, hit: [76, 12, 194, 52], label: 'Read the menu', spot: { x: 134, y: 96 } }, { id: 'chiller', x: 42, y: 108, h: 80, label: 'Open the chiller', hit: [18, 24, 68, 112], spot: { x: 42, y: 122 } });
   });
 
@@ -208,7 +208,7 @@ function makeRooms() {
     const s = [lowShelf(11), lowShelf(23)]; r.put(s[0], 78, 156, { solid: [50, 18] }); r.put(s[1], 78, 216, { solid: [50, 18] }); r.put(bookTable(), 200, 162, { solid: [31, 16] });
     r.put(armchair('#5a9a8a'), 350, 212, { solid: [20, 16] }); r.put(beanbag('#e8705a'), 276, 238, { solid: [15, 9] }); r.put(floorLamp(), 380, 200, { solid: [5, 4], glow: 1 }); r.put(globe(), 32, 262, { solid: [8, 5] }); r.put(pot(1), 372, 266, { solid: [7, 5] }); r.put(pot(0), 152, 268, { solid: [7, 5] });
     b(302, 218, 14, 9, '#3e8fb0'); b(303, 219, 6, 7, '#fff'); b(309, 219, 6, 7, '#fff'); b(304, 221, 4, 1, '#8a8498'); b(310, 221, 4, 1, '#8a8498');
-    r.folk.push({ id: 'aina', name: 'Kak Aina', x: 306, y: 112, h: 44, spot: { x: 306, y: 150 } });
+    r.folk.push({ id: 'aina', name: 'Kak Aina', x: 306, y: 112, h: 37, spot: { x: 306, y: 150 } });
     r.things.push({ id: 'shelf', x: 84, y: 88, h: 34, label: 'Browse the shelf', hit: [16, 12, 154, 92], spot: { x: 84, y: 102 } }, { id: 'shelf', x: 78, y: 156, h: 34, label: 'Browse the shelf', hit: [26, 104, 130, 158], spot: { x: 78, y: 170 } }, { id: 'shelf', x: 78, y: 216, h: 34, label: 'Browse the shelf', hit: [26, 172, 130, 218], spot: { x: 78, y: 230 } }, { id: 'newbooks', x: 200, y: 160, h: 36, hit: [166, 118, 234, 164], label: 'Look at the new books', spot: { x: 200, y: 176 } });
     r.folk.push({ id: 'irfan', name: 'Irfan', extra: 1, x: 276, y: 236, h: 30, spot: { x: 246, y: 240 } });
   });
@@ -242,7 +242,7 @@ function makeRooms() {
     r.put(shoeRack(), 56, 350, { solid: [20, 9] }); r.put(pot(0), 88, 350, { solid: [7, 5] }); r.put(pot(2), 172, 350, { solid: [7, 5] });
     // dining table on its striped rug
     rug(g, 290, 232, 184, 116, '#f3ecdc', '#d8b488', 1); r.put(diningSet(green), 382, 336, { solid: [62, 72] });
-    r.folk.push({ id: 'neksom', name: 'Nek Som', x: 274, y: 226, h: 44 });
+    r.folk.push({ id: 'neksom', name: 'Nek Som', x: 274, y: 226, h: 37 });
     r.things.push({ id: 'tv', x: 196, y: 110, h: 66, label: 'Watch TV', hit: [150, 46, 242, 114], spot: { x: 146, y: 128 } }, { id: 'kuih', x: 382, y: 300, h: 40, label: 'Peek under the cover', hit: [342, 262, 424, 318], spot: { x: 382, y: 252 } }, { id: 'fridge', x: 293, y: 114, h: 90, label: 'Open the fridge', hit: [270, 22, 316, 118], spot: { x: 292, y: 130 } }, { id: 'comel', x: 356, y: 182, h: 20, z: 212, label: 'Pat Comel', cat: 1, hit: [336, 156, 378, 186], spot: { x: 356, y: 224 } });
     r.stairs = { x: 130, y: 112, h: 40, label: 'Go upstairs', hit: [14, 20, 132, 118], spot: { x: 142, y: 114 }, leads: 'atas', climb: [30, 42], arrive: [136, 122] };
   });
@@ -263,7 +263,7 @@ function makeRooms() {
     // bedroom
     seaWindow(r, g, 296, 16, 74, 38); r.put(wardrobe(), 284, 112, { solid: [29, 12] }); r.put(bed(), 400, 186, { solid: [32, 78] }); r.put(nightstand(), 350, 110, { solid: [13, 9] }); oval(g, 322, 210, 46, 24, '#a86a8a'); oval(g, 322, 210, 43, 22, '#f0b8cc'); oval(g, 322, 210, 30, 14, '#fbe4ec'); oval(g, 322, 210, 13, 6, '#f0b8cc');
     r.put(sewing(), 286, 296, { solid: [24, 12] }); r.put(dresser(), 394, 298, { solid: [30, 12] }); r.put(armchair('#7aa8c0'), 416, 250, { solid: [20, 16] }); r.put(pot(0), 336, 298, { solid: [7, 5] });
-    r.things.push({ id: 'album', x: 188, y: 112, h: 44, label: 'Look at the photo album', hit: [150, 60, 226, 116], spot: { x: 188, y: 128 } }, { id: 'sea', x: 330, y: 80, h: 24, label: 'Look at the sea', hit: [290, 10, 376, 62], spot: { x: 328, y: 126 } }, { id: 'nap', x: 368, y: 160, h: 30, label: 'Take a nap', hit: [366, 84, 434, 188], spot: { x: 358, y: 164 } }, { id: 'sewing', x: 286, y: 294, h: 44, label: 'Look at the sewing machine', hit: [260, 246, 312, 298], spot: { x: 300, y: 276 } });
+    r.things.push({ id: 'album', x: 188, y: 112, h: 44, label: 'Look at the photo album', hit: [150, 60, 226, 116], spot: { x: 188, y: 128 } }, { id: 'sea', x: 330, y: 80, h: 24, label: 'Look at the sea', hit: [290, 10, 376, 62], spot: { x: 328, y: 126 } }, { id: 'wardrobe', x: 284, y: 110, h: 84, label: 'Change clothes', hit: [254, 22, 314, 114], spot: { x: 284, y: 126 } }, { id: 'nap', x: 368, y: 160, h: 30, label: 'Take a nap', hit: [366, 84, 434, 188], spot: { x: 358, y: 164 } }, { id: 'sewing', x: 286, y: 294, h: 44, label: 'Look at the sewing machine', hit: [260, 246, 312, 298], spot: { x: 300, y: 276 } });
     r.stairs = { x: 122, y: 108, h: 34, label: 'Go downstairs', hit: [12, 80, 122, 138], spot: { x: 134, y: 110 }, leads: 'rumah', climb: [62, 112], arrive: [160, 122] };
   });
   const runcit = makeRoom('runcit', 'Kedai Runcit', 440, 300, 220, { wall: '#fbe6b4', dado: '#6fb4c4', kind: 'tiles', floor: 'cream', mat: '#3f8a96' }, (g, r) => {
@@ -275,7 +275,7 @@ function makeRooms() {
     r.put(shopCounter(), 346, 148, { solid: [80, 24] }); r.put(chiller(), 42, 110, { solid: [22, 14], box: 'chiller' });
     const s = [gondola(2), gondola(6)]; r.put(s[0], 92, 172, { solid: [50, 20] }); r.put(s[1], 92, 240, { solid: [50, 20] });
     r.put(freezer(), 344, 214, { solid: [42, 24] }); r.put(vegCrates(), 344, 274, { solid: [40, 20] }); r.put(riceSacks(), 176, 168, { solid: [28, 18] }); r.put(pot(1), 412, 246, { solid: [7, 5] }); r.put(crates(), 170, 280, { solid: [17, 6] });
-    r.folk.push({ id: 'makcik', name: 'Mak Cik', x: 312, y: 122, h: 44, spot: { x: 312, y: 160 } }, { id: 'zati', name: 'Zati', extra: 1, x: 120, y: 118, h: 44, up: 1 }, { id: 'johan', name: 'Johan', extra: 1, x: 402, y: 162, h: 32, up: 1, spot: { x: 404, y: 178 } });
+    r.folk.push({ id: 'makcik', name: 'Mak Cik', x: 312, y: 122, h: 37, spot: { x: 312, y: 160 } }, { id: 'zati', name: 'Zati', extra: 1, x: 120, y: 118, h: 37, up: 1 }, { id: 'johan', name: 'Johan', extra: 1, x: 402, y: 162, h: 32, up: 1, spot: { x: 404, y: 178 } });
     r.things.push({ id: 'snacks', x: 368, y: 146, h: 34, label: 'Pick a snack', hit: [342, 104, 424, 150], spot: { x: 368, y: 160 } }, { id: 'chiller', x: 42, y: 108, h: 80, label: 'Open the chiller', hit: [18, 24, 68, 112], spot: { x: 42, y: 122 } }, { id: 'freezer', x: 344, y: 212, h: 38, label: 'Look in the freezer', hit: [300, 168, 388, 216], spot: { x: 344, y: 228 } }, { id: 'goods', x: 92, y: 172, h: 48, label: 'Look at the shelf', hit: [40, 118, 144, 174], spot: { x: 92, y: 186 } });
   });
   return { kopi, buku, rumah, atas, runcit };

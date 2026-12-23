@@ -41,7 +41,7 @@ function oval(g, cx, cy, rx, ry, col) {
 
 // Finishes a sprite: light from the top left, shade at the bottom right, and an outline
 // tinted by the colour it touches. This is what makes flat shapes look hand-drawn.
-function finish(g, light = .2, shade = .22) {
+function finish(g, light = .2, shade = .22, edge = .74) {
   const { width: w, height: h } = g.canvas, im = g.getImageData(0, 0, w, h), d = im.data, s = new Uint8ClampedArray(d);
   const on = (x, y) => x >= 0 && y >= 0 && x < w && y < h && s[(y * w + x) * 4 + 3] > 130;
   const put = (i, j, to, t) => { for (let c = 0; c < 3; c++) d[i + c] = s[j + c] + (to[c] - s[j + c]) * t; d[i + 3] = 255; };
@@ -54,7 +54,7 @@ function finish(g, light = .2, shade = .22) {
       else if (!on(x + 2, y) || !on(x, y + 2)) put(i, i, lo, shade * .4);
     } else {
       const n = on(x, y - 1) ? i - w * 4 : on(x - 1, y) ? i - 4 : on(x + 1, y) ? i + 4 : on(x, y + 1) ? i + w * 4 : -1;
-      if (n >= 0) put(i, n, ink, .74);
+      if (n >= 0) put(i, n, ink, edge);
     }
   }
   g.putImageData(im, 0, 0);
@@ -254,128 +254,6 @@ function awning(g, x, y, w, a, b = '#fbf3e0', deep = 9) {
 
 /* ---------- People ---------- */
 
-// dir: 'd' front, 'u' back, 'r' side (flip it for left). step: 0 to 3 walk cycle.
-// p is one entry from LOOKS below, so a new neighbour is mostly a new set of colours.
-function person(dir, step, p) {
-  const g = sheet(32, 50), side = dir === 'r', back = dir === 'u', bob = step % 2, small = p.small ? 7 : 0;
-  const X = 4, o = 6 + bob + small, b = (x, y, w, h, c) => box(g, X + x, o + y, w, h, c), r = (x, y, w, h, k, c) => pill(g, X + x, o + y, w, h, k, c);
-  const L = step === 1, R = step === 3, legs = p.long || p.legs, foot = 47;
-  // legs stay on the ground while the body bobs
-  const hip = 34 + (small ? 3 : 0);
-  const leg = (x, lift, dx, c) => {
-    const len = foot - 3 - hip - lift;
-    box(g, X + x + (dx >> 1), hip, 5, len >> 1, c); box(g, X + x + dx, hip + (len >> 1), 5, len - (len >> 1), c); box(g, X + x + dx, hip, 1, len, lt(c, .18)); box(g, X + x + 4 + dx, hip, 1, len, dk(c, .2));
-    pill(g, X + x + dx - (side ? 0 : 0), foot - 3 - lift, side ? 7 : 5, 3, 1, p.shoe); box(g, X + x + dx, foot - 1 - lift, side ? 7 : 5, 1, dk(p.shoe, .35));
-  };
-  if (side) { leg(9, L || R ? 1 : 0, L ? -4 : R ? 3 : 0, dk(legs, .16)); leg(9, 0, L ? 3 : R ? -4 : 0, legs); }
-  else { leg(6, L ? 2 : 0, 0, legs); leg(13, R ? 2 : 0, 0, legs); box(g, X + 11, hip, 2, 4, dk(legs, .3)); }
-  // body
-  const bh = small ? 9 : p.short ? 12 : 14, t = p.top;
-  if (p.long) { r(5, 17, 14, 21, 1, p.long); b(6, 34, 12, 1, p.trim); b(6, 36, 12, 1, dk(p.long, .2)); b(11, 26, 1, 10, dk(p.long, .18)); if (p.kurta) { r(5, 17, 14, 13, 1, t); b(5, 29, 14, 1, dk(t, .25)); } else b(5, 24, 14, 1, dk(t, .1)); }
-  else { r(6, 17, 12, bh, 1, t); b(6, 16 + bh, 12, 1, dk(t, .3)); b(8, 22, 1, bh - 6, dk(t, .13)); b(15, 20, 1, bh - 5, dk(t, .16)); }
-  b(7, 17, 10, 2, dk(t, .3));                              // shadow under the chin
-  if (p.stripe) for (const y of [19, 22]) b(6, y, 12, 1, p.stripe);
-  if (p.logo && !back && !side) { b(10, 21, 4, 3, p.logo); b(11, 20, 2, 5, p.logo); }
-  if (p.vest) { b(6, 17, 3, 2, p.skin); b(15, 17, 3, 2, p.skin); b(10, 17, 4, 2, back ? t : p.skin); }
-  if (p.apron && !back) { b(8, 20, 8, 10, p.apron); b(8, 20, 8, 1, lt(p.apron, .3)); b(9, 25, 6, 1, dk(p.apron, .2)); }
-  const sl = p.vest ? p.skin : t, al = small ? 4 : 6;
-  if (side) {
-    const s = L ? 2 : R ? -2 : 0;
-    r(9 + s, 18, 5, al + 1, 1, p.vest ? lt(p.skin, .1) : lt(t, .1)); b(9 + s, 18 + al, 5, 1, dk(sl, .3)); b(13 + s, 19, 1, al - 1, dk(sl, .3)); b(10 + s, 19 + al, 3, 3, p.skin); b(12 + s, 19 + al, 1, 3, dk(p.skin, .2));
-  } else for (const [ax, s, inner] of [[3, R ? 2 : 0, 6], [17, L ? 2 : 0, 17]]) {
-    r(ax, 18, 4, al + 1, 1, sl); b(inner, 19, 1, al, dk(sl, .3)); b(ax, 18 + al, 4, 1, dk(sl, .22)); b(ax + (ax < 9 ? 0 : 1), 19 + al - s, 3, 3, p.skin); b(ax + (ax < 9 ? 0 : 1), 21 + al - s, 3, 1, dk(p.skin, .18));
-  }
-  if (p.towel) { b(14, 16, 4, 11, '#fffaf0'); b(14, 24, 4, 1, '#d8433f'); b(17, 17, 1, 10, '#d8d0cc'); }
-  if (p.saree) { for (let i = 0; i < 14; i++) b(back ? 5 + i : 16 - i, 17 + i, 4, 4, p.saree); for (let i = 0; i < 14; i += 2) b(back ? 6 + i : 16 - i, 18 + i, 1, 1, lt(p.saree, .6)); }
-  if (p.bag) { if (!side) { b(back ? 7 : 7, 17, 2, 9, dk(p.bag, .1)); b(15, 17, 2, 9, dk(p.bag, .1)); } if (back) { r(6, 18, 12, 11, 2, p.bag); b(8, 23, 8, 4, dk(p.bag, .18)); b(8, 23, 8, 1, lt(p.bag, .3)); } if (side) { r(2, 18, 6, 11, 2, p.bag); b(3, 23, 3, 4, dk(p.bag, .2)); } }
-  // head
-  const face = (x, w) => { r(x, 5, w, 11, 2, p.skin); b(x + 1, 14, w - 2, 1, dk(p.skin, .1)); };
-  if (p.scarf) {
-    const s = p.scarf, f = p.fold;
-    r(3, 0, 18, 18, 4, s); r(3, 13, 18, 8, 2, s); b(6, 21, 12, 1, s); b(8, 22, 8, 1, dk(s, .1));
-    b(6, 2, 5, 1, lt(s, .28)); b(5, 3, 2, 2, lt(s, .2));
-    if (dir === 'd') { face(6, 12); b(6, 4, 12, 1, f); b(5, 5, 1, 9, f); b(18, 5, 1, 9, dk(f, .1)); b(7, 16, 10, 1, f); b(8, 18, 9, 1, f); b(12, 19, 6, 1, f); b(14, 20, 1, 3, f); b(6, 19, 4, 1, lt(s, .16)); }
-    if (side) { r(11, 5, 9, 11, 2, p.skin); b(10, 4, 9, 1, f); b(10, 5, 1, 10, f); b(9, 16, 9, 1, f); b(6, 18, 11, 1, f); b(5, 8, 1, 7, dk(s, .12)); b(7, 6, 1, 9, dk(s, .08)); }
-    if (back) { b(8, 9, 1, 9, dk(s, .1)); b(14, 7, 1, 11, dk(s, .12)); b(7, 18, 10, 1, f); b(10, 20, 4, 3, f); }
-  } else {
-    r(4, 1, 16, 15, 3, p.skin); if (!side) { b(3, 8, 1, 3, p.skin); b(20, 8, 1, 3, p.skin); }
-    const h = p.hair, hl = lt(h, .22);
-    if (p.bald) { r(4, 7, side ? 5 : 2, 6, 1, h); if (!side) r(18, 7, 2, 6, 1, h); if (back) r(4, 8, 16, 6, 1, h); b(8, 2, 4, 1, lt(p.skin, .6)); b(7, 3, 2, 1, lt(p.skin, .5)); }
-    else {
-      r(4, 0, 16, back ? 14 : 6, 3, h); b(7, 1, 6, 1, hl); b(6, 2, 2, 1, hl);
-      if (back) { b(8, 5, 1, 8, dk(h, .2)); b(14, 4, 1, 9, dk(h, .2)); }
-      else if (side) { r(4, 2, 8, 11, 2, h); b(11, 5, 3, 2, h); b(16, 5, 3, 1, h); b(6, 5, 1, 7, hl); }
-      else { b(4, 5, 2, 5, h); b(18, 5, 2, 5, h); b(6, 5, 5, 2, h); b(13, 5, 4, 1, h); b(7, 7, 2, 1, h); }
-    }
-    if (p.bun) { if (side) { r(-1, 4, 7, 8, 2, h); b(1, 5, 2, 1, hl); } else { r(8, back ? 1 : -4, 8, back ? 7 : 5, 2, h); b(10, back ? 2 : -3, 3, 1, hl); } if (p.flower) b(side ? 3 : 15, side ? 4 : 0, 3, 3, p.flower); }
-    if (p.tails) { if (side) { r(1, 8, 5, 10, 2, h); b(2, 8, 3, 2, p.tails); } else { r(1, 8, 4, 10, 1, h); r(19, 8, 4, 10, 1, h); b(1, 8, 4, 2, p.tails); b(19, 8, 4, 2, p.tails); } }
-    if (p.songkok) { r(4, -2, 16, 7, 2, p.songkok); b(4, 4, 16, 1, lt(p.songkok, .3)); b(6, -1, 5, 1, lt(p.songkok, .22)); }
-    if (p.helmet) { r(3, -1, 18, back ? 14 : 7, 3, p.helmet); b(3, 5, side ? 7 : 3, 8, p.helmet); if (!side) b(18, 5, 3, 8, p.helmet); b(11, -1, 2, 7, '#fff'); b(6, 1, 4, 1, lt(p.helmet, .5)); if (!back) b(side ? 12 : 6, 5, side ? 8 : 12, 1, dk(p.helmet, .4)); }
-    if (p.cap) { r(4, -1, 16, 6, 2, p.cap); b(6, 0, 6, 1, lt(p.cap, .35)); if (side) b(18, 4, 6, 2, dk(p.cap, .2)); else if (!back) { b(5, 4, 14, 2, dk(p.cap, .22)); } }
-    if (p.hat) { r(6, -3, 12, 6, 2, p.hat); b(6, 1, 12, 2, dk(p.hat, .3)); r(0, 3, 24, 3, 1, p.hat); b(2, 3, 14, 1, lt(p.hat, .3)); b(2, 5, 20, 1, dk(p.hat, .25)); }
-    if (p.band) b(4, 4, 16, 2, p.band);
-  }
-  // face
-  if (dir === 'd') {
-    for (const e of [8, 14]) {
-      if (p.specs) { r(e - 2, 7, 6, 6, 1, p.specs); b(e - 1, 8, 4, 4, '#fdf6ee'); b(e - 1, 8, 1, 1, '#cfe8f0'); }
-      b(e, 8, 2, 3, '#2b1a2e'); b(e, 8, 1, 1, '#ffffff'); if (!p.specs) b(e - (e < 10 ? 1 : 0), 6, 3, 1, p.brow || dk(p.hair || '#5a3a2a', .1));
-      b(e < 10 ? 6 : 16, 12, 2, 1, mix(p.skin, '#e8605a', .4));
-    }
-    if (p.specs) b(11, 8, 2, 1, p.specs);
-    b(11, 13, 3, 1, '#a0483f'); b(12, 11, 1, 1, dk(p.skin, .16));
-    if (p.bald || p.tache) { b(9, 12, 6, 1, p.hair); b(8, 11, 1, 1, p.hair); b(15, 11, 1, 1, p.hair); }
-    if (p.saree) b(11, 6, 2, 2, '#c8323c');
-  }
-  if (side) {
-    if (p.specs) { r(14, 7, 6, 6, 1, p.specs); b(15, 8, 4, 4, '#fdf6ee'); b(11, 9, 3, 1, p.specs); }
-    b(16, 8, 2, 3, '#2b1a2e'); b(16, 8, 1, 1, '#ffffff'); b(17, 13, 2, 1, '#a0483f'); b(14, 12, 2, 1, mix(p.skin, '#e8605a', .4)); if (p.bald || p.tache) b(16, 12, 4, 1, p.hair);
-  }
-  return finish(g);
-}
-
-const LOOKS = {
-  you:    { skin: '#e6ad84', scarf: '#8a9446', fold: '#66702e', specs: '#7a3a2a', top: '#d9343c', short: 1, legs: '#f8f4ec', shoe: '#6b4636' },
-  uncle:  { skin: '#e8b78a', hair: '#b9b4bd', top: '#fbf6ea', legs: '#4a6a8a', shoe: '#3e8fb0', bald: 1, vest: 1, towel: 1 },
-  makcik: { skin: '#c98a5e', scarf: '#e07a98', fold: '#b85678', top: '#3f9a92', long: '#3f9a92', trim: '#f2c14a', shoe: '#7a4630' },
-  pakmat: { skin: '#b87a50', hair: '#6a6470', songkok: '#2e2540', top: '#9accbc', long: '#4f61a0', kurta: 1, trim: '#8a9ad0', shoe: '#7a4630' },
-  ahma:   { skin: '#efc49a', hair: '#dcd7e2', bun: 1, top: '#b892d8', legs: '#4f4868', shoe: '#d8433f' },
-  devi:   { skin: '#8f5a3a', hair: '#2b1d28', bun: 1, flower: '#fff6ee', top: '#e8772e', long: '#e8772e', trim: '#ffd57a', saree: '#f6c94e', shoe: '#c9a24a' },
-  arif:   { skin: '#c98a5e', hair: '#2b1d28', helmet: '#45a862', top: '#45a862', legs: '#3b496a', shoe: '#2b2338', bag: '#2f6f48' },
-  mei:    { skin: '#f3caa2', hair: '#43283a', tails: '#f2c14a', top: '#74b6e6', legs: '#50508a', shoe: '#ffffff', bag: '#f08a9a' },
-  danial: { skin: '#b87a50', hair: '#2b1d28', small: 1, top: '#f6c94e', stripe: '#33283f', legs: '#33283f', shoe: '#ffffff' },
-  farid:  { skin: '#a86c46', hair: '#2b1d28', band: '#f2f2f2', top: '#5a6fd0', logo: '#ffffff', legs: '#33283f', shoe: '#ff8a5a', tache: 1 },
-  lina:   { skin: '#d99a6c', scarf: '#6fa8b8', fold: '#4d8494', top: '#f3dfc0', long: '#c98a9a', kurta: 1, trim: '#f3dfc0', shoe: '#7a4630' },
-  pakdin: { skin: '#a5683f', hair: '#cfc9d4', hat: '#e3bf78', top: '#5a8fb0', legs: '#7a6a58', shoe: '#5a4636', tache: 1 },
-  pakabu: { skin: '#a86c46', hair: '#8a8490', specs: '#33283f', top: '#e8dcc0', stripe: '#8a9ac0', legs: '#5a5470', shoe: '#5a4636', tache: 1 },
-  aina:   { skin: '#d9a078', scarf: '#e0a840', fold: '#b8822a', specs: '#33283f', top: '#4f8a7a', long: '#6a5a8a', kurta: 1, trim: '#e0a840', shoe: '#5a4636' },
-  neksom: { skin: '#c4895e', scarf: '#f6efe4', fold: '#d8ccc0', top: '#8a5aa0', long: '#8a5aa0', trim: '#f2c14a', shoe: '#7a4630' },
-  // people inside the shops
-  lim:    { skin: '#eec49c', hair: '#b4b0bc', specs: '#4a4a66', top: '#7fb4a0', legs: '#5a5470', shoe: '#5a4636' },
-  muthu:  { skin: '#7a4a30', hair: '#d8d4dc', tache: 1, top: '#fbf6ea', legs: '#6a7a9a', shoe: '#5a4636' },
-  hana:   { skin: '#e0a880', scarf: '#a88ad0', fold: '#8468ac', top: '#f6e4c4', long: '#6a78a8', kurta: 1, trim: '#f6e4c4', shoe: '#7a4630' },
-  sofea:  { skin: '#cf9468', scarf: '#f0a890', fold: '#cc8068', specs: '#5a3a4a', top: '#6fb0a8', legs: '#f0ece4', shoe: '#7a4630' },
-  razak:  { skin: '#c08a60', hair: '#2b1d28', specs: '#2b2338', top: '#a8c4e8', legs: '#3b3a56', shoe: '#2b2338' },
-  faiz:   { skin: '#b87a50', hair: '#2b1d28', cap: '#d8433f', top: '#fbf3e4', apron: '#4f8a7a', legs: '#3b496a', shoe: '#2b2338' },
-  irfan:  { skin: '#d9a078', hair: '#3a2a30', small: 1, specs: '#d8433f', top: '#5ab0d0', legs: '#5a5470', shoe: '#ffffff' },
-  zati:   { skin: '#d9a078', scarf: '#4f6fae', fold: '#38548c', top: '#f0b8c4', long: '#f0b8c4', trim: '#ffffff', shoe: '#7a4630' },
-  johan:  { skin: '#b87a50', hair: '#2b1d28', small: 1, cap: '#3f9a5c', top: '#e8705a', legs: '#3b496a', shoe: '#ffffff' },
-  raju:   { skin: '#7d4e33', hair: '#2b1d28', cap: '#ffffff', top: '#fdf3e6', apron: '#f08aa8', legs: '#4a6a8a', shoe: '#2b2338', tache: 1 },
-};
-
-// Someone sitting on a chair, side on. sip 1 lifts a cup to their mouth.
-function seated(p, sip) {
-  const g = sheet(42, 50), low = sheet(42, 50), legs = p.long || p.legs, o = p.small ? 7 : 0;
-  pill(low, 11, 33, 17, 7, 2, legs); box(low, 11, 33, 16, 1, lt(legs, .25)); box(low, 22, 38, 6, 8, dk(legs, .12)); pill(low, 22, 44, 9, 4, 1, p.shoe);
-  g.drawImage(finish(low), 0, 0); g.drawImage(person('r', 0, p), 0, 0, 32, 37 - 0, 0, 0, 32, 37);
-  const a = sheet(42, 50), arm = p.vest ? p.skin : p.top;
-  if (sip) { pill(a, 15, 25 + o, 9, 5, 1, arm); box(a, 21, 20 + o, 4, 7, arm); box(a, 22, 17 + o, 4, 5, p.skin); pill(a, 24, 14 + o, 8, 7, 1, '#ffffff'); box(a, 25, 14 + o, 6, 1, '#6b3a20'); }
-  else { pill(a, 15, 27 + o * .6 | 0, 11, 5, 1, arm); box(a, 25, 27 + o * .6 | 0, 4, 4, p.skin); }
-  g.drawImage(finish(a), 0, 0);
-  return g.canvas;
-}
-
-// open: 0 is half open, 1 is fully open. It sits above the head so faces stay visible.
 function umbrella(col, open) {
   const g = sheet(46, 44);
   box(g, open ? 34 : 31, 14, 1, 28, '#c4ccd4'); box(g, open ? 35 : 32, 14, 1, 28, '#8a93a0'); box(g, open ? 32 : 29, 40, 4, 2, '#8a5230');
@@ -683,9 +561,11 @@ function waterTile(f) {
   return s.canvas;
 }
 
+// Each frame is drawn the first time it is needed
+function frames(look) { const kept = {}; return (dir, f) => kept[dir + f] ||= person(dir, f, look); }
 function makeArt() {
   const people = {}, brolly = {}, wingCache = {}, two = fn => [fn(0), fn(1)];
-  for (const who in LOOKS) { people[who] = {}; for (const d of 'dur') people[who][d] = [0, 1, 2, 3].map(s => person(d, s, LOOKS[who])); }
+  for (const who in LOOKS) people[who] = frames(LOOKS[who]);
   for (const [who, c] of [['you', '#f6bc3a'], ['pakmat', '#4a5f98'], ['ahma', '#ee7f9c'], ['devi', '#3f9a92'], ['mei', '#b48ae0'], ['lina', '#e8705a']]) brolly[who] = [umbrella(c, 0), umbrella(c, 1)];
   return {
     people, brolly, seat: Object.fromEntries(['you', 'lim', 'muthu', 'hana', 'sofea', 'razak'].map(w => [w, [seated(LOOKS[w], 0), seated(LOOKS[w], 1)]])), leaps: ['#e8765a', '#5f9ac0'].map(leapPoses), water: Array.from({ length: 12 }, (_, f) => waterTile(f)), cat: [cat(0), cat(1), cat(2), cat(3)], comel: [0, 1, 2, 3].map(f => cat(f, '#b4b0c0', '#8a859c')),
