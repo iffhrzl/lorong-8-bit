@@ -6,7 +6,12 @@
 const OUT = '#241a33';            // darkest outline colour
 const rgbCache = {};
 const rgb = h => rgbCache[h] || (rgbCache[h] = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)));
-const mix = (a, b, t) => '#' + rgb(a).map((v, i) => Math.round(v + (rgb(b)[i] - v) * t).toString(16).padStart(2, '0')).join('');
+const mixCache = new Map();
+function mix(a, b, t) {
+  const key = a + b + t; let c = mixCache.get(key);
+  if (!c) mixCache.set(key, c = '#' + rgb(a).map((v, i) => Math.round(v + (rgb(b)[i] - v) * t).toString(16).padStart(2, '0')).join(''));
+  return c;
+}
 const dk = (c, t = .25) => mix(c, '#2a1c48', t);      // shadows lean cool
 const lt = (c, t = .25) => mix(c, '#fff3cf', t);      // highlights lean warm
 
@@ -101,6 +106,69 @@ function glowSprite(rx, ry, col) {
     if (v * 13 > BAYER[(y + ry & 3) * 4 + (x + rx & 3)] + .5) box(g, x + rx, y + ry, 1, 1, col);
   }
   return g.canvas;
+}
+
+/* ---------- Roofs, seen from above ---------- */
+
+// The colour of one roof pixel. down is how far it is below the ridge, along is how far it is along it.
+function roofPixel(c, mat, down, along, seed) {
+  down = Math.floor(down); along = Math.floor(along);
+  if (mat === 'zinc') {
+    const rust = hash((along >> 2) + seed * 9, (down >> 3) + seed) > .84 && hash(along, down) > .3;
+    if (down % 18 === 17) return dk(c, .42);
+    return rust ? (along % 4 > 1 ? '#8a4f3a' : '#b5714a') : [lt(c, .35), c, dk(c, .12), dk(c, .3)][(along % 4 + 4) % 4];
+  }
+  const row = Math.floor(down / 5), q = down - row * 5, a = along + (row % 2) * 3, i = Math.floor(a / 6), p = a - i * 6, n = hash(i + seed, row + seed * 3);
+  const t = n < .13 ? lt(c, .15) : n > .84 ? dk(c, .15) : c;
+  if (q === 4) return dk(t, p === 0 ? .55 : .42);
+  if (p === 0) return dk(t, .28);
+  return q === 0 ? lt(t, .1) : p === 1 ? lt(t, .26) : q === 3 ? dk(t, .12) : t;
+}
+// Four slopes meeting at a short ridge. ridge 0 makes a pyramid; taper narrows the far edge.
+function hipRoof(g, x, y, w, h, c, o = {}) {
+  const { mat, seed = 0, ridge = w * .45, at = .34, taper = 6 } = o, ry = Math.round(h * at), hx = (w - ridge) / 2;
+  for (let j = 0; j < h; j++) {
+    const inset = Math.round(taper * (1 - j / h)), front = j >= ry, f = front ? (j - ry) / (h - ry) : (ry - j) / ry, xb = front ? hx * (1 - f) : hx - (hx - taper) * f;
+    for (let i = inset; i < w - inset; i++) {
+      let col;
+      const e = Math.min(i - xb, w - 1 - i - xb);
+      if (Math.abs(j - ry) < 2 && e > -1) col = j < ry ? lt(c, .5) : j === ry ? lt(c, .28) : dk(c, .3);
+      else if (Math.abs(e) < 1.3) col = i < w / 2 ? lt(c, .46) : lt(c, .2);
+      else if (e > 0) col = front ? roofPixel(c, mat, j - ry, i, seed) : roofPixel(lt(c, .14), mat, (ry - j) * 1.5, i, seed + 5);
+      else col = i < w / 2 ? roofPixel(lt(c, .22), mat, (xb - i) * .8, j, seed + 2) : roofPixel(dk(c, .28), mat, (i - (w - xb)) * .8, j, seed + 3);
+      box(g, x + i, y + j, 1, 1, i === inset || i === w - inset - 1 || !j ? OUT : col);
+    }
+  }
+  box(g, x, y + h - 3, w, 1, lt(c, .2)); box(g, x, y + h - 2, w, 2, dk(c, .5)); box(g, x, y + h, w, 1, OUT);
+}
+// Two slopes with the ridge running away from you, so the pointed end faces the street.
+// len is the length of the ridge, drop is how far each side falls, bend makes a rounded barn roof.
+function gableRoof(g, cx, y, w, len, drop, c, o = {}) {
+  const { mat, seed = 0, trim = '#f6ead2', bend = 1 } = o, half = w / 2;
+  for (let i = 0; i < w; i++) {
+    const u = Math.abs(i - half + .5), off = Math.round(Math.pow(u / half, bend) * drop), left = i < half, x = cx - half + i;
+    for (let v = -1; v < len + 1; v++) {
+      const col = v < 0 || v === len || i === 0 || i === w - 1 ? OUT : v >= len - 4 ? (v === len - 4 ? '#ffffff' : v === len - 1 ? dk(trim, .35) : left ? trim : dk(trim, .16)) : u < 2 ? (left ? lt(c, .55) : lt(c, .2)) : roofPixel(left ? lt(c, .12) : dk(c, .24), mat, u * 1.1, v, seed);
+      box(g, x, y + off + v, 1, 1, col);
+    }
+  }
+}
+// One ridge running along the street: a short far slope and a long near slope
+function longRoof(g, x, y, w, h, c, o = {}) {
+  const { mat, seed = 0, at = .3 } = o, ry = Math.round(h * at);
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) box(g, x + i, y + j, 1, 1, j < ry - 2 ? roofPixel(lt(c, .14), mat, (ry - j) * 1.5, i, seed + 5) : j <= ry + 1 ? (i % 7 === 6 ? dk(c, .4) : [lt(c, .5), lt(c, .3), c, dk(c, .45)][Math.min(3, j - ry + 2)]) : roofPixel(c, mat, j - ry - 2, i, seed));
+  box(g, x, y + h - 3, w, 1, lt(c, .2)); box(g, x, y + h - 2, w, 2, dk(c, .5));
+}
+// A parasol from above: panels fan out from the tip
+function parasol(g, cx, cy, rx, ry, c1, c2, n = 8) {
+  const ay = cy - ry * .42;
+  for (let y = -ry - 1; y <= ry + 3; y++) for (let x = -rx - 1; x <= rx + 1; x++) {
+    const a = Math.atan2((cy + y - ay) * rx / ry, x), s = (a / 6.2832 + .5) * n, scallop = 1 - Math.abs(Math.sin(s * Math.PI)) * -.05, e = Math.hypot(x / rx, y / ry);
+    if (e > scallop) { if (Math.hypot(x / rx, (y - 3) / ry) <= scallop && y > 0) box(g, cx + x, cy + y, 1, 1, dk(Math.floor(s) % 2 ? c1 : c2, .4)); continue; }
+    const c = Math.floor(s) % 2 ? c1 : c2, l = -x / rx * .5 - y / ry * .6, edge = Math.abs(s - Math.round(s)) * Math.hypot(x, (cy + y - ay) * rx / ry) < .6;
+    box(g, cx + x, cy + y, 1, 1, edge ? dk(c, .2) : l > .32 ? lt(c, .4) : l < -.5 ? dk(c, .24) : l < -.18 ? dk(c, .1) : c);
+  }
+  box(g, cx - 1, Math.round(ay) - 3, 2, 4, '#f6ead2');
 }
 
 /* ---------- Building parts ---------- */
@@ -282,18 +350,10 @@ const LOOKS = {
 
 // open: 0 is half open, 1 is fully open. It sits above the head so faces stay visible.
 function umbrella(col, open) {
-  const g = sheet(46, 44), w = open ? 40 : 20, h = open ? 13 : 12, cx = 23, y0 = open ? 4 : 2, tip = '#d8d2dc';
-  box(g, open ? 34 : 30, y0 + h - 2, 1, 26, '#c4ccd4'); box(g, open ? 35 : 31, y0 + h - 2, 1, 26, '#8a93a0'); box(g, open ? 32 : 28, 40, 4, 2, '#8a5230');
-  for (let i = 0; i < h; i++) {
-    const half = Math.round(w / 2 * Math.sqrt(1 - Math.pow(1 - (i + 1) / h, 2)));
-    for (let x = -half; x < half; x++) {
-      const p = Math.floor((x / Math.max(1, half) + 1) * 2.999), c = p % 2 ? lt(col, .55) : col, e = x / half;
-      box(g, cx + x, y0 + i, 1, 1, e < -.45 && i < h * .7 ? lt(c, .22) : e > .55 ? dk(c, .24) : i > h - 4 ? dk(c, .12) : c);
-    }
-  }
-  for (let i = 0; i < 6; i++) { const sw = w / 6; box(g, Math.round(cx - w / 2 + i * sw) + 1, y0 + h, Math.round(sw) - 2, 1, dk(i % 2 ? lt(col, .55) : col, .24)); }
-  box(g, cx - 1, y0 - 2, 2, 2, tip);
-  return finish(g, .12, .14);
+  const g = sheet(46, 44);
+  box(g, open ? 34 : 31, 14, 1, 28, '#c4ccd4'); box(g, open ? 35 : 32, 14, 1, 28, '#8a93a0'); box(g, open ? 32 : 29, 40, 4, 2, '#8a5230');
+  parasol(g, 23, 13, open ? 20 : 11, open ? 9 : 8, col, lt(col, .55), 8);
+  return finish(g, .08, .12);
 }
 
 /* ---------- Animals ---------- */
@@ -343,36 +403,69 @@ function butterfly(f, col) { const g = sheet(11, 9); if (f) { box(g, 4, 2, 2, 5,
 
 /* ---------- Trees and plants ---------- */
 
-function trunk(g, x, y, w, h, col = '#7a5238') {
-  box(g, x, y, w, h, col); box(g, x, y, 2, h, lt(col, .25)); box(g, x + w - 2, y, 2, h, dk(col, .3));
-  for (let i = 0; i < h; i += 3) box(g, x + 2 + hash(i, x) * (w - 5) | 0, y + i, 1, 3, dk(col, .28));
-  box(g, x - 2, y + h - 3, w + 4, 3, col); box(g, x - 3, y + h - 1, 3, 1, dk(col, .2)); box(g, x + w, y + h - 1, 3, 1, dk(col, .3));
+// Leafy balls, like a tileset tree: feathery leaves laid from the rim up to a bright crown
+const leafTones = c => [mix(c, '#143a4a', .62), mix(c, '#143f4a', .42), mix(c, '#14504a', .2), c, lt(c, .16), lt(c, .34), lt(c, .52)];
+function foliage(g, clumps, col, o = {}) {
+  const T = leafTones(col), { seed = 0, leaf = 5, bloom, much = .86 } = o;
+  clumps.forEach(([cx, cy, r, q = r], k) => {
+    oval(g, cx, cy, Math.round(r), Math.round(q), T[0]);
+    const hy = cy - q * .34, hx = cx - r * .12;
+    for (let d = 1.04; d > 0; d -= 2.1 / r) {
+      const n = Math.max(4, Math.round(d * r * 2.3));
+      for (let i = 0; i < n; i++) {
+        const h = hash(i + k * 97 + seed * 31, Math.round(d * 60)), a = (i + h * .8) / n * 6.2832, ex = cx + Math.cos(a) * r * d, ey = cy + Math.sin(a) * q * d;
+        const x0 = hx + (ex - hx) * .985, y0 = hy + (ey - hy) * .985, len = leaf * (.7 + h * .7) * Math.min(1, d + .35), dx = x0 - hx, dy = y0 - hy, m = Math.hypot(dx, dy) || 1;
+        const light = 1 - d * .95 - Math.cos(a - .9) * .3 * d + (h - .5) * .2, t = Math.max(1, Math.min(6, Math.round(1.4 + light * 4.6)));
+        for (let s = 0; s < len; s++) { const px = Math.round(x0 + dx / m * (s - len * .5)), py = Math.round(y0 + dy / m * (s - len * .5) + s * s * .02); box(g, px, py, s < len * .6 ? 2 : 1, 1, T[s > len - 2 ? Math.max(0, t - 2) : t]); }
+        if (bloom && h > much && d < .98) { const px = Math.round(x0), py = Math.round(y0); box(g, px, py, 3, 2, bloom); box(g, px, py, 2, 1, lt(bloom, .5)); }
+      }
+    }
+  });
 }
-function bigTree(col, seed, bloom, much) {
-  const g = sheet(86, 96); trunk(g, 38, 62, 9, 31); box(g, 34, 60, 4, 6, '#6b4632'); box(g, 47, 58, 5, 6, '#6b4632');
-  leaves(g, [[43, 26, 21, 19], [23, 36, 18, 15], [63, 35, 18, 15], [33, 48, 20, 15], [55, 49, 19, 14], [43, 37, 20, 16]], col, { seed, bloom, much });
-  return finish(g, .08, .16);
+// A short trunk with roots spreading into the grass
+function roots(g, cx, base, w, h, col = '#8a5236') {
+  oval(g, cx, base - 2, w + 13, 6, '#5f9a48'); for (let i = 0; i < 26; i++) { const a = i / 26 * 6.283, x = Math.round(cx + Math.cos(a) * (w + 12)), y = Math.round(base - 2 + Math.sin(a) * 6); box(g, x, y - 2, 1, 3, i % 2 ? '#7cb85a' : '#4f8a42'); }
+  for (let j = 0; j < h; j++) { const t = j / h, half = Math.round(w / 2 + Math.pow(t, 3) * w * .75 + Math.pow(1 - t, 3) * w * .35); for (let i = -half; i < half; i++) { const n = hash(i + (j >> 3), cx); box(g, cx + i, base - h + j, 1, 1, i < -half * .45 ? lt(col, .24) : i > half * .4 ? dk(col, .34) : n > .72 ? dk(col, .26) : n < .16 ? lt(col, .18) : col); } }
+  for (const [a, l] of [[-1, 11], [1, 11], [-.45, 8], [.5, 8]]) for (let i = 0; i < l; i++) { const x = Math.round(cx + a * (w * .8 + i)), y = base - 4 + Math.round(i * .42); box(g, x, y, 2, 3 - (i > l * .6 ? 1 : 0), a < 0 ? lt(col, .12) : dk(col, .2)); box(g, x, y, 2, 1, lt(col, .3)); }
+  for (let i = 0; i < 9; i++) { const x = cx - w - 6 + i * (w * 2 + 12) / 8 | 0; box(g, x, base - 1 + i % 2, 1, 3, '#a4d468'); box(g, x + 2, base + i % 2, 1, 2, '#7cb85a'); }
+}
+const SHAPES = {
+  round: { c: [[22, 58, 17, 15], [76, 59, 16, 14], [49, 39, 36, 34]], leaf: 6 },
+  fluffy: { c: [[49, 28, 24, 20], [24, 47, 20, 18], [74, 46, 20, 18], [49, 57, 23, 17]], leaf: 5 },
+  spiky: { c: [[49, 42, 34, 36]], leaf: 12 },
+  open: { c: [[30, 26, 18, 14], [66, 24, 19, 15], [17, 45, 15, 12], [82, 44, 14, 12], [49, 38, 20, 16]], leaf: 5, branch: 1 },
+};
+function bigTree(col, seed, shape = 'round', bloom, much) {
+  const g = sheet(100, 104), s = SHAPES[shape]; roots(g, 49, 97, 13, s.branch ? 50 : 34);
+  if (s.branch) for (const [d, l] of [[-1, 26], [1, 26]]) for (let i = 0; i < l; i++) { box(g, 49 + d * i, 66 - Math.round(i * .7), 5, 5, '#8a5236'); box(g, 49 + d * i, 66 - Math.round(i * .7), 5, 1, '#b57a54'); }
+  foliage(g, s.c, col, { seed, leaf: s.leaf, bloom, much });
+  return finish(g, .06, .12);
 }
 function smallTree(col, seed, bloom) {
-  const g = sheet(54, 64); trunk(g, 24, 40, 6, 21);
-  leaves(g, [[27, 17, 14, 13], [16, 27, 12, 11], [38, 27, 12, 11], [27, 34, 16, 10]], col, { seed, bloom, much: .8 });
-  return finish(g, .08, .16);
+  const g = sheet(64, 70); roots(g, 31, 64, 8, 22);
+  foliage(g, seed % 2 ? [[31, 28, 23, 22]] : [[17, 37, 12, 11], [46, 37, 12, 11], [31, 26, 20, 19]], col, { seed, leaf: 5, bloom, much: .84 });
+  return finish(g, .06, .12);
 }
+// A coconut palm looking down on the crown, with fronds all the way round
 function palm(seed) {
-  const g = sheet(84, 98), tx = i => 40 + Math.round(Math.sin(i / 58 * 1.5 + seed) * 5);
-  for (let i = 0; i < 60; i++) { const w = 5 + (i > 50 ? 2 : 0), c = i % 5 === 0 ? '#8a6a4c' : '#b08a62'; box(g, tx(i), 34 + i, w, 1, c); box(g, tx(i), 34 + i, 1, 1, lt(c, .25)); box(g, tx(i) + w - 2, 34 + i, 2, 1, dk(c, .28)); }
-  const cx = tx(0) + 2, cy = 32, col = ['#4f9a4a', '#5aa552'][seed & 1];
-  const fronds = [[-2.95, 33], [-.2, 33], [-2.5, 30], [-.65, 30], [-2.05, 25], [-1.1, 25], [-1.57, 20], [2.8, 26], [.35, 26]];
-  for (const [a, len] of fronds) for (let i = 0; i < len; i++) {
-    const t = i / len, x = Math.round(cx + Math.cos(a) * i * 1.12), y = Math.round(cy + Math.sin(a) * i * .95 + t * t * 24), l = Math.round(Math.sin(t * 2.6 + .5) * 7) + 1, c = Math.sin(a) < -.5 ? lt(col, .12) : col;
-    for (let k = 0; k < l; k++) box(g, x - Math.sign(Math.cos(a)) * (k >> 2), y + k, 1, 1, k > l - 3 ? dk(c, .32) : (i + k) % 3 ? c : dk(c, .16));
-    box(g, x, y - 1, 1, 2, lt(c, .34));
-  }
-  for (const [x, y] of [[-4, 2], [2, 3], [-1, 5]]) { oval(g, cx + x, cy + y, 3, 3, '#a8743a'); box(g, cx + x - 1, cy + y - 2, 1, 1, '#d8a860'); }
-  return finish(g, .05, .1);
+  const g = sheet(100, 104), cx = 50, cy = 38, col = ['#4a9a50', '#58a64e'][seed & 1];
+  oval(g, 50, 97, 13, 4, '#d8bc84');
+  for (let i = 0; i < 58; i++) { const x = 47 + Math.round(Math.sin(i / 58 * 1.6 + seed * 2.4) * 5 - Math.sin(seed * 2.4) * 5), w = 6 + (i > 48 ? Math.round((i - 48) / 3) : 0), c = i % 5 === 0 ? '#8a6a4c' : '#b48e66'; box(g, x - (i > 48 ? (i - 48) / 6 | 0 : 0), 40 + i, w, 1, c); box(g, x - (i > 48 ? (i - 48) / 6 | 0 : 0), 40 + i, 2, 1, lt(c, .28)); box(g, x + w - 2 - (i > 48 ? (i - 48) / 6 | 0 : 0), 40 + i, 2, 1, dk(c, .32)); }
+  const T = leafTones(col);
+  const angles = [-1.57, -2.25, -.9, -2.85, -.3, 2.9, .24, 2.35, .8, 1.57];
+  angles.forEach((a, k) => {
+    const len = 40, ca = Math.cos(a), sa = Math.sin(a);
+    for (let i = 3; i < len; i++) {
+      const t = i / len, x = cx + ca * i * 1.08, y = cy + sa * i * .62 + t * t * 17 - Math.sin(t * 3) * 5, l = Math.sin(t * 2.7 + .35) * 8 + 1, tone = sa < -.2 ? 4 : sa > .5 ? 3 : 3;
+      for (const d of [-1, 1]) for (let m = 0; m < l; m++) box(g, Math.round(x + ca * m * .7 - sa * d * m * .8), Math.round(y + sa * m * .4 + ca * d * m * .62 + m * .22), 1, 1, T[Math.max(0, tone - (m > l - 3 ? 2 : 0) - (d * ca > 0 ? 1 : 0) - (i % 3 === 0 ? 1 : 0))]);
+      box(g, Math.round(x), Math.round(y), 2, 1, T[6]);
+    }
+  });
+  for (const [x, y] of [[-4, 1], [3, 0], [0, 4]]) { oval(g, cx + x, cy + y, 3, 3, '#a8743a'); box(g, cx + x - 1, cy + y - 2, 2, 1, '#e0b070'); }
+  return finish(g, .04, .08);
 }
-function bush(col, seed, bloom) { const g = sheet(38, 28); leaves(g, [[19, 11, 11, 9], [10, 17, 9, 8], [28, 17, 9, 8], [19, 19, 12, 7]], col, { seed, bloom, much: .82 }); return finish(g, .08, .18); }
-function hedge(w, seed) { const g = sheet(w + 4, 24), c = []; for (let i = 0; i <= w - 14; i += 9) c.push([9 + i, 10 + hash(i, seed) * 3, 8, 8], [9 + i, 16, 8, 6]); leaves(g, c, '#5f9a4c', { seed }); return finish(g, .08, .18); }
+function bush(col, seed, bloom) { const g = sheet(44, 38); oval(g, 22, 31, 19, 5, '#5f9a48'); foliage(g, [[22, 19, 18, 15]], col, { seed, leaf: seed % 2 ? 8 : 5, bloom, much: .84 }); return finish(g, .06, .14); }
+function hedge(w, seed) { const g = sheet(w + 4, 24), c = []; for (let i = 0; i <= w - 14; i += 9) c.push([9 + i, 11 + hash(i, seed) * 3, 8, 8]); foliage(g, c, '#4f9a50', { seed, leaf: 4 }); return finish(g, .08, .18); }
 function flowers(cols, seed) {
   const g = sheet(34, 22);
   for (let i = 0; i < 13; i++) { const x = 3 + hash(i, seed) * 27 | 0, y = 4 + hash(i, seed + 5) * 9 | 0, c = cols[i % cols.length]; box(g, x + 1, y + 2, 1, 16 - y, '#4f8a42'); box(g, x + (i % 2 ? 2 : -1), y + 7, 2, 1, '#6fae55'); box(g, x, y, 3, 3, c); box(g, x, y, 2, 1, lt(c, .4)); box(g, x + 1, y + 1, 1, 1, '#ffe08a'); }
@@ -425,19 +518,31 @@ function bicycle(col) {
   return finish(g, .1, .1);
 }
 function car(col) {
-  const g = sheet(76, 42), b = (...a) => box(g, ...a);
-  pill(g, 14, 3, 42, 18, 4, col); b(18, 4, 32, 2, lt(col, .45)); pill(g, 2, 17, 72, 16, 3, col); b(5, 18, 64, 2, lt(col, .32)); b(3, 28, 70, 4, dk(col, .3)); b(3, 25, 70, 1, dk(col, .16));
-  for (const [x, w] of [[18, 16], [37, 16]]) { b(x, 8, w, 10, '#2f5a7c'); b(x, 8, w, 5, '#5a93b4'); for (let i = 0; i < 9; i++) b(x + w - 5 - (i >> 1), 8 + i, 3, 1, '#a9d6e6'); }
-  b(35, 6, 1, 26, dk(col, .4)); b(54, 18, 1, 13, dk(col, .28)); b(29, 21, 4, 1, lt(col, .6)); b(48, 21, 4, 1, lt(col, .6)); b(70, 20, 4, 4, '#fff0b0'); b(2, 20, 3, 4, '#e8503f'); b(71, 28, 4, 3, '#c4ccd4'); b(1, 28, 4, 3, '#c4ccd4');
-  for (const x of [16, 58]) { oval(g, x, 33, 8, 7, dk(col, .5)); oval(g, x, 33, 6, 6, '#2b2338'); oval(g, x, 33, 3, 3, '#c4ccd4'); b(x - 1, 32, 2, 2, '#6a6480'); }
-  return finish(g);
+  const g = sheet(78, 48), b = (...a) => box(g, ...a);
+  for (const x of [17, 59]) { oval(g, x, 38, 7, 6, '#2b2338'); }
+  pill(g, 2, 13, 74, 27, 5, dk(col, .16));                                   // side of the car
+  pill(g, 2, 12, 74, 18, 5, lt(col, .12)); b(6, 13, 64, 2, lt(col, .5));      // bonnet and boot from above
+  b(4, 30, 70, 2, lt(col, .3)); b(4, 36, 70, 3, dk(col, .42)); b(60, 15, 1, 13, dk(col, .16)); b(11, 15, 1, 12, dk(col, .16)); b(64, 20, 8, 1, dk(col, .12)); b(64, 23, 8, 1, dk(col, .12));
+  // glass all round, then the roof on top
+  for (let i = 0; i < 17; i++) { const e = i / 16; b(15 - Math.round(e * 3), 8 + i, 44 + Math.round(e * 6), 1, i < 9 ? '#3f6f92' : '#2f5a7c'); b(54 + Math.round(e * 2), 9 + i, 3, 1, '#8fcadc'); }
+  b(16, 24, 42, 5, '#5a93b4'); b(16, 24, 42, 1, '#a9d6e6'); b(37, 23, 3, 7, col); for (const x of [22, 45]) for (let i = 0; i < 5; i++) b(x + 5 - i, 24 + i, 3, 1, '#c9eaf2');
+  pill(g, 15, 4, 40, 19, 4, col); pill(g, 17, 5, 34, 13, 3, lt(col, .26)); b(19, 6, 24, 2, lt(col, .6)); b(16, 21, 38, 1, dk(col, .3));
+  b(38, 31, 1, 6, dk(col, .4)); b(32, 32, 4, 1, lt(col, .6)); b(51, 32, 4, 1, lt(col, .6)); b(72, 26, 4, 5, '#fff0b0'); b(2, 26, 3, 5, '#e8503f'); b(73, 34, 3, 3, '#dfe3ea'); b(2, 34, 3, 3, '#dfe3ea');
+  for (const x of [17, 59]) { oval(g, x, 38, 8, 7, dk(col, .5)); oval(g, x, 39, 6, 6, '#2b2338'); oval(g, x, 39, 3, 3, '#c4ccd4'); }
+  return finish(g, .12, .2);
 }
 function fence(w) { const g = sheet(w + 2, 24), c = '#fbf6ea'; box(g, 1, 9, w, 2, dk(c, .16)); box(g, 1, 16, w, 2, dk(c, .16)); for (let x = 2; x < w - 2; x += 6) { box(g, x, 5, 4, 17, c); box(g, x + 1, 3, 2, 2, c); box(g, x + 3, 5, 1, 17, dk(c, .16)); } return finish(g, .05, .22); }
 function railing(w) { const g = sheet(w + 2, 28), c = '#46506a'; box(g, 1, 6, w, 2, c); box(g, 1, 21, w, 2, c); for (let x = 2; x < w; x += 5) { box(g, x, 3, 2, 22, c); box(g, x, 3, 1, 20, lt(c, .3)); } for (const x of [1, w - 4]) { box(g, x, 2, 4, 24, '#c9a78c'); box(g, x, 2, 1, 24, '#ecd2b8'); box(g, x - 0, 1, 4, 2, '#f3dfc6'); } return finish(g, .05, .15); }
 function postbox() { const g = sheet(18, 34), c = '#d8393c'; pill(g, 3, 3, 12, 24, 2, c); box(g, 2, 6, 14, 2, dk(c, .2)); box(g, 5, 10, 8, 2, OUT); box(g, 6, 15, 6, 5, '#fbf3e0'); box(g, 5, 4, 5, 1, lt(c, .5)); box(g, 5, 27, 8, 4, '#33283f'); return finish(g); }
 function bin(c) { const g = sheet(18, 26); pill(g, 3, 6, 12, 17, 1, c); box(g, 2, 4, 14, 4, lt(c, .15)); box(g, 3, 4, 10, 1, lt(c, .5)); for (const x of [6, 9, 12]) box(g, x, 10, 1, 11, dk(c, .25)); return finish(g); }
 function crates() { const g = sheet(38, 26); for (const [x, y, c, f] of [[2, 11, '#c08a4c', '#e8772e'], [20, 11, '#c08a4c', '#6fae55'], [11, 1, '#4a86a8', '#d8433f']]) { box(g, x, y + 3, 16, 10, c); for (let i = 0; i < 3; i++) { box(g, x, y + 3 + i * 4, 16, 1, lt(c, .3)); box(g, x, y + 5 + i * 4, 16, 1, dk(c, .35)); } for (let i = 0; i < 5; i++) { box(g, x + 1 + i * 3, y + i % 2, 3, 3, f); box(g, x + 1 + i * 3, y + i % 2, 1, 1, lt(f, .5)); } } return finish(g); }
-function cafeTable(col) { const g = sheet(48, 50), b = (...a) => box(g, ...a); b(23, 12, 2, 30, '#8a93a0'); for (let i = 0; i < 11; i++) { const h = Math.round(21 * Math.sqrt(1 - Math.pow(1 - (i + 1) / 11, 2))); for (let x = -h; x < h; x++) { const p = Math.floor((x / h + 1) * 2.999); b(24 + x, 4 + i, 1, 1, dk(p % 2 ? '#fbf3e0' : col, x > h * .5 ? .2 : 0)); } } pill(g, 12, 32, 24, 5, 2, '#fdfaf4'); b(13, 36, 22, 1, '#c9c0c4'); b(16, 29, 4, 4, '#fff'); b(17, 29, 2, 1, '#6b3a20'); b(28, 30, 3, 3, '#e8953a'); for (const x of [4, 36]) { pill(g, x, 38, 9, 4, 1, col); b(x + 1, 42, 2, 5, dk(col, .3)); b(x + 6, 42, 2, 5, dk(col, .3)); } b(20, 42, 8, 2, '#6a6480'); return finish(g); }
+function cafeTable(col) {
+  const g = sheet(56, 58), b = (...a) => box(g, ...a);
+  for (const x of [4, 41]) { oval(g, x + 5, 48, 5, 3, dk(col, .1)); oval(g, x + 5, 46, 5, 3, lt(col, .1)); b(x + 1, 49, 2, 5, dk(col, .4)); b(x + 7, 49, 2, 5, dk(col, .4)); }
+  b(26, 40, 4, 14, '#6a6480'); oval(g, 28, 41, 14, 6, '#c9c0c4'); oval(g, 28, 39, 14, 6, '#fdfaf4'); b(18, 37, 4, 3, '#fff'); b(19, 37, 2, 1, '#6b3a20'); b(35, 38, 4, 3, '#e8953a'); b(27, 20, 2, 19, '#8a93a0');
+  parasol(g, 28, 18, 25, 14, col, '#fbf3e0', 8);
+  return finish(g, .08, .14);
+}
 
 /* ---------- The park ---------- */
 
@@ -455,9 +560,8 @@ function gazebo() {
   pill(g, 8, 86, 100, 18, 3, '#c9b8a8'); b(10, 87, 96, 2, '#e8dccd'); b(8, 97, 100, 5, '#a08c84'); for (let x = 14; x < 104; x += 8) b(x, 90, 1, 6, '#b3a194');
   for (const x of [15, 43, 69, 97]) { b(x, 50, 5, 40, w); b(x, 50, 2, 40, lt(w, .35)); b(x + 4, 50, 1, 40, dk(w, .4)); }
   for (const [x, n] of [[20, 23], [74, 23]]) { b(x, 74, n, 3, w); b(x, 74, n, 1, lt(w, .4)); for (let i = 2; i < n; i += 4) b(x + i, 77, 2, 10, dk(w, .1)); b(x + 2, 82, n - 4, 5, '#c98a52'); b(x + 2, 82, n - 4, 1, '#eab37c'); }
-  const s = sheet(116, 46); tiles(s, 0, 0, 116, 46, '#4f8f86', 4);
-  for (let i = 0; i < 46; i++) { const half = Math.round(8 + Math.pow(i / 45, .82) * 49); g.drawImage(s.canvas, 58 - half, i, half * 2, 1, 58 - half, 10 + i, half * 2, 1); }
-  b(2, 55, 112, 3, '#f3dfc0'); b(2, 57, 112, 1, '#b58f6a'); for (let x = 3; x < 112; x += 6) b(x, 58, 4, 2, '#f3dfc0'); b(56, 2, 4, 9, '#f2c14a'); b(54, 8, 8, 3, '#f2c14a');
+  hipRoof(g, 3, 2, 110, 58, '#4f9a8e', { ridge: 0, at: .4, taper: 12, seed: 4 });
+  for (let x = 4; x < 111; x += 6) b(x, 60, 4, 3, '#f3dfc0'); b(56, 17, 4, 8, '#f2c14a'); b(54, 23, 8, 3, '#f2c14a'); b(56, 17, 1, 8, '#fff0b0');
   return finish(g, .1, .15);
 }
 function fountain(f) {
@@ -473,21 +577,62 @@ function iceCart() { const g = sheet(60, 66), b = (...a) => box(g, ...a); b(28, 
 
 /* ---------- The sea ---------- */
 
-function boat(c1, c2, eye) {
-  const g = sheet(112, 74), b = (...a) => box(g, ...a);
-  // a wooden fishing boat with a curved hull
-  for (let x = 0; x < 100; x++) { const t = x / 99, top = 44 - Math.round(Math.pow(Math.abs(t - .45) / .55, 2.4) * 20), bot = 64 - Math.round(Math.pow(Math.abs(t - .48) / .52, 4) * 13); if (bot > top) { b(6 + x, top, 1, bot - top, c1); b(6 + x, top, 1, 3, lt(c2, .3)); b(6 + x, top + 3, 1, 4, c2); b(6 + x, top + 7, 1, 1, '#fbf3e0'); b(6 + x, bot - 5, 1, 5, dk(c1, .35)); if (x % 14 === 0) b(6 + x, top + 9, 1, bot - top - 13, dk(c1, .2)); } }
-  if (eye) { oval(g, 92, 42, 4, 3, '#fff'); b(92, 41, 3, 3, OUT); }
-  planks(g, 24, 22, 32, 23, '#e8dcc4', 3); win(g, 29, 27, 9, 8, { f: c2, lit: false }); win(g, 43, 27, 9, 8, { f: c2, lit: false }); pill(g, 20, 17, 40, 6, 1, c2); b(21, 17, 37, 1, lt(c2, .5));
-  b(68, 4, 3, 42, '#8a5a3a'); b(68, 4, 1, 42, '#c08a5c'); for (let i = 0; i < 24; i++) { b(71 + i, 6 + i, 1, 1, '#5a4a4a'); b(67 - (i >> 1), 6 + i, 1, 1, '#5a4a4a'); }
-  for (let i = 0; i < 12; i++) b(72 + i, 37 + hash(i) * 4, 2, 6, i % 2 ? '#5fae9c' : '#4a8f82'); for (const x of [16, 62]) { oval(g, x, 49, 4, 4, '#33283f'); oval(g, x, 49, 2, 2, c1); }
-  return finish(g, .1, .18);
+// An open wooden boat from above: you can see the ribs, the benches and whatever is on board
+function boat(c1, c2, o = {}) {
+  const W = 128, g = sheet(W + 6, 112), cy = 66, D = 21, wood = '#c08a5a', b = (...a) => box(g, ...a);
+  const at = x => { const k = Math.abs((x / (W - 1) - .47) / .53), d = D * Math.pow(Math.max(0, 1 - Math.pow(k, 2.5)), .72), lift = Math.pow(k, 3) * 13; return [cy - d - lift, cy + d - lift, Math.max(3, 15 * (1 - Math.pow(k, 5)))]; };
+  for (let x = 0; x < W; x++) {
+    let [t, u, h] = at(x); t = Math.round(t); u = Math.round(u); h = Math.round(h); const X = 3 + x;
+    b(X, u, 1, h, c1); b(X, u + 1, 1, 3, c2); b(X, u + 4, 1, 1, '#fbf3e0'); b(X, u + h - 4, 1, 4, dk(c1, .4)); if (x % 16 === 0) b(X, u + 5, 1, h - 8, dk(c1, .22));
+    b(X, t, 1, u - t, dk(wood, .34));                                          // inside
+    const wall = Math.min(9, (u - t) * .4 | 0); b(X, t + 3, 1, wall, x % 9 < 2 ? lt(wood, .16) : dk(wood, .16)); // far side, with ribs
+    for (let y = t + 3 + wall; y < u - 1; y++) b(X, y, 1, 1, (y - cy + 60) % 5 === 0 ? dk(wood, .4) : hash(x >> 4, y) > .7 ? lt(wood, .12) : wood);
+    b(X, t, 1, 3, lt(c2, .12)); b(X, t, 1, 1, lt(c2, .55)); b(X, u - 2, 1, 3, lt(c2, .16)); b(X, u - 2, 1, 1, lt(c2, .6));
+  }
+  for (const x of o.cabin ? [92] : [30, 62, 94]) { const [t, u] = at(x).map(Math.round); b(x, t + 4, 10, u - t - 5, '#e8bc84'); b(x, t + 4, 1, u - t - 5, '#ffe2b4'); b(x + 9, t + 4, 1, u - t - 5, dk(wood, .35)); b(x + 10, t + 6, 2, u - t - 8, dk(wood, .5)); }
+  const net = (x, y) => { foliage(g, [[x, y, 11, 7]], '#58a89a', { seed: x, leaf: 3 }); for (const [a, d] of [[-6, -1], [2, 3], [6, -3]]) oval(g, x + a, y + d, 2, 2, '#f08a3a'); };
+  const catchBox = (x, y) => { b(x, y, 17, 13, dk('#e8f0f4', .1)); b(x, y, 17, 8, '#d4eaf2'); b(x, y + 8, 17, 1, '#fff'); for (let i = 0; i < 4; i++) { b(x + 1 + i * 4, y + 1 + i % 2 * 3, 6, 3, ['#7fa4c0', '#f08a5a'][i % 2]); b(x + 1 + i * 4, y + 1 + i % 2 * 3, 4, 1, '#eaf6f8'); } };
+  if (o.cabin) {
+    // a little wheelhouse with its roof showing
+    planks(g, 24, 56, 34, 17, '#f0e4cc', 3); b(24, 72, 34, 1, dk(wood, .5)); for (const x of [28, 43]) win(g, x, 60, 9, 7, { f: c2, lit: false });
+    pill(g, 20, 32, 42, 25, 2, c2); pill(g, 22, 33, 38, 20, 2, lt(c2, .2)); for (let i = 27; i < 58; i += 6) b(i, 34, 1, 18, dk(c2, .1)); b(22, 34, 38, 1, lt(c2, .6)); b(34, 38, 14, 9, dk(c2, .35)); b(35, 38, 12, 7, '#fbf3e0'); b(35, 41, 12, 1, dk(c2, .1));
+    net(76, 66); catchBox(104, 56);
+  } else { net(50, 70); catchBox(76, 58); b(12, 58, 12, 9, '#c9a878'); }
+  if (o.mast) {
+    // mast with the sail rolled along its boom
+    b(67, 6, 4, 58, '#8a5a3a'); b(67, 6, 1, 58, '#c89468'); oval(g, 69, 64, 4, 2, dk(wood, .5));
+    for (let i = 0; i < 84; i++) { const x = 28 + i, y = 34 - Math.round(i * .3), puff = Math.round(3 + Math.abs(Math.sin(i / 84 * 9.4)) * 4); b(x, y, 1, puff + 2, '#fbf4e4'); b(x, y + puff, 1, 2, '#d8cbb8'); b(x, y - 2, 1, 2, '#8a5a3a'); if (i % 17 === 8) b(x, y - 2, 2, puff + 5, '#a5764e'); }
+    for (const [x0, y0, x1, y1] of [[69, 8, 122, 50], [69, 8, 10, 50], [28, 34, 12, 52]]) for (let i = 0; i <= 60; i++) b(Math.round(x0 + (x1 - x0) * i / 60), Math.round(y0 + (y1 - y0) * i / 60), 1, 1, '#7a5a4a');
+  } else if (o.cabin) { b(66, 16, 3, 42, '#8a5a3a'); b(66, 16, 1, 42, '#c89468'); for (let i = 0; i < 9; i++) b(69 + i, 18 + (i >> 1), 1, 9 - i, i < 4 ? '#f6b83a' : '#f08a3a'); }
+  const [, eu] = at(112).map(Math.round); oval(g, 115, eu + 5, 3, 2, '#fff'); b(115, eu + 4, 2, 2, OUT);
+  return finish(g, .08, .16);
 }
-function sampan(c) { const g = sheet(64, 30), b = (...a) => box(g, ...a); for (let x = 0; x < 58; x++) { const t = x / 57, top = 13 - Math.round(Math.pow(Math.abs(t - .5) * 2, 2.5) * 8), bot = 25 - Math.round(Math.pow(Math.abs(t - .5) * 2, 4) * 9); b(3 + x, top, 1, bot - top, c); b(3 + x, top, 1, 2, lt(c, .45)); b(3 + x, bot - 3, 1, 3, dk(c, .35)); } b(12, 12, 40, 4, dk(c, .5)); for (const x of [18, 34, 46]) { b(x, 11, 5, 5, '#c08a5c'); b(x, 11, 5, 1, '#eac08a'); } for (let i = 0; i < 34; i++) b(14 + i, 9 - (i >> 3), 1, 2, '#a5683c'); return finish(g); }
+// A rowing boat pointing away from you, tied to the jetty
+function rowboat(c) {
+  const g = sheet(38, 78), b = (...a) => box(g, ...a), half = y => Math.round(y < 26 ? 15 * Math.pow(Math.max(0, y) / 26, .62) : 15 - Math.max(0, y - 50) * .16);
+  for (let y = 0; y < 66; y++) { const w = half(y); if (!w) continue; b(19 - w, 4 + y, w * 2, 1, lt(c, .24)); b(19 - w, 4 + y, 1, 1, lt(c, .5)); if (w > 4) { b(22 - w, 4 + y, w * 2 - 6, 1, dk(c, .3)); b(22 - w, 4 + y, 2, 1, dk(c, .46)); for (let x = -9; x < 10; x += 6) if (Math.abs(x) < w - 4) b(19 + x, 4 + y, 1, 1, dk(c, .5)); } }
+  const w = half(65); b(19 - w, 67, w * 2, 3, lt(c, .3)); b(19 - w, 70, w * 2, 5, dk(c, .22)); b(19 - w, 72, w * 2, 1, dk(c, .4));
+  for (const y of [26, 48]) { const k = half(y) - 2; b(19 - k, y + 4, k * 2, 7, lt(c, .12)); b(19 - k, y + 4, k * 2, 1, lt(c, .5)); b(19 - k, y + 11, k * 2, 2, dk(c, .55)); }
+  for (let i = 0; i < 40; i++) { b(25 + (i >> 4), 20 + i, 2, 1, '#e0b888'); } b(26, 58, 4, 8, '#e0b888');
+  return finish(g, .06, .16);
+}
+function sampan(c) { return boatSmall(c); }
+function boatSmall(c) {
+  const g = sheet(76, 42), b = (...a) => box(g, ...a);
+  for (let x = 0; x < 70; x++) { const k = Math.abs(x / 69 - .5) * 2, d = 11 * Math.pow(1 - Math.pow(k, 2.6), .7), l = Math.pow(k, 3) * 7, t = Math.round(20 - d - l), u = Math.round(20 + d - l), h = Math.round(9 * (1 - Math.pow(k, 5))) + 2, X = 3 + x; b(X, u, 1, h, c); b(X, u + h - 3, 1, 3, dk(c, .4)); b(X, t, 1, u - t, dk(c, .4)); b(X, t + 2, 1, Math.min(5, u - t), x % 8 < 2 ? c : dk(c, .2)); for (let y = t + 7; y < u - 1; y++) b(X, y, 1, 1, y % 4 ? dk(c, .1) : dk(c, .45)); b(X, t, 1, 2, lt(c, .45)); b(X, u - 1, 1, 2, lt(c, .4)); }
+  for (const x of [20, 36, 52]) { b(x, 11, 6, 17, lt(c, .3)); b(x, 11, 1, 17, lt(c, .6)); b(x + 6, 13, 2, 14, dk(c, .55)); }
+  for (let i = 0; i < 40; i++) b(18 + i, 18 + (i >> 3), 1, 2, '#e8c494'); b(12, 16, 9, 5, '#e8c494');
+  return finish(g, .08, .18);
+}
+// Things on the fishing deck
+function barrel(fishy) { const g = sheet(26, 34), b = (...a) => box(g, ...a); pill(g, 3, 13, 20, 18, 3, '#a56a44'); for (const y of [17, 25]) { b(3, y, 20, 2, '#5a6f98'); b(3, y, 20, 1, '#8fa4c8'); } for (const x of [7, 13, 18]) b(x, 13, 1, 17, '#7a4a34'); oval(g, 13, 13, 10, 5, '#c98a5c'); oval(g, 13, 13, 8, 3, '#4a3040'); if (fishy) for (const [x, y, c] of [[7, 5, '#5f8fc0'], [12, 2, '#7fb0d0'], [17, 5, '#5f9ac0'], [10, 8, '#8fc0d8'], [15, 8, '#4f7fb0']]) { pill(g, x - 2, y, 5, 10, 1, c); b(x - 2, y, 1, 8, lt(c, .5)); b(x - 3, y - 1, 7, 2, dk(c, .1)); } return finish(g); }
+function sacks() { const g = sheet(44, 34), sk = (x, y, r) => { oval(g, x, y, r, r - 1, '#b8a080'); oval(g, x - 1, y - 2, r - 3, r - 4, '#d4c0a0'); box(g, x - 3, y - r - 2, 6, 4, '#c8b290'); box(g, x - 3, y - r + 1, 6, 1, '#7a5a40'); for (let i = -r + 3; i < r - 2; i += 4) box(g, x + i, y + 1, 1, r - 4, '#9a8468'); }; sk(22, 13, 10); sk(12, 22, 9); sk(32, 22, 9); return finish(g); }
+function netRack() { const g = sheet(68, 66), w = '#7a4a34', b = (...a) => box(g, ...a); for (let y = 10; y < 52; y++) for (let x = 9; x < 59; x++) if ((x + y) % 7 === 0 || (x - y + 70) % 7 === 0) b(x, y + Math.round(Math.sin((x - 9) / 50 * 3.14) * (y > 44 ? 3 : 0)), 1, 1, '#4f6f98'); for (const [x, y] of [[14, 50], [26, 52], [40, 52], [52, 50]]) oval(g, x, y, 2, 2, '#f08a3a'); for (const x of [5, 59]) { b(x, 4, 4, 58, w); b(x, 4, 1, 58, lt(w, .4)); b(x - 2, 59, 8, 4, w); b(x - 2, 59, 8, 1, lt(w, .4)); } b(3, 6, 62, 4, w); b(3, 6, 62, 1, lt(w, .45)); return finish(g, .06, .16); }
+function fishRack() { const g = sheet(68, 58), w = '#7a4a34', b = (...a) => box(g, ...a); for (const x of [5, 59]) { b(x, 4, 4, 50, w); b(x, 4, 1, 50, lt(w, .4)); b(x - 2, 51, 8, 4, w); b(x - 2, 51, 8, 1, lt(w, .4)); } b(3, 6, 62, 4, w); b(3, 6, 62, 1, lt(w, .45)); [[14, 26, '#6fae7a'], [26, 18, '#6f9fc8'], [38, 28, '#5f8fb8'], [50, 20, '#d8b050']].forEach(([x, l, c]) => { b(x + 2, 10, 1, 4, '#e8dcc4'); for (let i = 0; i < l; i++) { const k = Math.max(1, Math.round(Math.sin((i + 2) / (l + 3) * 3.14) * 4)); b(x + 2 - k, 13 + i, k * 2, 1, c); b(x + 2 - k, 13 + i, 1, 1, lt(c, .5)); b(x + 2, 13 + i, Math.max(1, k - 1), 1, lt(c, .3)); } b(x - 1, 13 + l, 7, 3, dk(c, .1)); b(x + 1, 16, 1, 1, OUT); }); return finish(g, .06, .16); }
 function pierPost() { const g = sheet(12, 34); box(g, 2, 3, 8, 28, '#8a5f42'); box(g, 2, 3, 2, 28, '#b98a62'); box(g, 8, 3, 2, 28, '#5f3f34'); oval(g, 6, 4, 4, 2, '#c99a70'); box(g, 2, 14, 8, 1, '#e8dcc4'); box(g, 2, 16, 8, 1, '#e8dcc4'); box(g, 2, 25, 8, 6, '#4f6a50'); return finish(g); }
 function net() { const g = sheet(42, 28); leaves(g, [[14, 14, 11, 8], [27, 16, 12, 8]], '#4f9c90', { seed: 4 }); for (const [x, y] of [[6, 10], [16, 6], [27, 8], [35, 15], [21, 19]]) { oval(g, x, y, 3, 3, '#f08a3a'); box(g, x - 1, y - 2, 1, 1, '#ffd0a0'); } return finish(g, .05, .16); }
 function fishBox() { const g = sheet(30, 24); box(g, 2, 9, 26, 12, '#f3f3f0'); box(g, 2, 9, 26, 2, '#ffffff'); box(g, 2, 18, 26, 3, '#c4ccd4'); box(g, 4, 5, 22, 5, '#cfeaf2'); for (let i = 0; i < 4; i++) { box(g, 5 + i * 5, 4 + i % 2 * 2, 7, 3, ['#8fa8c0', '#f08a5a'][i % 2]); box(g, 5 + i * 5, 4 + i % 2 * 2, 5, 1, '#e8f3f6'); box(g, 11 + i * 5, 4 + i % 2 * 2, 1, 1, OUT); } return finish(g); }
-function beachBrolly(c) { const g = sheet(62, 60); box(g, 30, 16, 3, 40, '#e8dcc4'); box(g, 32, 16, 1, 40, '#a59884'); for (let i = 0; i < 18; i++) { const h = Math.round(28 * Math.sqrt(1 - Math.pow(1 - (i + 1) / 18, 2))); for (let x = -h; x < h; x++) { const p = Math.floor((x / h + 1) * 3.499); box(g, 31 + x, 4 + i, 1, 1, dk(p % 2 ? '#fffaf0' : c, x > h * .55 ? .18 : 0)); } } box(g, 30, 2, 3, 2, '#f2c14a'); return finish(g, .1, .14); }
+function beachBrolly(c) { const g = sheet(72, 70); box(g, 35, 24, 3, 42, '#e8dcc4'); box(g, 37, 24, 1, 42, '#a59884'); oval(g, 36, 66, 5, 2, '#d8bc84'); parasol(g, 36, 23, 33, 19, c, '#fffaf0', 10); return finish(g, .08, .12); }
 function deckChair(c) { const g = sheet(38, 24); for (let i = 0; i < 26; i++) { box(g, 5 + i, 5 + (i < 10 ? i : 10 + (i - 10) / 8 | 0), 1, 6, i % 6 < 3 ? c : '#fffaf0'); } box(g, 9, 14, 2, 8, '#a5683c'); box(g, 28, 16, 2, 6, '#a5683c'); box(g, 5, 11, 26, 1, '#7a4a2c'); return finish(g); }
 
 function tinSprite() { const g = sheet(15, 18); pill(g, 2, 2, 11, 14, 1, '#fbf6ea'); box(g, 2, 2, 11, 2, '#c4ccd4'); box(g, 2, 14, 11, 2, '#a9b2c0'); box(g, 2, 6, 11, 6, '#3e8fb0'); oval(g, 7, 9, 3, 2, '#fff'); box(g, 3, 4, 1, 10, '#ffffff'); return finish(g); }

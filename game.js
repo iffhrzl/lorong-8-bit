@@ -156,9 +156,9 @@ const me = { id: 'you', ...START, dir: 'd', flip: false, walked: 0, moving: fals
 const fixed = [
   { id: 'uncle',  x: 308, y: 676, h: 44, label: 'Talk to Uncle',      run: talkUncle },
   { id: 'makcik', x: 424, y: 208, h: 44, label: 'Talk to Mak Cik',    run: talkMakcik },
-  { id: 'pakdin', x: 958, y: 1282, h: 48, label: 'Talk to Pak Din',   run: talkPakdin },
+  { id: 'pakdin', x: 972, y: 1294, h: 48, label: 'Talk to Pak Din',   run: talkPakdin },
   { id: 'raju',   x: 1642, y: 536, h: 46, label: 'Talk to Uncle Raju', run: talkRaju },
-  { id: 'cat',    x: 878, y: 1284, h: 22, label: 'Pat Oyen',          run: patCat },
+  { id: 'cat',    x: 886, y: 1298, h: 22, label: 'Pat Oyen',          run: patCat },
 ];
 // Neighbours who wander between the points in map.js. pace is their speed.
 const walkers = [
@@ -543,7 +543,7 @@ function shadow(x, y, w) { x = Math.round(x); y = Math.round(y); g.fillStyle = '
 // Trees lean a little in the wind: the top moves, the trunk stays put
 function drawTree(p, x, y) {
   const w = p.img.width, h = p.img.height, t = calm ? 0 : Math.sin(clock * (raining ? 1.9 : 1.2) + p.x * .05 + p.y * .03) * (raining ? 1.5 : 1);
-  const cut = [0, h * .2 | 0, h * .4 | 0, h * .62 | 0, h];
+  const cut = [0, h * .2 | 0, h * .42 | 0, h * .66 | 0, h];
   for (let i = 0; i < 4; i++) g.drawImage(p.img, 0, cut[i], w, cut[i + 1] - cut[i], x + Math.round(t * [1.4, 1, .5, 0][i]), y + cut[i], w, cut[i + 1] - cut[i]);
 }
 
@@ -559,7 +559,7 @@ function drawPerson(p, x, y, idle) {
     const bob = calm ? 0 : Math.round(Math.sin(clock * 2.2) * 1.5); for (let i = 0; i < 26; i++) box(g, Math.round(x) + 9 + i, Math.round(y) - 22 - (i * .75 | 0), 2, 1, '#8a5a3a');
     for (let i = 0; i < 66; i += 2) box(g, Math.round(x) + 35, Math.round(y) - 41 + i, 1, 1, '#ffffffaa'); box(g, Math.round(x) + 33, Math.round(y) + 25 + bob, 5, 3, '#e0403c'); box(g, Math.round(x) + 33, Math.round(y) + 28 + bob, 5, 2, '#ffffff'); box(g, Math.round(x) + 29, Math.round(y) + 31, 13, 1, '#d8f4f499');
   }
-  if (up && brolly > .15) sprite(up[brolly > .6 ? 1 : 0], x + (p.flip ? -20 : -26), y - 60 + (p.moving ? f % 2 : 0) + (p.id === 'pakmat' ? -4 : 0), p.flip);
+  if (up && brolly > .15) sprite(up[brolly > .6 ? 1 : 0], x + (p.flip ? -20 : -26), y - 66 + (p.moving ? f % 2 : 0) + (p.id === 'pakmat' ? -4 : 0), p.flip);
 }
 
 // The water: a repeating tile with twelve frames, fish under the surface, and foam at the shore
@@ -642,7 +642,8 @@ function draw() {
     items.push({ y: p.y, go: () => {
       if (p.sway) return drawTree(p, x, y);
       if (p.bob) { // boats rock on the water
-        const b = calm ? 0 : Math.round(Math.sin(clock * 1.3 + p.bob) * 2); oval(g, x + (w >> 1) + 3, y + h - 11, (w >> 1) - 7, 8, '#16335a66');
+        const b = calm ? 0 : Math.round(Math.sin(clock * 1.3 + p.bob) * 2); if (p.tied) { pill(g, x + 7, y + 14, w - 9, h - 11, 8, '#16335a66'); for (let i = 0, top = p.tied - cy, n = y + b + 4 - top; i < n; i++) box(g, x + (w >> 1) + Math.round(Math.sin(i / n * 3.14) * 2) - 1, top + i, 2, 1, i % 3 ? '#d8bc8c' : '#a5805a'); g.drawImage(p.img, x, y + b); return; }
+        oval(g, x + (w >> 1) + 3, y + h - 13, (w >> 1) - 7, 11, '#16335a66');
         g.drawImage(p.img, x, y + b); g.fillStyle = '#e8fbf8cc'; for (let i = 0; i < w - 22; i += 6) g.fillRect(x + 11 + i, y + h - 4 - Math.round((Math.abs(i + 14 - w / 2) / w * 2) ** 3 * 9) + (Math.floor(clock * 2 + i) % 3 ? 1 : 0), 5, 1); return;
       }
       g.drawImage(p.frames ? p.frames[calm ? 0 : Math.floor(clock * p.fps) % p.frames.length] : p.img, x, y);
@@ -656,7 +657,7 @@ function draw() {
   items.push({ y: c.y, go: () => { shadow(c.x - cx, c.y - cy, 24); sprite(art.cat[clock < catAwake ? 2 + (Math.floor(clock * 3) & 1) : calm ? 0 : Math.floor(clock * .9) & 1], c.x - 16 - cx, c.y - cy - 21, me.x < c.x); } });
   for (const p of [me, ...walkers]) if (seen(p.x, p.y)) items.push({ y: p.y, go: () => drawPerson(p, p.x - cx, p.y - cy, 0) });
   for (const p of critters) if (seen(p.x, p.y)) items.push({ y: p.y, go: () => drawCritter(p, p.x - cx, p.y - cy) });
-  for (const [x, y] of [[942, 1106], [812, 1275], [1560, 1096]]) items.push({ y: y + 1, go: () => sprite(art.gull[3], x - 14 - cx, y - 44 - cy, Math.floor(clock / 5 + x) & 1) });
+  for (const [x, y] of [[942, 1106], [754, 1290], [1560, 1096]]) items.push({ y: y + 1, go: () => sprite(art.gull[3], x - 14 - cx, y - 44 - cy, Math.floor(clock / 5 + x) & 1) });
   items.push({ y: 362, go: () => { shadow(884 - cx, 364 - cy, 8); sprite(art.ball, 878 - cx, 354 - cy); } });
   items.sort((a, b) => a.y - b.y).forEach(i => i.go());
 
@@ -664,7 +665,7 @@ function draw() {
   for (const [x, y, steam] of SMOKE) if (seen(x, y)) for (let i = 0; i < 6; i++) { const t = ((calm ? .4 : clock * .34) + i / 6) % 1, r = Math.round((steam ? 1 : 2) + t * (steam ? 2 : 5)); g.globalAlpha = (1 - t) * (steam ? .55 : .5); pill(g, Math.round(x + Math.sin(t * 5 + i) * 4 + t * 10) - cx - r, Math.round(y - t * (steam ? 24 : 54)) - cy - r, r * 2, r * 2, Math.min(2, r), '#fdf6f0'); }
   g.globalAlpha = 1;
   if (!calm) {
-    for (const [x, y] of [[1662, 610], [1448, 624], [1428, 140]]) if (seen(x, y)) for (let i = 0; i < 7; i++) { const t = (clock * .16 + i / 7) % 1; box(g, Math.round(x - 32 + i * 11 + Math.sin(t * 9 + i) * 7) - cx, Math.round(y - 66 + t * 68) - cy, 2, 1 + (Math.floor(t * 20) & 1), i % 2 ? '#ffc4d4' : '#f48aac'); }
+    for (const [x, y] of [[1694, 634], [1448, 624], [1428, 140]]) if (seen(x, y)) for (let i = 0; i < 7; i++) { const t = (clock * .16 + i / 7) % 1; box(g, Math.round(x - 32 + i * 11 + Math.sin(t * 9 + i) * 7) - cx, Math.round(y - 66 + t * 68) - cy, 2, 1 + (Math.floor(t * 20) & 1), i % 2 ? '#ffc4d4' : '#f48aac'); }
     if (!raining) wings.forEach(([x, y, col], i) => { if (seen(x, y)) sprite(art.wing(col)[Math.floor(clock * 8 + i) & 1], x + Math.sin(clock * .7 + i) * 22 - cx, y - 16 + Math.sin(clock * 1.9 + i * 2) * 8 - cy); });
     if (leap) { const t = (clock - leap.at) / .8, x = leap.x + t * 34 - cx, y = leap.y - Math.sin(t * Math.PI) * 26 - cy; if (t < 1) sprite(art.fish, x - 12, y - 8, true); for (const [d, x0] of [[t, leap.x], [t - 1, leap.x + 34]]) if (d > 0 && d < .7) { const r = 3 + d * 14 | 0; g.fillStyle = '#ffffffcc'; g.fillRect(x0 - r - cx, leap.y - cy, r, 1); g.fillRect(x0 + 2 - cx, leap.y - cy, r, 1); g.fillRect(x0 - r / 2 - cx, leap.y + 3 - cy, r, 1); } if (t > 1.8) leap = null; }
   }
@@ -706,7 +707,7 @@ function pin(el, x, y) {
   const px = Math.max(8, Math.min(innerWidth - w - 8, (x - cam.x) * k - w / 2));
   el.style.transform = `translate(${Math.round(px)}px, ${Math.round((y - cam.y) * k - el.offsetHeight)}px)`;
 }
-const overhead = p => p.y - p.h - (brolly > .5 && art.brolly[p.id] ? 16 : 6);
+const overhead = p => p.y - p.h - (brolly > .5 && art.brolly[p.id] ? 22 : 6);
 function placeLabels() {
   const el = $('prompt'), show = near && mode === 'walk' && !bubbles.some(b => b.who === near);
   el.hidden = !show;
