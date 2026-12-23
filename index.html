@@ -29,8 +29,9 @@
 <button id="prompt" hidden></button>
 
 <section id="talk" role="dialog" aria-labelledby="who" aria-describedby="line" hidden>
+  <canvas id="face" width="124" height="128" aria-hidden="true"></canvas>
   <h2 id="who"></h2>
-  <p id="line"></p>
+  <p id="line"><span id="full" class="sr"></span><span aria-hidden="true"><span id="typed"></span><span id="rest"></span></span></p>
   <div id="choices"></div>
 </section>
 
@@ -43,10 +44,16 @@
   </div>
 </section>
 
+<section id="scroll" role="dialog" aria-label="Map" hidden>
+  <div id="rolled">
+    <canvas id="parchment" role="img" aria-label="Map of the neighbourhood on an old paper scroll. The red pin is you, the yellow pin is where to go next."></canvas>
+    <button id="unroll" aria-label="Close the map"></button>
+  </div>
+</section>
+
 <section id="card" role="dialog" aria-labelledby="card-title">
   <h1 id="card-title">Lorong 8-Bit</h1>
   <p id="card-text">It's a hujan panas kind of day, sunny and raining at the same time, and you want one kopi. Wander the lorong, the park and the jetty, and say hi to the neighbours. If a door has a yellow mat, you can go inside.</p>
-  <canvas id="chart" hidden role="img" aria-label="Map of the neighbourhood. The red dot is you, the yellow dot is where to go next."></canvas>
   <ul id="keys">
     <li class="kb"><b>Arrows or WASD</b> to walk</li>
     <li class="kb"><b>Space</b> to talk, sit down or open things</li>
@@ -72,6 +79,8 @@
 <script src="map.js"></script>
 <script src="rooms.js"></script>
 <script src="zoom.js"></script>
+<script src="faces.js"></script>
+<script src="paper.js"></script>
 <script src="game.js"></script>
 </body>
 </html>

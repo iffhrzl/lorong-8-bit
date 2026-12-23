@@ -125,9 +125,18 @@ const THINGS = {
   newbooks: ['New arrivals', ['A stack of cookbooks, a stack of comics, and a poetry book with a Post-it: "Read this one first. Aina."'], 'Nice'],
   tv:       ['TV', ['A football match. Someone in red has been running for a very long time.', 'Now it is an ad for the same football match.'], 'Keep watching later'],
   kuih:     ['Tudung saji', ['Kuih lapis! You take one and peel it layer by layer, the correct way.', 'You take a second one. Nek Som smiles and pretends to look at the TV.', 'You reach for a third. Nek Som coughs.'], 'Put the cover back'],
-  quilt:    ['Quilt', ['Every square is from an old baju. Nek Som can tell you who wore each one.'], 'Beautiful'],
-  comel:    ['Comel', ['Prrr. (She is Oyen\'s sister. She does not talk about him.)', 'Prrr. (She rolls over. It might be a trap.)'], 'Pat her'],
+  album:    ['Photo album', ['Black and white weddings, birthday cakes, a very small Nek Som on a very big bicycle.', 'One photo is of the jetty. The young man holding the fish looks a lot like Pak Din.'], 'Close it gently'],
+  sea:      ['Window', ['You can see the whole jetty from here. Pak Din has not moved.', 'A seagull lands outside, looks at you, and leaves.'], 'So pretty'],
+  sewing:   ['Sewing machine', ['Half a baju kurung, in your size. You decide not to say anything.'], 'Smile'],
+  comel:    ['Comel', ['Prrr. (She is Oyen\'s sister. She does not talk about him.)', 'Prrr. (She rolls over. It might be a trap.)', 'Prrr. (She knows she is not allowed on the counter. She does not care.)'], 'Pat her'],
 };
+// Five more minutes: a nap upstairs turns day into night, and night into day
+async function nap() {
+  await say('Bed', 'Every square of the quilt is from an old baju. So soft. Just five minutes...', 'Take a nap');
+  $('talk').hidden = true;
+  if (calm) toggleNight(); else await new Promise(done => { mode = 'door'; fade = { t: 0, swap: toggleNight, done }; });
+  await say('Bed', night ? 'You wake up and it is already dark. That was not five minutes.' : 'Good morning! The whole house smells like nasi lemak.', 'Get up');
+}
 const looked = {};
 async function lookAt(id) {
   const [name, lines, reply] = THINGS[id];
@@ -220,7 +229,8 @@ const crew = [...folk, ...fixed, ...walkers], people = crew.filter(p => !p.extra
 // Doors, exits and things to look at. You can use them, but they aren't neighbours.
 const stops = [
   ...DOORS.map(d => ({ ...d, room: 'town', leads: d.room, spot: { x: d.x, y: d.y + 9 } })),
-  ...Object.values(rooms).flatMap(r => [{ room: r.id, leads: 'town', x: r.exit.x, y: r.exit.y, h: -34, label: 'Go outside', spot: { x: r.exit.x, y: r.exit.y - 14 } }, ...r.things.map(t => ({ ...t, room: r.id, thing: 1, run: () => ZOOMS[t.id] || t.id === 'table' ? closeUp(t) : lookAt(t.id) }))]),
+  ...Object.values(rooms).filter(r => r.stairs).map(r => ({ ...r.stairs, room: r.id, stairs: 1 })),
+  ...Object.values(rooms).flatMap(r => [...!r.exit ? [] : [{ room: r.id, leads: 'town', x: r.exit.x, y: r.exit.y, h: -34, label: 'Go outside', spot: { x: r.exit.x, y: r.exit.y - 14 } }], ...r.things.map(t => ({ ...t, room: r.id, thing: 1, run: () => ZOOMS[t.id] || t.id === 'table' ? closeUp(t) : t.id === 'nap' ? nap() : lookAt(t.id) }))]),
 ];
 let crowd = [], spots = [];
 function gather() { crowd = crew.filter(p => (p.room || 'town') === here.id); spots = [...crowd, ...stops.filter(p => p.room === here.id)]; }
@@ -239,7 +249,7 @@ function setStage(n) {
 
 function openTalk(who, text, buttons, many) {
   mode = 'talk'; path = []; $('prompt').hidden = true; clearBubbles();
-  $('who').textContent = who; $('line').textContent = text;
+  $('who').textContent = who; $('full').textContent = text; speak(who, text);
   const list = $('choices');
   list.className = many ? 'many' : '';
   return new Promise(done => {
@@ -253,6 +263,23 @@ function openTalk(who, text, buttons, many) {
     $('talk').hidden = false;
     list.firstChild.focus();
   });
+}
+// The words appear letter by letter while the portrait moves its mouth. Screen readers get the whole line at once.
+let speech = null;
+const portraitOf = who => who === 'Oyen' ? 'cat' : who === 'Comel' ? 'comel' : (crew.find(p => (p.name || FULL[p.id] || p.label.replace('Talk to ', '')) === who) || {}).id;
+function speak(who, text) {
+  const id = portraitOf(who), face = $('face').getContext('2d');
+  speech = { id, text, at: performance.now(), shown: -1, mood: -1, blink: 1500 + Math.random() * 2500 };
+  $('talk').classList.toggle('plain', !id); $('face').hidden = !id; face.imageSmoothingEnabled = false;
+  tellOn();
+}
+function tellOn() {
+  if (!speech || mode !== 'talk') return;
+  const t = performance.now() - speech.at, n = calm ? speech.text.length : Math.min(speech.text.length, Math.floor(t / 13)), talking = n < speech.text.length;
+  if (n !== speech.shown) { speech.shown = n; $('typed').textContent = speech.text.slice(0, n); $('rest').textContent = speech.text.slice(n); }
+  if (!speech.id) return;
+  const mood = talking ? Math.floor(t / 110) % 2 : !calm && (t + speech.blink) % 3400 < 140 ? 2 : 0;
+  if (mood !== speech.mood) { speech.mood = mood; const f = $('face').getContext('2d'); f.clearRect(0, 0, FW, FH); f.drawImage(faceFor(speech.id, mood), 0, 0); }
 }
 const say = (who, text, reply = 'Next') => openTalk(who, text, [{ name: reply }]);
 const ask = (who, text, options) => openTalk(who, text, options, true);
@@ -294,12 +321,14 @@ async function interact(p) {
 function goThrough(door) {
   goalPerson = null; path = []; me.moving = false; near = null; $('prompt').hidden = true; clearBubbles();
   const swap = () => {
-    if (door.leads === 'town') { here = TOWN; Object.assign(me, { x: cameIn.x, y: cameIn.y + 13, dir: 'd', flip: false }); }
+    me.climb = null;
+    if (door.arrive) { here = rooms[door.leads]; Object.assign(me, { x: door.arrive[0], y: door.arrive[1], dir: 'r', flip: false, moving: false }); }
+    else if (door.leads === 'town') { here = TOWN; Object.assign(me, { x: cameIn.x, y: cameIn.y + 13, dir: 'd', flip: false }); }
     else { cameIn = door; here = rooms[door.leads]; Object.assign(me, { x: here.exit.x, y: here.h - 46, dir: 'u', flip: false }); }
     gather(); aim(1);
   };
   if (calm) return swap();
-  mode = 'door'; fade = { t: 0, swap };
+  mode = 'door'; fade = { t: door.climb ? -.9 : 0, swap }; me.climb = door.climb && { x: door.climb[0], y: door.climb[1] };
 }
 
 /* ---------- Speech bubbles between neighbours ---------- */
@@ -330,19 +359,17 @@ function bumpNeighbours() {
   for (let i = talks.length - 1; i >= 0; i--) if (clock >= talks[i].at) { const t = talks.splice(i, 1)[0]; if (t.b.busy > clock) bubble(t.b, t.line, 2.5); }
 }
 
-/* ---------- Start, help, map and end card ---------- */
+/* ---------- Start, help and end card ---------- */
 
 function showCard(kind) {
   mode = 'card'; path = []; held.clear();
   $('talk').hidden = $('prompt').hidden = true; clearBubbles();
-  const end = kind === 'end', map = kind === 'map';
-  $('card').classList.toggle('wide', map);
-  $('card-title').textContent = end ? `${drink.name}, bungkus!` : map ? 'Map' : 'Lorong 8-Bit';
+  const end = kind === 'end';
+  $('card-title').textContent = end ? `${drink.name}, bungkus!` : 'Lorong 8-Bit';
   $('card-text').textContent = end
     ? `Three errands, one ${drink.name} (${drink.note}). You've met ${met.size} of ${people.length} neighbours, so keep exploring if you like.`
     : GOALS[stage] + '.';
-  $('keys').hidden = end || map; $('chart').hidden = !map; $('card').querySelector('footer').hidden = map;
-  if (map) drawMap();
+  $('keys').hidden = end;
   $('go').textContent = 'Keep walking';
   $('again').hidden = !end;
   $('card').hidden = false;
@@ -353,34 +380,66 @@ $('again').onclick = () => {
   here = TOWN; gather(); Object.assign(me, START, { dir: 'd', flip: false }); drink = drinkArt = treat = null; met.clear(); setStage(0); $('go').onclick();
 };
 $('help').onclick = () => { if (mode === 'walk') showCard('help'); };
-$('mapper').onclick = () => { if (mode === 'walk') showCard('map'); };
+$('mapper').onclick = () => { if (mode === 'walk') openMap(); };
+function label(id, pic, text) { const im = document.createElement('img'); im.src = icon(pic); im.alt = ''; $(id).replaceChildren(im, text); }
+label('rain', 'rain', 'Rain on'); label('sky', 'day', 'Day'); label('mapper', 'map', 'Map'); label('help', 'help', 'Help');
+$('unroll').style.backgroundImage = `url(${icon('close')})`;
+document.documentElement.style.setProperty('--frame', `url(${frameArt('#25304e', '#dcb468')})`); document.documentElement.style.setProperty('--plate', `url(${frameArt('#3a2846', '#dcb468', 1)})`);
 $('rain').onclick = toggleRain; $('sky').onclick = toggleNight;
 function toggleRain() {
   raining = !raining;
-  $('rain').textContent = raining ? 'Rain on' : 'Rain off'; $('rain').setAttribute('aria-pressed', raining);
+  label('rain', raining ? 'rain' : 'dry', raining ? 'Rain on' : 'Rain off'); $('rain').setAttribute('aria-pressed', raining);
   if (mode === 'walk') canvas.focus();
 }
 function toggleNight() {
   night = !night;
-  $('sky').textContent = night ? 'Night' : 'Day'; $('sky').setAttribute('aria-pressed', night);
+  label('sky', night ? 'night' : 'day', night ? 'Night' : 'Day'); $('sky').setAttribute('aria-pressed', night);
   if (mode === 'walk') canvas.focus();
 }
 
-let mini;
-function drawMap() {
-  const c = $('chart'), k = 1 / 3, m = c.getContext('2d');
-  if (!mini) {
-    mini = sheet(WORLD_W * k, WORLD_H * k); mini.imageSmoothingEnabled = true; mini.scale(k, k);
-    box(mini, 0, 0, WORLD_W, WORLD_H, '#45aeca'); mini.drawImage(town, 0, 0);
-    [...PROPS].sort((a, b) => a.y - b.y).forEach(p => mini.drawImage(p.img, p.x - p.img.width / 2, p.y - p.img.height + 2)); mini.setTransform(1, 0, 0, 1, 0, 0);
-    for (const [t, x, y] of [['LORONG 6', 350, 246], ['LORONG 7', 350, 480], ['LORONG 8', 640, 714], ['JALAN JETI', 1240, 948], ['TAMAN', 1510, 560], ['PADANG', 850, 361], ['KAMPUNG', 640, 830], ['JETI', 1010, 1220]]) { const w = t.length * 6 + 7; pill(mini, x * k - w / 2 | 0, y * k - 7 | 0, w, 13, 1, OUT); sign(mini, t, x * k, y * k - 4 | 0, '#fff1d6'); }
+/* ---------- The map: a paper scroll that rolls open and shut ---------- */
+
+let scroll = null, inked;
+function openMap() {
+  const k = 1 / 3;
+  if (!inked) {
+    const mini = sheet(WORLD_W * k, WORLD_H * k); mini.imageSmoothingEnabled = true; mini.scale(k, k);
+    box(mini, 0, 0, WORLD_W, WORLD_H, '#6fc0d4'); mini.drawImage(town, 0, 0);
+    [...PROPS].sort((a, b) => a.y - b.y).forEach(p => mini.drawImage(p.img, p.x - p.img.width / 2, p.y - p.img.height + 2));
+    inked = inkMap(mini.canvas);
   }
-  c.width = mini.canvas.width; c.height = mini.canvas.height; m.drawImage(mini.canvas, 0, 0);
-  const pin = (x, y, col) => { pill(m, x * k - 6 | 0, y * k - 6 | 0, 12, 12, 3, OUT); pill(m, x * k - 5 | 0, y * k - 5 | 0, 10, 10, 3, '#fff'); pill(m, x * k - 3 | 0, y * k - 3 | 0, 6, 6, 2, col); };
-  for (const [t, x, y] of [['KEDAI KOPI', 288, 596], ['KEDAI BUKU', 744, 128], ['KEDAI RUNCIT', 412, 128], ['NEK SOM', 1675, 96]]) { const w = t.length * 6 + 7; pill(m, x * k - w / 2 | 0, y * k - 7 | 0, w, 13, 1, OUT); pill(m, (x * k - w / 2 | 0) + 1, (y * k - 7 | 0) + 1, w - 2, 11, 1, '#c0343c'); sign(m, t, x * k, y * k - 4 | 0, '#fff1d6'); }
-  const want = target(), at = p => p && (p.room && p.room !== 'town' ? DOORS.find(d => d.room === p.room) : p), goal = at(want); if (goal) pin(goal.x, goal.y, '#f2a92a');
-  const you = here === TOWN ? me : cameIn; pin(you.x, you.y, '#d9343c');
+  mode = 'map'; path = []; held.clear(); near = null; $('prompt').hidden = true; clearBubbles();
+  const labels = [['LORONG 6', 700, 246], ['LORONG 7', 350, 480], ['LORONG 8', 640, 714], ['TAMAN', 1510, 560], ['PADANG', 850, 361], ['KAMPUNG', 640, 840], ['JETI', 1010, 1220]].map(([t, x, y]) => [t, x * k, y * k]);
+  for (const [t, x, y] of [['KOPI', 288, 548], ['BUKU', 744, 76], ['RUNCIT', 412, 76], ['NEK SOM', 1655, 70]]) labels.push([t, x * k, y * k, 1]);
+  const want = target(), goal = want && (want.room && want.room !== 'town' ? DOORS.find(d => d.room === want.room) : want), you = here === TOWN ? me : cameIn;
+  scroll = { t: 0, dir: 1, map: inked, labels, pins: [...goal ? [[goal.x * k, goal.y * k, '#f2a92a', 1]] : [], [you.x * k, you.y * k, '#d9343c']], pan: { x: 0, y: 0 }, you: { x: you.x * k, y: you.y * k } };
+  $('scroll').hidden = false; fitMap(); $('unroll').focus({ preventScroll: true });
 }
+function fitMap() {
+  if (!scroll) return;
+  const S = scroll, w = Math.min(676, innerWidth - 32) & ~1, h = Math.min(502, innerHeight - ROLL * 2 - 40) & ~1, q = Math.max(1, Math.round(window.devicePixelRatio || 1)), c = $('parchment');
+  Object.assign(S, { w, h, q, paper: paperArt(w / 2, h / 2), roll: rollArt(w / 2 + 8) });
+  c.width = (w + 16) * q; c.height = (h + ROLL * 2) * q; c.style.width = w + 16 + 'px'; c.style.height = h + ROLL * 2 + 'px';
+  // on a small screen the paper shows part of the map: start around you, then drag
+  panMap(S.you.x - (w - 52) / 2, S.you.y - (h - 28) / 2);
+}
+function panMap(x, y) { const S = scroll; S.pan = { x: Math.round(Math.max(0, Math.min(S.map.width - S.w + 52, x))), y: Math.round(Math.max(0, Math.min(S.map.height - S.h + 28, y))) }; if (S.map.width < S.w - 52) S.pan.x = (S.map.width - S.w + 52) / 2 | 0; if (S.map.height < S.h - 28) S.pan.y = (S.map.height - S.h + 28) / 2 | 0; }
+addEventListener('resize', fitMap);
+function closeMap() { if (scroll) scroll.dir = -1; }
+function rollMap(dt) {
+  if (!scroll) return;
+  const S = scroll; S.t = calm ? (S.dir > 0 ? 1 : 0) : Math.max(0, Math.min(1, S.t + S.dir * dt * 1.7));
+  $('unroll').classList.toggle('ready', S.t > .9);
+  if (S.dir < 0 && S.t <= 0) { scroll = null; $('scroll').hidden = true; mode = 'walk'; return canvas.focus(); }
+  const e = S.t < .5 ? 4 * S.t ** 3 : 1 - (-2 * S.t + 2) ** 3 / 2, c = $('parchment').getContext('2d');
+  c.setTransform(S.q, 0, 0, S.q, 0, 0); c.imageSmoothingEnabled = false; drawScroll(c, S, e, calm ? 0 : clock);
+}
+let dragging = null;
+$('parchment').addEventListener('pointerdown', e => { if (scroll) { dragging = { x: e.clientX + scroll.pan.x, y: e.clientY + scroll.pan.y }; $('parchment').setPointerCapture(e.pointerId); } });
+$('parchment').addEventListener('pointermove', e => { if (dragging && scroll) panMap(dragging.x - e.clientX, dragging.y - e.clientY); });
+for (const t of ['pointerup', 'pointercancel']) $('parchment').addEventListener(t, () => dragging = null);
+$('unroll').onclick = closeMap;
+$('scroll').addEventListener('pointerdown', e => { if (e.target === $('scroll')) closeMap(); });
 
 /* ---------- Input ---------- */
 
@@ -392,7 +451,7 @@ addEventListener('keydown', e => {
   const k = KEYS[e.code], onButton = document.activeElement?.matches('button, a');
   if (mode === 'walk') {
     if (k) { held.add(k); path = []; goalPerson = null; e.preventDefault(); }
-    else if (e.code === 'KeyR') toggleRain(); else if (e.code === 'KeyN') toggleNight(); else if (e.code === 'KeyM') showCard('map');
+    else if (e.code === 'KeyR') toggleRain(); else if (e.code === 'KeyN') toggleNight(); else if (e.code === 'KeyM') openMap();
     else if ((e.code === 'Space' || e.code === 'Enter') && !(onButton && document.activeElement.id !== 'prompt')) {
       e.preventDefault();
       if (near && !e.repeat) interact(near);
@@ -400,13 +459,18 @@ addEventListener('keydown', e => {
     return;
   }
   if (mode === 'zoom') return;
+  if (mode === 'map') {
+    if (e.code === 'Escape' || e.code === 'KeyM') closeMap();
+    else if (k) { e.preventDefault(); panMap(scroll.pan.x + ((k === 'r') - (k === 'l')) * 40, scroll.pan.y + ((k === 'd') - (k === 'u')) * 40); }
+    return;
+  }
   // holding a key down must not skip through the conversation
   if (e.repeat && (e.code === 'Enter' || e.code === 'Space')) { e.preventDefault(); return; }
   if (mode === 'talk') {
     const all = [...$('choices').children], i = all.indexOf(document.activeElement);
     if (k) { e.preventDefault(); if (!e.repeat) all[(i + (k === 'l' || k === 'u' ? all.length - 1 : 1)) % all.length].focus(); }
     if (/^Digit[1-9]$/.test(e.code)) all[e.code.slice(5) - 1]?.click();
-  } else if (e.code === 'Escape' || (e.code === 'KeyM' && !$('chart').hidden)) $('go').click();
+  } else if (e.code === 'Escape') $('go').click();
 });
 addEventListener('keyup', e => held.delete(KEYS[e.code]));
 addEventListener('blur', () => held.clear());
@@ -503,7 +567,7 @@ function walk(dt) {
   me.moving = false;
   if (!dx && !dy) return;
   // walking into a doorway takes you through it
-  const way = stops.find(d => d.leads && d.room === here.id && Math.abs(d.x - me.x) < 13 && Math.abs(dy) >= Math.abs(dx) && (here === TOWN ? dy < 0 && me.y > d.y - 4 && me.y < d.y + 9 : dy > 0 && me.y > d.y - 8));
+  const way = stops.find(d => d.leads && d.room === here.id && (d.stairs ? dx < 0 && Math.abs(dx) >= Math.abs(dy) && me.x > d.x - 4 && me.x < d.x + 15 && Math.abs(me.y - d.y) < 13 : Math.abs(d.x - me.x) < 13 && Math.abs(dy) >= Math.abs(dx) && (here === TOWN ? dy < 0 && me.y > d.y - 4 && me.y < d.y + 9 : dy > 0 && me.y > d.y - 8)));
   if (way) return void goThrough(way);
   greet();
   if (step(me, dx, dy, dist, blocked) < dist * .1 && path.length) path = [];
@@ -555,7 +619,7 @@ const target = () => who(['uncle', 'makcik', 'pakdin', 'makcik', 'uncle'][stage]
 function nextStop() {
   const p = target(); if (!p) return null;
   const room = p.room || 'town'; if (room === here.id) return p;
-  return stops.find(s => s.room === here.id && s.leads === (here === TOWN ? room : 'town'));
+  return stops.find(s => s.room === here.id && s.leads === (here === TOWN ? room : 'town')) || stops.find(s => s.room === here.id && s.leads);
 }
 
 /* ---------- Living things that aren't people ---------- */
@@ -738,7 +802,7 @@ function resize() {
 // Follow the player, and slide up during conversations so the dialogue box never covers them
 function aim(ease) {
   const talking = mode === 'talk';
-  const mid = talking ? Math.min(vh / 2, $('talk').offsetTop * dpr / scale - 34) : vh / 2;
+  const mid = talking ? Math.min(vh / 2, ($('talk').offsetTop - (innerWidth < 620 ? 120 : 20)) * dpr / scale - 34) : vh / 2;
   // a place smaller than the screen sits in the middle of it
   const x = here.w < vw ? (here.w - vw) / 2 : Math.max(0, Math.min(here.w - vw, me.x - vw / 2));
   const top = here === TOWN ? 0 : -Math.max(0, $('hud').getBoundingClientRect().bottom + 10) * dpr / scale, foot = here.h + (talking ? 170 : here === TOWN ? 0 : 34) - vh;
@@ -945,8 +1009,8 @@ function drawRoom(cx, cy) {
   if (raining && !calm) for (const [x, y, w, h] of here.windows) for (let i = 0; i < 9; i++) box(g, x + (i * 17 + 5) % w - cx, y + Math.floor((clock * 60 + i * 13) % (h - 4)) - cy, 1, 4, '#ffffffaa');
   const items = here.props.map(p => ({ y: p.y, go: () => p.box && p.box === openBox ? (sprite(p.img, p.x - p.img.width / 2 - cx, p.y - p.img.height + 2 - cy), drawOpenBox(p, cx, cy)) : sprite(p.frames ? p.frames[calm ? 0 : Math.floor(clock * p.fps) % p.frames.length] : p.img, p.x - p.img.width / 2 - cx, p.y - p.img.height + 2 - cy) }));
   for (const p of here.folk) items.push(p.sit ? { y: p.z, go: () => drawSitting(p, art.seat[p.id], p.sit > 0, cx, cy) } : { y: p.y, go: () => { if (mode === 'talk' && talkingTo === p || Math.hypot(me.x - p.x, me.y - p.y) < 46) face(p, me); else if (!p.path) { p.dir = p.up ? 'u' : 'd'; p.flip = false; } drawPerson(p, p.x - cx, p.y - cy, 0); if (p.tray) { const y = Math.round(p.y - cy) - 22, x = Math.round(p.x - cx) + (p.flip ? -12 : 12); oval(g, x, y, 9, 3, '#8a93a0'); oval(g, x, y - 1, 8, 2, '#dfe5ec'); cup(g, x - 6, y - 5); cup(g, x + 1, y - 5, '#c08a5a'); } } });
-  for (const t of here.things) if (t.cat) items.push({ y: t.y, go: () => { shadow(t.x - cx, t.y - cy, 24); sprite(art.comel[clock < comelAwake ? 2 + (Math.floor(clock * 3) & 1) : calm ? 0 : Math.floor(clock * .9) & 1], t.x - 16 - cx, t.y - 21 - cy, me.x < t.x); } });
-  items.push(me.seat ? { y: me.seat.z, go: () => drawSitting(me.seat, art.seat.you, true, cx, cy, sipping) } : { y: me.y, go: () => drawPerson(me, me.x - cx, me.y - cy, 0) });
+  for (const t of here.things) if (t.cat) items.push({ y: t.z || t.y, go: () => { shadow(t.x - cx, t.y - cy, 24); sprite(art.comel[clock < comelAwake ? 2 + (Math.floor(clock * 3) & 1) : calm ? 0 : Math.floor(clock * .9) & 1], t.x - 16 - cx, t.y - 21 - cy, me.x < t.x); } });
+  items.push(me.seat ? { y: me.seat.z, go: () => drawSitting(me.seat, art.seat.you, true, cx, cy, sipping) } : { y: me.climb ? 999 : me.y, go: () => drawPerson(me, me.x - cx, me.y - cy, 0) });
   items.sort((a, b) => a.y - b.y).forEach(i => i.go());
   puffs(here.smoke, cx, cy); wisps(here.steam, cx, cy);
   tapMark(cx, cy); drawMarker(); drawFade(cx, cy);
@@ -966,7 +1030,7 @@ function wisps(list, cx, cy) {
 }
 // The fridge door really opens
 function drawOpenBox(p, cx, cy) {
-  const w = p.img.width - 10, h = p.img.height - 14, x = Math.round(p.x - w / 2) - cx, y = p.y - p.img.height + 14 - cy, c = openBox === 'fridge' ? '#a9d0cc' : '#d8393c';
+  const w = p.img.width - 10, h = p.img.height - 14, x = Math.round(p.x - w / 2) - cx, y = p.y - p.img.height + 14 - cy, c = openBox === 'fridge' ? '#e4c49a' : '#d8393c';
   box(g, x, y, w, h - 4, OUT); box(g, x + 1, y + 1, w - 2, h - 6, '#eefafc'); box(g, x + 1, y + 1, w - 2, 5, '#fffbd8');
   for (let r = 0; r < 3; r++) { const sy = y + 20 + r * 17; box(g, x + 1, sy, w - 2, 2, '#9cc4d0'); for (let i = 0; i < 4; i++) { const q = GOODS[(i * 2 + r) % 7]; box(g, x + 4 + i * (w - 8) / 4 | 0, sy - 10, 5, 10, q); box(g, x + 4 + i * (w - 8) / 4 | 0, sy - 10, 1, 10, lt(q, .5)); } }
   for (let i = 0; i < 17; i++) { const o = i >> 2; box(g, x - i - 1, y + o, 1, h - 4, i === 16 || !i ? OUT : i > 13 ? lt(c, .4) : dk(c, .1)); }
@@ -974,7 +1038,7 @@ function drawOpenBox(p, cx, cy) {
 }
 function drawFade(cx, cy) {
   if (!fade) return;
-  const k = Math.abs(1 - fade.t), r = k * k * Math.hypot(vw, vh) * .62, x = me.x - cx, y = me.y - 22 - cy;
+  const k = Math.min(1, Math.abs(1 - fade.t)), r = k * k * Math.hypot(vw, vh) * .62, x = me.x - cx, y = me.y - 22 - cy;
   g.fillStyle = '#1c1428';
   for (let j = 0; j < vh; j += 2) { const d = r * r - (j - y) * (j - y), h = d > 0 ? Math.round(Math.sqrt(d) / 2) * 2 : -1; if (h < 0) g.fillRect(0, j, vw, 2); else { g.fillRect(0, j, x - h, 2); g.fillRect(x + h, j, vw, 2); } }
 }
@@ -1023,7 +1087,8 @@ function frame(now) {
   brolly = calm ? +raining : Math.max(0, Math.min(1, brolly + (raining ? dt : -dt) * 5));
   dark = calm ? +night : Math.max(0, Math.min(1, dark + (night ? dt : -dt) * 1.6));
   if (mode === 'walk') { walk(dt); findNear(); } else if (mode === 'talk') settle(dt);
-  if (fade) { fade.t += dt * 2.6; if (fade.swap && fade.t >= 1) { fade.swap(); fade.swap = null; } if (fade.t >= 2) { fade = null; mode = 'walk'; } }
+  if (me.climb) { const c = me.climb, d = Math.hypot(c.x - me.x, c.y - me.y); if (d > 1) step(me, c.x - me.x, c.y - me.y, Math.min(d, 96 * dt), () => false); }
+  if (fade) { fade.t += dt * 2.6; if (fade.swap && fade.t >= 1) { fade.swap(); fade.swap = null; } if (fade.t >= 2) { const f = fade; fade = null; mode = 'walk'; if (f.done) f.done(); } }
   if (mode === 'walk' && here === TOWN) { stroll(dt); bumpNeighbours(); }
   if (here !== TOWN && (mode === 'walk' || mode === 'zoom')) serve(dt);
   if (!calm && here === TOWN) {
@@ -1035,7 +1100,7 @@ function frame(now) {
     }
   }
   aim(calm ? 1 : Math.min(1, dt * 9));
-  draw(); drawZoom(); placeLabels();
+  draw(); drawZoom(); placeLabels(); tellOn(); rollMap(dt);
   requestAnimationFrame(frame);
 }
 

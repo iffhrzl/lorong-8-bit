@@ -158,7 +158,7 @@ const ZOOMS = {
   fridge: {
     title: 'Nek Som\'s fridge', text: 'The door swings open. It is very full.', done: 'Close the fridge', cold: 1,
     items: FRIDGE.map(d => ({ ...d, w: 0, h: 0 })),
-    back(g) { coldBox(g, '#9ccac4', '#eef8fa', 0); rack(g, 74); rack(g, 126); box(g, 22, 176, 148, 14, '#d5e8ee'); box(g, 22, 176, 148, 1, '#ffffff'); },
+    back(g) { coldBox(g, '#e0be92', '#eef8fa', 0); rack(g, 74); rack(g, 126); box(g, 22, 176, 148, 14, '#d5e8ee'); box(g, 22, 176, 148, 1, '#ffffff'); },
   },
 };
 // The table you sit at in Kedai Kopi

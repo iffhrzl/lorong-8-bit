@@ -1,6 +1,6 @@
 # Lorong 8-Bit
 
-A pixel art walk around a Malaysian neighbourhood by the sea, seen from above. Run an errand, meet 16 neighbours and earn a kopi. Doors with a yellow mat lead inside: Kedai Kopi, Kedai Buku, Kedai Runcit and Nek Som's house.
+A pixel art walk around a Malaysian neighbourhood by the sea, seen from above. Run an errand, meet 16 neighbours and earn a kopi. Doors with a yellow mat lead inside: Kedai Kopi, Kedai Buku, Kedai Runcit and Nek Som's house, which has an upstairs.
 
 ## Play
 
@@ -9,7 +9,8 @@ Open `index.html` in a browser. There is nothing to install or build.
 - Arrow keys or WASD to walk
 - Press Space to talk to people, sit down or open things
 - Walk into a door with a yellow mat to go inside
-- M opens the map, R toggles the rain, N switches between day and night
+- Walk up the stairs in Nek Som's house to reach the second floor
+- M rolls the map open and shut, R toggles the rain, N switches between day and night
 - On a phone, tap a spot to walk there or tap a person to talk
 
 ## Files
@@ -20,6 +21,8 @@ All the art is original and drawn in code, so the game loads no images.
 - `map.js` has the map: the shop list is `SHOPS`, the houses are `HOMES`, and everything else is placed in `furnish()`.
 - `rooms.js` has the rooms you can walk into. Each one is a `makeRoom` with its own walls, furniture and people.
 - `zoom.js` has the close-ups: the books (`BOOKS`), the food (`MENU`), the drinks, the snacks and the fridge.
+- `faces.js` has the portraits for conversations. Each person's features are in `FACES`.
+- `paper.js` has the conversation frame, the button icons and the map scroll.
 - `game.js` has walking, talking, animals and weather. All the dialogue is at the top.
 - `style.css` styles the panels and buttons.
 - `fonts/` has Jersey 10, under the SIL Open Font License.

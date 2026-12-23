@@ -401,17 +401,17 @@ function furnish() {
   [[238, 0, 0], [366, 0, 1], [486, 0, 2], [812, 0, 0], [932, 0, 1], [1064, 0, 0], [226, 1, 2], [342, 1, 0], [484, 1, 1], [216, 2, 0], [348, 2, 1], [474, 2, 2], [812, 2, 1], [936, 2, 0], [1052, 2, 2], [1386, 3, 1], [1516, 3, 0], [1636, 3, 2]].forEach(([x, r, k]) => potted(k, x, ROWS[r] + 7));
   LANES.forEach((x, i) => { tree(street[i & 1], x, 150); potted(i, x - 32, 184); potted(i + 1, x + 32, 184); });
   put(benchImg, 640, 104, { solid: [19, 6] }); put(benchImg, 1220, 104, { solid: [19, 6] });
-  const signs = NAMES.map(roadSign); put(signs[0], 710, 292, { solid: [28, 3], shade: 0 }); put(signs[1], 560, 526, { solid: [28, 3], shade: 0 }); put(signs[2], 142, 760, { solid: [28, 3], shade: 0 }); put(signs[2], 730, 760, { solid: [28, 3], shade: 0 }); put(signs[3], 1240, 992, { solid: [36, 3], shade: 0 });
+  const signs = NAMES.map(roadSign); put(signs[0], 712, 290, { solid: [28, 3], shade: 0 }); put(signs[1], 560, 522, { solid: [28, 3], shade: 0 }); put(signs[2], 98, 752, { solid: [28, 3], shade: 0 }); put(signs[2], 678, 752, { solid: [28, 3], shade: 0 }); put(signs[3], 1240, 992, { solid: [36, 3], shade: 0 });
   const bikes = ['#e0404a', '#3e8fb0', '#f0b83a'].map(motorbike), cars = ['#f0bc40', '#e8ecf0', '#6fb0c8', '#e0604f'].map(car), cycle = [bicycle('#3e8fb0'), bicycle('#e0604f')];
   for (const [k, x, r] of [[0, 440, 0], [1, 1010, 0], [2, 210, 1], [0, 336, 2], [2, 880, 2], [1, 1480, 3], [0, 1480, 0]]) put(bikes[k], x, ROWS[r] + 33, { solid: [22, 7], shade: 20 });
   for (const [k, x, r] of [[1, 170, 0], [0, 780, 0], [2, 1600, 0], [3, 420, 1], [0, 560, 2], [1, 1030, 2], [2, 1590, 2], [3, 250, 3], [1, 860, 3]]) put(cars[k], x, ROWS[r] + 38, { solid: [36, 10], shade: 34 });
   put(cycle[0], 786, 208, { solid: [18, 5], shade: 16 }); put(cycle[1], 1150, 292, { solid: [18, 5], shade: 16 }); put(cycle[0], 760, 990, { solid: [18, 5], shade: 16 });
   put(postbox(), 620, 440, { solid: [6, 4], shade: 6 }); put(postbox(), 1246, 206, { solid: [6, 4], shade: 6 });
-  const bins = [bin('#4f9a62'), bin('#4a86b0'), bin('#e0a040')]; [[1150, 760], [566, 292], [1500, 990]].forEach(([x, y]) => bins.forEach((b, i) => put(b, x + i * 15 - 15, y, { solid: [6, 4], shade: 6 })));
+  const bins = [bin('#4f9a62'), bin('#4a86b0'), bin('#e0a040')]; [[1090, 990], [560, 990], [1500, 990]].forEach(([x, y]) => bins.forEach((b, i) => put(b, x + i * 15 - 15, y, { solid: [6, 4], shade: 6 })));
   const boxes = crates(); put(boxes, 454, 212, { solid: [17, 6] }); put(boxes, 1062, 680, { solid: [17, 6] }); put(boxes, 1282, 914, { solid: [17, 6] });
   const tables = [cafeTable('#d8433f'), cafeTable('#4f9a7a'), cafeTable('#f0a83a')];
-  put(tables[0], 318, 760, { solid: [18, 8], shade: 18 }); put(tables[0], 376, 760, { solid: [18, 8], shade: 18 }); put(tables[1], 790, 760, { solid: [18, 8], shade: 18 }); put(tables[1], 850, 760, { solid: [18, 8], shade: 18 }); put(tables[2], 1430, 992, { solid: [18, 8], shade: 18 }); put(tables[2], 1590, 992, { solid: [18, 8], shade: 18 });
-  [[250, 292], [420, 292], [860, 292], [1000, 292]].forEach(([x, y], i) => tree(street[i & 1], x, y)); [[200, 524], [330, 524], [460, 524], [820, 524], [960, 524], [1100, 524]].forEach(([x, y], i) => i % 2 ? put(benchImg, x, y, { solid: [19, 6] }) : tree(street[i >> 1 & 1], x, y));
+  put(tables[0], 185, 754, { solid: [18, 8], shade: 18 }); put(tables[0], 515, 754, { solid: [18, 8], shade: 18 }); put(tables[1], 765, 754, { solid: [18, 8], shade: 18 }); put(tables[1], 1095, 754, { solid: [18, 8], shade: 18 }); put(tables[2], 1430, 992, { solid: [18, 8], shade: 18 }); put(tables[2], 1590, 992, { solid: [18, 8], shade: 18 });
+  [[250, 290], [420, 290], [860, 290], [1000, 290]].forEach(([x, y], i) => tree(street[i & 1], x, y)); [[200, 523], [330, 522], [460, 523], [820, 522], [960, 523], [1100, 522]].forEach(([x, y], i) => i % 2 ? put(benchImg, x, y, { solid: [19, 6] }) : tree(street[i >> 1 & 1], x, y));
 
   // gardens: picket fences with a gap for each front path
   const picket = fence(56), pick2 = fence(44);
