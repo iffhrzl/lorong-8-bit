@@ -733,7 +733,7 @@ $('redo-no').onclick = () => closePanel(); $('redo-yes').onclick = () => { close
 $('help').onclick = () => { if (mode === 'walk') showCard('help'); };
 $('mapper').onclick = () => { if (mode === 'walk') openMap(); };
 function label(id, pic, text) { const im = document.createElement('img'), s = document.createElement('span'); im.src = icon(pic); im.alt = ''; s.textContent = text; $(id).replaceChildren(im, s); $(id).title = text; }
-label('mapper', 'map', 'Map'); label('settings', 'gear', 'Settings'); label('help', 'help', 'Help'); label('pals', 'pals', 'Friends'); label('sayer', 'say', 'Say');
+label('mapper', 'map', 'Map'); label('settings', 'gear', 'Settings'); label('help', 'help', 'Help'); label('pals', 'pals', 'Friends'); label('sayer', 'say', 'Chat');
 label('restyle', 'look', 'Change your look'); label('to-look', 'look', 'Change your look'); label('to-help', 'help', 'How to play'); label('shuffle', 'dice', 'Surprise me'); label('to-redo', 'redo', 'Start over');
 for (const im of document.querySelectorAll('img[data-icon]')) im.src = icon(im.dataset.icon);
 for (const [name, pic] of Object.entries({ ...uiArt(), cross: icon('close') })) document.documentElement.style.setProperty('--' + ({ gold: 'gold-art', red: 'red-art' }[name] || name), `url(${pic})`);
@@ -859,13 +859,39 @@ function openMap() {
   play('paper', 1); mode = 'map'; path = []; held.clear(); near = null; $('prompt').hidden = true; clearBubbles();
   const labels = [['LORONG 6', 700, 246], ['LORONG 7', 350, 480], ['LORONG 8', 640, 714], ['TAMAN', 1510, 560], ['PADANG', 850, 361], ['KAMPUNG', 640, 840], ['JETI', 1010, 1220]].map(([t, x, y]) => [t, x * k, y * k]);
   for (const [t, x, y] of [['KOPI', 288, 548], ['BUKU', 744, 76], ['RUNCIT', 412, 76], ['BUNGA', 288, 312], ['KEK', 992, 76], ['ARKED', 158, 548], ['NEK SOM', 1655, 70]]) labels.push([t, x * k, y * k, 1]);
+  spreadLabels(labels);
   const want = target(), goal = want && (want.room && want.room !== 'town' ? DOORS.find(d => d.room === want.room) : want), you = here === TOWN ? me : cameIn;
   scroll = { t: 0, dir: 1, map: inked, labels, pins: [...goal ? [[goal.x * k, goal.y * k, '#f2a92a', 1]] : [], [you.x * k, you.y * k, '#d9343c']], pan: { x: 0, y: 0 }, you: { x: you.x * k, y: you.y * k } };
-  $('scroll').hidden = false; fitMap(); $('unroll').focus({ preventScroll: true });
+  $('scroll').hidden = false; mapWho = ''; mapFriends(); fitMap(); $('unroll').focus({ preventScroll: true });
+}
+// Signs that would sit on top of each other are nudged apart, sideways
+const labelWide = t => t.length * 12 + 8;
+function spreadLabels(labels) {
+  for (let again = 0; again < 4; again++) for (const a of labels) for (const b of labels) {
+    if (a === b || a[1] > b[1] || Math.abs(a[2] - b[2]) >= 23) continue; const over = (labelWide(a[0]) + labelWide(b[0])) / 2 + 4 - (b[1] - a[1]); if (over > 0) { const left = Math.max(labelWide(a[0]) / 2 + 3, a[1] - over / 2); b[1] += over - (a[1] - left); a[1] = left; }   // never off the edge of the map
+  }
+}
+// Friends on the map. Someone indoors is pinned at the door.
+const PIN_COLS = ['#2f7fd0', '#2f9458', '#8a52c4', '#d14f92', '#178f8a', '#8a6a2a', '#5a62c8'];
+let mapWho = '';
+function mapFriends() {
+  const list = [...friends.values()].sort((a, b) => a.pal - b.pal).map((f, i) => {
+    const room = f.room === 'atas' ? 'rumah' : f.room, at = room === 'town' ? f : DOORS.find(d => d.room === room) || f, where = f.room === 'town' ? placeName(f.x, f.y) : rooms[f.room]?.name || 'Lorong 8';
+    return { f, name: f.name, where, x: at.x / 3, y: at.y / 3, col: PIN_COLS[i % PIN_COLS.length] };
+  });
+  scroll.pals = list; const key = list.map(p => p.f.id + p.name + p.where + p.col).join();
+  if (key === mapWho) return; const was = mapWho.length > 0 !== key.length > 0; mapWho = key;
+  const focused = document.activeElement?.dataset?.pal;
+  $('mappals').replaceChildren(...list.map(p => {
+    const b = document.createElement('button'), dot = document.createElement('i'), who2 = document.createElement('b'), at = document.createElement('span');
+    dot.style.background = p.col; who2.textContent = p.name; at.textContent = p.where; b.dataset.pal = p.f.id; b.title = 'Show on the map'; b.append(dot, who2, at);
+    b.onclick = () => { const q = scroll?.pals.find(q => q.f.id === p.f.id); if (q) panMap(q.x - (scroll.w - 52) / 2, q.y - (scroll.h - 28) / 2); }; return b;
+  }));
+  $('mappals').hidden = !list.length; if (focused) $('mappals').querySelector(`[data-pal="${focused}"]`)?.focus({ preventScroll: true }); if (was && scroll.w) fitMap();
 }
 function fitMap() {
   if (!scroll) return;
-  const S = scroll, w = Math.min(676, innerWidth - 32) & ~1, h = Math.min(502, innerHeight - ROLL * 2 - 40) & ~1, q = Math.max(1, Math.round(window.devicePixelRatio || 1)), c = $('parchment');
+  const S = scroll, w = Math.min(676, innerWidth - 32) & ~1, h = Math.min(502, innerHeight - ROLL * 2 - 40 - (scroll.pals?.length ? 64 : 0)) & ~1, q = Math.max(1, Math.round(window.devicePixelRatio || 1)), c = $('parchment');
   Object.assign(S, { w, h, q, paper: paperArt(w / 2, h / 2), roll: rollArt(w / 2 + 8) });
   c.width = (w + 16) * q; c.height = (h + ROLL * 2) * q; c.style.width = w + 16 + 'px'; c.style.height = h + ROLL * 2 + 'px';
   // on a small screen the paper shows part of the map: start around you, then drag
@@ -880,7 +906,7 @@ function rollMap(dt) {
   $('unroll').classList.toggle('ready', S.t > .9);
   if (S.dir < 0 && S.t <= 0) { scroll = null; $('scroll').hidden = true; mode = 'walk'; return canvas.focus(); }
   const e = S.t < .5 ? 4 * S.t ** 3 : 1 - (-2 * S.t + 2) ** 3 / 2, c = $('parchment').getContext('2d');
-  c.setTransform(S.q, 0, 0, S.q, 0, 0); c.imageSmoothingEnabled = false; drawScroll(c, S, e, calm ? 0 : clock);
+  mapFriends(); c.setTransform(S.q, 0, 0, S.q, 0, 0); c.imageSmoothingEnabled = false; drawScroll(c, S, e, calm ? 0 : clock);
 }
 let dragging = null;
 $('parchment').addEventListener('pointerdown', e => { if (scroll) { dragging = { x: e.clientX + scroll.pan.x, y: e.clientY + scroll.pan.y }; $('parchment').setPointerCapture(e.pointerId); } });
@@ -903,7 +929,7 @@ addEventListener('keydown', e => {
   const k = KEYS[e.code], onButton = document.activeElement?.matches('button, a');
   if (mode === 'walk') {
     if (k) { held.add(k); path = []; goalPerson = null; e.preventDefault(); }
-    else if (e.code === 'KeyR') toggleRain(); else if (e.code === 'KeyN') toggleNight(); else if (e.code === 'KeyM') openMap(); else if (e.code === 'KeyC') openPanel('look'); else if (e.code === 'KeyF' && LINE) openPals(); else if (e.code === 'KeyE' && wire.state === 'in') toggleSayings(); else if (e.code === 'Escape') openPanel('setup');
+    else if (e.code === 'KeyR') toggleRain(); else if (e.code === 'KeyN') toggleNight(); else if (e.code === 'KeyM') openMap(); else if (e.code === 'KeyC') openPanel('look'); else if (e.code === 'KeyF' && LINE) openPals(); else if ((e.code === 'KeyT' || e.code === 'KeyE' || e.code === 'Enter' && !near && !onButton) && wire.state === 'in') { e.preventDefault(); toggleSayings(); } else if (e.code === 'Escape') openPanel('setup');
     else if ((e.code === 'Space' || e.code === 'Enter') && !(onButton && document.activeElement.id !== 'prompt')) {
       e.preventDefault();
       if (near && !e.repeat) interact(near);
@@ -1768,7 +1794,7 @@ function placeLabels() {
   el.hidden = !show;
   if (show) { const say = near.id === 'basket' && cart ? 'Put the basket back' : near.label; if (el.textContent !== say) el.textContent = say; pin(el, near.x, overhead(near)); }
   bubbles = bubbles.filter(b => {
-    if (clock > b.until) { b.el.remove(); return false; }
+    if (clock > b.until || b.who.pal && friends.get(b.who.pal) !== b.who) { b.el.remove(); return false; }   // or they have gone home
     const x = b.who.x - cam.x, y = b.who.y - cam.y;
     b.el.style.visibility = x > 0 && x < vw && y > 30 && y < vh + 30 ? '' : 'hidden';
     pin(b.el, b.who.x, overhead(b.who) - 3);
@@ -1821,12 +1847,13 @@ const palsHere = () => [...friends.values()].filter(f => f.room === here.id);
 
 function hearLine(m) {
   const f = friends.get(m.i);
-  if (m.t === 'in') { friends.clear(); myId = m.i; for (const w of m.friends) meetPal(w); board = m.scores; takeWorld(m.world); postedKey = ''; stepAside(); const changed = standOut(); news((changed ? 'You two looked the same, so here is a new look! ' : '') + (m.friends.length ? `${listNames(m.friends.map(w => w.name))} ${m.friends.length > 1 ? 'are' : 'is'} here!` : 'Your lorong is ready. Send the link to your friends.')); }
-  else if (m.t === 'new') { meetPal(m); news(`${friends.get(m.id).name} is here!`); play('hello'); }
-  else if (m.t === 'bye' && f) { friends.delete(m.i); f.tag.remove(); delete LOOKS[f.id]; delete FACES[f.id]; delete art.people[f.id]; delete art.brolly[f.id]; news(`${f.name} went home`); if (duel?.to === m.i) duelGone(); if (asking?.i === m.i) closeAsk(); }
+  if (m.t === 'in') { friends.clear(); myId = m.i; canType = !!m.chat; $('chatform').hidden = !canType; for (const w of m.friends) meetPal(w); board = m.scores; takeWorld(m.world); postedKey = ''; if (m.friends.length) logNote(`${listNames(m.friends.map(w => cleanName(w.name) || 'Friend'))} ${m.friends.length > 1 ? 'are' : 'is'} here`); stepAside(); const changed = standOut(); news((changed ? 'You two looked the same, so here is a new look! ' : '') + (m.friends.length ? `${listNames(m.friends.map(w => w.name))} ${m.friends.length > 1 ? 'are' : 'is'} here!` : 'Your lorong is ready. Send the link to your friends.')); }
+  else if (m.t === 'new') { meetPal(m); logNote(`${friends.get(m.id).name} joined the lorong`); news(`${friends.get(m.id).name} is here!`); play('hello'); }
+  else if (m.t === 'bye' && f) { friends.delete(m.i); f.tag.remove(); delete LOOKS[f.id]; delete FACES[f.id]; delete art.people[f.id]; delete art.brolly[f.id]; logNote(`${f.name} left the lorong`); news(`${f.name} went home`); if (duel?.to === m.i) duelGone(); if (asking?.i === m.i) closeAsk(); }
   else if (m.t === 'p' && f) movePal(f, m.p);
   else if (m.t === 'me' && f) { dressPal(f, m.name, m.look); }
-  else if (m.t === 'say' && f && f.room === here.id && ['walk', 'zoom'].includes(mode)) { bubble(f, saying(m.n), 3); if (mode === 'walk') play('hello'); }
+  else if (m.t === 'say' && f && f.room === here.id && ['walk', 'zoom'].includes(mode)) { if (SAY_WORDS[m.n - 6]) logChat(f.name, SAY_WORDS[m.n - 6]); bubble(f, saying(m.n), 3); if (mode === 'walk') play('hello'); }
+  else if (m.t === 'chat' && f) hearChat(f, m.text);
   else if (m.t === 'world') takeWorld(m);
   else if (m.t === 'scores') { board = m.scores; if (panel?.id === 'crowd') showPals(); }
   else if (m.t === 'from' && f) hearDuel(f, m.d);
@@ -1835,10 +1862,11 @@ function hearLine(m) {
 }
 function lineChanged(why) {
   const on = wire.state === 'in'; if (wire.state !== 'in' && wire.state !== 'lost') { for (const f of friends.values()) f.tag.remove(); friends.clear(); board = null; }
+  if (wire.state === 'off') { $('chatlog').replaceChildren(); $('chatbox').value = ''; unread(false); }
   if (why === 'none') news('That lorong doesn\'t exist. Check the code?'); if (why === 'full') news('That lorong is full. Eight people is the most.'); if (why === 'lost') news('Couldn\'t reach your friends. You can still play by yourself.');
   if (wire.state === 'lost' && wire.tries === 1) { news('Lost the line. Trying again...'); if (duel) duelGone(); }
   const q = new URLSearchParams(location.search); if (wire.code) q.set('lorong', wire.code); else q.delete('lorong'); try { history.replaceState(null, '', location.pathname + (q.size ? '?' + q : '')); } catch { /* some previews don't allow it */ }
-  $('sayer').hidden = !on; if (!on) $('sayings').hidden = true; palsChanged();
+  $('sayer').hidden = !on; if (!on) closeSayings(); palsChanged();
 }
 function palsChanged() { const n = friends.size + 1; label('pals', 'pals', wire.state === 'in' ? `Friends ${n}` : 'Friends'); $('pals').setAttribute('aria-label', wire.state === 'in' ? `Friends, ${n} in your lorong` : 'Friends'); if (panel?.id === 'crowd') showPals(); }
 const listNames = l => l.length < 3 ? l.join(' and ') : l.slice(0, -1).join(', ') + ' and ' + l.at(-1);
@@ -1867,7 +1895,7 @@ function palsFrame(dt) {
   // your own name shows too, so everyone can find each other
   const show = on && friends.size && mode === 'walk' && !bubbles.some(q => q.who === me); myTag.hidden = !show; if (show) { if (myTag.textContent !== (saved.name || 'You')) myTag.textContent = saved.name || 'You'; pin(myTag, me.x, overhead(me) + 3); }
   if (on && now - posted > 165) { const p = spotNow(), key = p.join(); if (key !== postedKey) { posted = now; postedKey = key; wire.send({ t: 'p', p }); } }
-  if (asking && clock > asking.until) answer(false); if (duel?.until && duel.state !== 'on' && clock > duel.until) { toPal(duel.to, { k: 'off' }); const n = duel.name; duel = null; machine(arc.id); tell(arc.C.name, `${n} didn't answer. Try again in a bit.`); } if (!$('news').hidden && clock > newsUntil) $('news').hidden = true;
+  if (!$('sayings').hidden && mode !== 'walk') closeSayings(); if (asking && clock > asking.until) answer(false); if (duel?.until && duel.state !== 'on' && clock > duel.until) { toPal(duel.to, { k: 'off' }); const n = duel.name; duel = null; machine(arc.id); tell(arc.C.name, `${n} didn't answer. Try again in a bit.`); } if (!$('news').hidden && clock > newsUntil) $('news').hidden = true;
 }
 const myTag = document.createElement('p'); myTag.className = 'mine'; myTag.hidden = true; $('tags').append(myTag);
 let newsUntil = 0; function news(t) { $('news').textContent = t; $('news').hidden = !!asking; newsUntil = clock + 4.5; }
@@ -1878,7 +1906,7 @@ function introduce() { keepSeat(); chip(); wire.send({ t: 'me', name: saved.name
 function shareWorld() { if (quietly || wire.state !== 'in') return; wire.send({ t: 'world', rain: raining, sky: skyNow(), tv: onAir }); }
 function takeWorld(w) { quietly = true; const was = mode; if (typeof w.rain === 'boolean' && w.rain !== raining) toggleRain(); if (SKIES[w.sky] && w.sky !== skyNow()) setSky(w.sky); if (Number.isInteger(w.tv) && (w.tv === -1 || CHANNELS[w.tv])) onAir = w.tv; quietly = false; if (was !== 'walk') return; }
 
-/* Saying something: six little pictures and ten short lines. No typing, so there is nothing to worry about. */
+/* Chatting: type a message, or tap one of six little pictures and ten short lines. Nothing typed is kept anywhere. */
 const SAY_PICS = ['wave', 'heart', 'laugh', 'music', 'kopi', 'huh'], SAY_WORDS = ['Hai!', 'Jom makan!', 'Tunggu!', 'Sini, sini!', 'Kopi satu!', 'Best lah!', 'Alamak!', 'Jom main arked!', 'Sorry!', 'Bye bye!'];
 function sayPic(kind) {
   const g = sheet(14, 14), b = (...a) => box(g, ...a);
@@ -1896,12 +1924,42 @@ function sayPic(kind) {
 }
 const saying = n => n < 6 ? sayPic(SAY_PICS[n]) : SAY_WORDS[n - 6] || 'Hai!';
 let saidAt = -9;
-function sayIt(n) { $('sayings').hidden = true; $('sayer').setAttribute('aria-expanded', false); if (clock - saidAt < .5) return; saidAt = clock; bubbles.filter(b => b.who === me).forEach(b => b.until = 0); bubble(me, saying(n), 3); wire.send({ t: 'say', n }); play('hello'); if (mode === 'walk') canvas.focus(); }
-$('sayings').append(...[...SAY_PICS.map((k, i) => { const b = document.createElement('button'); b.setAttribute('aria-label', { wave: 'Wave', heart: 'Heart', laugh: 'Laugh', music: 'Music', kopi: 'Kopi', huh: 'Question' }[k]); b.append(sayPic(k)); b.onclick = () => sayIt(i); return b; }), ...SAY_WORDS.map((t, i) => { const b = document.createElement('button'); b.textContent = t; b.onclick = () => sayIt(i + 6); return b; })]);
-function toggleSayings() { const h = $('sayings').hidden; $('sayings').hidden = !h; $('sayer').setAttribute('aria-expanded', h); if (h) $('sayings').firstChild.focus({ preventScroll: true }); else canvas.focus(); }
+function sayIt(n) { closeSayings(); if (clock - saidAt < .6) return; saidAt = clock; if (SAY_WORDS[n - 6]) logChat(saved.name || 'You', SAY_WORDS[n - 6], true); bubbles.filter(b => b.who === me).forEach(b => b.until = 0); bubble(me, saying(n), 3); wire.send({ t: 'say', n }); play('hello'); if (mode === 'walk') canvas.focus(); }
+const quick = document.createElement('div'); quick.className = 'quick'; $('sayings').append(quick);
+quick.append(...[...SAY_PICS.map((k, i) => { const b = document.createElement('button'); b.setAttribute('aria-label', { wave: 'Wave', heart: 'Heart', laugh: 'Laugh', music: 'Music', kopi: 'Kopi', huh: 'Question' }[k]); b.append(sayPic(k)); b.onclick = () => sayIt(i); return b; }), ...SAY_WORDS.map((t, i) => { const b = document.createElement('button'); b.textContent = t; b.onclick = () => sayIt(i + 6); return b; })]);
+function closeSayings() { if ($('sayings').hidden) return; $('sayings').hidden = true; $('sayer').setAttribute('aria-expanded', false); $('chatbox').blur(); }
+function toggleSayings() {
+  if (!$('sayings').hidden) { closeSayings(); return canvas.focus(); }
+  $('sayings').hidden = false; $('sayer').setAttribute('aria-expanded', true); unread(false); held.clear(); path = [];
+  $('chatlog').scrollTop = $('chatlog').scrollHeight; (canType ? $('chatbox') : $('sayings').querySelector('.quick button')).focus({ preventScroll: true });
+}
 $('sayer').onclick = () => { if (mode === 'walk') toggleSayings(); };
-$('sayings').addEventListener('keydown', e => { if (e.code === 'Escape') { e.stopPropagation(); toggleSayings(); } });
-canvas.addEventListener('pointerdown', () => { $('sayings').hidden = true; });
+// What you type in here never moves your character
+$('sayings').addEventListener('keydown', e => { e.stopPropagation(); if (e.code === 'Escape') { e.preventDefault(); toggleSayings(); } });
+canvas.addEventListener('pointerdown', closeSayings);
+
+// The same tidying the server does, so you see exactly what your friends see
+const cleanChat = t => Array.from(String(t ?? '').slice(0, 400).replace(/[\p{Cc}\u200B\u200E\u200F\u2028-\u202E\u2060-\u2069\uFEFF]/gu, ' ').replace(/\s+/g, ' ').trim()).slice(0, 80).join('');
+let canType = false;
+function logLine(li, mine) {
+  const log = $('chatlog'), atEnd = log.scrollHeight - log.scrollTop - log.clientHeight < 30;
+  log.append(li); while (log.children.length > 40) log.firstChild.remove(); if (mine || atEnd) log.scrollTop = log.scrollHeight;
+}
+function logChat(name, text, mine) { const li = document.createElement('li'), b = document.createElement('b'); b.textContent = name + ': '; if (mine) li.className = 'mine'; li.append(b, text); logLine(li, mine); }
+function logNote(text) { const li = document.createElement('li'); li.className = 'note'; li.textContent = text; logLine(li); }
+const readTime = t => Math.min(8, 2.5 + t.length / 16);
+function chatBubble(who, text) { bubbles.filter(b => b.who === who).forEach(b => b.until = 0); bubble(who, text, readTime(text)); }
+function hearChat(f, raw) {
+  const text = cleanChat(raw); if (!text) return; logChat(f.name, text); play('hello'); const seen = f.room === here.id && mode === 'walk';
+  if (f.room === here.id && ['walk', 'zoom'].includes(mode)) chatBubble(f, text);
+  if ($('sayings').hidden) { unread(true); if (!seen) news(`${f.name}: ${text}`); }
+}
+function unread(yes) { $('sayer').classList.toggle('unread', yes); $('sayer').setAttribute('aria-label', yes ? 'Chat, new message' : 'Chat'); }
+$('chatform').onsubmit = e => {
+  e.preventDefault(); const text = cleanChat($('chatbox').value); if (!text) return toggleSayings();
+  if (wire.state !== 'in' || clock - saidAt < .6) return;                       // the message stays in the box
+  saidAt = clock; $('chatbox').value = ''; wire.send({ t: 'chat', text }); logChat(saved.name || 'You', text, true); chatBubble(me, text);
+};
 
 /* The Friends panel */
 const link = () => { const q = new URLSearchParams(location.search); q.set('lorong', wire.code); return `${location.origin}${location.pathname}?${q}`; };
@@ -1920,7 +1978,7 @@ function showPals() {
   } else if (wire.state !== 'off') parts.push(el('p', '', wire.state === 'joining' ? 'Opening the lorong...' : 'Lost the line. Trying again...'), el('div', 'centre', button('Stop trying', () => { wire.leave(); showPals(); }, 'quiet')));
   else {
     const code = el('input', 'field'); Object.assign(code, { maxLength: 7, placeholder: 'Code', autocomplete: 'off', spellcheck: false }); code.setAttribute('aria-label', 'Code'); const go = () => { const c = goodCode(code.value); if (c) comeIn(c); else { code.value = ''; code.placeholder = '6 letters or numbers'; } }; code.onkeydown = e => { if (e.key === 'Enter') go(); };
-    parts.push(el('p', '', 'Make your own private lorong and walk around it with friends. You can wave, watch TV and play the arcade together. Your missions stay your own.'), name, el('div', 'centre', button('Make a private lorong', () => { arriving = false; wire.join(newCode(), true); })), el('h3', '', 'Got a code from a friend?'), el('div', 'joinrow', code, button('Join', go, 'gold')));
+    parts.push(el('p', '', 'Make your own private lorong and walk around it with friends. You can chat, watch TV and play the arcade together. Your missions stay your own.'), name, el('div', 'centre', button('Make a private lorong', () => { arriving = false; wire.join(newCode(), true); })), el('h3', '', 'Got a code from a friend?'), el('div', 'joinrow', code, button('Join', go, 'gold')));
   }
   body.replaceChildren(...parts); if (at >= 0) body.querySelectorAll('button, input')[at]?.focus({ preventScroll: true });
 }

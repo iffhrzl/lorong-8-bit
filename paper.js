@@ -106,9 +106,18 @@ function drawScroll(g, S, open, now) {
     g.save(); g.beginPath(); g.rect(mx, my, mw, mh); g.clip();
     g.drawImage(map, mx - pan.x, my - pan.y);
     for (const [t, x, y, shop] of S.labels) { const tw = t.length * 12 + 8, X = Math.round(mx - pan.x + x - tw / 2), Y = Math.round(my - pan.y + y - 10); pill(g, X, Y, tw, 21, 2, shop ? '#8a2a2f' : '#33283f'); pill(g, X + 1, Y + 1, tw - 2, 19, 2, shop ? '#c8453c' : '#ffffff'); g.save(); g.translate(X + 5, Y + 4); g.scale(2, 2); sign(g, t, (t.length * 6 - 1) / 2, 0, shop ? '#ffffff' : '#33283f'); g.restore(); }
-    for (const [x, y, col, hop] of S.pins) {
-      const X = Math.round(mx - pan.x + x), Y = Math.round(my - pan.y + y) - (hop ? Math.round(Math.abs(Math.sin(now * 3)) * 5) : 0);
-      oval(g, X, Math.round(my - pan.y + y), 5, 2, '#3a201855'); pill(g, X - 9, Y - 25, 18, 17, 6, '#3a2018'); pill(g, X - 7, Y - 23, 14, 13, 5, col); for (let i = 0; i < 9; i++) box(g, X - Math.round((8 - i) * .8), Y - 10 + i, Math.max(2, Math.round((8 - i) * 1.6)), 1, i < 1 ? col : '#3a2018'); pill(g, X - 3, Y - 20, 6, 6, 2, '#fff6e4');
+    const pin = (X, Y, ground, col) => { oval(g, X, ground, 5, 2, '#3a201855'); pill(g, X - 9, Y - 25, 18, 17, 6, '#3a2018'); pill(g, X - 7, Y - 23, 14, 13, 5, col); for (let i = 0; i < 9; i++) box(g, X - Math.round((8 - i) * .8), Y - 10 + i, Math.max(2, Math.round((8 - i) * 1.6)), 1, i < 1 ? col : '#3a2018'); pill(g, X - 3, Y - 20, 6, 6, 2, '#fff6e4'); };
+    // friends first, so that your own pin and the next place to go stay on top
+    const pals = (S.pals || []).map(p => ({ ...p, X: Math.round(mx - pan.x + p.x), Y: Math.round(my - pan.y + p.y) }));
+    pals.forEach((p, i) => { p.X += 12 * pals.slice(0, i).filter(q => Math.abs(q.x - p.x) < 8 && Math.abs(q.y - p.y) < 8).length; pin(p.X, p.Y, p.Y, p.col); });
+    for (const [x, y, col, hop] of S.pins) pin(Math.round(mx - pan.x + x), Math.round(my - pan.y + y) - (hop ? Math.round(Math.abs(Math.sin(now * 3)) * 5) : 0), Math.round(my - pan.y + y), col);
+    // then their names, each in the first spot that doesn't cover a sign or another name
+    const taken = S.labels.map(([t, x, y]) => ({ x: mx - pan.x + x - t.length * 6 - 4, y: my - pan.y + y - 10, w: t.length * 12 + 8, h: 21 }));
+    g.font = '19px Jersey, monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    for (const p of pals) {
+      const w = Math.ceil(g.measureText(p.name).width) + 12, h = 19, tries = [[p.X - w / 2, p.Y + 3], [p.X - w / 2, p.Y - 46], [p.X + 12, p.Y - 26], [p.X - w - 12, p.Y - 26], [p.X - w / 2, p.Y + 25], [p.X - w / 2, p.Y - 68], [p.X + 12, p.Y - 4], [p.X - w - 12, p.Y - 4]];
+      const free = ([x, y]) => !taken.some(r => x < r.x + r.w && x + w > r.x && y < r.y + r.h && y + h > r.y), [X, Y] = (tries.find(free) || tries[0]).map(Math.round);
+      taken.push({ x: X, y: Y, w, h }); pill(g, X - 1, Y - 1, w + 2, h + 2, 3, '#ffffff'); pill(g, X, Y, w, h, 2, p.col); g.fillStyle = '#ffffff'; g.fillText(p.name, X + w / 2, Y + h / 2 + 1);
     }
     // darker where the paper curls into the rolls
     g.restore(); for (let i = 0; i < 10; i++) { g.fillStyle = `rgba(60,48,44,${.3 - i * .03})`; g.fillRect(8, y0 - 0 + i, w - 16, 1); g.fillRect(8, y0 + shown - 1 - i, w - 16, 1); }
