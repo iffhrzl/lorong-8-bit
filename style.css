@@ -322,3 +322,14 @@ body:has(#zoom:not([hidden])) :is(#ask, #news), body:has(#talk:not([hidden])) :i
 #missions .locked canvas { filter: grayscale(1) opacity(.6); }
 #missions .extra { justify-content: center; text-align: center; font-size: 19px; border-style: dashed; }
 @media (max-width: 420px) { #missions canvas { width: 32px; height: 32px; } }
+
+/* Japan: the second badge, the flight and the passport */
+.badges { display: flex; flex-wrap: wrap; gap: 8px; }
+#stamps { pointer-events: auto; margin-top: 6px; font-size: 21px; min-height: 40px; }
+#flight { position: fixed; inset: 0; z-index: 8; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; width: 100%; border: 0; border-image: none; background: #140e22; color: #fff; animation: open .25s; }
+#flight canvas { width: min(600px, 96vw, 130vh); image-rendering: pixelated; } #flight p { font-size: 26px; margin: 0; }
+#passport .panel { width: min(420px, 100%); }
+#stamp-list { list-style: none; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+#stamp-list li { display: grid; place-items: center; min-height: 76px; padding: 6px; text-align: center; border: 3px dashed #b59a86; color: #8a7266; }
+#stamp-list .got { border: 4px double var(--red); color: var(--red); background: #fff4e0; transform: rotate(-4deg); }
+#keepsakes { margin-top: 14px; }

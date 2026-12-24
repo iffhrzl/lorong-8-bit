@@ -30,7 +30,7 @@
 <header id="hud" hidden>
   <div class="info">
     <p id="goal" role="status"></p>
-    <button id="quests" aria-haspopup="dialog"></button>
+    <div class="badges"><button id="quests" aria-haspopup="dialog"></button><button id="stamps" aria-haspopup="dialog" hidden></button></div>
     <p id="stats"><span id="place"></span><span id="met"></span><span id="coins" hidden></span></p>
   </div>
   <div class="tools">
@@ -105,6 +105,14 @@
     <h2 class="bar" id="quest-title">Missions</h2><button class="x" aria-label="Close missions"></button>
     <div id="quest-head"><p id="quest-count"></p><p id="quest-stars" aria-hidden="true"></p></div>
     <ul id="missions" aria-label="Missions"></ul>
+  </div>
+</section>
+
+<section id="passport" class="veil" role="dialog" aria-labelledby="passport-title" hidden>
+  <div class="panel">
+    <h2 class="bar" id="passport-title">Passport</h2><button class="x" aria-label="Close passport"></button>
+    <ul id="stamp-list" aria-label="Stamps"></ul>
+    <p id="keepsakes"></p>
   </div>
 </section>
 
@@ -204,6 +212,7 @@
 <script src="paper.js"></script>
 <script src="sound.js"></script>
 <script src="net.js"></script>
+<script src="japan.js"></script>
 <script src="splash.js"></script>
 <script src="game.js"></script>
 </body>

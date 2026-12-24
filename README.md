@@ -2,6 +2,10 @@
 
 A pixel art walk around a Malaysian neighbourhood by the sea, seen from above. Doors with a yellow mat lead inside: Kedai Kopi, Kedai Buku, Kedai Runcit, Kedai Bunga, Kedai Kek, Arked Lorong 8 and Nek Som's house, which has an upstairs.
 
+## Japan
+
+Take the teksi on Lorong 8 to the airport, check in with Kak Farah, choose spring, summer, autumn or winter, and fly. Japan has Mount Fuji (take a postcard photo), a torii path and shrine (draw a fortune), a temple gate with stalls (buy a souvenir) and a city crossing (ramen and vending machines). Each gets a stamp in your passport, and your cat comes along.
+
 ## Missions
 
 1. **One kopi, please.** Do uncle's shopping, fetch a fish and earn your kopi.
@@ -87,6 +91,7 @@ All the art is original and drawn in code, so the game loads no images. The musi
 - `orders.js` has everything people ask for: the random lists, Kak Melur's cards (`CARDS`) and the errands (`ERRANDS`).
 - `pet.js` draws your cat.
 - `splash.js` draws the "mission complete" splash. The list of missions is `missionList` in `game.js`, and `HOW` explains each one.
+- `japan.js` has the Japan map, the seasons (`SEASONS`), the flight and the souvenirs.
 - `booth.js` has the photo booth: the backdrops (`BACKDROPS`), frames (`FRAMES`), poses and the drawing of the photo.
 - `arked.js` has Kapten Kapcai, Susun Kuih and Capit Sayang, all the machines (`CABINETS`, with uncle's scores), the plushies (`PLUSH`) and the furniture.
 - `games.js` has Teh Tarik, Lompat Longkang and Hoki Angin. To add a game, give it `step(dt, keys)`, `draw(g)`, `score`, `over`, `beeps` and `out`, then add it to `CABINETS` and put a machine in the room.

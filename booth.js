@@ -27,6 +27,7 @@ const BACKDROPS = [
     for (let i = 0; i <= 24; i++) { const x = i * 10, y = 48 + Math.round(Math.sin(i / 24 * Math.PI * 3) * 8); box(g, x, y - 3, 10, 1, '#3a2a4a'); oval(g, x, y, 3, 3, ['#ffe45a', '#ff8ac0', '#6fe0f0'][i % 3]); }
     box(g, 0, 134, 240, 56, '#4a4460'); for (let i = 0; i < 60; i++) box(g, hash(i, 13) * 236 | 0, 136 + hash(i, 14) * 52 | 0, 3, 1, '#5e5878');
   } },
+  { name: 'Japan', paint(g) { fujiBackdrop(g); } },
 ];
 const FRAMES = [
   { name: 'Polaroid', bg: '#fffdf6', ink: '#4a3a5a', deco() {} },

@@ -419,11 +419,26 @@ function makeRooms() {
     r.folk.push({ id: 'amir', name: 'Abang Amir', x: 92, y: 122, h: 40, spot: { x: 92, y: 160 } }, { id: 'kavin', name: 'Kavin', extra: 1, x: 56, y: 226, h: 31, look: 'r' }, { id: 'xinyi', name: 'Xin Yi', extra: 1, x: 181, y: 226, h: 31, look: 'l' });
     r.things.push({ id: 'hoki', x: 118, y: 236, h: 46, label: 'Play Hoki Angin', hit: [64, 186, 172, 240], spot: { x: 118, y: 254 } }, { id: 'capit', x: 374, y: 122, h: 90, label: 'Play the claw machine', hit: [346, 30, 402, 126], spot: { x: 374, y: 138 } }, { id: 'booth', x: 264, y: 236, h: 92, label: 'Step into the photo booth', hit: [228, 146, 300, 240], spot: { x: 264, y: 252 } }, { id: 'ride', x: 356, y: 236, h: 48, label: 'Look at the little boat', hit: [326, 184, 386, 240], spot: { x: 356, y: 252 } });
   });
-  return { kopi, buku, rumah, atas, runcit, bunga, kek, arked };
+  const airport = makeRoom('airport', 'KLIA', 440, 300, 222, { wall: '#dfeaf4', dado: '#8fb4d4', floor: 'mosaic', mat: '#e0b83e' }, (g, r) => {
+    const b = (...a) => box(g, ...a);
+    // a big window onto the runway, and the departures board
+    b(22, 12, 176, 40, OUT); b(24, 14, 172, 36, '#9fd4f4'); b(24, 40, 172, 10, '#8a8a9a'); for (let x = 30; x < 190; x += 22) b(x, 45, 12, 1, '#f4f2f8');
+    pill(g, 70, 26, 62, 13, 6, '#f8fafc'); b(74, 34, 52, 2, '#d8434a'); b(72, 17, 9, 11, '#d8434a'); b(94, 36, 18, 8, '#c4ccd8'); for (let i = 0; i < 6; i++) b(90 + i * 6, 29, 3, 3, '#4a7ec0'); for (const x of [68, 112]) b(x, 14, 1, 36, '#ffffff66');
+    b(292, 10, 126, 44, OUT); b(294, 12, 122, 40, '#1c1438'); sign(g, 'DEPARTURES', 355, 15, '#ffe45a'); sign(g, 'JAPAN  GATE 8', 355, 27, '#8ff0a0'); sign(g, 'KOREA   SOON', 355, 39, '#a8a0c8');
+    pill(g, 206, 16, 78, 18, 4, '#2f4a7a'); sign(g, 'CHECK-IN', 245, 22, '#ffffff');
+    const desk = sheet(108, 40), d = (...a) => box(desk, ...a); d(2, 8, 104, 30, '#3f6ab8'); d(2, 8, 104, 5, '#f4f2f8'); d(16, 1, 18, 10, '#33283f'); d(18, 3, 14, 6, '#8fe0f8'); sign(desk, 'TICKETS', 66, 20, '#ffffff'); r.put(finish(desk, .06), 245, 120, { solid: [54, 24] });
+    const seat = sheet(84, 34), s = (...a) => box(seat, ...a); for (let i = 0; i < 4; i++) { s(2 + i * 20, 4, 18, 16, '#d8584a'); s(2 + i * 20, 20, 18, 7, '#b83c34'); s(9 + i * 20, 27, 3, 6, '#4a4458'); } for (const x of [70, 356]) r.put(finish(seat, .06), x, 220, { solid: [42, 12] });
+    const bags = sheet(34, 30), c = (...a) => box(bags, ...a); c(2, 10, 17, 18, '#3f9a7c'); c(7, 5, 7, 6, '#33283f'); c(21, 16, 11, 12, '#e8a03c'); r.put(finish(bags, .06), 150, 222, { solid: [16, 8] });
+    r.put(pot(2), 416, 280, { solid: [7, 5] }); r.put(pot(0), 28, 284, { solid: [7, 5] });
+    r.folk.push({ id: 'farah', name: 'Kak Farah', extra: 1, x: 245, y: 94, h: 40, spot: { x: 245, y: 140 } });
+    r.things.push({ id: 'departures', x: 355, y: 70, h: 50, label: 'Read the departures board', hit: [292, 10, 418, 56], spot: { x: 355, y: 100 } });
+  });
+  return { kopi, buku, rumah, atas, runcit, bunga, kek, arked, airport, japan: japanPlace() };
 }
 
 // Where each front door is out in the town, and which room is behind it
 const DOORS = [
+  { room: 'airport', x: 560, y: 712, h: 48, label: 'Take the teksi to the airport' },
   { room: 'kopi', x: 288, y: 668, h: 36, label: 'Go inside Kedai Kopi' },
   { room: 'arked', x: 164, y: 668, h: 36, label: 'Go inside Arked Lorong 8' },
   { room: 'buku', x: 744, y: 200, h: 36, label: 'Go inside Kedai Buku' },
