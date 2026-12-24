@@ -405,7 +405,7 @@ function makeRooms() {
     r.folk.push({ id: 'zul', name: 'Abang Zul', x: 330, y: 122, h: 40, spot: { x: 330, y: 160 } }, { id: 'jia', name: 'Jia', extra: 1, x: 208, y: 214, h: 37 }, { id: 'haikal', name: 'Haikal', extra: 1, x: 104, y: 146, h: 31, up: 1 });
     r.things.push({ id: 'keks', x: 158, y: 130, h: 54, label: 'Look at the cakes', hit: [56, 64, 242, 134], spot: { x: 168, y: 148 } }, { id: 'decor', x: 86, y: 230, h: 46, label: 'Decorate a cake', hit: [32, 172, 140, 234], spot: { x: 86, y: 250 } }, { id: 'tower', x: 36, y: 116, h: 78, label: 'Look at the big cake', hit: [10, 28, 60, 120], spot: { x: 38, y: 134 } }, { id: 'oven', x: 392, y: 90, h: 60, label: 'Smell the oven', hit: [366, 26, 420, 92], spot: { x: 392, y: 164 } });
   });
-  const arked = makeRoom('arked', 'Arked Lorong 8', 440, 300, 222, { wall: '#5a4a9c', dado: '#3a2e74', floor: 'carpet', mat: '#e0407a', cap: '#2c2352' }, (g, r) => {
+  const arked = makeRoom('arked', 'Arked Lorong 8', 580, 300, 222, { wall: '#5a4a9c', dado: '#3a2e74', floor: 'carpet', mat: '#e0407a', cap: '#2c2352' }, (g, r) => {
     const b = (...a) => box(g, ...a);
     // a neon sign, a strip of lights and the prize shelf
     pill(g, 150, 13, 104, 20, 4, '#1c1438'); sign(g, 'ARKED LORONG 8', 202, 19, '#ff8ac0', '#c02a7a'); for (let i = 0; i < 25; i++) { b(152 + i * 4, 11, 2, 2, ['#ffe45a', '#6fe0f0', '#ff8ac0'][i % 3]); b(152 + i * 4, 33, 2, 2, ['#6fe0f0', '#ff8ac0', '#ffe45a'][i % 3]); }
@@ -415,15 +415,51 @@ function makeRooms() {
     const F = [0, 1, 2, 3, 4, 5, 6, 7]; for (const [id, x] of [['kapcai', 166], ['kuih', 213], ['tarik', 260], ['lompat', 307]]) { r.put(F.map(f => cabinetArt(id, f)), x, 118, { solid: [21, 20], fps: 4 }); r.things.push({ id, x, y: 118, h: 80, label: 'Play ' + CABINETS[id].name, hit: [x - 22, 36, x + 22, 122], spot: { x, y: 134 } }); } r.put(F.map(clawArt), 374, 122, { solid: [27, 22], fps: 3 });
     // the light from the screens falls on the carpet
     for (const [x, c] of [[166, '#6f8af0'], [213, '#7fe0c0'], [260, '#ffc080'], [307, '#7fd0ff'], [374, '#ffb0dc']]) for (let y = 0; y < 22; y++) { g.fillStyle = c + '16'; const w = 20 + y * .5 | 0; g.fillRect(x - w, 116 + y, w * 2, 1); }
-    r.put(Array.from({ length: 12 }, (_, f) => hockeyTable(f)), 118, 236, { solid: [50, 24], fps: 9 }); r.put([0, 1, 2, 3].map(boothArt), 264, 236, { solid: [36, 20], fps: 3 }); r.put([0, 1, 2, 3].map(rideArt), 356, 236, { solid: [22, 12], fps: 2.5 }); r.put(pot(2), 416, 280, { solid: [7, 5] }); r.put(pot(0), 28, 284, { solid: [7, 5] });
+    r.put(Array.from({ length: 12 }, (_, f) => hockeyTable(f)), 118, 236, { solid: [50, 24], fps: 9 }); r.put([0, 1, 2, 3].map(rideArt), 290, 236, { solid: [22, 12], fps: 2.5 }); r.put(pot(2), 552, 284, { solid: [7, 5] });
+    // the stairs up to the photo booths, and somewhere to wait for your turn
+    r.put(flipArt(staircase('#c0407a')), 508, 116, { solid: [58, 42] }); b(548, 10, 18, 34, OUT); b(549, 11, 16, 33, '#241838'); pill(g, 424, 14, 108, 20, 4, '#1c1438'); sign(g, 'PHOTO BOOTHS', 472, 20, '#8fe8f8', '#2a6a9a'); for (let i = 0; i < 5; i++) { b(520 + (i < 3 ? i : 4 - i) - 1, 19 + i * 2, 3, 2, '#ffe45a'); }
+    rug(g, 402, 186, 134, 84, '#3f6aa8', '#ffd98a'); r.put(armchair('#e0708a'), 430, 236, { solid: [20, 16] }); r.put(armchair('#4aa8a0'), 508, 236, { solid: [20, 16] }); r.put(coffeeTable(), 469, 232, { solid: [18, 12] }); r.put(pot(0), 28, 284, { solid: [7, 5] });
     r.folk.push({ id: 'amir', name: 'Abang Amir', x: 92, y: 122, h: 40, spot: { x: 92, y: 160 } }, { id: 'kavin', name: 'Kavin', extra: 1, x: 56, y: 226, h: 31, look: 'r' }, { id: 'xinyi', name: 'Xin Yi', extra: 1, x: 181, y: 226, h: 31, look: 'l' });
-    r.things.push({ id: 'hoki', x: 118, y: 236, h: 46, label: 'Play Hoki Angin', hit: [64, 186, 172, 240], spot: { x: 118, y: 254 } }, { id: 'capit', x: 374, y: 122, h: 90, label: 'Play the claw machine', hit: [346, 30, 402, 126], spot: { x: 374, y: 138 } }, { id: 'booth', x: 264, y: 236, h: 92, label: 'Step into the photo booth', hit: [228, 146, 300, 240], spot: { x: 264, y: 252 } }, { id: 'ride', x: 356, y: 236, h: 48, label: 'Look at the little boat', hit: [326, 184, 386, 240], spot: { x: 356, y: 252 } });
+    r.things.push({ id: 'hoki', x: 118, y: 236, h: 46, label: 'Play Hoki Angin', hit: [64, 186, 172, 240], spot: { x: 118, y: 254 } }, { id: 'capit', x: 374, y: 122, h: 90, label: 'Play the claw machine', hit: [346, 30, 402, 126], spot: { x: 374, y: 138 } }, { id: 'ride', x: 290, y: 236, h: 48, label: 'Look at the little boat', hit: [260, 184, 320, 240], spot: { x: 290, y: 252 } });
+    r.stairs = { x: 450, y: 112, h: 40, label: 'Go upstairs', hit: [448, 20, 566, 118], spot: { x: 438, y: 114 }, leads: 'arkedatas', climb: [550, 42], arrive: [444, 122], right: 1 };
   });
-  return { kopi, buku, rumah, atas, runcit, bunga, kek, arked };
+  // Upstairs: five photo booths in the wall, and machines still under their dust sheets
+  const arkedatas = makeRoom('arkedatas', 'Arked upstairs', 580, 340, 0, { wall: '#4a4a9c', dado: '#2e2c6e', floor: 'carpet', mat: '#000000', cap: '#2c2352' }, (g, r) => {
+    const b = (...a) => box(g, ...a);
+    BACKDROPS.forEach((k, i) => { const x = 56 + i * 86; r.things.push({ id: 'booth', theme: i, x, y: 80, h: 62, label: `Step into ${k.name}`, hit: [x - 40, 8, x + 40, 84], spot: { x, y: 94 } }); });
+    // the curtains are only painted once somebody comes up here
+    r.lazy = () => BACKDROPS.forEach((k, i) => { const f = boothDoor(i); r.props.push({ img: f[0], frames: f, fps: 2, x: 56 + i * 86, y: 79, z: -60 }); });
+    b(460, 82, 106, 46, OUT); for (let i = 0; i < 8; i++) { const c = mix('#8a5a9c', '#1c1428', i / 8.5), x = 461 + i * 13; b(x, 83, 12, 44, c); b(x, 83, 12, 1, lt(c, .3)); b(x, 83, 1, 44, dk(c, .35)); b(x, 90, 12, 30, mix('#c0407a', '#2a1428', i / 8.5)); }
+    r.solid.push([464, 74, 104, 58]); r.put(banister(108), 514, 136, { solid: [54, 3] }); pill(g, 468, 16, 92, 20, 4, '#1c1438'); sign(g, 'GAMES BELOW', 514, 22, '#ff8ac0', '#c02a7a');
+    const at = (x, y, wide, c, k) => { r.put(coveredArt(c, wide, k), x, y, { solid: [wide ? 48 : 22, 20] }); r.things.push({ id: 'covered', x, y, h: wide ? 50 : 78, label: 'Peek under the sheet', hit: [x - (wide ? 54 : 26), y - (wide ? 56 : 82), x + (wide ? 54 : 26), y + 4], spot: { x, y: y + 16 } }); };
+    [[52, '#b8a8d8'], [108, '#a8c0dc'], [164, '#d8b0c4'], [220, '#b4c8b8']].forEach(([x, c], k) => at(x, 202, 0, c, k)); at(316, 202, 1, '#c8b8a4', 5);
+    at(86, 304, 1, '#a8b8dc', 6); [[176, '#d8c4a0'], [232, '#b8a8d8'], [288, '#a8d0cc']].forEach(([x, c], k) => at(x, 304, 0, c, k + 7));
+    // Abang Zaki's corner: a toolbox, a ladder and too many cables
+    const box2 = sheet(34, 24), q = (...a) => box(box2, ...a); q(3, 9, 28, 13, '#d8434a'); q(3, 9, 28, 3, '#f47a6a'); q(11, 4, 12, 2, '#33283f'); q(11, 4, 2, 5, '#33283f'); q(21, 4, 2, 5, '#33283f'); q(15, 12, 4, 3, '#ffd23e'); r.put(finish(box2, .05), 424, 222, { solid: [14, 7] });
+    for (let i = 0; i < 90; i++) b(386 + i, 236 + Math.round(Math.sin(i * .16) * 6), 2, 2, '#241838'); r.put(pot(2), 552, 318, { solid: [7, 5] }); r.put(pot(0), 350, 318, { solid: [7, 5] }); r.put(sofaBack('#5a7ac0'), 474, 308, { solid: [48, 20] });
+    r.folk.push({ id: 'zaki', name: 'Abang Zaki', extra: 1, x: 456, y: 218, h: 40 });
+    r.stairs = { x: 458, y: 108, h: 34, label: 'Go downstairs', hit: [458, 80, 568, 138], spot: { x: 446, y: 110 }, leads: 'arked', climb: [518, 112], arrive: [424, 134], right: 1 };
+  });
+  const airport = makeRoom('airport', 'KLIA', 440, 300, 222, { wall: '#dfeaf4', dado: '#8fb4d4', floor: 'mosaic', mat: '#e0b83e' }, (g, r) => {
+    const b = (...a) => box(g, ...a);
+    // a big window onto the runway, and the departures board
+    b(22, 12, 176, 40, OUT); b(24, 14, 172, 36, '#9fd4f4'); b(24, 40, 172, 10, '#8a8a9a'); for (let x = 30; x < 190; x += 22) b(x, 45, 12, 1, '#f4f2f8');
+    pill(g, 70, 26, 62, 13, 6, '#f8fafc'); b(74, 34, 52, 2, '#d8434a'); b(72, 17, 9, 11, '#d8434a'); b(94, 36, 18, 8, '#c4ccd8'); for (let i = 0; i < 6; i++) b(90 + i * 6, 29, 3, 3, '#4a7ec0'); for (const x of [68, 112]) b(x, 14, 1, 36, '#ffffff66');
+    b(292, 10, 126, 44, OUT); b(294, 12, 122, 40, '#1c1438'); sign(g, 'DEPARTURES', 355, 15, '#ffe45a'); sign(g, 'JAPAN  GATE 8', 355, 27, '#8ff0a0'); sign(g, 'KOREA   SOON', 355, 39, '#a8a0c8');
+    pill(g, 206, 16, 78, 18, 4, '#2f4a7a'); sign(g, 'CHECK-IN', 245, 22, '#ffffff');
+    const desk = sheet(108, 40), d = (...a) => box(desk, ...a); d(2, 8, 104, 30, '#3f6ab8'); d(2, 8, 104, 5, '#f4f2f8'); d(16, 1, 18, 10, '#33283f'); d(18, 3, 14, 6, '#8fe0f8'); sign(desk, 'TICKETS', 66, 20, '#ffffff'); r.put(finish(desk, .06), 245, 120, { solid: [54, 24] });
+    const seat = sheet(84, 34), s = (...a) => box(seat, ...a); for (let i = 0; i < 4; i++) { s(2 + i * 20, 4, 18, 16, '#d8584a'); s(2 + i * 20, 20, 18, 7, '#b83c34'); s(9 + i * 20, 27, 3, 6, '#4a4458'); } for (const x of [70, 356]) r.put(finish(seat, .06), x, 220, { solid: [42, 12] });
+    const bags = sheet(34, 30), c = (...a) => box(bags, ...a); c(2, 10, 17, 18, '#3f9a7c'); c(7, 5, 7, 6, '#33283f'); c(21, 16, 11, 12, '#e8a03c'); r.put(finish(bags, .06), 150, 222, { solid: [16, 8] });
+    r.put(pot(2), 416, 280, { solid: [7, 5] }); r.put(pot(0), 28, 284, { solid: [7, 5] });
+    r.folk.push({ id: 'farah', name: 'Kak Farah', extra: 1, x: 245, y: 94, h: 40, spot: { x: 245, y: 140 } });
+    r.things.push({ id: 'departures', x: 355, y: 70, h: 50, label: 'Read the departures board', hit: [292, 10, 418, 56], spot: { x: 355, y: 100 } });
+  });
+  return { kopi, buku, rumah, atas, runcit, bunga, kek, arked, arkedatas, airport, japan: japanPlace() };
 }
 
 // Where each front door is out in the town, and which room is behind it
 const DOORS = [
+  { room: 'airport', x: 560, y: 712, h: 48, label: 'Take the teksi to the airport' },
   { room: 'kopi', x: 288, y: 668, h: 36, label: 'Go inside Kedai Kopi' },
   { room: 'arked', x: 164, y: 668, h: 36, label: 'Go inside Arked Lorong 8' },
   { room: 'buku', x: 744, y: 200, h: 36, label: 'Go inside Kedai Buku' },
@@ -432,3 +468,13 @@ const DOORS = [
   { room: 'bunga', x: 288, y: 434, h: 36, label: 'Go inside Kedai Bunga' },
   { room: 'rumah', x: 1675, y: 180, h: 40, label: 'Knock on the door' },
 ];
+
+// Buildings with more than one floor, from the ground up, and the building that each other room belongs to
+const FLOORS = { rumah: ['rumah', 'atas'], arked: ['arked', 'arkedatas'] };
+const doorFor = room => ({ atas: 'rumah', arkedatas: 'arked', japan: 'airport', away: 'airport' })[room] || room;
+// What you can do in each room, for the map
+const ABOUT = {
+  kopi: ['Order kopi and kuih from Uncle', 'Sit down with your drink', 'Open the chiller'], buku: ['Pick a book and read it', 'Pat Comel the cat'], runcit: ['Take a basket and do your shopping', 'Pay Mak Cik at the counter'],
+  bunga: ['Make your own bouquet', 'Look at the flower fridge'], kek: ['Buy cakes and donuts', 'Decorate a cake'], rumah: ['Watch TV with Nek Som', 'Cook in the kitchen'], atas: ['Change your clothes', 'Take a nap to change the time of day', 'Look at the sea'],
+  arked: ['Four arcade games, for one or two players', 'Hoki Angin and the claw machine', 'Get tokens from Abang Amir'], arkedatas: ['Five photo booths', 'New games, coming soon'], airport: ['Check in with Kak Farah and fly to Japan'],
+};

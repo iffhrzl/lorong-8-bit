@@ -106,6 +106,8 @@ function drawScroll(g, S, open, now) {
     g.save(); g.beginPath(); g.rect(mx, my, mw, mh); g.clip();
     g.drawImage(map, mx - pan.x, my - pan.y);
     for (const [t, x, y, shop] of S.labels) { const tw = t.length * 12 + 8, X = Math.round(mx - pan.x + x - tw / 2), Y = Math.round(my - pan.y + y - 10); pill(g, X, Y, tw, 21, 2, shop ? '#8a2a2f' : '#33283f'); pill(g, X + 1, Y + 1, tw - 2, 19, 2, shop ? '#c8453c' : '#ffffff'); g.save(); g.translate(X + 5, Y + 4); g.scale(2, 2); sign(g, t, (t.length * 6 - 1) / 2, 0, shop ? '#ffffff' : '#33283f'); g.restore(); }
+    // how many friends are inside
+    for (const [t, x, y, , , n] of S.labels) if (n) { const X = Math.round(mx - pan.x + x), Y = Math.round(my - pan.y + y - 15); oval(g, X, Y, 10, 10, '#ffffff'); oval(g, X, Y, 8, 8, '#2f9458'); g.save(); g.translate(X - 5, Y - 7); g.scale(2, 2); sign(g, String(n), 2.5, 0, '#ffffff'); g.restore(); }
     const pin = (X, Y, ground, col) => { oval(g, X, ground, 5, 2, '#3a201855'); pill(g, X - 9, Y - 25, 18, 17, 6, '#3a2018'); pill(g, X - 7, Y - 23, 14, 13, 5, col); for (let i = 0; i < 9; i++) box(g, X - Math.round((8 - i) * .8), Y - 10 + i, Math.max(2, Math.round((8 - i) * 1.6)), 1, i < 1 ? col : '#3a2018'); pill(g, X - 3, Y - 20, 6, 6, 2, '#fff6e4'); };
     // friends first, so that your own pin and the next place to go stay on top
     const pals = (S.pals || []).map(p => ({ ...p, X: Math.round(mx - pan.x + p.x), Y: Math.round(my - pan.y + p.y) }));

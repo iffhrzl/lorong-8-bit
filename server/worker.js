@@ -9,7 +9,7 @@ const FASTEST = 45;                             // messages a second from one pe
 const LONGEST = 4000;                           // characters in one message
 const CHATTY = 500;                              // milliseconds between two chat messages from one person
 const KEEP = 90 * 24 * 60 * 60 * 1000;          // an empty lorong is forgotten after 90 days
-const ROOMS = ['town', 'kopi', 'buku', 'rumah', 'atas', 'runcit', 'bunga', 'kek', 'arked'];
+const ROOMS = ['town', 'kopi', 'buku', 'rumah', 'atas', 'runcit', 'bunga', 'kek', 'arked', 'arkedatas', 'airport', 'japan'];
 const GAMES = ['kapcai', 'kuih', 'tarik', 'lompat', 'hoki'], noScores = () => Object.fromEntries(GAMES.map(g => [g, []]));
 
 export default {

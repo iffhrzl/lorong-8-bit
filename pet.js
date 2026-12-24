@@ -4,16 +4,16 @@ const petOut = a => a?.pet === 'cat' && a.petOut !== 'no';   // you have a cat, 
 
 function petPaint(a, pose, f) {
   const c = a.petCol, d = dk(c, .28), w = '#fff6e8', eye = a.petEye, coat = a.petCoat, sit = pose === 'sit';
-  const g = sheet(24, 22), b = (...r) => box(g, ...r), paw = coat === 'socks' ? w : c;
+  const g = sit ? sheet(20, 17) : sheet(24, 22), b = (...r) => box(g, ...r), paw = coat === 'socks' ? w : c;
   const patch = c === '#fbf6ee' ? '#e8913c' : w;
-  if (sit) {
-    for (let i = 0; i < 7; i++) b(17 + (i > 3 ? i - 3 : 0), 19 - i - (f && i > 3 ? 1 : 0), 2, 2, i % 3 === 2 && coat === 'stripes' ? d : c);
-    pill(g, 6, 11, 12, 10, 3, c); if (coat === 'socks') pill(g, 9, 12, 6, 7, 2, w); if (coat === 'patches') { b(6, 14, 4, 4, patch); b(15, 17, 3, 3, '#4a3a44'); }
-    b(8, 19, 3, 2, paw); b(13, 19, 3, 2, paw); b(11, 17, 2, 4, d);
-    pill(g, 4, 3, 16, 11, 3, c); for (let i = 0; i < 4; i++) { b(4, 3 - i + 1, 4 - i, 1, c); b(16 + i, 3 - i + 1, 4 - i, 1, c); } b(5, 2, 1, 2, '#f3b0a8'); b(18, 2, 1, 2, '#f3b0a8');
-    if (coat === 'stripes') for (const x of [9, 11, 13]) b(x, 3, 1, x === 11 ? 3 : 2, d); if (coat === 'patches') { b(4, 3, 6, 4, patch); b(15, 10, 5, 3, '#4a3a44'); } if (coat === 'socks') pill(g, 8, 9, 8, 5, 2, w);
-    for (const x of [7, 14]) { b(x, 6, 3, 4, OUT); b(x, 8, 3, 2, eye); b(x, 6, 1, 1, '#ffffff'); }
-    b(11, 10, 2, 1, '#e87a7a'); b(10, 12, 1, 1, '#6b3430'); b(13, 12, 1, 1, '#6b3430'); b(11, 11, 2, 1, '#6b3430');
+  if (sit) { // small and neat, about the size of the walking cat
+    for (let n = 0; n < 6; n++) b(13 + (n > 2 ? n - 2 : 0), 14 - n - (f && n > 2 ? 1 : 0), 2, 2, n % 3 === 2 && coat === 'stripes' ? d : c);
+    pill(g, 5, 9, 10, 8, 2, c); if (coat === 'socks') pill(g, 8, 10, 4, 5, 1, w); if (coat === 'patches') { b(5, 11, 3, 3, patch); b(12, 13, 3, 3, '#4a3a44'); }
+    b(6, 15, 3, 2, paw); b(11, 15, 3, 2, paw); b(9, 14, 2, 3, d);
+    pill(g, 4, 3, 12, 8, 2, c); for (let n = 0; n < 3; n++) { b(4, 3 - n, 3 - n, 1, c); b(13 + n, 3 - n, 3 - n, 1, c); } b(5, 2, 1, 1, '#f3b0a8'); b(14, 2, 1, 1, '#f3b0a8');
+    if (coat === 'stripes') for (const x of [7, 9, 11]) b(x, 3, 1, x === 9 ? 2 : 1, d); if (coat === 'patches') { b(4, 3, 4, 3, patch); b(12, 8, 4, 2, '#4a3a44'); } if (coat === 'socks') pill(g, 7, 8, 6, 3, 1, w);
+    for (const x of [6, 12]) { b(x, 5, 2, 3, OUT); b(x, 7, 2, 1, eye); b(x, 5, 1, 1, '#ffffff'); }
+    b(9, 8, 2, 1, '#e87a7a'); b(9, 9, 2, 1, '#6b3430'); b(8, 10, 1, 1, '#6b3430'); b(11, 10, 1, 1, '#6b3430');
   } else {
     const jump = pose === 'jump';
     for (let i = 0; i < 8; i++) b(4 - (i > 3 ? i - 3 : 0), 14 - i + (f && i > 4 ? 1 : 0), 2, 2, i % 3 === 2 && coat === 'stripes' ? d : c);

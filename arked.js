@@ -352,6 +352,21 @@ function tokenCounter(f) {
   for (let i = 0; i < 12; i++) oval(g, 16 + i % 4 * 4, 19 - (i >> 2) * 3, 2, 1, i % 2 ? '#ffc62e' : '#e0a020'); b(12, 7, 20, 15, '#d8f0f844'); b(12, 6, 20, 2, '#e0404a'); b(12, 8, 1, 13, '#ffffff'); b(31, 8, 1, 13, '#a9c8d8'); b(48, 5, 24, 18, '#e0404a'); b(48, 5, 24, 2, '#ff9a8a'); b(51, 9, 18, 7, '#1a1238'); tiny(g, 'TOKEN', 60, 10, f ? '#ffe45a' : '#ff9a3a'); b(56, 18, 8, 3, OUT); oval(g, 90, 21, 6, 2, '#a87a14'); oval(g, 90, 18, 5, 4, '#ffc62e'); b(89, 12, 2, 3, '#ffc62e'); return finish(g, .05, .16);
 }
 // A little sampan that rocks when you put a token in
+// A machine that isn't ready yet, under a dust sheet with a tag on it. wide is a table instead of a cabinet.
+function coveredArt(c, wide, seed) {
+  const W = wide ? 112 : 54, H = wide ? 60 : 86, g = sheet(W, H), top = wide ? 8 : 4, mid = W / 2;
+  for (let y = top; y < H - 4; y++) {
+    const t = (y - top) / (H - 4 - top), round = y - top < 6 ? (6 - (y - top)) ** 1.6 * .55 : 0, half = mid - 6 + t * 4 - round, bump = wide ? 0 : t > .5 && t < .62 ? 1 : 0;
+    for (let x = Math.ceil(-half - bump); x <= half + bump; x++) {
+      if (y > H - 9 + Math.sin(x * .55 + seed) * 2.6) continue;
+      const fold = Math.sin(x * (wide ? .22 : .36) + seed + Math.sin(y * .05 + seed) * 1.4) * (.25 + t), v = fold + x / half * .35 - (y - top < 8 || wide && y < 26 ? .5 : 0); box(g, Math.round(mid + x), y, 1, 1, v < -.42 ? lt(c, .42) : v < .2 ? c : v < .62 ? dk(c, .16) : dk(c, .32));
+    }
+  }
+  for (const x of wide ? [14, W - 18] : [10, W - 14]) box(g, x, H - 6, 4, 4, '#33283f');
+  const ty = wide ? 34 : 42; for (let x = 7; x < W - 7; x++) box(g, x, ty - 8 + Math.round(Math.sin((x - 7) / (W - 14) * Math.PI) * 5), 1, 2, '#c89a4a');
+  box(g, mid - 16, ty, 32, 14, OUT); box(g, mid - 15, ty + 1, 30, 12, '#fff4dc'); box(g, mid - 15, ty + 1, 30, 2, '#e0404a'); sign(g, 'SOON', mid, ty + 4, '#8a2a3a'); return finish(g, .04, .12);
+}
+const flipArt = im => { const g = sheet(im.width, im.height); g.translate(im.width, 0); g.scale(-1, 1); g.drawImage(im, 0, 0); return g.canvas; };
 function rideArt(f) { const g = sheet(66, 56), o = [0, 1, 0, -1][f % 4]; part(g, (s, b) => { b(22, 42, 22, 10, '#4a4078'); b(16, 50, 34, 4, '#33283f'); b(24, 44, 6, 4, '#ffc62e'); }); part(g, s => { for (let i = 0; i < 52; i++) { const u = (i - 26) / 26, y = Math.round(24 - u * u * -0 - Math.abs(u) ** 3 * 10 + o * u * 3), h = Math.round(16 - Math.abs(u) * 6); for (let k = 0; k < h; k++) box(s, 7 + i, y + k, 1, 1, k < 2 ? '#fff0c0' : k < 6 ? '#e0404a' : k < 8 ? '#ffffff' : '#3f8fc8'); } box(s, 24, 20, 18, 4, '#8a5a34'); }); part(g, s => { orb(s, 12, 12 - o * 2, 6, 5, '#ffd23e'); box(s, 8, 10 - o * 2, 2, 2, OUT); box(s, 13, 10 - o * 2, 2, 2, OUT); box(s, 9, 14 - o * 2, 5, 1, '#a85a14'); }); return finish(g, .04, .1); }
 // The gold cup on the last card
 function trophyArt() { const g = sheet(76, 84); part(g, (s, b) => { b(20, 68, 38, 12, '#6a3a2a'); b(20, 68, 38, 2, '#a86a4a'); b(28, 72, 22, 5, '#ffc62e'); b(34, 56, 10, 12, '#e0a020'); b(28, 64, 22, 4, '#ffc62e'); }); part(g, s => { for (const q of [-1, 1]) for (let i = 0; i < 40; i++) { const a = i / 40 * Math.PI; box(s, Math.round(39 + q * (22 + Math.sin(a) * 11)) - 1, Math.round(20 + i * .55), 4, 3, q < 0 ? '#ffd860' : '#d8941a'); } }); part(g, s => { for (let y = 0; y < 42; y++) { const w = Math.round(24 * Math.sqrt(Math.max(.03, 1 - Math.pow(Math.max(0, y - 8) / 36, 2)))); for (let x = -w; x < w; x++) box(s, 39 + x, 14 + y, 1, 1, shadeOf('#ffc62e', glow(x / 25, .1), x + 50, y)); } oval(s, 39, 14, 24, 6, '#fff0a0'); oval(s, 39, 14, 20, 4, '#6b3a22'); oval(s, 35, 13, 8, 1, '#a5683c'); }); sign(g, '1', 39, 28, '#a85a14'); for (let i = 0; i < 3; i++) for (let k = 0; k < 5; k++) box(g, 31 + i * 8 + (k & 1), 8 - k - (i & 1), 1, 1, '#ffffff'); return g.canvas; }

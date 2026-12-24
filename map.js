@@ -406,6 +406,7 @@ function furnish() {
   LANES.forEach((x, i) => { tree(street[i & 1], x, 150); potted(i, x - 32, 184); potted(i + 1, x + 32, 184); });
   put(benchImg, 640, 104, { solid: [19, 6] }); put(benchImg, 1220, 104, { solid: [19, 6] });
   const signs = NAMES.map(roadSign); put(signs[0], 712, 290, { solid: [28, 3], shade: 0 }); put(signs[1], 560, 522, { solid: [28, 3], shade: 0 }); put(signs[2], 98, 752, { solid: [28, 3], shade: 0 }); put(signs[2], 678, 752, { solid: [28, 3], shade: 0 }); put(signs[3], 1240, 992, { solid: [36, 3], shade: 0 });
+  put(roadSign('Airport'), 622, 686, { solid: [28, 3], shade: 0 });
   const bikes = ['#e0404a', '#3e8fb0', '#f0b83a'].map(motorbike), cars = ['#f0bc40', '#e8ecf0', '#6fb0c8', '#e0604f'].map(car), cycle = [bicycle('#3e8fb0'), bicycle('#e0604f')];
   for (const [k, x, r] of [[0, 440, 0], [1, 1112, 0], [2, 210, 1], [0, 336, 2], [2, 880, 2], [1, 1480, 3], [0, 1480, 0]]) put(bikes[k], x, ROWS[r] + 33, { solid: [22, 7], shade: 20 });
   for (const [k, x, r] of [[1, 170, 0], [0, 780, 0], [2, 1600, 0], [3, 420, 1], [0, 560, 2], [1, 1030, 2], [2, 1590, 2], [3, 250, 3], [1, 860, 3]]) put(cars[k], x, ROWS[r] + 38, { solid: [36, 10], shade: 34 });
