@@ -147,8 +147,6 @@ for (const [k, L] of [['chiller', DRINKS_COLD], ['snacks', SNACKS]]) ZOOMS[k].it
 // What a plate costs in Kedai Kopi
 const PLATES = { kopi: 1.8, teh: 2.2, roti: 2.5, telur: 3.2, nasi: 4.5, mee: 6.5, laksa: 7.5, sate: 8, pau: 3.6, karipap: 1.6, cendol: 3.5 };
 MENU.forEach(m => { m.price = PLATES[m.id]; });
-// What uncle needs, and which shelf it is on
-const LIST = [['Serbuk kopi', 'dry'], ['Gula', 'dry'], ['Roti', 'pantry'], ['Telur', 'pantry'], ['Cili padi', 'veg'], ['Tembikai', 'veg']];
 
 /* ---------- Shelves you can look at closely ---------- */
 
@@ -160,16 +158,16 @@ function shopRack(g, frame, inside, items) {
   for (const y of [80, 168]) { g.fillStyle = '#1c142844'; g.fillRect(8, y - 6, ZW - 16, 6); box(g, 6, y, ZW - 12, 11, OUT); box(g, 7, y + 1, ZW - 14, 9, '#fbf3e4'); box(g, 7, y + 1, ZW - 14, 2, '#ffffff'); box(g, 7, y + 8, ZW - 14, 2, '#d8c8b0'); } for (const d of items) tag(g, d.mid, d.base + 1, d.price);
 }
 Object.assign(ZOOMS, {
-  dry: { title: 'Dry goods', text: 'Kopi, sugar, flour, sauces. Tap something to pick it up.', done: 'Step back', items: inRows(GOODS_DRY, 4, 35, 57), back(g) { shopRack(g, '#5a8fa0', '#a8ccd4', this.items); } },
-  pantry: { title: 'Bread, eggs and more', text: 'The shelf everybody comes for.', done: 'Step back', items: inRows(GOODS_PANTRY, 4, 35, 57), back(g) { shopRack(g, '#5a8fa0', '#f0dcb0', this.items); } },
-  veg: { title: 'Fruit and vegetables', text: 'Came in this morning, Mak Cik says.', done: 'Step back', items: inRows(GOODS_VEG, 4, 34, 57, 49, 63), back(g) {
+  dry: { title: 'Dry goods', text: 'Kopi, sugar, flour, sauces. Tap something to pick it up.', done: 'Step back', items: inRows(mixUp(GOODS_DRY), 4, 35, 57), back(g) { shopRack(g, '#5a8fa0', '#a8ccd4', this.items); } },
+  pantry: { title: 'Bread, eggs and more', text: 'The shelf everybody comes for.', done: 'Step back', items: inRows(mixUp(GOODS_PANTRY), 4, 35, 57), back(g) { shopRack(g, '#5a8fa0', '#f0dcb0', this.items); } },
+  veg: { title: 'Fruit and vegetables', text: 'Came in this morning, Mak Cik says.', done: 'Step back', items: inRows(mixUp(GOODS_VEG), 4, 34, 57, 49, 63), back(g) {
     // wooden crates: slats at the back, two posts and three boards in front
     const w = '#c98f4c'; box(g, 0, 0, ZW, ZH, '#6b4428'); for (const base of [49, 112, 175]) for (let i = 0; i < 4; i++) {
       const x = 6 + i * 57, b = (dx, dy, bw, bh, c) => box(g, x + dx, base + dy, bw, bh, c); b(0, -44, 56, 58, OUT); b(1, -43, 54, 45, '#4a2a1c'); for (const y of [-41, -29, -17]) { b(3, y, 50, 9, '#7a4a2a'); b(3, y, 50, 1, '#a5683c'); b(3, y + 8, 50, 1, '#5a3420'); } for (const k of [1, 52]) { b(k, -43, 3, 45, lt(w, .1)); b(k, -43, 1, 45, lt(w, .5)); }
       for (let k = 0; k < 12; k++) b(4 + k * 4, -4 - k % 3, 5, 5, k % 2 ? '#e4c878' : '#c8a452');
       for (const [y, h] of [[1, 6], [8, 5]]) { b(1, y, 54, h, w); b(1, y, 54, 1, lt(w, .55)); b(1, y + h - 1, 54, 1, dk(w, .3)); for (let k = 0; k < 5; k++) b(4 + hash(k, x + base) * 44 | 0, y + 2, 7, 1, dk(w, .14)); } for (const k of [4, 46]) { b(k, 0, 7, 13, lt(w, .16)); b(k, 0, 1, 13, lt(w, .6)); b(k + 6, 0, 1, 13, dk(w, .35)); b(k + 3, 3, 1, 1, '#5a3420'); b(k + 3, 9, 1, 1, '#5a3420'); } } for (const d of this.items) tag(g, d.mid, d.base + 2, d.price);
   } },
-  freezer: { title: 'Freezer', text: 'Ice cream in every colour. Choose fast, the lid is open.', done: 'Close the lid', cold: 1, items: inRows(GOODS_ICE, 3, 44, 76), back(g) {
+  freezer: { title: 'Freezer', text: 'Ice cream in every colour. Choose fast, the lid is open.', done: 'Close the lid', cold: 1, items: inRows(mixUp(GOODS_ICE), 3, 44, 76), back(g) {
     box(g, 0, 0, ZW, ZH, '#e4eef4'); box(g, 0, 0, ZW, 4, '#ffffff'); box(g, 9, 9, ZW - 18, ZH - 16, OUT); for (let y = 10; y < ZH - 8; y++) box(g, 10, y, ZW - 20, 1, mix('#4a9ac0', '#a9dcec', y / ZH)); for (let i = 0; i < 90; i++) box(g, 11 + hash(i, 41) * (ZW - 24) | 0, 11 + hash(i, 42) * (ZH - 22) | 0, 2 + i % 3, 1, '#ffffffaa'); for (const y of [80, 168]) { box(g, 10, y, ZW - 20, 11, '#d8ecf4'); box(g, 10, y, ZW - 20, 2, '#ffffff'); for (let x = 12; x < ZW - 12; x += 5) box(g, x, y + 10, 3, 1 + (hash(x, y) * 5 | 0), '#ffffff'); } for (const d of this.items) tag(g, d.mid, d.base + 1, d.price);
   } },
 });

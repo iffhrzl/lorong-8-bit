@@ -16,6 +16,7 @@ const dk = (c, t = .25) => mix(c, '#2a1c48', t);      // shadows lean cool
 const lt = (c, t = .25) => mix(c, '#fff3cf', t);      // highlights lean warm
 
 // The same "random" number for the same spot every time, so the town looks the same on every visit
+const mixUp = l => { const a = [...l]; for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };   // the same things in a new order
 const hash = (x, y = 0) => { let n = Math.imul(x | 0, 374761393) + Math.imul(y | 0, 668265263) | 0; n = Math.imul(n ^ n >>> 13, 1274126177); return ((n ^ n >>> 16) >>> 0) / 4294967296; };
 
 /* ---------- Drawing tools ---------- */

@@ -17,7 +17,7 @@ const TOPS = {
   strawberi: { name: 'Strawberry', price: 1.5, art: (g, x, y) => berry(g, x, y - 6), col: '#e02a3c' }, krim: { name: 'Cream swirl', price: .8, art: (g, x, y) => swirl(g, x, y - 5), col: '#fffaf2' }, ceri: { name: 'Cherry', price: 1.2, art: (g, x, y) => cherry(g, x, y - 5), col: '#c81e3a' }, biru: { name: 'Blueberries', price: 1.8, art: (g, x, y) => blues(g, x, y - 4), col: '#3f5fb8' }, oren: { name: 'Orange slice', price: 1, art: (g, x, y) => citrus(g, x, y - 6), col: '#f59a26' },
   kiwi: { name: 'Kiwi', price: 1.3, art: (g, x, y) => kiwi(g, x, y - 6), col: '#8fc83e' }, makaron: { name: 'Macaron', price: 2.5, art: (g, x, y) => macaron(g, x, y - 6), col: '#c89ae0' }, wafer: { name: 'Wafer sticks', price: 1.1, art: (g, x, y) => wafer(g, x, y - 5), col: '#e0a860' }, bunga: { name: 'Sugar flower', price: 1.6, art: (g, x, y) => petalTop(g, x, y - 5), col: '#f8a8c4' }, lilin: { name: 'Candle', price: .5, art: (g, x, y) => candle(g, x, y - 5), col: '#ffd75a' },
 };
-const TOP_KINDS = Object.keys(TOPS);
+const TOP_KINDS = mixUp(Object.keys(TOPS));
 
 /* ---------- A cake you decorate ---------- */
 
@@ -43,7 +43,6 @@ function littleCake(c) { const g = sheet(30, 30), S = SPONGE[c.sponge][1], I = I
 function kekBox() { const g = sheet(24, 22); part(g, (s, b) => { b(2, 7, 20, 13, '#f8b4c8'); b(2, 7, 20, 2, '#fff0f4'); b(3, 4, 18, 4, '#fbd4de'); b(8, 5, 8, 2, '#ffffff'); b(11, 4, 2, 16, '#c8385e'); b(2, 13, 20, 2, '#c8385e'); b(8, 1, 4, 4, '#c8385e'); b(12, 1, 4, 4, '#e0668c'); b(2, 18, 20, 2, '#d88aa4'); }); return g.canvas; }
 
 // What Nek Som wants on hers. The rest is up to you.
-const WISH_CAKE = ['strawberi', 'krim', 'lilin'];
 
 /* ---------- Slices and small bakes ---------- */
 

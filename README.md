@@ -12,6 +12,10 @@ A pixel art walk around a Malaysian neighbourhood by the sea, seen from above. D
 
 There are also 19 neighbours to meet.
 
+Nobody asks for the same thing twice. Uncle's shopping list, Nek Som's bouquet and cake, and the people Kak Melur sends flowers to are picked at random for every new game, and the shelves and flower buckets are in a new order on every visit.
+
+After the missions there are errands: somebody on the lorong needs shopping, a bouquet or a cake, and pays you in arcade tokens. There is a new one every time you come back.
+
 ## The arcade
 
 Get tokens from Abang Amir, then walk up to a machine:
@@ -19,7 +23,7 @@ Get tokens from Abang Amir, then walk up to a machine:
 - **Kapten Kapcai:** fly a kapcai and shoot the aliens before they carry off your durians.
 - **Susun Kuih:** falling kuih. Put three or more of the same kind together.
 - **Teh Tarik:** pull the tea as high as you dare and catch it in the cup below.
-- **Lompat Longkang:** hop across the road and the drain to deliver five kopi. Oyen will not move for you.
+- **Lompat Longkang:** a running game seen from the side. Jump over the drains and Oyen, land on the stalls, duck under the pigeons and collect coins. The road is different every time, and it gets faster.
 - **Hoki Angin:** air hockey against Xin Yi, Kavin, Abang Amir and then uncle.
 - **Capit Sayang:** a claw machine with eight plushies to win and hang on your bag.
 
@@ -36,7 +40,7 @@ Press Friends, make a private lorong and send the link. Up to eight people can w
 - **Kapten Kapcai** for two: fly together and share the score.
 - **Susun Kuih** for two: clear kuih to send burnt ones to your friend's tray.
 - **Teh Tarik** for two: a clean glass shakes your friend's arm. The last one still pouring wins.
-- **Lompat Longkang** for two: same road, same time. The first to deliver five kopi wins.
+- **Lompat Longkang** for two: same road, same time. The last one still running wins.
 - **Hoki Angin** for two: the first to five goals wins.
 - Each lorong keeps its own high score board.
 
@@ -68,10 +72,11 @@ All the art is original and drawn in code, so the game loads no images. The musi
 - `rooms.js` has the rooms you can walk into. Each one is a `makeRoom` with its own walls, furniture and people.
 - `food.js` draws every dish (`MENU`) and cold drink (`DRINKS_COLD`).
 - `zoom.js` has the close-ups: the bookshelf (`BOOKS`), the chiller, the snacks and the fridge. The jumping fish are here too, in `LEAPERS`.
-- `shop.js` has the groceries and their prices, uncle's shopping list (`LIST`), the baskets and the kopi bungkus.
-- `bunga.js` has the flowers and their prices (`FLOWERS`), the bouquets, Kak Melur's deliveries (`ORDERS`) and the furniture in Kedai Bunga.
+- `shop.js` has the groceries and their prices, the baskets and the kopi bungkus.
+- `bunga.js` has the flowers and their prices (`FLOWERS`), the bouquets and the furniture in Kedai Bunga.
 - `dapur.js` has the kuih talam: what goes in it (`TALAM`) and every step of the cooking.
 - `kek.js` has the cakes and their prices (`KEKS`), the toppings (`TOPS`), the cake you decorate and the furniture in Kedai Kek.
+- `orders.js` has everything people ask for: the random lists, Kak Melur's cards (`CARDS`) and the errands (`ERRANDS`).
 - `arked.js` has Kapten Kapcai, Susun Kuih and Capit Sayang, all the machines (`CABINETS`, with uncle's scores), the plushies (`PLUSH`) and the furniture.
 - `games.js` has Teh Tarik, Lompat Longkang and Hoki Angin. To add a game, give it `step(dt, keys)`, `draw(g)`, `score`, `over`, `beeps` and `out`, then add it to `CABINETS` and put a machine in the room.
 - `tv.js` has the channels on Nek Som's TV (`CHANNELS`).
