@@ -1300,7 +1300,7 @@ const winPrize = id => { const A = arcade(), fresh = !A.prizes.includes(id); if 
 const topScore = () => Object.entries(arcade().best).find(([id, n]) => n > CABINETS[id].uncle);
 const thumbs = matchMedia('(pointer: coarse)'), howTo = C => (thumbs.matches ? C.touch : C.keys) + '.', pickLine = l => l[Math.random() * l.length | 0];
 function machine(id) {
-  const C = CABINETS[id]; arc = { id, C, phase: 'title', keys: {}, tap: {}, drag: null, G: null, at: clock }; screenOn(false); $('close').setAttribute('aria-label', C.name + ', waiting for a token');
+  const C = CABINETS[id]; ARKED.fresh(id); arc = { id, C, phase: 'title', keys: {}, tap: {}, drag: null, G: null, at: clock }; screenOn(false); $('close').setAttribute('aria-label', C.name + ', waiting for a token');
   if (duel?.state === 'ready') { toPal(duel.to, { k: 'yes' }); tell(C.name, `Getting ready to play with ${duel.name}...`); return acts([['Step back', leaveZoom, 0, 1]]); }
   tell(C.name, `${C.how} ${howTo(C)}`); startButtons('Play', C.pair && friends.size ? [['Play with a friend', chooseFriend]] : []);
 }

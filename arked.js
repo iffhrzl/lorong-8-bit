@@ -275,13 +275,13 @@ const ARKED = (() => {
 
   const TITLES = { kapcai: ['KAPTEN KAPCAI', '#ffe45a', '#c8343c'], kuih: ['SUSUN KUIH', '#ffffff', '#c8507a'], capit: ['CAPIT SAYANG', '#ffe45a', '#a83a7a'], tarik: ['TEH TARIK', '#ffe8c0', '#a85a24'], lompat: ['LOMPAT LONGKANG', '#c0f8ff', '#2a5a94'], hoki: ['HOKI ANGIN', '#ffffff', '#c8343c'] };
   const big = (g, text, cx, y, c, u) => { const im = once('big' + text + c, text.length * 6 + 4, 12, s => sign(s, text, (text.length * 6 + 4) / 2, 2, c, u)); const w = im.width * 2; g.drawImage(im, Math.round(cx - w / 2), y, w, 24); };
-  const demos = {};
+  const demos = {}, fresh = id => { delete demos[id]; };     // each time you walk up, the demo starts over
   // While nobody plays, the machine plays by itself behind its title
   function attract(g, id, t, rows, calm2) {
     const d = demos[id] ||= { G: null, t: 0 }; const dt = Math.min(.05, Math.max(0, t - d.t)); d.t = t;
     if (!d.G || d.G.over) { d.G = { kapcai: kapcaiGame, kuih: kuihGame, capit: clawGame, tarik: MORE.tarikGame, lompat: MORE.lompatGame, hoki: MORE.hokiGame }[id](); d.G.hush = 1; d.n = 0; } d.n += dt; const n = d.n, T = {}; if (id === 'kuih' && Math.floor(n * 1.6) !== Math.floor((n - dt) * 1.6)) T[pickOne(['l', 'r', 'a', 'l', 'r'])] = 1; if (id === 'capit' && n > 2.6 && n - dt <= 2.6) T.a = 1;
     if (!calm2 || n < .1) d.G.step(calm2 ? .8 : dt, d.G.demo ? { tap: T, ...d.G.demo() } : { tap: T, a: id === 'kapcai', u: id === 'kapcai' && Math.sin(n * 1.3) > .5, d: id === 'kapcai' ? Math.sin(n * 1.3) < -.5 : id === 'kuih' && n % 3 > 2.2, r: id === 'capit' && n < 2.4 }); d.G.beeps.length = 0;
-    d.G.draw(g, calm2); g.globalAlpha = .68; box(g, 0, 0, AW, AH, '#160f30'); g.globalAlpha = 1; const [name, c, u] = TITLES[id]; big(g, name, AW / 2, 24, c, u);
+    d.G.draw(g, calm2); g.globalAlpha = .68; box(g, 0, 0, AW, AH, '#160f30'); g.globalAlpha = 1; const [name, c, u] = TITLES[id]; big(g, name, AW / 2, 24, c, u); sign(g, 'DEMO', AW / 2, 50, '#c8b8f0');
     if (id === 'capit') { sign(g, 'MENANG SATU HADIAH', AW / 2, 62, '#ffffff'); PLUSH.forEach((p, i) => at(g, plushPic(p), 27 + i * 23, 90)); } else table(g, rows);
     if (calm2 || t % 1.2 < .8) sign(g, 'MASUKKAN TOKEN', AW / 2, 128, '#ffe45a');
   }
@@ -294,7 +294,7 @@ const ARKED = (() => {
     if (G.vs) { big(g, G.won ? 'AWAK MENANG!' : 'KALAH!', AW / 2, 22, G.won && Math.floor(t * 4) & 1 ? '#ffffff' : '#ffe45a', '#c8343c'); [['AWAK', G.score, '#ffb0d0'], [plain(G.vs.name), G.other?.score || 0, '#ffffff']].forEach(([n, v, c], i) => { sign(g, n, 62 + n.length * 3, 66 + i * 16, c); sign(g, G.few ? String(v) : num(v), 158, 66 + i * 16, c); }); return; }
     big(g, G.won ? 'JUARA!' : G.record ? 'REKOD BARU!' : G.two ? 'TAMAT, KAWAN!' : 'TAMAT', AW / 2, 14, G.record && Math.floor(t * 4) & 1 ? '#ffffff' : '#ffe45a', '#c8343c'); sign(g, 'MARKAH ' + G.score, AW / 2, 44, '#ffffff'); table(g, rows, 66);
   }
-  return { plain, kapcaiGame, kuihGame, clawGame, PLUSH, GOLD, plushPic, charmOf, attract, results, KUIH, kuihPic, kapcaiArt, saucer, sotong, thief, bossArt, durian };
+  return { plain, kapcaiGame, kuihGame, clawGame, PLUSH, GOLD, plushPic, charmOf, attract, fresh, results, KUIH, kuihPic, kapcaiArt, saucer, sotong, thief, bossArt, durian };
 })();
 const charmCols = id => ARKED.charmOf(id)?.col || ['#ffffff', '#c0c0c0'];
 const PRIZES = [...ARKED.PLUSH, ARKED.GOLD];
