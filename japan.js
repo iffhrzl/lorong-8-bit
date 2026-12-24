@@ -3,16 +3,16 @@
 
 // leaf: tones from the lightest petal to the deepest shade. fuji: rock, foot and snow, each from the lit side to the dark side; snow is how far down it lies.
 const SEASONS = {
-  spring: { name: 'Spring', note: 'cherry blossoms', grass: '#93cc6a', blade: '#7ab856', path: '#ead8ae', stone: '#b4aeb4', sky: ['#4a9ce4', '#c8f0fa'], cloud: ['#ffffff', '#eaf5ff', '#b4dcf4'], water: ['#2f7ab8', '#4a9cd0', '#7cc8e8', '#d4f4fc'], firs: ['#6a9cb4', '#3f7a6a'], bits: ['#ffc4d8', '#f48aac'], under: '#6aa84e', bloom: '#ffe8f0',
+  spring: { name: 'Spring', note: 'cherry blossoms', grass: '#93cc6a', blade: '#7ab856', path: '#ead8ae', stone: '#b4aeb4', sky: ['#4a9ce4', '#c8f0fa'], cloud: ['#ffffff', '#eaf5ff', '#b4dcf4'], water: ['#2f7ab8', '#4a9cd0', '#7cc8e8', '#d4f4fc'], hills: ['#8cb4dc', '#6c94c4'], firs: ['#6a9cb4', '#3f7a6a'], bits: ['#ffc4d8', '#f48aac'], under: '#6aa84e', bloom: '#ffe8f0',
     leaf: [['#ffeef4', '#fdc6d8', '#f49abc', '#d0689c', '#94467c'], ['#fff6f8', '#ffd8e4', '#f8b0ca', '#dc82ac', '#a4548a'], ['#ffdce8', '#f8a4c2', '#e8749e', '#bc4c82', '#7e3468']],
     fuji: { snow: .5, white: ['#ffffff', '#eaf2ff', '#b8cdee', '#86a2d4'], rock: ['#8c9cd0', '#6c80bc', '#5268a6', '#3e5290'], foot: ['#6a94b8', '#5480aa', '#456e9a', '#3a5e88'] } },
-  summer: { name: 'Summer', note: 'festival nights and fireworks', grass: '#56a24c', blade: '#46903f', path: '#d8c08e', stone: '#a49ca4', sky: ['#3c3a78', '#f8b088'], cloud: ['#ffd8b8', '#f0a89c', '#a8749c'], water: ['#2c4a8c', '#3f6cac', '#7a88c0', '#ffc8a0'], firs: ['#5c5084', '#2c4a5c'], bits: ['#fff6a0', '#ffd860'], under: '#3f8a3c', bloom: '',
+  summer: { name: 'Summer', note: 'festival nights and fireworks', grass: '#56a24c', blade: '#46903f', path: '#d8c08e', stone: '#a49ca4', sky: ['#3c3a78', '#f8b088'], cloud: ['#ffd8b8', '#f0a89c', '#a8749c'], water: ['#2c4a8c', '#3f6cac', '#7a88c0', '#ffc8a0'], hills: ['#8c6090', '#64487c'], firs: ['#5c5084', '#2c4a5c'], bits: ['#fff6a0', '#ffd860'], under: '#3f8a3c', bloom: '',
     leaf: [['#a8dc70', '#6cbc58', '#459a50', '#2c7450', '#1e5048'], ['#c0e47c', '#86c85c', '#58a452', '#387e50', '#245a4a']],
     fuji: { snow: .06, white: ['#ffe4d0', '#f4c0b0', '#b890a8', '#8c7098'], rock: ['#ff9470', '#e0746c', '#a05878', '#6c4874'], foot: ['#8c5c84', '#644c80', '#48407a', '#383868'] } },
-  autumn: { name: 'Autumn', note: 'red and orange leaves', grass: '#bcae5c', blade: '#a49448', path: '#e0c696', stone: '#b0a498', sky: ['#6ca8dc', '#ffeccc'], cloud: ['#ffffff', '#fff0dc', '#e0ccc8'], water: ['#2f6a9c', '#4a8cb8', '#80b8d0', '#fff0cc'], firs: ['#a08884', '#6a5a48'], bits: ['#e8762c', '#c8383c'], under: '#a08a3c', bloom: '',
+  autumn: { name: 'Autumn', note: 'red and orange leaves', grass: '#bcae5c', blade: '#a49448', path: '#e0c696', stone: '#b0a498', sky: ['#6ca8dc', '#ffeccc'], cloud: ['#ffffff', '#fff0dc', '#e0ccc8'], water: ['#2f6a9c', '#4a8cb8', '#80b8d0', '#fff0cc'], hills: ['#a8a4c0', '#8480a4'], firs: ['#a08884', '#6a5a48'], bits: ['#e8762c', '#c8383c'], under: '#a08a3c', bloom: '',
     leaf: [['#ffc060', '#f48a3c', '#dc5c30', '#a83c34', '#6c2838'], ['#ff9c70', '#e8543c', '#c83438', '#90283c', '#5c2038'], ['#ffec8c', '#f8c048', '#e09430', '#ac642c', '#6e4030']],
     fuji: { snow: .3, white: ['#ffffff', '#f4eef4', '#c4c4e0', '#949cc8'], rock: ['#a8a0c4', '#8480b0', '#686898', '#505480'], foot: ['#a88c94', '#8a7888', '#706680', '#585474'] } },
-  winter: { name: 'Winter', note: 'snow and warm coats', grass: '#e8eef8', blade: '#cbd8ea', path: '#c6cede', stone: '#a4acbc', sky: ['#7c9cc8', '#eef4fa'], cloud: ['#ffffff', '#eef4fa', '#c4d4e6'], water: ['#4c80ac', '#6ca0c4', '#a0cce0', '#f4fcff'], firs: ['#a4b8d0', '#64809c'], bits: ['#ffffff', '#e4eefa'], under: '#d4dfee', bloom: '', bare: 1,
+  winter: { name: 'Winter', note: 'snow and warm coats', grass: '#e8eef8', blade: '#cbd8ea', path: '#c6cede', stone: '#a4acbc', sky: ['#7c9cc8', '#eef4fa'], cloud: ['#ffffff', '#eef4fa', '#c4d4e6'], water: ['#4c80ac', '#6ca0c4', '#a0cce0', '#f4fcff'], hills: ['#b4c4dc', '#94a8c8'], firs: ['#a4b8d0', '#64809c'], bits: ['#ffffff', '#e4eefa'], under: '#d4dfee', bloom: '', bare: 1,
     leaf: [['#ffffff', '#eef4fc', '#ccdcee', '#a0b8d4', '#7890b4']],
     fuji: { snow: .95, white: ['#ffffff', '#ecf2fc', '#bccde6', '#8ca4cc'], rock: ['#90a0c8', '#7486b4', '#5c6e9e', '#4a5a88'], foot: ['#a8bcd8', '#8ca4c8', '#748eb4', '#607aa0'] } },
 };
@@ -20,24 +20,39 @@ const LANDMARKS = [['fuji', 'Mount Fuji'], ['torii', 'Torii path'], ['temple', '
 const SOUVENIRS = [['Daruma', 'A round red doll. Colour in one eye when you make a wish.'], ['Maneki neko', 'A lucky cat with one paw up. Oyen is a little jealous.'], ['Furin', 'A glass wind chime that rings in the breeze.']];
 let tripSeason = 'spring';
 
-const JW = 720, JY = 60, JH = 520 + JY, LAKE = [28, 122, 346, 74], PIER = [268, 168, 28, 36];   // everything on the ground sits JY lower, to leave room for the mountain
+const JW = 720, JY = 96, JH = 520 + JY, LAKE = [12, 86, 436, 112], PIER = [268, 168, 28, 36];   // everything on the ground sits JY lower, to leave room for the mountain
 // Soft random shapes, the same every time
 function haze(x, y, s = 0) { const i = Math.floor(x), j = Math.floor(y), f = x - i, h = y - j, u = f * f * (3 - 2 * f), v = h * h * (3 - 2 * h), a = hash(i + s * 57, j), b = hash(i + 1 + s * 57, j), c = hash(i + s * 57, j + 1), d = hash(i + 1 + s * 57, j + 1); return (a + (b - a) * u) * (1 - v) + (c + (d - c) * u) * v; }
 
 // Mount Fuji: ridges run down from the crater, lit from one side, with snow lying longest in the gullies.
 function fuji(g, cx, base, half, high, S) {
-  const F = S.fuji, tip = half * .085;
+  const F = S.fuji, tip = Math.max(3, half * .03);
   for (let y = 0; y < high; y++) {
-    const t = y / high, w = tip + (half - tip) * (t * .42 + t ** 2.1 * .58);
-    for (let x = Math.floor(-w); x <= w; x++) {
-      const u = x / w, dip = y < 5 && Math.abs(x) < tip * .8 && haze(x * .35, 3, 9) * 6 > y + 1; if (dip) continue;
+    const t = y / high, w = tip * Math.min(1, .35 + y * .22) + (half - tip) * (t * .62 + t ** 2.2 * .38), rough = (haze(y * .3, 5, 8) - .5) * 3, left = w + rough, right = w + (haze(y * .3, 9, 8) - .5) * 3 + half * .035 * Math.min(1, Math.max(0, t - .07) * 14);
+    for (let x = Math.floor(-left); x <= right; x++) {
+      const u = x / (x < 0 ? left : right);
       // each ridge wanders a little on its way down, and splits in two near the bottom
-      const k = u * (5 + t * 7) + (haze(u * 5 + 20, t * 7, 1) - .5) * 2.6, r = haze(k + 40, t * 2.2, 2), slope = haze(k + 40.22, t * 2.2, 2) - r, grain = haze(x * .35 + y * .1 * Math.sign(x) + 90, y * .16, 3);
-      const lit = slope * 2.6 + u * .5 + (grain - .5) * .55 + .08, snow = t < F.snow * (.62 + r * .95 + (grain - .5) * .4);
+      const k = u * (5 + t * 6) + (haze(u * 5 + 20, t * 7, 1) - .5) * 2.4, r = haze(k + 40, t * 2.2, 2), slope = haze(k + 40.22, t * 2.2, 2) - r, grain = haze(x * .35 + y * .1 * Math.sign(x) + 90, y * .16, 3);
+      // the snow ends in long teeth
+      const tooth = Math.abs((u * 4.2 + haze(u * 6 + 30, 2, 4) * 1.3 + 50) % 1 - .5) * 2, lit = slope * 2.6 + u * .5 + (grain - .5) * .55 + .08, snow = t < F.snow * (.62 + tooth * .5 + r * .4 + (grain - .5) * .16);
       const tones = snow ? F.white : t > .72 + grain * .22 ? F.foot : F.rock, q = lit > .26 ? 0 : lit > 0 ? 1 : lit > -.3 ? 2 : 3;
       box(g, Math.round(cx + x), base - high + y, 1, 1, tones[q]);
     }
   }
+}
+// Other hills, far off: flat shapes with jagged tops that fade into the haze. Each peak is [x, height, width].
+function hills(g, w, base, peaks, col, haze2, seed) {
+  for (let x = 0; x < w; x++) {
+    let h = 0; for (const [px, ph, pw] of peaks) { const d = Math.abs(x - px) / pw; if (d < 1) h = Math.max(h, ph * (1 - d ** .86) + (haze(x * .16, px, seed) - .5) * 9 * Math.min(1, d * 5) * (1 - d) + (haze(x * .5, px, seed + 1) - .5) * 3); }
+    for (let y = Math.round(h); y > 0; y--) box(g, x, base - y, 1, 1, mix(col, haze2, Math.max(0, Math.round((1 - y / 60) * 5) / 5) * .55));
+    if (h > 3) box(g, x, base - Math.round(h), 1, 1, lt(col, .16));
+  }
+}
+// The edge of the forest: rows of round treetops
+function grove(g, w, base, tall, step, col, seed) {
+  const T = [lt(col, .26), col, dk(col, .16), dk(col, .34)];
+  for (let i = -1; i * step < w + step; i++) { const r = step * (.62 + hash(i, seed) * .35), cx = i * step + hash(i, seed + 1) * step * .5, cy = base - tall * (.62 + hash(i, seed + 2) * .38) + r;
+    for (let y = Math.floor(-r); cy + y < base; y++) for (let x = Math.floor(-r); x <= r; x++) { if (y < 0 && x * x + y * y > r * r * (.86 + hash(x >> 1, i) * .2)) continue; const v = x / r * .45 + y / r * .7 + (hash((x + 99) >> 1, y + i * 7) - .5) * .5; box(g, Math.round(cx + x), Math.round(cy + y), 1, 1, T[v < -.42 ? 0 : v < .1 ? 1 : v < .55 ? 2 : 3]); } }
 }
 function jSky(g, w, h, S) { for (let y = 0; y < h; y++) for (let x = 0, t = y / h * 9, i = Math.floor(t), f = t - i; x < (f > .5 ? 2 : 1); x++) { const a = mix(S.sky[0], S.sky[1], Math.min(1, (i + x) / 9)); if (!x) box(g, 0, y, w, 1, a); else for (let k = (y & 1) * 2; k < w; k += 4) box(g, k, y, f > .8 ? 3 : 1, 1, a); } }
 // A heap of cloud: billows piled up, bright on top, blue-grey underneath, flat at the bottom
@@ -46,11 +61,6 @@ function cloud(g, x, y, w, seed, C) {
   lumps.sort((a, b) => a[1] - b[1]);
   for (const [a, b, r] of lumps) for (let j = Math.ceil(-r); j <= r; j++) for (let i = Math.ceil(-r * 1.15); i <= r * 1.15; i++) { const d = (i / 1.15) ** 2 + j * j, Y = Math.round(b + j); if (d > r * r || Y > y) continue; const v = (j * .8 + i * .45) / r + (haze(i * .3 + a, j * .3, seed) - .5) * .5 + (Y - y + w * .1) / w * 1.6; box(g, Math.round(a + i), Y, 1, 1, v < .3 ? C[0] : v < .72 ? C[1] : C[2]); }
   for (let i = 0; i < 4; i++) box(g, Math.round(x - w * .6 + hash(i, seed + 5) * w * .9), y + 1 + i % 3 * 2, Math.round(w * (.15 + hash(i, seed + 6) * .25)), 1, C[i & 1 ? 2 : 1]);
-}
-// A row of pointed firs, far away
-function firs(g, w, base, tall, step, col, seed) {
-  for (let i = 0; i * step < w + 10; i++) { const x = i * step + (hash(i, seed) * step | 0) - 4, h = Math.round(tall * (.55 + hash(i, seed + 1) * .6)); for (let y = 0; y < h; y++) { const l = Math.round((y / h) * (h * .24) + (y % 4) * .6); box(g, x - l, base - h + y, l * 2 + 1, 1, y % 4 === 3 ? dk(col, .16) : col); if (y % 4 === 0 && l > 1) box(g, x - l, base - h + y, l, 1, lt(col, .1)); } }
-  box(g, 0, base - 3, w, 5, col);
 }
 // Snow settles on the top edge of whatever is already drawn on a sprite
 function snowcap(c) {
@@ -176,15 +186,16 @@ function busStopArt() {
 // The place itself. Walls, doors and people never change; only the paint does.
 function japanPlace() {
   const r = { id: 'japan', name: 'Japan', w: JW, h: JH, exit: null, props: [], smoke: [], windows: [], steam: [], things: [], folk: [] };
-  r.solid = [[0, 0, JW, 122], LAKE, [470, 120, 180, 44], [505, 292, 28, 12], [587, 292, 28, 12],
+  r.solid = [[0, 0, JW, 122], [376, 116, 58, 14], [470, 120, 180, 44], [505, 292, 28, 12], [587, 292, 28, 12],
     [96, 372, 58, 16], [210, 372, 58, 16], [46, 452, 68, 20], [248, 452, 68, 20], [408, 366, 96, 24], [588, 366, 52, 24], [644, 366, 66, 24], [336, 268, 48, 10],
     ...JTREES.map(([x, y, w]) => [x - w * .05, y - 8, w * .1, 5]), ...JLAMPS.map(([x, y]) => [x - 6, y - 5, 12, 4])];
   r.mw = JW >> 1; r.mh = JH >> 1; r.walls = new Uint8Array(r.mw * r.mh);
   for (let j = 0; j < r.mh; j++) for (let i = 0; i < r.mw; i++) r.walls[j * r.mw + i] = i < 6 || i >= r.mw - 6 || j >= r.mh - 5 ? 1 : 0;
   const mark = (x, y, w, h, pad, v) => { y += JY; for (let j = Math.max(0, y - (pad && 2) >> 1); j <= Math.min(r.mh - 1, y + h + (pad && 2) >> 1); j++) for (let i = Math.max(0, x - pad >> 1); i <= Math.min(r.mw - 1, x + w + pad >> 1); i++) r.walls[j * r.mw + i] = v; };
-  mark(0, -JY, JW, JY, 0, 1); for (const s of r.solid) mark(...s, 6, 1);
+  mark(0, -JY, JW, JY, 0, 1); for (const s of r.solid) mark(...s, 6, 1); for (let y = 0; y < LAKE[3]; y += 2) for (const [a, b] of lakeRow(y)) mark(a, LAKE[1] + y, b - a, 2, 5, 1);
   mark(PIER[0] + 6, PIER[1] + 6, PIER[2] - 12, PIER[3], 0, 0);   // you can walk out on the little pier
-  r.things.push({ id: 'fuji', x: 282, y: 172, h: 34, label: 'Take a photo of Mount Fuji', hit: [60, -36, 372, 196], spot: { x: 282, y: 182 } },
+  r.things.push({ id: 'fuji', x: 282, y: 172, h: 34, label: 'Take a photo of Mount Fuji', hit: [60, -76, 340, 194], spot: { x: 282, y: 182 } },
+    { id: 'hut', x: 406, y: 128, h: 46, label: 'Knock on the hut', hit: [372, 74, 440, 132], spot: { x: 404, y: 142 } },
     { id: 'shrine', x: 560, y: 166, h: 80, label: 'Draw a fortune', hit: [474, 30, 646, 170], spot: { x: 560, y: 186 } },
     { id: 'souvenir', x: 282, y: 472, h: 62, label: 'Buy a souvenir', hit: [246, 410, 318, 476], spot: { x: 282, y: 492 } },
     { id: 'ramen', x: 456, y: 390, h: 72, label: 'Order ramen', hit: [406, 318, 506, 392], spot: { x: 456, y: 408 } },
@@ -202,16 +213,24 @@ const JCHATS = {
 
 // The water, before its edges are cut: tones that brighten towards you, the mountain upside down, and streaks of light
 function lakeWater(S, id, [, , w, h], peak) {
-  const g = sheet(w, h), hill = sheet(560, 152), W = S.water; fuji(hill, 280, 152, 250, 152, S);
+  const g = sheet(w, h), hill = sheet(560, 156), W = S.water; fuji(hill, 280, 156, 196, 156, S);
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x += 2) { const v = y / h * 1.5 + (haze(x * .05, y * .32, 5) - .5) * 1.1; box(g, x, y, 2, 1, v < .45 ? W[0] : v < 1.05 ? W[1] : mix(W[1], W[2], .55)); }
-  g.globalAlpha = .5; for (let y = 0; y < h - 10; y++) { const from = Math.round(150 - y * 2.3); if (from >= 0) g.drawImage(hill.canvas, 0, from, 560, 1, peak - 280 + Math.round(Math.sin(y * 1.3) * (1 + y * .05)), y, 560, 1); } g.globalAlpha = 1;
+  g.globalAlpha = .5; for (let y = 0; y < h - 10; y++) { const from = Math.round(154 - y * 1.75); if (from >= 0) g.drawImage(hill.canvas, 0, from, 560, 1, peak - 280 + Math.round(Math.sin(y * 1.3) * (1 + y * .05)), y, 560, 1); } g.globalAlpha = 1;
   return g;
 }
-const lakeEdge = (y, h) => { const u = (y + .5) / h * 2 - 1, r = (1 - Math.abs(u) ** 2.6) ** .5; return [Math.round((1 - r) * 62 + haze(y * .22, 1, 6) * 9), Math.round((1 - r) * 74 + haze(y * .22, 1, 7) * 9)]; };
+// The shoreline, going round: a bay on the left with a finger of land in it, and a tail that runs below the hut
+const SHORE = [[343, 84], [315, 104], [309, 124], [322, 145], [354, 153], [398, 155], [432, 158], [436, 169], [410, 181], [318, 193], [239, 197], [184, 195], [155, 185], [146, 171], [152, 157], [124, 150], [58, 152], [31, 146], [21, 134], [40, 127], [70, 124], [78, 116], [62, 109], [31, 108], [22, 97], [26, 84]];
+const shoreline = SHORE.flatMap((p, i) => { const n = SHORE.length, [a, b, c, d] = [SHORE[(i + n - 1) % n], p, SHORE[(i + 1) % n], SHORE[(i + 2) % n]]; return Array.from({ length: 8 }, (_, k) => { const t = k / 8, f = q => .5 * (2 * b[q] + (c[q] - a[q]) * t + (2 * a[q] - 5 * b[q] + 4 * c[q] - d[q]) * t * t + (3 * b[q] - a[q] - 3 * c[q] + d[q]) * t ** 3); return [f(0), f(1)]; }); });
+// Where there is water on one row of the lake, as pairs of from and to
+const lakeRows = [];
+function lakeRow(y) {
+  return lakeRows[y] ||= (() => { const Y = LAKE[1] + y + .5, cuts = []; shoreline.forEach(([x0, y0], i) => { const [x1, y1] = shoreline[(i + 1) % shoreline.length]; if (y0 <= Y !== y1 <= Y) cuts.push(Math.round(x0 + (Y - y0) / (y1 - y0) * (x1 - x0))); }); cuts.sort((a, b) => a - b); return Array.from({ length: cuts.length >> 1 }, (_, i) => [cuts[i * 2], cuts[i * 2 + 1]]); })();
+}
+const isWater = (x, y) => y >= LAKE[1] && y < LAKE[1] + LAKE[3] && lakeRow(y - LAKE[1]).some(([a, b]) => x >= a && x < b);
 // Glints that come and go on the lake, brightest below the peak
 function lakeGlints(S, f) {
   const [, , w, h] = LAKE, g = sheet(w, h), b = (...a) => box(g, ...a);
-  for (let i = 0; i < 95; i++) { const near = i < 55, y = 5 + hash(i, 34) * (h - 12) | 0, x = near ? 270 + (hash(i, 33) + hash(i, 35) - 1) * (34 + y * .9) | 0 : hash(i, 33) * w | 0, [l, r] = lakeEdge(y, h), n = 3 + (hash(i, 36) * 11 | 0) - Math.abs((i + f) % 4 - 2) * 2; if (n > 0 && x > l + 6 && x + n < w - r - 6) b(x, y, n, 1, near ? S.water[3] : S.water[2]); }
+  for (let i = 0; i < 130; i++) { const near = i < 62, y = 5 + hash(i, 34) * (h - 12) | 0, x = near ? 300 - LAKE[0] + (hash(i, 33) + hash(i, 35) - 1) * (30 + y * .8) | 0 : hash(i, 33) * w | 0, n = 3 + (hash(i, 36) * 11 | 0) - Math.abs((i + f) % 4 - 2) * 2, X = x + LAKE[0], Y = y + LAKE[1]; if (n > 0 && [-6, 0, n, n + 6].every(k => isWater(X + k, Y)) && isWater(X, Y - 9) | (Y < 104)) b(x, y, n, 1, near ? S.water[3] : S.water[2]); }
   return g.canvas;
 }
 function pierArt() {
@@ -220,29 +239,43 @@ function pierArt() {
   for (let y = 5; y < 42; y += 5) { b(4, y, 28, 4, ['#b98256', '#a8724c', '#c48e60'][y % 3]); b(4, y, 28, 1, '#e0b484'); b(4, y + 4, 28, 1, '#5a3a40'); b(6, y + 2, 1, 1, '#5a3a40'); b(29, y + 2, 1, 1, '#5a3a40'); } return finish(g, .02, .08);
 }
 function rowboat() { const g = sheet(46, 20), b = (...a) => box(g, ...a); for (let i = 0; i < 40; i++) { const u = Math.abs(i - 20) / 20, y = 6 - Math.round(u ** 3 * 4), h = 9 - Math.round(u ** 2 * 5); b(3 + i, y, 1, h, '#a8563c'); b(3 + i, y, 1, 2, '#e89a5c'); b(3 + i, y + h - 2, 1, 2, '#6a2c34'); } b(10, 7, 26, 3, '#5a3038'); b(16, 6, 3, 4, '#d8a060'); b(27, 6, 3, 4, '#d8a060'); return finish(g, .03, .1); }
-function lakeHut() { const g = sheet(44, 34), b = (...a) => box(g, ...a); b(7, 16, 30, 15, '#a86a4a'); for (let y = 18; y < 31; y += 3) b(7, y, 30, 1, '#7a4638'); b(17, 20, 7, 11, '#4a2a30'); b(28, 20, 6, 5, '#ffe08a'); b(11, 20, 4, 5, '#ffe08a'); for (let y = 0; y < 13; y++) b(12 - (y * .7 | 0), 5 + y, 20 + (y * 1.4 | 0), 1, y % 4 === 3 ? '#8a2c34' : '#c8483e'); b(28, 2, 4, 7, '#8a7a80'); return finish(g, .04, .1); }
+function lakeHut() {
+  // the end wall with its pointed gable, then the long side under a tiled roof
+  const g = sheet(74, 60), b = (...a) => box(g, ...a), W = '#e8d2a8', T = '#7a4a38';
+  b(7, 28, 60, 27, W); b(7, 28, 17, 27, dk(W, .16)); for (let y = 33; y < 54; y += 5) { b(7, y, 17, 1, dk(W, .3)); b(25, y, 42, 1, dk(W, .12)); }
+  for (let y = 0; y < 21; y++) { const w = Math.round(y * .43); b(15 - w, 8 + y, w * 2 + 1, 1, dk(W, .16)); }
+  for (const x of [6, 23, 65]) { b(x, 27, 3, 28, T); b(x, 27, 1, 28, lt(T, .3)); } b(7, 27, 17, 2, T); b(6, 53, 62, 3, '#8a8494'); b(6, 53, 62, 1, '#b4b0bc');
+  for (let y = 0; y < 23; y++) { const x0 = 15 + Math.round(y * .47); for (let x = x0; x < x0 + 49 - Math.round(y * .12); x++) { const row = y % 5, c = (x - x0 + (Math.floor(y / 5) & 1) * 3) % 7; b(x, 6 + y, 1, 1, row === 4 ? '#7a2c38' : c === 6 ? '#96343c' : row === 0 ? '#ec7a5c' : '#c84a40'); } }
+  for (let y = 0; y < 23; y++) { b(14 - Math.round(y * .47), 6 + y, 3, 2, '#6a3440'); b(14 + Math.round(y * .47), 6 + y, 3, 2, '#e89a6c'); } b(14, 4, 51, 3, '#6a3440'); b(14, 4, 51, 1, '#a85a50'); b(26, 28, 40, 2, '#5a2c38');
+  b(12, 36, 7, 12, T); b(13, 37, 5, 10, '#ffe08a'); b(15, 37, 1, 10, T); b(32, 35, 11, 19, T); b(33, 36, 9, 18, '#a8643c'); b(37, 36, 1, 18, T); b(40, 45, 1, 2, '#ffd23e'); b(49, 36, 12, 11, T); b(50, 37, 10, 9, '#ffe08a'); b(54, 37, 1, 9, T); b(50, 41, 10, 1, T); b(48, 47, 14, 2, lt(T, .3)); b(50, 0, 7, 9, '#8a7a84'); b(50, 0, 7, 2, '#b4a8b0');
+  return finish(g, .04, .1);
+}
 function shoreRock(seed) { const g = sheet(24, 18); oval(g, 12, 11, 9, 6, '#6c7488'); oval(g, 11, 9, 8, 5, '#8c94a4'); oval(g, 9, 7, 5, 3, '#b4bcc4'); box(g, 12 + seed % 3, 11, 4, 1, '#5a6278'); return finish(g, .05, .14); }
 
 // [x, foot, width, height] of each big tree, and the stone lanterns
-const JTREES = [[66, 350, 132, 120], [290, 334, 104, 96], [440, 326, 128, 118], [424, 186, 92, 84], [676, 184, 92, 84], [668, 300, 116, 106], [22, 262, 84, 78]];
+const JTREES = [[66, 350, 132, 120], [290, 334, 104, 96], [440, 326, 128, 118], [454, 110, 66, 60], [676, 184, 92, 84], [668, 300, 116, 106], [22, 262, 84, 78]];
 const JLAMPS = [[484, 194], [636, 194], [244, 208], [500, 332], [620, 332]];
 
 function paintJapan(place, id) {
   tripSeason = id; const S = SEASONS[id], g = sheet(JW, JH), b = (...a) => box(g, ...a);
   // the sky, the mountain and the far hills
   jSky(g, JW, 180, S); [[80, 92, 120, 1], [206, 60, 70, 2], [470, 86, 120, 3], [640, 118, 150, 4], [560, 44, 64, 5], [30, 142, 90, 6]].forEach(([x, y, w, k]) => cloud(g, x, y, w, k, S.cloud));
-  fuji(g, 300, 178, 250, 152, S); cloud(g, 120, 160, 96, 8, S.cloud); cloud(g, 478, 162, 84, 9, S.cloud);
-  firs(g, JW, 176, 17, 7, S.firs[0], 21); firs(g, JW, 181, 24, 10, S.firs[1], 27);
+  hills(g, JW, 182, [[24, 40, 60], [122, 56, 46], [462, 50, 46], [578, 88, 76], [716, 50, 60]], S.hills[0], S.sky[1], 3); hills(g, JW, 182, [[72, 78, 84], [-10, 50, 60], [508, 72, 74], [664, 82, 70]], S.hills[1], S.sky[1], 5);
+  fuji(g, 300, 180, 196, 156, S); grove(g, JW, 178, 17, 11, S.firs[0], 21); grove(g, JW, 183, 14, 13, S.firs[1], 27);
   g.save(); g.translate(0, JY);
   // grass in soft patches, with tufts
-  b(0, 122, JW, 400, S.grass); for (let y = 122; y < JH - JY; y += 2) for (let x = 0; x < JW; x += 4) { const v = haze(x * .024, y * .05, 11) + (hash(x, y) - .5) * .16; if (v > .62) b(x, y, 4, 2, mix(S.grass, S.blade, .55)); else if (v < .3) b(x, y, 4, 2, lt(S.grass, .16)); }
-  for (let i = 0; i < 620; i++) { const x = hash(i, 31) * JW | 0, y = 126 + hash(i, 32) * 390 | 0; b(x, y, 1, 3, S.blade); b(x + 2, y - 1, 1, 4, S.blade); b(x + 4, y + 1, 1, 2, S.blade); }
-  // the lake, with a sandy edge, then reeds and long grass along the near side
-  const [lx, ly, lw, lh] = LAKE, water = lakeWater(S, id, LAKE, 300 - lx).canvas;
-  for (let y = 2; y < lh + 4; y++) { const [l, r] = lakeEdge(Math.max(0, Math.min(lh - 1, y)), lh); b(lx + l - 5, ly + y, lw - l - r + 10, 1, y > lh ? dk(S.path, .16) : S.path); }
-  for (let y = 0; y < lh; y++) { const [l, r] = lakeEdge(y, lh); g.drawImage(water, l, y, lw - l - r, 1, lx + l, ly + y, lw - l - r, 1); b(lx + l, ly + y, 2, 1, S.water[2]); b(lx + lw - r - 2, ly + y, 2, 1, S.water[2]); }
-  { const [l, r] = lakeEdge(0, lh); b(lx + l, ly, lw - l - r, 2, dk(S.water[0], .3)); }
-  for (let i = 0; i < 120; i++) { const x = lx + 34 + hash(i, 37) * (lw - 76) | 0, h = 4 + hash(i, 38) * 7 | 0, y = ly + lh + 5; if (x > PIER[0] - 8 && x < PIER[0] + PIER[2] + 6) continue; b(x, y - h, 1, h, i % 3 ? S.blade : lt(S.grass, .3)); b(x + 1, y - h + 2, 1, h - 2, dk(S.blade, .14)); }
+  b(0, 86, JW, 440, S.grass); for (let y = 86; y < JH - JY; y += 2) for (let x = 0; x < JW; x += 4) { const v = haze(x * .024, y * .05, 11) + (hash(x, y) - .5) * .16; if (v > .62) b(x, y, 4, 2, mix(S.grass, S.blade, .55)); else if (v < .3) b(x, y, 4, 2, lt(S.grass, .16)); }
+  for (let i = 0; i < 620; i++) { const x = hash(i, 31) * JW | 0, y = 92 + hash(i, 32) * 424 | 0; b(x, y, 1, 3, S.blade); b(x + 2, y - 1, 1, 4, S.blade); b(x + 4, y + 1, 1, 2, S.blade); }
+  // the lake: raised earth banks where the land looks down on it, sand and long grass on the near side
+  const [lx, ly, lw, lh] = LAKE, water = lakeWater(S, id, LAKE, 300 - lx).canvas, earth = id === 'winter' ? '#8c8ca4' : '#a87850';
+  for (let y = 0; y < lh; y++) for (const [a, c] of lakeRow(y)) if (y > 3) for (const [dx, dy] of [[-4, 0], [-3, 1], [0, 3], [3, 1], [4, 0]]) b(a + dx, ly + y + dy, c - a, 1, S.path);
+  for (let y = 0; y < lh; y++) for (const [a, c] of lakeRow(y)) g.drawImage(water, a - lx, y, c - a, 1, a, ly + y, c - a, 1);
+  b(24, ly, 320, 1, lt(S.water[2], .3)); b(22, ly + 1, 322, 1, dk(S.water[0], .2));
+  for (let x = lx; x < lx + lw; x++) for (let y = ly + 2; y < ly + lh; y++) {
+    if (isWater(x, y) && !isWater(x, y - 1)) { // land above, water below: a lip of grass, then the bank
+      const n = 7 + (hash(x >> 2, 3) * 2 | 0); for (let k = 0; k < n && isWater(x, y + k); k++) b(x, y + k, 1, 1, k < 2 ? lt(S.grass, .2) : k === 2 ? dk(S.blade, .3) : (x + (k >> 1)) % 6 === 0 ? dk(earth, .4) : k > n - 3 ? dk(earth, .22) : x % 6 === 1 ? lt(earth, .22) : earth); if (isWater(x, y + n + 1)) b(x, y + n, 1, 2, dk(S.water[0], .25)); b(x, y - 1, 1, 1, S.blade); b(x, y - 2, 1, 1, S.grass); b(x, y - 3, 1, 1, S.grass);
+    } else if (!isWater(x, y) && isWater(x, y - 1)) { b(x, y - 1, 1, 1, S.water[2]); const at = hash(x, 37); if (at > .52 && !(x > PIER[0] - 8 && x < PIER[0] + PIER[2] + 6)) { const h = 3 + hash(x, 38) * 7 | 0; b(x, y + 4 - h, 1, h, at > .8 ? lt(S.grass, .3) : S.blade); } }
+  }
   // paths, worn at the edges, and big paving stones up to the shrine
   const path = (x, y, w, h) => { for (let i = 0; i < w; i += 3) { const a = hash(i + x, y) * 3 | 0, c = hash(i + x, y + 9) * 3 | 0; b(x + i, y + a, 3, h - a - c, S.path); } for (let i = 0; i < w * h / 110; i++) { const X = x + 2 + hash(i, x + y) * (w - 7) | 0, Y = y + 3 + hash(i, x * 3 + 1) * (h - 7) | 0; b(X, Y, 3, 1, dk(S.path, .13)); if (i % 3 === 0) b(X + 6 < x + w - 3 ? X + 4 : X, Y - 1, 2, 1, lt(S.path, .4)); } };
   path(40, 202, 660, 30); path(336, 200, 48, 300); path(40, 392, 320, 34); path(160, 392, 44, 110); path(40, 478, 320, 24);
@@ -258,7 +291,7 @@ function paintJapan(place, id) {
   place.props = [];
   const put = (img, x, y, cap, o) => place.props.push({ img: cap && id === 'winter' ? snowcap(img) : img, x, y: y + JY, frames: 0, ...o });
   const glints = [0, 1, 2, 3].map(f => lakeGlints(S, f)); put(glints[0], lx + lw / 2, ly + lh - 2, 0, { frames: glints, fps: 2, z: -500 });
-  put(pierArt(), PIER[0] + 14, PIER[1] + 38, 0, { z: -400 }); put(rowboat(), 236, 178, 0, { z: -300 }); put(lakeHut(), 352, 126, 1, { z: -350 }); for (const [x, y] of [[70, 192], [94, 199], [356, 194]]) put(shoreRock(x), x, y, 1, { z: -300 });
+  put(pierArt(), PIER[0] + 14, PIER[1] + 38, 0, { z: -400 }); put(rowboat(), 222, 176, 0, { z: -300 }); put(lakeHut(), 406, 130, 1); for (const [x, y] of [[166, 197], [190, 202], [384, 192]]) put(shoreRock(x), x, y, 1, { z: -300 });
   put(shrineArt(), 560, 170, 1, { z: -4 }); put(toriiArt(), 560, 306, 1);
   put(templeArt(), 182, 390, 1); put(stallArt('#d8434a', ['#f2bd3e', '#e0583e']), 80, 474, 1); put(stallArt('#3f78c8', ['#e0383a', '#fffaf0', '#c8a24a']), 282, 474, 1);
   put(ramenArt(), 456, 390, 1); put(vendingArt(), 614, 390, 1); put(towerArt(62, 98, '#7a6a98', 'KARAOKE', '#ff8ac0'), 677, 390, 1); put(busStopArt(), 360, 280, 1);
@@ -271,7 +304,7 @@ function japanAir(g, cx, cy, vw, vh, t) {
   if (tripSeason === 'summer') {
     for (let i = 0; i < 3; i++) { const q = t * .45 + i * .37, n = Math.floor(q), p = q - n, x = 60 + hash(i, n) * 620 - cx | 0, y = 24 + hash(n, i + 7) * 70 - cy | 0, c = ['#ffd23e', '#ff6a8a', '#6fe0f0', '#a0f080'][(n + i) % 4];
       if (p < .2) box(g, x, y + Math.round((.2 - p) * 260), 2, 5, '#fff4c0'); else { g.globalAlpha = 1 - (p - .2) / .8; for (let k = 0; k < 18; k++) { const a = k * .349, r = (p - .2) * (k % 2 ? 62 : 44); box(g, Math.round(x + Math.cos(a) * r), Math.round(y + Math.sin(a) * r + p * p * 14), 2, 2, c); } g.globalAlpha = 1; } }
-    for (let i = 0; i < 24; i++) if (Math.sin(t * 2 + i * 1.7) > 0) box(g, hash(i, 61) * JW - cx + Math.sin(t + i) * 9 | 0, 270 + hash(i, 62) * 290 - cy + Math.cos(t * .7 + i) * 7 | 0, 2, 2, S.bits[i & 1]);
+    for (let i = 0; i < 24; i++) if (Math.sin(t * 2 + i * 1.7) > 0) box(g, hash(i, 61) * JW - cx + Math.sin(t + i) * 9 | 0, 310 + hash(i, 62) * 290 - cy + Math.cos(t * .7 + i) * 7 | 0, 2, 2, S.bits[i & 1]);
     return;
   }
   const n = tripSeason === 'winter' ? 130 : 60, v = tripSeason === 'winter' ? 22 : 16;
@@ -282,7 +315,7 @@ function japanAir(g, cx, cy, vw, vh, t) {
 const fujiViews = {};
 function fujiBackdrop(g) { g.drawImage(fujiViews[tripSeason] ||= fujiView(SEASONS[tripSeason]), 0, 0); }
 function fujiView(S) {
-  const g = sheet(240, 190), W = S.water; jSky(g, 240, 130, S); cloud(g, 52, 74, 80, 2, S.cloud); cloud(g, 196, 62, 90, 4, S.cloud); fuji(g, 124, 128, 132, 88, S); cloud(g, 40, 118, 70, 8, S.cloud); firs(g, 240, 127, 13, 6, S.firs[0], 21); firs(g, 240, 130, 17, 8, S.firs[1], 27);
+  const g = sheet(240, 190), W = S.water; jSky(g, 240, 130, S); cloud(g, 52, 74, 80, 2, S.cloud); cloud(g, 196, 62, 90, 4, S.cloud); hills(g, 240, 131, [[58, 44, 50], [196, 46, 48], [8, 34, 40]], S.hills[0], S.sky[1], 3); hills(g, 240, 131, [[30, 34, 40], [226, 38, 44]], S.hills[1], S.sky[1], 5); fuji(g, 124, 130, 112, 90, S); cloud(g, 40, 118, 70, 8, S.cloud); grove(g, 240, 128, 12, 9, S.firs[0], 21); grove(g, 240, 131, 9, 10, S.firs[1], 27);
   for (let y = 130; y < 154; y++) for (let x = 0; x < 240; x += 2) { const v = (y - 130) / 24 * 1.5 + (haze(x * .05, y * .32, 5) - .5) * 1.1; box(g, x, y, 2, 1, v < .45 ? W[0] : v < 1.05 ? W[1] : mix(W[1], W[2], .55)); } for (let i = 0; i < 34; i++) box(g, 124 + (hash(i, 81) + hash(i, 84) - 1) * 70 | 0, 132 + hash(i, 82) * 19 | 0, 4 + i % 9, 1, W[3]);
   box(g, 0, 153, 240, 37, S.grass); for (let i = 0; i < 110; i++) { const x = hash(i, 83) * 238 | 0, h = i < 60 ? 4 : 2; box(g, x, i < 60 ? 154 - h + i % 3 : 158 + hash(i, 84) * 28 | 0, 1, h, i % 3 ? S.blade : lt(S.grass, .3)); }
   g.drawImage(sakura(150, 138, 4, S, 0), -78, 26); g.drawImage(sakura(140, 128, 3, S, 1), 170, 36); for (let i = 0; i < 26; i++) box(g, hash(i, 86) * 236 | 0, 40 + hash(i, 87) * 146 | 0, 2, 1 + (i & 1), S.bits[i & 1]);

@@ -1615,7 +1615,7 @@ function aim(ease) {
   const talking = mode === 'talk', bag = !$('bag').hidden && $('bag').getBoundingClientRect(), wide = innerWidth >= 900;
   // the basket panel takes a piece of the screen, so you are never behind it
   const VW = bag && wide ? vw - (innerWidth - bag.left + 12) * dpr / scale : vw, VH = bag && !wide ? vh - (innerHeight - bag.top + 8) * dpr / scale : vh;
-  const mid = talking ? Math.min(VH / 2, ($('talk').offsetTop - (innerWidth < 620 ? 120 : 20)) * dpr / scale - 34) : here === rooms.japan ? VH / 2 + Math.max(0, Math.min(64, (400 - me.y) * .5)) : VH / 2;   // in Japan you look up at the mountain
+  const mid = talking ? Math.min(VH / 2, ($('talk').offsetTop - (innerWidth < 620 ? 120 : 20)) * dpr / scale - 34) : here === rooms.japan ? VH / 2 + Math.max(0, Math.min(110, (520 - me.y) * .52)) : VH / 2;   // in Japan you look up at the mountain
   // a place smaller than the screen sits in the middle of it
   const x = here.w < VW ? (here.w - VW) / 2 : Math.max(0, Math.min(here.w - VW, me.x - VW / 2));
   const top = here === TOWN ? 0 : -Math.max(0, $('hud').getBoundingClientRect().bottom + 10) * dpr / scale, foot = here.h + (talking ? 170 : here === TOWN ? 0 : 34) - VH;
@@ -2358,6 +2358,7 @@ const ABROAD = {
     const i = await ask('Vending machine', 'Hot and cold drinks, side by side.', [{ name: 'Hot milk tea' }, { name: 'Melon soda' }]);
     await say('Vending machine', i ? 'Clunk. A very green, very fizzy can.' : 'Clunk. The bottle is warm enough to hold like a tiny heater.', 'Nice'); stamp('city');
   },
+  hut: () => say('Little hut', anyOf(['You knock. Nobody home. A note on the door says "gone fishing", with a drawing of a very small fish.', 'You knock. Something inside says "nyaa". It sounds busy.', 'Through the window you see a kotatsu, a bowl of oranges and one sleeping sock.']), 'Come back later'),
   async busstop() {
     if (await ask('Airport bus', 'Time to fly home to the lorong?', [{ name: 'Fly home' }, { name: 'Stay a while' }])) return;
     setTimeout(() => fly('Flying home to Malaysia...', () => land(rooms.airport, rooms.airport.exit.x, rooms.airport.h - 46)), 0);
