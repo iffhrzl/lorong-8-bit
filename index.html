@@ -37,12 +37,18 @@
     <button id="sky" aria-label="Time of day: Day"></button>
     <button id="mapper" aria-label="Map"></button>
     <button id="style" aria-label="Change your look"></button>
+    <button id="pals" aria-label="Friends" hidden></button>
+    <button id="sayer" aria-label="Say something" aria-expanded="false" hidden></button>
     <button id="settings" aria-label="Settings"></button>
     <button id="help" aria-label="Help"></button>
   </div>
 </header>
 
+<div id="tags" aria-hidden="true"></div>
 <div id="bubbles" aria-hidden="true"></div>
+<div id="sayings" role="group" aria-label="Say something" hidden></div>
+<div id="ask" role="alertdialog" aria-labelledby="ask-text" hidden><p id="ask-text"></p><button id="ask-yes">Join</button><button id="ask-no" class="quiet">Not now</button></div>
+<p id="news" role="status" hidden></p>
 <button id="prompt" hidden></button>
 
 <aside id="bag" aria-labelledby="bag-title" hidden>
@@ -100,13 +106,20 @@
   </div>
 </section>
 
+<section id="crowd" class="veil" role="dialog" aria-labelledby="crowd-title" hidden>
+  <div class="panel">
+    <h2 class="bar" id="crowd-title">Friends</h2><button class="x" aria-label="Close"></button>
+    <div id="crowd-body"></div>
+  </div>
+</section>
+
 <section id="look" class="veil" role="dialog" aria-labelledby="look-title" hidden>
   <div class="panel">
     <h2 class="bar" id="look-title">Your look</h2><button class="x" aria-label="Close"></button>
     <div class="dress">
       <div class="mirror">
         <canvas id="mirror" width="60" height="66" role="img" aria-label="Your character in the clothes you picked"></canvas>
-        <div><button id="left" class="quiet" aria-label="Turn left"><img data-icon="left" alt=""></button><button id="right" class="quiet" aria-label="Turn right"><img data-icon="right" alt=""></button></div>
+        <div id="turns"><button id="left" class="quiet" aria-label="Turn left"><img data-icon="left" alt=""></button><button id="right" class="quiet" aria-label="Turn right"><img data-icon="right" alt=""></button></div>
       </div>
       <div class="pick">
         <div id="tabs" role="group" aria-label="What to change"></div>
@@ -137,6 +150,7 @@
   <canvas id="card-pic" width="92" height="112" role="img" aria-label="" hidden></canvas>
   <h1 id="card-title">Lorong 8-Bit</h1>
   <p id="card-text">It's a hujan panas kind of day, sunny and raining at the same time, and you want one kopi. Wander the lorong, the park and the jetty, and say hi to the neighbours. If a door has a yellow mat, you can go inside.</p>
+  <label id="card-name" class="namebox" hidden>Name<input maxlength="12" placeholder="Your name" autocomplete="off" spellcheck="false"></label>
   <ul id="missions" aria-label="Missions" hidden></ul>
   <ul id="keys">
     <li class="kb"><span class="sr">Arrow keys or W, A, S, D</span><span class="caps" aria-hidden="true"><span class="pad"><kbd data-k="ArrowUp"><img data-icon="up" alt=""></kbd><kbd data-k="ArrowLeft"><img data-icon="left" alt=""></kbd><kbd data-k="ArrowDown"><img data-icon="down" alt=""></kbd><kbd data-k="ArrowRight"><img data-icon="right" alt=""></kbd></span><i>or</i><span class="pad"><kbd data-k="KeyW">W</kbd><kbd data-k="KeyA">A</kbd><kbd data-k="KeyS">S</kbd><kbd data-k="KeyD">D</kbd></span></span><span>to walk</span></li>
@@ -176,6 +190,7 @@
 <script src="tv.js"></script>
 <script src="paper.js"></script>
 <script src="sound.js"></script>
+<script src="net.js"></script>
 <script src="game.js"></script>
 </body>
 </html>

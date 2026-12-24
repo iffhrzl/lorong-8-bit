@@ -212,25 +212,44 @@ function seated(p, sip) {
 
 /* ---------- Dressing up ---------- */
 
-const SKINS = ['#fbdcc0', '#f3caa2', '#e6ad84', '#c98a5e', '#a5683f', '#7a4a30'];
+const SKINS = ['#fde4cc', '#fbd4b0', '#f3caa2', '#e6ad84', '#d89a68', '#c0824f', '#a5683f', '#87502f', '#6b3d26', '#4f2c1e'];
 const CLOTH = ['#d9343c', '#ee7fa0', '#e8772e', '#f2bd3e', '#8a9446', '#4a9a5c', '#3f9a92', '#4a86c8', '#7a62b4', '#fbf3e4', '#a5764e', '#3a3650'];
-const HAIRS = ['#2b1d28', '#5a3626', '#a5683a', '#e0a850', '#c8503a', '#8a8490', '#5f9a72', '#e88ab0'];
-const HEADS = { bawal: 'Bawal', shawl: 'Shawl', sport: 'Sporty', bob: 'Bob', long: 'Long', pony: 'Ponytail', bun: 'Bun', curly: 'Curly', short: 'Short' };
-const isScarf = h => h === 'bawal' || h === 'shawl' || h === 'sport';
-// Everything you can change, tab by tab: the styles, then the colours that go with them
+const HAIRS = ['#2b1d28', '#5a3626', '#a5683a', '#e0a850', '#c8503a', '#8a8490', '#5f9a72', '#e88ab0', '#5a86c8'];
+const BODIES = { woman: 'Woman', man: 'Man', girl: 'Girl', boy: 'Boy' };
+const HEADS = { bawal: 'Bawal', shawl: 'Shawl', sport: 'Sporty', bob: 'Bob', long: 'Long', pony: 'Ponytail', bun: 'Bun', curly: 'Long curls', short: 'Short', quiff: 'Quiff', spiky: 'Spiky', curls: 'Curls', shaved: 'Shaved', songkok: 'Songkok', kopiah: 'Kopiah', cap: 'Cap' };
+const isScarf = h => h === 'bawal' || h === 'shawl' || h === 'sport', isHat = h => h === 'songkok' || h === 'kopiah' || h === 'cap', isMan = b => b === 'man' || b === 'boy';
+const EYES = { round: 'Round', big: 'Big', almond: 'Soft', happy: 'Happy', sleepy: 'Sleepy' }, BROWS = { flat: 'Straight', arch: 'Curved', thin: 'Thin', thick: 'Thick', raised: 'Curious' }, NOSES = { small: 'Small', button: 'Button', broad: 'Wide', long: 'Long' };
+const MOUTHS = { smile: 'Smile', soft: 'Calm', grin: 'Grin', smirk: 'Smirk', tongue: 'Cheeky', gap: 'Gap' }, BEARDS = { none: 'None', stubble: 'Stubble', tache: 'Moustache', goatee: 'Goatee', trim: 'Short beard', full: 'Full beard' }, MARKS = { none: 'None', freckles: 'Freckles', mole: 'Mole', dimples: 'Dimples' };
+// Everything you can change, tab by tab. A row is either pictures to choose from (styles) or colours (list).
 const WARDROBE = [
-  { name: 'Head', key: 'head', styles: HEADS, colours: a => isScarf(a.head) ? ['scarf', 'Scarf colour', CLOTH] : ['hair', 'Hair colour', HAIRS] },
-  { name: 'Face', key: 'specs', styles: { none: 'No specs', round: 'Round', square: 'Square' }, colours: a => a.specs === 'none' ? null : ['specsCol', 'Specs colour', ['#7a3a2a', '#2b2338', '#d8433f', '#c9963a', '#4a86c8', '#ee7fa0']], more: ['skin', 'Skin', SKINS] },
-  { name: 'Top', key: 'top', styles: { plain: 'Shirt', tee: 'T-shirt', stripe: 'Stripes', heart: 'Heart', jacket: 'Jacket', bib: 'Overalls', kurung: 'Kurung' }, colours: () => ['topCol', 'Top colour', CLOTH] },
-  { name: 'Bottom', key: 'bottom', styles: { pants: 'Pants', wide: 'Wide', kain: 'Maxi', skirt: 'Skirt', shorts: 'Shorts' }, colours: () => ['bottomCol', 'Bottom colour', ['#f8f4ec', '#33364f', '#4a6fa8', '#8fb8dc', '#3a2c38', '#a5764e', '#6f8a4a', '#d9343c', '#ee7fa0', '#7a62b4', '#3f9a92', '#f2bd3e']] },
-  { name: 'Bag', key: 'bag', styles: { none: 'No bag', cross: 'Crossbody', back: 'Backpack', tote: 'Tote' }, colours: a => a.bag === 'none' ? null : ['bagCol', 'Bag colour', CLOTH] },
-  { name: 'Extras', key: null, colours: () => ['shoe', 'Shoes', ['#6b4636', '#ffffff', '#2b2338', '#d9343c', '#f2bd3e', '#4a86c8', '#ee7fa0', '#5fae6c']], more: ['brolly', 'Umbrella', ['#f6bc3a', '#d9343c', '#ee7fa0', '#4a86c8', '#4a9a5c', '#7a62b4', '#fbf3e4', '#3a3650']], gift: ['pin', 'Flower pin from Kak Melur', ['', '#ffffff', '#f27a9c', '#cf2338', '#ffc21c', '#9a72d8', '#6fb4e8']] },
+  { name: 'You', rows: () => [{ key: 'body', title: 'I am a', styles: BODIES }] },
+  { name: 'Hair', rows: a => [{ key: 'head', styles: HEADS }, isScarf(a.head) ? { key: 'scarf', title: 'Scarf colour', list: CLOTH } : { key: 'hair', title: 'Hair colour', list: HAIRS }, ...isHat(a.head) && a.head !== 'kopiah' ? [{ key: 'hat', title: 'Hat colour', list: ['#2e2540', ...CLOTH] }] : []] },
+  { name: 'Face', rows: a => [{ key: 'skin', title: 'Skin', list: SKINS }, { key: 'eyes', title: 'Eyes', styles: EYES }, { key: 'iris', title: 'Eye colour', list: ['#5a3424', '#2f1c18', '#8a5a2a', '#5f7a3a', '#4a7ab0', '#7a7f96'] }, { key: 'brow', title: 'Eyebrows', styles: BROWS }, { key: 'nose', title: 'Nose', styles: NOSES }, { key: 'mouth', title: 'Mouth', styles: MOUTHS }, { key: 'beard', title: 'Facial hair', styles: BEARDS }, { key: 'mark', title: 'Little details', styles: MARKS }, { key: 'specs', title: 'Specs', styles: { none: 'No specs', round: 'Round', square: 'Square' } }, ...a.specs === 'none' ? [] : [{ key: 'specsCol', title: 'Specs colour', list: ['#7a3a2a', '#2b2338', '#d8433f', '#c9963a', '#4a86c8', '#ee7fa0'] }]] },
+  { name: 'Top', rows: () => [{ key: 'top', styles: { plain: 'Shirt', tee: 'T-shirt', stripe: 'Stripes', heart: 'Heart', jacket: 'Jacket', bib: 'Overalls', kurung: 'Kurung' } }, { key: 'topCol', title: 'Top colour', list: CLOTH }] },
+  { name: 'Bottom', rows: () => [{ key: 'bottom', styles: { pants: 'Pants', wide: 'Wide', kain: 'Maxi', skirt: 'Skirt', shorts: 'Shorts' } }, { key: 'bottomCol', title: 'Bottom colour', list: ['#f8f4ec', '#33364f', '#4a6fa8', '#8fb8dc', '#3a2c38', '#a5764e', '#6f8a4a', '#d9343c', '#ee7fa0', '#7a62b4', '#3f9a92', '#f2bd3e'] }] },
+  { name: 'Bag', rows: a => [{ key: 'bag', styles: { none: 'No bag', cross: 'Crossbody', back: 'Backpack', tote: 'Tote' } }, ...a.bag === 'none' ? [] : [{ key: 'bagCol', title: 'Bag colour', list: CLOTH }]] },
+  { name: 'Extras', rows: () => [{ key: 'shoe', title: 'Shoes', list: ['#6b4636', '#ffffff', '#2b2338', '#d9343c', '#f2bd3e', '#4a86c8', '#ee7fa0', '#5fae6c'] }, { key: 'brolly', title: 'Umbrella', list: ['#f6bc3a', '#d9343c', '#ee7fa0', '#4a86c8', '#4a9a5c', '#7a62b4', '#fbf3e4', '#3a3650'] }, { key: 'pin', title: 'Flower pin from Kak Melur', list: ['', '#ffffff', '#f27a9c', '#cf2338', '#ffc21c', '#9a72d8', '#6fb4e8'], gift: 1 }] },
 ];
-const FIRST_LOOK = { head: 'shawl', scarf: '#8a9446', hair: '#2b1d28', skin: '#e6ad84', specs: 'square', specsCol: '#7a3a2a', top: 'plain', topCol: '#d9343c', bottom: 'pants', bottomCol: '#f8f4ec', bag: 'none', bagCol: '#4a9a5c', shoe: '#6b4636', brolly: '#f6bc3a', pin: '' };
+const FIRST_LOOK = { body: 'woman', head: 'shawl', scarf: '#8a9446', hair: '#2b1d28', hat: '#2e2540', skin: '#e6ad84', eyes: 'round', iris: '#5a3424', brow: 'arch', nose: 'small', mouth: 'smile', beard: 'none', mark: 'none', specs: 'square', specsCol: '#7a3a2a', top: 'plain', topCol: '#d9343c', bottom: 'pants', bottomCol: '#f8f4ec', bag: 'none', bagCol: '#4a9a5c', shoe: '#6b4636', brolly: '#f6bc3a', pin: '', charm: '' };
+// What changes when you first pick a body. After that it remembers what you wore.
+const STARTERS = {
+  woman: {}, girl: { head: 'pony', hair: '#5a3626', eyes: 'big', mouth: 'grin', specs: 'none', top: 'heart', topCol: '#ee7fa0', bottom: 'skirt', bottomCol: '#7a62b4', shoe: '#ffffff', brolly: '#ee7fa0' },
+  man: { head: 'short', brow: 'thick', nose: 'broad', beard: 'none', specs: 'none', topCol: '#4a86c8', top: 'tee', bottomCol: '#33364f', shoe: '#2b2338', brolly: '#4a86c8' }, boy: { head: 'spiky', brow: 'thick', nose: 'button', mouth: 'gap', specs: 'none', top: 'stripe', topCol: '#f2bd3e', bottom: 'shorts', bottomCol: '#4a6fa8', shoe: '#d9343c', brolly: '#4a9a5c' },
+};
+// Whole outfits to start from
+const READY = {
+  Raya: a => isMan(a.body) ? { head: 'songkok', hat: '#2e2540', top: 'kurung', topCol: '#4a9a5c', bottom: 'pants', bottomCol: '#6f8a4a', bag: 'none', shoe: '#6b4636' } : { top: 'kurung', topCol: '#4a9a5c', bottom: 'kain', bottomCol: '#f2bd3e', bag: 'none', shoe: '#f2bd3e', ...isScarf(a.head) ? { scarf: '#f2bd3e' } : {} },
+  Office: a => ({ top: 'jacket', topCol: '#3a3650', bottom: 'pants', bottomCol: '#33364f', bag: 'tote', bagCol: '#a5764e', shoe: '#2b2338', specs: 'square', specsCol: '#2b2338', ...isScarf(a.head) ? { scarf: '#fbf3e4' } : isMan(a.body) ? { head: 'quiff' } : { head: 'bun' } }),
+  Student: a => ({ top: 'plain', topCol: '#fbf3e4', bottom: isMan(a.body) ? 'pants' : 'kain', bottomCol: '#4a6fa8', bag: 'back', bagCol: '#d9343c', shoe: '#ffffff', ...isScarf(a.head) ? { scarf: '#fbf3e4' } : {} }),
+  Sporty: a => ({ top: 'stripe', topCol: '#e8772e', bottom: 'pants', bottomCol: '#33364f', bag: 'none', shoe: '#ffffff', ...isScarf(a.head) ? { head: 'sport', scarf: '#3a3650' } : isMan(a.body) ? { head: 'cap', hat: '#e8772e' } : { head: 'pony' } }),
+  Weekend: a => ({ top: 'bib', topCol: '#4a86c8', bottom: 'pants', bottomCol: '#4a6fa8', bag: 'cross', bagCol: '#f2bd3e', shoe: '#5fae6c', ...isScarf(a.head) ? { scarf: '#ee7fa0' } : {} }),
+};
 // Turns those choices into an entry like the ones in LOOKS
 function wear(a) {
-  const p = { skin: a.skin, shoe: a.shoe, top: a.topCol, legs: a.bottomCol };
-  if (isScarf(a.head)) Object.assign(p, { scarf: a.scarf, fold: dk(a.scarf, .3), wrap: a.head }); else Object.assign(p, { hair: a.hair, style: a.head, tie: a.topCol });
+  const p = { skin: a.skin, shoe: a.shoe, top: a.topCol, legs: a.bottomCol }, man = isMan(a.body), kid = a.body === 'girl' || a.body === 'boy';
+  if (kid) p.small = 1; if (man) p.lips = dk(mix(a.skin, '#b0403a', .3), .2);
+  if (isScarf(a.head)) Object.assign(p, { scarf: a.scarf, fold: dk(a.scarf, .3), wrap: a.head }); else Object.assign(p, { hair: a.hair, style: isHat(a.head) ? 'short' : a.head, tie: a.topCol });
+  if (a.head === 'songkok') p.songkok = a.hat; if (a.head === 'kopiah') p.songkok = '#f4efe4'; if (a.head === 'cap') p.cap = a.hat;
   if (a.specs !== 'none') Object.assign(p, { specs: a.specsCol, lens: a.specs });
   const cream = '#fbf3e4', contrast = a.topCol === cream ? '#d9343c' : cream;
   if (a.top === 'tee') p.tee = 1; if (a.top === 'stripe') p.stripe = contrast; if (a.top === 'heart') Object.assign(p, { tee: 1, heart: contrast });
@@ -238,13 +257,25 @@ function wear(a) {
   if (a.bottom === 'wide') p.wide = 1; if (a.bottom === 'shorts') p.shorts = 1; if (a.bottom === 'skirt') Object.assign(p, { skirt: 1, skirtCol: a.bottomCol }); if (a.bottom === 'kain') Object.assign(p, { long: a.bottomCol, trim: a.top === 'kurung' ? lt(a.bottomCol, .5) : dk(a.bottomCol, .2) });
   if (a.pin) p.pin = a.pin; if (a.charm) p.charm = a.charm;
   if (a.bag === 'cross') p.cross = a.bagCol; if (a.bag === 'back') p.bag = a.bagCol; if (a.bag === 'tote') p.tote = a.bagCol;
+  // the face, for the big portrait and the tiny one
+  const B = a.beard, bearded = B !== 'none' && B !== 'stubble';
+  p.face = { shape: kid ? 'kid' : man ? 'square' : 'oval', eyes: a.eyes, iris: a.iris, brow: a.brow, nose: a.nose, mouth: a.mouth, style: { short: man || isHat(a.head) ? 'crop' : 'short', songkok: 'crop', kopiah: 'crop', cap: 'crop', curls: 'curly' }[a.head] || a.head, wide: kid ? 0 : man ? 57 : 0, lens: a.specs, jacket: p.jacket };
+  if (!man) Object.assign(p.face, { lips: dk(mix(a.skin, '#d8405e', .56), .04), lash: 1 }); if (bearded) p.face.beardCol = isScarf(a.head) ? '#3a2830' : a.hair;
+  if (B === 'stubble') p.face.beard = 'chin'; if (B === 'tache') p.face.tache = 'chevron'; if (B === 'goatee') p.face.beard = 'goatee'; if (B === 'trim' || B === 'full') Object.assign(p.face, { beard: B, tache: 'chevron' });
+  if (a.mark === 'freckles') p.face.freckles = 1; if (a.mark === 'mole') p.face.mole = [15, 73]; if (a.mark === 'dimples') p.face.dimples = 1;
   return p;
 }
 const anyOf = list => list[Math.random() * list.length | 0];
-function surprise() {
-  const a = { ...FIRST_LOOK };
-  for (const t of WARDROBE) if (t.key) a[t.key] = anyOf(Object.keys(t.styles));
-  for (const t of WARDROBE) for (const c of [t.colours(a), t.more, saved.pinned && t.gift]) if (c) a[c[0]] = anyOf(c[2]);
+// A look from somewhere else, such as a friend's: anything that isn't one of the choices goes back to the first look
+function safeLook(a) {
+  const out = { ...FIRST_LOOK }; if (!a || typeof a !== 'object') return out; const ok = k => typeof a[k] === 'string';
+  if (ok('body') && BODIES[a.body]) out.body = a.body; if (ok('charm') && ARKED.charmOf(a.charm)) out.charm = a.charm;
+  for (let i = 0; i < 2; i++) for (const t of WARDROBE) for (const w of t.rows(out)) if (ok(w.key) && (w.styles ? Object.hasOwn(w.styles, a[w.key]) : w.list.includes(a[w.key]))) out[w.key] = a[w.key];
+  return out;
+}
+function surprise(now) {
+  const a = { ...now }, man = isMan(now.body);
+  for (let i = 0; i < 2; i++) for (const t of WARDROBE) for (const w of t.rows(a)) if (w.key !== 'body' && (!w.gift || saved.pinned)) a[w.key] = anyOf(w.styles ? Object.keys(w.styles).filter(k => w.key === 'beard' ? man && now.body !== 'boy' || k === 'none' : w.key === 'head' ? man ? !isScarf(k) && !['bun', 'pony', 'bob'].includes(k) : k !== 'songkok' && k !== 'kopiah' : man && w.key === 'bottom' ? k !== 'skirt' && k !== 'kain' : true) : w.list);
   return a;
 }
 LOOKS.you = wear(FIRST_LOOK);

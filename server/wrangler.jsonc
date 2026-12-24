@@ -1,0 +1,12 @@
+{
+  // Settings for the server on Cloudflare. "name" becomes part of its address.
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "lorong-8-bit",
+  "main": "worker.js",
+  "compatibility_date": "2026-05-01",
+  "workers_dev": true,
+  // The pages that are allowed to connect
+  "vars": { "ORIGINS": "https://iffhrzl.github.io", "LOCAL": "no" },
+  "durable_objects": { "bindings": [{ "name": "LORONG", "class_name": "Lorong" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Lorong"] }]
+}
