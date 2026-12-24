@@ -812,7 +812,7 @@ function showTab(n) {
       const d = row('styles');
       for (const [id, name] of Object.entries(w.styles)) {
         const want = w.key === 'body' ? bodyLook(look, id) : { ...look, [w.key]: id };
-        if (T.name === 'Cat') { const c = sheet(26, 24), im = petArt(want); if (im) petAt(c, im.sit[0], 13, 23); picture(d, c.canvas, name, look[w.key] === id, () => { if (look[w.key] !== id) put(want); }); continue; }
+        if (T.name === 'Cat') { const c = sheet(26, 24), im = petArt(want); if (im) petAt(c, im.sit[0], 13, 23); else if (!want.pet) for (let i = 0; i < 12; i++) { box(c, 7 + i, 6 + i, 2, 2, '#c8343c'); box(c, 18 - i, 6 + i, 2, 2, '#c8343c'); } picture(d, c.canvas, name, look[w.key] === id, () => { if (look[w.key] !== id) put(want); }); continue; }
         // a snug scarf in the little pictures, so it doesn't cover the clothes
         const c = CLOSE[w.key] ? near3(want, w.key) : small(w.key === 'top' ? { ...want, head: isScarf(look.head) ? 'sport' : 'short' } : want, CROPS[w.key]);
         picture(d, c, name, look[w.key] === id, () => { if (look[w.key] !== id) put(want); }, w.key === 'body');
@@ -1165,12 +1165,12 @@ function closeUp(t) {
     // the camera moves in on the spot first, then the close-up opens
     const k = scale / dpr, x = ((t.hit ? (t.hit[0] + t.hit[2]) / 2 : t.x) - cam.x) * k, y = ((t.hit ? (t.hit[1] + t.hit[3]) / 2 : t.y - 20) - cam.y) * k;
     canvas.style.transformOrigin = `${x}px ${y}px`; canvas.classList.add('near');
-    setTimeout(() => { if (!zoom) return; $('zoom').hidden = false; showBag(); fitZoom(); if (first) tableStart(); else if (t.id === 'stems') { bunch ||= { stems: [], paper: 0, ribbon: 0 }; cart = null; showGoal(); showBag(); makeBunch(); } else if (t.id === 'cook') cooking(); else if (t.id === 'tv') tvStart(); else if (CABINETS[t.id]) machine(t.id); else if (t.id === 'decor') { cake ||= { sponge: 0, icing: 0, drip: 0, tops: [] }; if (cart) { cart.items = cart.items.filter(i => !i.cake); if (!cart.items.length) cart = null; } showGoal(); showBag(); decorate(); } else shelfStart(); }, calm ? 0 : 620);
+    setTimeout(() => { if (!zoom) return; $('zoom').hidden = false; showBag(); fitZoom(); if (first) tableStart(); else if (t.id === 'stems') { bunch ||= { stems: [], paper: 0, ribbon: 0 }; cart = null; showGoal(); showBag(); makeBunch(); } else if (t.id === 'cook') cooking(); else if (t.id === 'tv') tvStart(); else if (t.id === 'booth') boothStart(); else if (CABINETS[t.id]) machine(t.id); else if (t.id === 'decor') { cake ||= { sponge: 0, icing: 0, drip: 0, tops: [] }; if (cart) { cart.items = cart.items.filter(i => !i.cake); if (!cart.items.length) cart = null; } showGoal(); showBag(); decorate(); } else shelfStart(); }, calm ? 0 : 620);
   });
 }
 function leaveZoom() {
   const z = zoom; if (!z) return;
-  if (arc) endPlay(); zoom = null; openBox = null; sipping = 0; $('zoom').hidden = true; canvas.classList.remove('near');
+  if (arc) endPlay(); if (zoom.id === 'booth') boothLeave(); zoom = null; openBox = null; sipping = 0; $('zoom').hidden = true; canvas.classList.remove('near');
   if (me.seat) { me.seat = null; Object.assign(me, me.back, { dir: 'd', flip: false }); }
   mode = 'walk'; canvas.focus(); showBag(); z.done();
 }
@@ -1456,6 +1456,7 @@ function drawZoom() {
   if (zoom.id === 'stems') return drawBench();
   if (arc) return drawArcade();
   if (zoom.id === 'tv') return drawTv();
+  if (zoom.id === 'booth') return drawBooth();
   if (zoom.id === 'decor') return drawDecor();
   if (zoom.id === 'cook') return drawCook(zg, pan, clock, calm);
   if (!zoom.Z) {
@@ -1859,14 +1860,14 @@ const friends = new Map(); let myId = 0, board = null, posted = 0, postedKey = '
 const wire = new Line(() => ({ name: saved.name || 'Friend', look: saved.look, p: spotNow() }), hearLine, lineChanged);
 const spotNow = () => [here.id, Math.round(me.x), Math.round(me.y), 'dur'.indexOf(me.dir), me.flip ? 1 : 0, busyNow()];
 // What you are busy with: 0 nothing, 1 talking or looking at something, 2 and up the arcade machines
-const busyNow = () => arc ? 2 + MACHINES.indexOf(arc.id) : mode === 'walk' || mode === 'door' ? 0 : 1, MACHINES = ['kapcai', 'kuih', 'capit', 'tarik', 'lompat', 'hoki'], BUSY = ['', '', ...MACHINES.map(id => CABINETS[id].name)];
+const busyNow = () => arc ? 2 + MACHINES.indexOf(arc.id) : zoom?.id === 'booth' ? 8 : mode === 'walk' || mode === 'door' ? 0 : 1, MACHINES = ['kapcai', 'kuih', 'capit', 'tarik', 'lompat', 'hoki'], BUSY = ['', '', ...MACHINES.map(id => CABINETS[id].name), 'Photo Booth'];
 const palsHere = () => [...friends.values()].filter(f => f.room === here.id);
 
 function hearLine(m) {
   const f = friends.get(m.i);
-  if (m.t === 'in') { friends.clear(); myId = m.i; canType = !!m.chat; $('chatform').hidden = !canType; for (const w of m.friends) meetPal(w); board = m.scores; takeWorld(m.world); postedKey = ''; if (m.friends.length) logNote(`${listNames(m.friends.map(w => cleanName(w.name) || 'Friend'))} ${m.friends.length > 1 ? 'are' : 'is'} here`); stepAside(); const changed = standOut(); news((changed ? 'You two looked the same, so here is a new look! ' : '') + (m.friends.length ? `${listNames(m.friends.map(w => w.name))} ${m.friends.length > 1 ? 'are' : 'is'} here!` : 'Your lorong is ready. Send the link to your friends.')); }
-  else if (m.t === 'new') { meetPal(m); logNote(`${friends.get(m.id).name} joined the lorong`); news(`${friends.get(m.id).name} is here!`); play('hello'); }
-  else if (m.t === 'bye' && f) { friends.delete(m.i); f.tag.remove(); delete LOOKS[f.id]; delete FACES[f.id]; delete art.people[f.id]; delete art.brolly[f.id]; logNote(`${f.name} left the lorong`); news(`${f.name} went home`); if (duel?.to === m.i) duelGone(); if (asking?.i === m.i) closeAsk(); }
+  if (m.t === 'in') { boothPals.clear(); friends.clear(); myId = m.i; canType = !!m.chat; $('chatform').hidden = !canType; for (const w of m.friends) meetPal(w); board = m.scores; takeWorld(m.world); postedKey = ''; if (m.friends.length) logNote(`${listNames(m.friends.map(w => cleanName(w.name) || 'Friend'))} ${m.friends.length > 1 ? 'are' : 'is'} here`); stepAside(); const changed = standOut(); news((changed ? 'You two looked the same, so here is a new look! ' : '') + (m.friends.length ? `${listNames(m.friends.map(w => w.name))} ${m.friends.length > 1 ? 'are' : 'is'} here!` : 'Your lorong is ready. Send the link to your friends.')); }
+  else if (m.t === 'new') { meetPal(m); if (booth) boothTell(m.id); logNote(`${friends.get(m.id).name} joined the lorong`); news(`${friends.get(m.id).name} is here!`); play('hello'); }
+  else if (m.t === 'bye' && f) { boothPals.delete(m.i); friends.delete(m.i); f.tag.remove(); delete LOOKS[f.id]; delete FACES[f.id]; delete art.people[f.id]; delete art.brolly[f.id]; logNote(`${f.name} left the lorong`); news(`${f.name} went home`); if (duel?.to === m.i) duelGone(); if (asking?.i === m.i) closeAsk(); }
   else if (m.t === 'p' && f) movePal(f, m.p);
   else if (m.t === 'me' && f) { dressPal(f, m.name, m.look); }
   else if (m.t === 'say' && f && f.room === here.id && ['walk', 'zoom'].includes(mode)) { if (SAY_WORDS[m.n - 6]) logChat(f.name, SAY_WORDS[m.n - 6]); bubble(f, saying(m.n), 3); if (mode === 'walk') play('hello'); }
@@ -1907,7 +1908,7 @@ function palsFrame(dt) {
   for (const f of friends.values()) {
     const T = f.trail; while (T.length > 1 && T[1].t <= then) T.shift(); const a = T[0], b = T[1]; if (!a) continue; const k = b ? Math.max(0, Math.min(1, (then - a.t) / (b.t - a.t))) : 0, x = b ? a.x + (b.x - a.x) * k : a.x, y = b ? a.y + (b.y - a.y) * k : a.y, d = Math.hypot(x - f.x, y - f.y);
     f.moving = !!b && Math.hypot(b.x - a.x, b.y - a.y) > .6; if (f.moving) f.walked += d; Object.assign(f, { x, y, dir: (b || a).dir, flip: (b || a).flip });
-    const show = f.room === here.id && mode !== 'zoom' && f !== near && !bubbles.some(q => q.who === f); f.tag.hidden = !show; if (show) { const text = f.name + BUSY[f.busy]; if (f.tag.dataset.t !== text) { f.tag.dataset.t = text; f.tag.textContent = f.name; if (BUSY[f.busy]) { const i = document.createElement('i'); i.textContent = ' playing ' + BUSY[f.busy]; f.tag.append(i); } } pin(f.tag, f.x, overhead(f) + 3); const off = f.x < cam.x - 20 || f.x > cam.x + vw + 20 || f.y < cam.y || f.y > cam.y + vh + 40; f.tag.style.visibility = off ? 'hidden' : ''; }
+    const show = f.room === here.id && mode !== 'zoom' && f !== near && !bubbles.some(q => q.who === f); f.tag.hidden = !show; if (show) { const text = f.name + BUSY[f.busy]; if (f.tag.dataset.t !== text) { f.tag.dataset.t = text; f.tag.textContent = f.name; if (BUSY[f.busy]) { const i = document.createElement('i'); i.textContent = (f.busy === 8 ? ' in the ' : ' playing ') + BUSY[f.busy]; f.tag.append(i); } } pin(f.tag, f.x, overhead(f) + 3); const off = f.x < cam.x - 20 || f.x > cam.x + vw + 20 || f.y < cam.y || f.y > cam.y + vh + 40; f.tag.style.visibility = off ? 'hidden' : ''; }
   }
   // your own name shows too, so everyone can find each other
   const show = on && friends.size && mode === 'walk' && !bubbles.some(q => q.who === me); myTag.hidden = !show; if (show) { if (myTag.textContent !== (saved.name || 'You')) myTag.textContent = saved.name || 'You'; pin(myTag, me.x, overhead(me) + 3); }
@@ -2051,6 +2052,7 @@ function invite(f) {
   if (!tokens) return machine(arc.id); duel = { to: f.pal, g: arc.id, host: true, name: f.name, state: 'asking', until: clock + 32 }; toPal(f.pal, { k: 'ask', g: arc.id }); tell(arc.C.name, `Waiting for ${f.name} to say yes...`); acts([['Cancel', () => { toPal(f.pal, { k: 'off' }); duel = null; machine(arc.id); }, 0, 1]]); $('acts').firstChild.focus({ preventScroll: true });
 }
 function hearDuel(f, d) {
+  if (['booth', 'snap', 'unsnap'].includes(d.k)) return hearBooth(f, d);
   const i = f.pal, mine = duel && duel.to === i;
   if (d.k === 'ask' && CABINETS[d.g]?.pair) { if (duel || asking || arc?.phase === 'play') return toPal(i, { k: 'busy' }); asking = { i, g: d.g, until: clock + 30 }; $('news').hidden = true; $('ask-text').textContent = `${f.name} wants to play ${CABINETS[d.g].name} with you!`; $('ask').hidden = false; play('order'); return; }
   if (d.k === 'off' && asking?.i === i) return closeAsk(); if (!mine) return;
@@ -2097,6 +2099,83 @@ function duelOver() {
   if (!C.team) { play(G.won ? 'win' : 'lost'); if (C.best) { if (G.score > (A.best[id] || 0)) { A.best[id] = G.score; remember({ arcade: A }); } wire.send({ t: 'score', g: id, n: G.score }); } tell(d.left ? `${d.name} left` : G.won ? 'You win!' : `${d.name} wins!`, d.left ? 'So that one counts as yours.' : G.won ? C.win(d.name) : C.lose(d.name)); if (topScore() && stage === 17) setStage(18); }
   else { if (d.host) wire.send({ t: 'score', g: id, n: G.score, with: d.to }); play('done'); tell(d.left ? `${d.name} left` : 'What a team!', `${G.score} points together, up to wave ${G.wave}.`); }
   startButtons('Play alone', again);
+}
+
+/* ---------- The photo booth ---------- */
+
+// booth is you in the booth: which backdrop (-1 while you choose), where you stand, your pose and face.
+// boothPals holds the same for each friend who is in there.
+let booth = null; const boothPals = new Map();
+const boothInside = room => [...boothPals].filter(([i, q]) => q.room === room && friends.has(i));
+const boothMsg = ask => ({ k: 'booth', room: booth ? booth.room : -1, spot: booth?.spot || 0, pose: booth?.pose || 0, mug: booth?.mug || 0, ...ask ? { ask: 1 } : {} });
+const boothTell = i => toPal(i, boothMsg());
+let boothLater = 0;
+// quick taps are gathered up, so friends get one message and not ten
+function boothShare(now) { clearTimeout(boothLater); const send = () => { boothLater = 0; for (const f of friends.values()) boothTell(f.pal); }; if (now) send(); else boothLater = setTimeout(send, 180); }
+const freeSpot = room => FILL.find(s => !boothInside(room).some(([, q]) => q.spot === s)) ?? 0;
+function boothActs(list, grid) { const at = [...$('acts').children].indexOf(document.activeElement); acts(list, grid); ($('acts').children[at] || $('acts').firstChild).focus({ preventScroll: true }); }
+function boothStart() { booth = { room: -1, spot: 0, pose: 0, mug: 0, snap: 0, photo: null, frame: 0, seen: '' }; for (const f of friends.values()) toPal(f.pal, boothMsg(true)); boothLobby(); }
+function boothLeave() { const was = booth?.room >= 0; booth = null; if (was) boothShare(true); }
+const whoIn = room => { const n = boothInside(room).map(([i]) => friends.get(i).name); return n.length ? listNames(n) + ' inside' : 'Empty'; };
+function boothLobby() {
+  Object.assign(booth, { room: -1, snap: 0, photo: null }); tell('Photo Booth', 'Pick a backdrop to step behind its curtain.' + (friends.size ? ' Meet your friends behind the same one.' : ''));
+  hotspots(BACKDROPS.map((r, i) => ({ name: `${r.name}. ${whoIn(i)}`, x: 6 + (i % 2) * 118, y: 6 + (i >> 1) * 92, w: 110, h: 86, run: () => boothEnter(i) })));
+  boothActs([...BACKDROPS.map((r, i) => [r.name, () => boothEnter(i), friends.size ? whoIn(i) : '']), ['Step back', leaveZoom, 0, 1]], 3); booth.seen = JSON.stringify([...boothPals]);
+}
+function boothEnter(i) { Object.assign(booth, { room: i, spot: freeSpot(i), photo: null }); play('switch', 1); boothShare(true); boothRoom(); }
+function boothRoom() {
+  const B = booth, R = BACKDROPS[B.room], others = boothInside(B.room).map(([i]) => friends.get(i).name);
+  tell(R.name, `${others.length ? listNames(others) + (others.length > 1 ? ' are' : ' is') + ' here with you.' : 'Just you in here.'} Tap a spot to stand there. Anyone can press Snap.`);
+  hotspots(PLACES8.map(([x, y], s) => ({ name: `Stand in the ${s < 4 ? 'front' : 'back'} row, place ${s % 4 + 1}`, x: x - 20, y: s < 4 ? y - 44 : y - 78, w: 40, h: 44, run: () => { if (boothInside(B.room).some(([, q]) => q.spot === s)) return; B.spot = s; play('pick'); boothShare(); } })));
+  const next = (key, list) => () => { B[key] = (B[key] + 1) % list.length; play('pick'); boothShare(); boothRoom(); };
+  boothActs([['Pose: ' + POSES[B.pose][1], next('pose', POSES)], ['Face: ' + MUGS[B.mug][1], next('mug', MUGS)], ['Snap!', boothSnap], ['Backdrops', () => { boothLobby(); boothShare(true); }, 0, 1], ['Step back', leaveZoom, 0, 1]], 3);
+  B.seen = JSON.stringify(boothInside(B.room).map(([i]) => i));
+}
+// Three, two, one. Everyone behind the same curtain counts down together, and anyone can stop it.
+function boothCount() {
+  booth.snap = clock + 3; booth.beep = 4; hotspots([]); tell('Get ready...', 'Hold that pose!');
+  boothActs([['Cancel', () => { for (const [i] of boothInside(booth.room)) toPal(i, { k: 'unsnap' }); booth.snap = 0; boothRoom(); }, 0, 1]]);
+}
+function boothSnap() { if (booth.snap) return; boothShare(true); for (const [i] of boothInside(booth.room)) toPal(i, { k: 'snap' }); boothCount(); }
+function boothPeople() {
+  const make = (q, look, L, name, key, mine) => ({ spot: q.spot, pose: POSES[q.pose][0], mug: MUGS[q.mug][0], look: L, cat: petArt(look), name: ARKED.plain(name), key, mine });
+  return [make(booth, saved.look, LOOKS.you, saved.name || 'Awak', 'you', true), ...boothInside(booth.room).map(([i, q]) => { const f = friends.get(i); return make(q, f.look, LOOKS[f.id], f.name, f.id); })];
+}
+function boothPrint() {
+  const F = FRAMES[booth.frame]; booth.print = printPhoto(booth.photo, booth.frame); tell('Nice one!', 'Save it to keep it. Each of you saves your own copy.');
+  boothActs([['Save photo', boothSave], ['Frame: ' + F.name, () => { booth.frame = (booth.frame + 1) % FRAMES.length; play('pick'); boothPrint(); }], ['Take another', () => { booth.photo = null; boothRoom(); }], ['Step back', leaveZoom, 0, 1]], 2);
+}
+function boothSave() {
+  booth.print.big.toBlob(blob => { if (!blob) return; const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'lorong-8-bit-photo.png'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); });
+}
+function hearBooth(f, d) {
+  const n = (v, top) => Math.max(0, Math.min(top, v | 0));
+  if (d.k === 'snap') { if (booth && booth.room >= 0 && boothPals.get(f.pal)?.room === booth.room && !booth.snap) { booth.photo = null; boothCount(); } return; }
+  if (d.k === 'unsnap') { if (booth?.snap && boothPals.get(f.pal)?.room === booth.room) { booth.snap = 0; boothRoom(); news(`${f.name} stopped the countdown`); } return; }
+  const q = { room: Number.isInteger(d.room) && d.room >= 0 && d.room < BACKDROPS.length ? d.room : -1, spot: n(d.spot, 7), pose: n(d.pose, POSES.length - 1), mug: n(d.mug, MUGS.length - 1) };
+  if (q.room < 0) boothPals.delete(f.pal); else boothPals.set(f.pal, q);
+  if (!booth) return; if (d.ask) boothTell(f.pal);
+  // two of you on one spot: one moves over
+  if (booth.room >= 0 && q.room === booth.room && q.spot === booth.spot && f.pal < myId) { booth.spot = freeSpot(booth.room); boothShare(); }
+}
+function drawBooth() {
+  const B = booth; if (!B) return; zg.imageSmoothingEnabled = false;
+  // someone came or went: bring the words and buttons up to date
+  if (B.room < 0) { if (B.seen !== JSON.stringify([...boothPals])) boothLobby(); }
+  else if (!B.photo && !B.snap && B.seen !== JSON.stringify(boothInside(B.room).map(([i]) => i))) boothRoom();
+  if (B.room < 0) {
+    box(zg, 0, 0, ZW, ZH, '#2a1c40'); const thumbs8 = drawBooth.t ||= BACKDROPS.map(r => { const c = sheet(ZW, ZH); r.paint(c, true); return c.canvas; });
+    thumbs8.forEach((im, i) => { const x = 6 + (i % 2) * 118, y = 6 + (i >> 1) * 92, inside = boothInside(i);
+      box(zg, x - 2, y - 2, 114, 90, zoom.hot === i ? '#ffe45a' : OUT); zg.drawImage(im, x, y, 110, 86); box(zg, x, y + 72, 110, 14, '#1c1428cc'); sign(zg, BACKDROPS[i].name.toUpperCase(), x + 55, y + 75, '#ffffff');
+      inside.forEach(([p], k) => zg.drawImage(faceFor(friends.get(p).id, 0), x + 2 + k * 13, y + 2, 18, 18)); if (inside.length) { oval(zg, x + 100, y + 10, 7, 7, '#3f9a5a'); sign(zg, String(inside.length), x + 100, y + 7, '#ffffff'); }
+    });
+    return;
+  }
+  if (B.photo) { box(zg, 0, 0, ZW, ZH, '#2a1c40'); zg.drawImage(B.print.small, 0, 0); if (clock - B.flash < .5 && !calm) { zg.globalAlpha = 1 - (clock - B.flash) * 2; box(zg, 0, 0, ZW, ZH, '#ffffff'); zg.globalAlpha = 1; } return; }
+  if (B.snap && clock >= B.snap) { const c = sheet(ZW, ZH); paintPhoto(c, B.room, boothPeople()); B.photo = c.canvas; B.snap = 0; B.flash = clock; play('shutter'); hotspots([]); boothPrint(); return; }
+  paintPhoto(zg, B.room, boothPeople(), !B.snap);
+  if (!B.snap) { const [x, y] = PLACES8[B.spot], ay = y - 90 - (calm ? 0 : Math.floor(clock * 3) & 1); for (let i = 0; i < 5; i++) box(zg, x - 4 + i, ay + i, 9 - i * 2, 1, '#ffe45a'); }
+  else { const left = Math.ceil(B.snap - clock); if (left < B.beep) { B.beep = left; play('token'); } oval(zg, 120, 30, 18, 18, '#1c1428cc'); zg.save(); zg.translate(120, 30); zg.scale(3, 3); sign(zg, String(left), 0, -3, '#ffe45a'); zg.restore(); }
 }
 
 /* ---------- Saving ---------- */
