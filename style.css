@@ -215,13 +215,11 @@ kbd img { width: 28px; height: 28px; image-rendering: pixelated; filter: drop-sh
 .paper h2 { font-size: 27px; line-height: 1; color: var(--red); }
 #list { list-style: none; padding: 0; margin: 4px 0 0; max-height: 210px; overflow: auto; font-size: 23px; line-height: 1.15; }
 #list li { display: flex; justify-content: space-between; gap: 8px; border-bottom: 2px dotted #d8b884; padding: 1px 0; }
-#missions { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 2px; } #missions li { display: flex; align-items: center; }
-#list .need > :first-child::before, #list .got::before, #missions li::before { content: ""; flex: none; display: inline-block; width: 13px; height: 13px; margin-right: 7px; border: 2px solid var(--ink); background: #fff8e8; }
+#list .need > :first-child::before, #list .got::before { content: ""; flex: none; display: inline-block; width: 13px; height: 13px; margin-right: 7px; border: 2px solid var(--ink); background: #fff8e8; }
 #list .got { color: #7a5f52; justify-content: flex-start; align-items: center; gap: 0; }
-#list .got::before, #missions .got::before { background: linear-gradient(#3a9a62 0 0) center / 7px 7px no-repeat #fff8e8; }
+#list .got::before { background: linear-gradient(#3a9a62 0 0) center / 7px 7px no-repeat #fff8e8; }
 #list .got > :last-child { margin-left: auto; }
-#missions .got { color: #7a5f52; }
-#list s, #missions s { text-decoration: none; background: linear-gradient(var(--red) 0 0) 0 55% / 100% 3px no-repeat; }
+#list s { text-decoration: none; background: linear-gradient(var(--red) 0 0) 0 55% / 100% 3px no-repeat; }
 #list .new s { animation: cross .3s steps(6) .4s both; }
 @keyframes cross { from { background-size: 0 3px; } }
 .hold { text-align: center; }
@@ -295,3 +293,32 @@ kbd img { width: 28px; height: 28px; image-rendering: pixelated; filter: drop-sh
 @media (max-width: 899px) { .has-bag :is(#ask, #news) { bottom: calc(var(--bag-h, 200px) + 20px); } }
 body:has(#zoom:not([hidden])) :is(#ask, #news), body:has(#talk:not([hidden])) :is(#ask, #news) { bottom: auto; top: 12px; }
 #card-face { width: 81px; height: 69px; flex: none; image-rendering: pixelated; }
+
+/* missions: the badge beside the goal, a wriggle for a new goal, and the splash */
+#quests { pointer-events: auto; margin-top: 6px; font-size: 21px; min-height: 40px; }
+#goal.new { animation: nudge .9s steps(10) 2; }
+@keyframes nudge { 0%, 100% { transform: none; filter: none; } 30% { transform: translateY(6px); filter: brightness(1.15) drop-shadow(0 0 8px #ffd23e); } 60% { transform: translateY(-2px); filter: drop-shadow(0 0 8px #ffd23e); } }
+#splash { position: fixed; inset: 0; z-index: 8; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 12px; background: #140e22e6; color: #fff; text-align: center; animation: open .25s; }
+#splash canvas { width: min(600px, 96vw, 130vh); image-rendering: pixelated; }
+#splash p { font-size: 28px; margin: 0; }
+@media (prefers-reduced-motion: reduce) { #goal.new, #splash { animation: none; } }
+
+/* the missions card: a striped awning, a row of stars and a ticket for each mission */
+#quest-book .panel { width: min(540px, 100%); max-height: 100%; display: flex; flex-direction: column; }
+#quest-book .bar { flex: none; margin-bottom: 8px; }
+#quest-head { flex: none; text-align: center; padding: 14px 8px 6px; background: repeating-linear-gradient(90deg, var(--red) 0 24px, #fff4dc 24px 48px) top / 100% 9px no-repeat; }
+#quest-count { font-size: 24px; }
+#quest-stars span { font-size: 30px; color: #cdb9a4; margin: 0 2px; } #quest-stars .on { color: #f2b51e; text-shadow: 0 3px 0 #8a5a14; }
+#missions { list-style: none; margin: 0; padding: 4px 6px 4px 2px; display: grid; gap: 10px; overflow: auto; min-height: 0; scrollbar-color: #a5683c transparent; }
+#missions li { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; background: #fffaf0; border: 3px solid var(--ink); box-shadow: 0 4px 0 #b59a86; }
+#missions canvas { flex: none; width: 48px; height: 48px; image-rendering: pixelated; padding: 4px; background: #f6dc9c; border: 2px solid var(--ink); box-sizing: content-box; }
+#missions div { flex: 1; min-width: 0; }
+#missions h3 { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 8px; margin: 0; font-size: 23px; font-weight: 400; line-height: 1.1; }
+#missions small { font-size: 17px; padding: 0 7px; border: 2px solid currentColor; color: #6a5472; }
+#missions p { margin: 4px 0 0; font-size: 19px; line-height: 1.25; }
+#missions .note { color: var(--red); }
+#missions .now { background: #fff1b8; box-shadow: 0 4px 0 #d8a020; } #missions .now small { color: var(--red); }
+#missions .got { background: #e3f4dc; box-shadow: 0 4px 0 #7fae78; } #missions .got small { color: #fff; background: #2f8a54; border-color: #2f8a54; transform: rotate(-6deg); }
+#missions .locked canvas { filter: grayscale(1) opacity(.6); }
+#missions .extra { justify-content: center; text-align: center; font-size: 19px; border-style: dashed; }
+@media (max-width: 420px) { #missions canvas { width: 32px; height: 32px; } }

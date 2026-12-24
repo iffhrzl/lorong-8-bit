@@ -64,8 +64,10 @@ function person(dir, f, p) {
     for (const [grow, col] of [[1, 1], [0, 0]]) for (let i = 0; i <= n; i++) { const u = i / n, x = Math.round(sx + (hx - sx) * u), y = Math.round(15 + (hy - 15) * u); if (grow) b(x - 1, y, 5, 1, dk(top, .36)); else { const k = i < sl ? c : dim ? dk(S, .2) : S; b(x, y, 3, 1, k); b(x, y, 1, 1, lt(k, .16)); } }
     b(Math.round(hx), Math.round(hy), 3, 2, dim ? dk(S, .16) : S);
   };
-  if (p.still) ; else if (side) arm(10, 10 + (walking ? -cos * 5 : 0), (kid ? 21 : 22) - Math.abs(cos) * 1.6, sleeve);
+  const armsUp = !side && !back && ['peace', 'wave', 'heart', 'jump'].includes(p.pose);
+  if (p.still) ; else if (armsUp) { if (p.pose === 'peace' || p.pose === 'wave') r(3, 15, 3, (kid ? 5 : 6) + 1, 1, p.vest ? S : sleeve); } else if (side) arm(10, 10 + (walking ? -cos * 5 : 0), (kid ? 21 : 22) - Math.abs(cos) * 1.6, sleeve);
   else for (const [x, s] of [[3, -sin], [18, sin]]) {
+    
     const up = Math.round(Math.max(0, s) * 2), n = kid ? 5 : 6, c = p.vest ? S : sleeve, sl = p.tee ? 3 : n; r(x, 15, 3, n + 1 - up, 1, c); if (p.tee) b(x, 15 + sl, 3, n - sl + 1 - up, S); b(x < 9 ? 5 : 18, 16, 1, n - 1 - up, dk(c, .34)); b(x, 14 + sl, 3, p.vest ? 0 : 1, dk(c, .2)); b(x, 15 + n - up, 3, 2, up ? lt(S, .08) : S);
   }
 
@@ -136,7 +138,8 @@ function person(dir, f, p) {
   if (p.pin) { const x = side ? 8 : back ? 3 : 17, y = 2, c = p.pin; b(x + 1, y - 1, 2, 6, dk(c, .3)); b(x - 1, y + 1, 6, 2, dk(c, .3)); b(x + 1, y, 2, 4, c); b(x, y + 1, 4, 2, c); b(x + 1, y + 1, 2, 2, c === '#ffc21c' ? '#8a4a1c' : '#ffd23e'); }
   const F = p.face || {}, bcol = F.beardCol || H || '#2b1d28';
   const dark = '#2a1826', iris = p.eyes || '#6b3f2a', brow = p.brow || (H ? dk(H, .1) : '#4a3228'), blush = mix(S, '#ee5f62', .42), eye = (x, lens) => {
-    if (blink) { b(x, 10, 2, 1, dark); return; }
+    if (blink || p.mug === 'wink' && x > 11) { b(x, 10, 2, 1, dark); return; }
+    if (p.mug === 'laugh' && !lens) { b(x - 1, 10, 1, 1, dark); b(x, 9, 2, 1, dark); b(x + 2, 10, 1, 1, dark); return; }
     if (F.eyes === 'happy' && !lens) { b(x - 1, 10, 1, 1, dark); b(x, 9, 2, 1, dark); b(x + 2, 10, 1, 1, dark); return; }
     if (F.eyes === 'narrow' || F.eyes === 'sleepy' || F.eyes === 'droop') { b(x, 9, 2, 2, dark); b(x, 10, 2, 1, iris); b(x, 9, 1, 1, '#ffffff'); b(x - (x < 11 ? 1 : 0), 8, 3, 1, F.eyes === 'narrow' ? dark : dk(S, .22)); return; }
     if (F.eyes === 'big' && !side) { b(x - (x < 11 ? 1 : 0), 7, 3, 1, dark); }
@@ -157,6 +160,18 @@ function person(dir, f, p) {
     if ((F.mouth === 'grin' || F.mouth === 'gap') && !F.tache && !F.beard) { if (side) b(17, 13, 2, 1, '#ffffff'); else { b(10, 13, 4, 1, '#ffffff'); b(10, 14, 4, 1, p.lips || F.lips || '#8a3a34'); } }
     if (p.bald || p.tache || F.tache) { const H = bcol; if (side) b(17, 12, 3, 1, H); else { b(9, 12, 6, 1, H); b(8, 13, 1, 1, H); b(15, 13, 1, 1, H); } }
     if (p.saree && !side) b(11, 6, 2, 2, '#c8323c');
+  }
+  /* a photo face */
+  if (p.mug && !side && !back) {
+    if (p.mug === 'laugh') { b(10, 13, 4, 1, '#ffffff'); b(10, 14, 4, 2, '#8a3a34'); } if (p.mug === 'wow') { b(11, 13, 2, 3, '#6b2a30'); } if (p.mug === 'tongue') { b(10, 13, 4, 1, '#8a3a34'); b(11, 14, 3, 2, '#f0808a'); }
+  }
+  /* raised arms go over everything, so the hands show */
+  if (armsUp) {
+    const lift = (sx, hx, hy) => { const n = Math.max(Math.abs(hx - sx), Math.abs(hy - 16)); for (const [w, c] of [[5, dk(top, .36)], [3, p.vest ? S : sleeve]]) for (let i = 0; i <= n; i++) { const x = Math.round(sx + (hx - sx) * i / n), y = Math.round(16 + (hy - 16) * i / n); b(x - (w > 3 ? 1 : 0), y - (w > 3 ? 1 : 0), w, w, c); } b(hx, hy - 1, 3, 3, S); };
+    if (p.pose === 'peace') { lift(18, 23, 12); b(23, 8, 1, 3, S); b(25, 8, 1, 3, S); }
+    if (p.pose === 'wave') { lift(18, 24, 5); b(23, 1, 5, 4, S); }
+    if (p.pose === 'jump') { lift(4, -3, 5); lift(17, 24, 5); }
+    if (p.pose === 'heart') { lift(4, 8, 19); lift(17, 13, 19); const c = '#f0407a'; b(8, 14, 3, 2, c); b(13, 14, 3, 2, c); b(8, 16, 8, 2, c); b(9, 18, 6, 1, c); b(11, 19, 2, 1, c); b(9, 14, 1, 1, '#ffb0c8'); }
   }
   return finish(g, .16, .2, .86);
 }
@@ -229,8 +244,11 @@ const WARDROBE = [
   { name: 'Bottom', rows: () => [{ key: 'bottom', styles: { pants: 'Pants', wide: 'Wide', kain: 'Maxi', skirt: 'Skirt', shorts: 'Shorts' } }, { key: 'bottomCol', title: 'Bottom colour', list: ['#f8f4ec', '#33364f', '#4a6fa8', '#8fb8dc', '#3a2c38', '#a5764e', '#6f8a4a', '#d9343c', '#ee7fa0', '#7a62b4', '#3f9a92', '#f2bd3e'] }] },
   { name: 'Bag', rows: a => [{ key: 'bag', styles: { none: 'No bag', cross: 'Crossbody', back: 'Backpack', tote: 'Tote' } }, ...a.bag === 'none' ? [] : [{ key: 'bagCol', title: 'Bag colour', list: CLOTH }]] },
   { name: 'Extras', rows: () => [{ key: 'shoe', title: 'Shoes', list: ['#6b4636', '#ffffff', '#2b2338', '#d9343c', '#f2bd3e', '#4a86c8', '#ee7fa0', '#5fae6c'] }, { key: 'brolly', title: 'Umbrella', list: ['#f6bc3a', '#d9343c', '#ee7fa0', '#4a86c8', '#4a9a5c', '#7a62b4', '#fbf3e4', '#3a3650'] }, { key: 'pin', title: 'Flower pin from Kak Melur', list: ['', '#ffffff', '#f27a9c', '#cf2338', '#ffc21c', '#9a72d8', '#6fb4e8'], gift: 1 }] },
+  { name: 'Cat', rows: a => [{ key: 'pet', title: 'Adopt a cat', styles: { '': 'No cat', cat: 'My cat' } }, ...a.pet !== 'cat' ? [] : [{ key: 'petOut', title: 'Bring it along?', styles: { yes: 'Come with me', no: 'Stay home' } }, { key: 'petCol', title: 'Fur colour', list: ['#f0a04a', '#fbf6ee', '#8a8490', '#4a3f4e', '#a5683a', '#e8c48a'] }, { key: 'petCoat', title: 'Coat', styles: { plain: 'Plain', stripes: 'Stripes', patches: 'Patches', socks: 'Socks' } }, { key: 'petEye', title: 'Eye colour', list: ['#5fbe4e', '#e8c04a', '#4a9ad8', '#c8762a'] }]] },
 ];
-const FIRST_LOOK = { body: 'woman', head: 'shawl', scarf: '#8a9446', hair: '#2b1d28', hat: '#2e2540', skin: '#e6ad84', eyes: 'round', iris: '#5a3424', brow: 'arch', nose: 'small', mouth: 'smile', beard: 'none', mark: 'none', specs: 'square', specsCol: '#7a3a2a', top: 'plain', topCol: '#d9343c', bottom: 'pants', bottomCol: '#f8f4ec', bag: 'none', bagCol: '#4a9a5c', shoe: '#6b4636', brolly: '#f6bc3a', pin: '', charm: '' };
+// Your cat stays yours when the rest of the look changes
+const PET_KEYS = ['pet', 'petOut', 'petCol', 'petCoat', 'petEye'], petLook = a => Object.fromEntries(PET_KEYS.map(k => [k, a[k]]));
+const FIRST_LOOK = { body: 'woman', head: 'shawl', scarf: '#8a9446', hair: '#2b1d28', hat: '#2e2540', skin: '#e6ad84', eyes: 'round', iris: '#5a3424', brow: 'arch', nose: 'small', mouth: 'smile', beard: 'none', mark: 'none', specs: 'square', specsCol: '#7a3a2a', top: 'plain', topCol: '#d9343c', bottom: 'pants', bottomCol: '#f8f4ec', bag: 'none', bagCol: '#4a9a5c', shoe: '#6b4636', brolly: '#f6bc3a', pin: '', charm: '', pet: '', petOut: 'yes', petCol: '#f0a04a', petCoat: 'stripes', petEye: '#5fbe4e' };
 // What changes when you first pick a body. After that it remembers what you wore.
 const STARTERS = {
   woman: {}, girl: { head: 'pony', hair: '#5a3626', eyes: 'big', mouth: 'grin', specs: 'none', top: 'heart', topCol: '#ee7fa0', bottom: 'skirt', bottomCol: '#7a62b4', shoe: '#ffffff', brolly: '#ee7fa0' },
@@ -275,7 +293,7 @@ function safeLook(a) {
 }
 function surprise(now) {
   const a = { ...now }, man = isMan(now.body);
-  for (let i = 0; i < 2; i++) for (const t of WARDROBE) for (const w of t.rows(a)) if (w.key !== 'body' && (!w.gift || saved.pinned)) a[w.key] = anyOf(w.styles ? Object.keys(w.styles).filter(k => w.key === 'beard' ? man && now.body !== 'boy' || k === 'none' : w.key === 'head' ? man ? !isScarf(k) && !['bun', 'pony', 'bob'].includes(k) : k !== 'songkok' && k !== 'kopiah' : man && w.key === 'bottom' ? k !== 'skirt' && k !== 'kain' : true) : w.list);
+  for (let i = 0; i < 2; i++) for (const t of WARDROBE) for (const w of t.name === 'Cat' ? [] : t.rows(a)) if (w.key !== 'body' && (!w.gift || saved.pinned)) a[w.key] = anyOf(w.styles ? Object.keys(w.styles).filter(k => w.key === 'beard' ? man && now.body !== 'boy' || k === 'none' : w.key === 'head' ? man ? !isScarf(k) && !['bun', 'pony', 'bob'].includes(k) : k !== 'songkok' && k !== 'kopiah' : man && w.key === 'bottom' ? k !== 'skirt' && k !== 'kain' : true) : w.list);
   return a;
 }
 LOOKS.you = wear(FIRST_LOOK);

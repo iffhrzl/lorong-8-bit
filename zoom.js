@@ -176,3 +176,5 @@ const LEAPERS = [
 ];
 const leapArt = {};                // poses are drawn the first time a fish like that jumps
 const leaper = (kind, col) => leapArt[kind.size + col] ||= leapPoses(col, kind.size);
+// the photo booth paints its own picture every frame
+ZOOMS.booth = { back() {} };

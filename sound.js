@@ -47,6 +47,7 @@ const SOUNDS = {
   door: t => { puff(t, .12, 260, .16, 'lowpass'); tone(660, t + .1, .3, { vol: .07 }); tone(988, t + .22, .45, { vol: .06 }); },
   stairs: t => { for (let i = 0; i < 4; i++) { puff(t + i * .13, .07, 320 + i * 40, .16); tone(196 + i * 30, t + i * .13, .07, { vol: .04 }); } },
   paper: (t, open) => { puff(t, .42, open ? 1500 : 3200, .09, 'bandpass', open ? 3400 : 1300); puff(t + .3, .16, 900, .07); },
+  shutter: t => { puff(t, .05, 3600, .2); puff(t + .09, .08, 1400, .18); },
   pick: t => { tone(523, t, .09, { vol: .08 }); tone(784, t + .07, .16, { vol: .08 }); },
   bite: t => { for (let i = 0; i < 3; i++) puff(t + i * .09, .06, 1300 - i * 200, .13); },
   sip: t => puff(t, .34, 700, .1, 'bandpass', 2300),

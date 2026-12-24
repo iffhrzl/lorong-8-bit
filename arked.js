@@ -127,7 +127,7 @@ const ARKED = (() => {
       for (const e of foes) { const im = { saucer, sotong, thief, boss: bossArt }[e.kind](Math.floor(e.t * 6) & 1); at(g, im, e.x, e.y); if (e.flash > 0) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = .5; at(g, im, e.x, e.y); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; } }
       for (const b of bombs) { oval(g, Math.round(b.x), Math.round(b.y), 4, 4, OUT); oval(g, Math.round(b.x), Math.round(b.y), 3, 3, '#6a2a8a'); box(g, Math.round(b.x) - 1, Math.round(b.y) - 2, 2, 2, '#f0a8ff'); }
       for (const p of gifts) { const y = p.y + Math.sin(t * 5) * 2; oval(g, Math.round(p.x), Math.round(y), 12, 12, '#fff6a033'); at(g, p.kind === 'teh' ? teh : topi, p.x, y); }
-      for (const p of [...P].sort(a => a === mine ? 1 : -1)) if (p.lives > 0 && (p.safe <= 0 || Math.floor(t * 12) & 1)) { at(g, kapcaiArt(f, p.i), p.x, p.y); if (p.shield) for (let i = 0; i < 26; i++) { const a = i / 26 * TAU + t; box(g, Math.round(p.x + Math.cos(a) * 24), Math.round(p.y + Math.sin(a) * 18), 2, 2, i % 3 ? '#8fe0f8' : '#ffffff'); } if (two && t < 6) sign(g, names[p.i] || '', p.x, p.y - 26, '#ffffff', OUT); }
+      for (const p of [...P].sort(a => a === mine ? 1 : -1)) if (p.lives > 0 && (p.safe <= 0 || Math.floor(t * 12) & 1)) { at(g, kapcaiArt(f, p.i), p.x, p.y); const pet = G.pets?.[p.i]; if (pet) petAt(g, pet.sit[f], p.x - 13, p.y); if (p.shield) for (let i = 0; i < 26; i++) { const a = i / 26 * TAU + t; box(g, Math.round(p.x + Math.cos(a) * 24), Math.round(p.y + Math.sin(a) * 18), 2, 2, i % 3 ? '#8fe0f8' : '#ffffff'); } if (two && t < 6) sign(g, names[p.i] || '', p.x, p.y - 26, '#ffffff', OUT); }
       for (const b of bits) box(g, Math.round(b.x), Math.round(b.y), b.t > .3 ? 3 : 2, b.t > .3 ? 3 : 2, b.c); g.restore();
       box(g, 0, 0, AW, 13, '#120c26'); sign(g, num(G.score), 20, 3, '#ffe45a'); P.forEach((p, n) => { for (let i = 0; i < 3; i++) { const x = AW - 36 + i * 12 - (two ? (1 - n) * 42 : 0); oval(g, x, 7, 4, 4, i < p.lives ? n ? '#ff9ac0' : '#ffd23e' : '#3a3058'); box(g, x, 6, 4, 2, i < p.lives ? '#5ab8d8' : '#2a2248'); } });
       for (let i = 0; i < 3; i++) if (!trees[i].gone) { const x = (two ? 104 : 142) + i * 9; oval(g, x, 7, 3, 3, '#a4b83e'); box(g, x, 3, 1, 2, '#8a5a34'); } if (mine.twin) box(g, 42, 11, Math.round(mine.twin / 9 * 56), 1, '#f0c890');
@@ -198,7 +198,7 @@ const ARKED = (() => {
       if (!fits(p, p.x, p.y + 1, p.r)) { wait += dt * (k.d ? 4 : 1); if (wait > .42) lock(); }
     };
     G.draw = (g, calm2) => {
-      g.drawImage(dapur, 0, 0); const put2 = (k, x, y) => g.drawImage(kuihPic(k), Math.round(BX + x * CELL), Math.round(BY + y * CELL)); g.save(); g.beginPath(); g.rect(BX, 0, COLS * CELL, BY + ROWS2 * CELL); g.clip();
+      g.drawImage(dapur, 0, 0); if (G.pets?.[0]) petAt(g, G.pets[0].sit[Math.floor(t * 1.4) & 1], 189, 148); const put2 = (k, x, y) => g.drawImage(kuihPic(k), Math.round(BX + x * CELL), Math.round(BY + y * CELL)); g.save(); g.beginPath(); g.rect(BX, 0, COLS * CELL, BY + ROWS2 * CELL); g.clip();
       if (piece && state === 'fall' && !G.over) { let y = piece.y; while (fits(piece, piece.x, y + 1, piece.r)) y++; g.globalAlpha = .28; for (const [c, r, k] of cells(piece, piece.x, y)) put2(k, c, r); g.globalAlpha = 1; }
       for (let y = 0; y < ROWS2; y++) for (let x = 0; x < COLS; x++) { const k = B[y][x]; if (k < 0) continue; const pop = state === 'pop' && gone.some(e => e[0] === x && e[1] === y), fall = state === 'drop' && falls[y * 9 + x] ? falls[y * 9 + x] * Math.max(0, 1 - at2 / .2) : 0; if (pop && Math.floor(at2 * 16) & 1) { box(g, BX + x * CELL + 1, BY + y * CELL + 1, 12, 12, '#fff6c0'); continue; } put2(k, x, y - fall); }
       if (piece && state === 'fall') for (const [c, r, k] of cells(piece)) put2(k, c, r); g.restore();
@@ -243,13 +243,16 @@ const ARKED = (() => {
     const G = { score: 0, over: false, beeps: [], won: null, claw: 1 }, toys = [];
     // two rows of toys, the back one a little higher
     const pile = [...PLUSH, ...PLUSH].map(p => [Math.random(), p]).sort((a, b) => a[0] - b[0]).map(p => p[1]); for (let i = 0; i < 6; i++) toys.push({ p: pile[i], x: 80 + i * 23 + rand(-2, 2), y: FLOOR - 21, back: 1, lean: rand(-1, 1) }); for (let i = 0; i < 6; i++) toys.push({ p: pile[i + 6], x: 70 + i * 24 + rand(-2, 2), y: FLOOR - 8, lean: rand(-1, 1) });
-    let t = 0, x = CHUTE, y = RAIL + 16, v = 0, sway = 0, sv = 0, phase = 'move', at2 = 0, left = 18, open = 1, held2 = null, slip = false, note = 'PILIH SATU!'; const low = () => FLOOR - 24; G.peek = () => ({ x, phase, toys });
+    let t = 0, x = CHUTE, y = RAIL + 16, v = 0, sway = 0, sv = 0, phase = 'move', at2 = 0, left = 30, open = 1, held2 = null, slip = false, note = 'PILIH SATU!'; const low = () => FLOOR - 24;
+    // The toy nearest under the claw, and whether it is lined up well enough to be sure
+    const aim = () => { const cx = x + sway, o = toys.filter(o => !o.fall && Math.abs(o.x - cx) < 13).sort((a, b) => Math.abs(a.x - cx) - Math.abs(b.x - cx))[0]; return o && { o, off: Math.abs(o.x - cx), sure: Math.abs(o.x - cx) < 4 + luck * 1.5 }; };
+    let target = null; G.peek = () => ({ x, phase, toys });
     G.step = (dt, k) => {
-      t += dt; at2 += dt; const want = phase === 'move' ? ((k.r ? 1 : 0) - (k.l ? 1 : 0)) * 58 : phase === 'home' ? Math.sign(CHUTE - x) * Math.min(52, Math.abs(CHUTE - x) * 8) : 0, was = v; v += clamp(want - v, -260 * dt, 260 * dt); x = clamp(x + v * dt, CHUTE, AW - 18);
-      sv += (-(v - was) / Math.max(dt, .001) * .012 - sway * 26 - sv * 2.6) * dt; sway = clamp(sway + sv * dt * 8, -5, 5);
-      if (phase === 'move') { left -= dt; if (Math.abs(v) > 20 && Math.floor(t * 9) !== Math.floor((t - dt) * 9)) G.beeps.push('motor'); if (left <= 0 || (k.tap.a || k.tap.d) && x > 58) { phase = 'down'; at2 = 0; note = ''; G.beeps.push('beam'); } }
+      t += dt; at2 += dt; const want = phase === 'move' ? ((k.r ? 1 : 0) - (k.l ? 1 : 0)) * 46 : phase === 'home' ? Math.sign(CHUTE - x) * Math.min(52, Math.abs(CHUTE - x) * 8) : 0, was = v; v += clamp(want - v, -260 * dt, 260 * dt); x = clamp(x + v * dt, CHUTE, AW - 18);
+      sv += (-(v - was) / Math.max(dt, .001) * .005 - sway * 26 - sv * 7) * dt; sway = clamp(sway + sv * dt * 8, -2, 2);
+      if (phase === 'move') { left -= dt; if (Math.abs(v) > 20 && Math.floor(t * 9) !== Math.floor((t - dt) * 9)) G.beeps.push('motor'); if (left <= 0 || (k.tap.a || k.tap.d) && x > 58) { phase = 'down'; at2 = 0; note = ''; v = 0; sv = 0; target = aim(); G.beeps.push('beam'); } }
       else if (phase === 'down') {
-        y += 44 * dt; const cx = x + sway, hit = toys.filter(o => Math.abs(o.x - cx) < 13).sort((a, b) => a.y - b.y || Math.abs(a.x - cx) - Math.abs(b.x - cx))[0], stop = hit ? hit.y - 14 : low(); if (y >= stop) { y = stop; phase = 'grab'; at2 = 0; if (hit) { const off = Math.abs(hit.x - cx), sure = off < 5 + luck * 2; if (off < 10) { held2 = hit; hit.dx = hit.x - cx; slip = !sure && Math.random() > .35 + luck * .25; } } }
+        y += 44 * dt; const hit = target?.o, stop = hit ? hit.y - 14 : low(); if (y >= stop) { y = stop; phase = 'grab'; at2 = 0; if (hit) { held2 = hit; hit.dx = hit.x - (x + sway); slip = !target.sure && Math.random() > .35 + luck * .2; } }
       } else if (phase === 'grab') { open = Math.max(0, 1 - at2 * 3); if (at2 > .5) { phase = 'up'; at2 = 0; G.beeps.push('turn'); } }
       else if (phase === 'up') { y -= 38 * dt; if (slip && held2 && y < 62) { held2.vy = 0; held2.fall = 1; held2 = null; note = 'ALAMAK!'; G.beeps.push('lost'); open = .4; } if (y <= RAIL + 16) { y = RAIL + 16; phase = 'home'; at2 = 0; } }
       else if (phase === 'home') { if (Math.abs(x - CHUTE) < 1) { phase = 'let'; at2 = 0; if (held2) { held2.vy = 0; held2.fall = 2; G.won = held2.p; held2 = null; } } }
@@ -258,13 +261,14 @@ const ARKED = (() => {
     };
     G.draw = g => {
       g.drawImage(glass, 0, 0); const draw2 = o => at(g, plushPic(o.p), o.x, o.y + 1); toys.filter(o => o.back && o !== held2 && !o.fall).forEach(draw2); toys.filter(o => !o.back && o !== held2 && !o.fall).forEach(draw2);
-      // where the claw will land
+      // where the claw will land, and what it will catch: green is a sure grab, yellow might slip
+      if (phase === 'move') { const t2 = aim(); if (t2) { const c = t2.sure ? '#7cf06a' : '#ffd23e', X = Math.round(t2.o.x), Y = Math.round(t2.o.y) - 19 - (Math.floor(t * 4) & 1); for (let i = 0; i < 5; i++) box(g, X - 5 + i, Y + i, 11 - i * 2, 1, c); if (!G.hush) sign(g, t2.sure ? 'PAS!' : 'HAMPIR...', 128, 50, c, OUT); } }
       if (phase === 'move') for (let q = y + 16; q < FLOOR; q += 5) box(g, Math.round(x + sway), q, 1, 2, '#ffffffaa');
       box(g, 0, RAIL - 4, AW, 4, OUT); box(g, 0, RAIL - 3, AW, 2, '#dfe5ee'); const X = Math.round(x), S = Math.round(x + sway); box(g, X - 9, RAIL - 7, 18, 9, OUT); box(g, X - 8, RAIL - 6, 16, 7, '#ffc62e'); box(g, X - 8, RAIL - 6, 16, 1, '#fff0a0'); for (let q = RAIL + 2; q < y; q++) box(g, Math.round(X + (S - X) * (q - RAIL) / (y - RAIL)), q, 2, 1, q % 4 < 2 ? '#6a7488' : '#c4ccd8');
       if (held2) draw2(held2);
       part2(g, S, Math.round(y), open); toys.filter(o => o.fall).forEach(draw2);
       // the chute where prizes come out
-      box(g, 4, 98, 52, 52, OUT); box(g, 5, 99, 50, 51, '#ffd23e'); box(g, 5, 99, 50, 2, '#fff6b0'); box(g, 9, 104, 42, 46, '#7a2a5a'); box(g, 9, 104, 42, 5, '#4a1838'); sign(g, 'HADIAH', 30, 114, '#ffe45a'); for (let i = 0; i < 3; i++) box(g, 25 + i * 2, 126 + i * 2, 11 - i * 4, 2, '#ffe45a');
+      box(g, 4, 98, 52, 52, OUT); box(g, 5, 99, 50, 51, '#ffd23e'); box(g, 5, 99, 50, 2, '#fff6b0'); box(g, 9, 104, 42, 46, '#7a2a5a'); box(g, 9, 104, 42, 5, '#4a1838'); sign(g, 'HADIAH', 30, 114, '#ffe45a'); for (let i = 0; i < 3; i++) box(g, 25 + i * 2, 126 + i * 2, 11 - i * 4, 2, '#ffe45a'); if (G.pets?.[0]) petAt(g, G.pets[0].sit[Math.floor(t * 1.4) & 1], 30, 99);
       for (let i = 0; i < 60; i++) { g.fillStyle = '#ffffff22'; g.fillRect(200 - i, 18 + i * 2, 9, 2); } if (phase === 'move') { box(g, AW - 26, 20, 22, 13, OUT); sign(g, String(Math.max(0, Math.ceil(left))), AW - 15, 23, left < 5 ? '#ff6a5a' : '#ffe45a'); } if (note && !G.hush) sign(g, note, 128, 78, '#ffffff', '#8a2a6a');
     };
     return G;
