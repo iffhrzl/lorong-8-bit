@@ -1,4 +1,4 @@
-// The photo booth in Arked Lorong 8. Pick a backdrop, stand on a spot, strike a pose, and anyone inside can press Snap.
+// The photo booths upstairs in Arked Lorong 8. Step behind a curtain, stand on a spot, strike a pose, and anyone inside can press Snap.
 // Friends in your lorong see who is behind which curtain. Each screen draws the same photo, and each person saves their own.
 
 const POSES = [['stand', 'Stand'], ['peace', 'Peace'], ['wave', 'Wave'], ['heart', 'Heart'], ['jump', 'Jump'], ['sit', 'Sit']];
@@ -64,11 +64,18 @@ function printPhoto(photo, frame) {
   const big = sheet(w * 4, h * 4); big.imageSmoothingEnabled = false; big.drawImage(s.canvas, 0, 0, w * 4, h * 4); return { small: s.canvas, big: big.canvas };
 }
 // The booth as it stands in the arcade: a signboard over a curtain
-function boothArt(f) {
-  const g = sheet(84, 96), b = (...a) => box(g, ...a);
-  slab(g, 6, 16, 72, 6, 68, '#4a3a6a'); b(4, 4, 76, 16, OUT); b(5, 5, 74, 14, '#ffd23e'); b(5, 5, 74, 2, '#fff0a0'); sign(g, 'PHOTO BOOTH', 42, 8, '#7a2a5a');
-  for (let i = 0; i < 9; i++) b(9 + i * 8, 2, 3, 3, (i + f) % 2 ? '#ffffff' : '#ff8ac0');
-  b(12, 26, 60, 64, '#1c1428'); b(12, 26, 60, 3, '#c4ccd8');
-  for (let x = 0; x < 56; x++) { const fold = Math.sin(x * .7) , gap = x > 25 && x < 31; if (!gap) b(14 + x, 29, 1, 54 + (Math.sin(x * .7 + f * .6) > .4 ? 2 : 0), fold > .5 ? '#f06a8a' : fold < -.5 ? '#a82a5a' : '#d8436a'); }
-  return finish(g, .06);
+// One curtain in the wall for each backdrop, held open just enough to peek at it
+const CURTAINS = ['#c8803e', '#3f9ac8', '#3f9a5a', '#8a5ac8', '#e0486a'];
+function boothDoor(i) {
+  const view = sheet(240, 190), c = CURTAINS[i % CURTAINS.length]; BACKDROPS[i].paint(view, true);
+  return [0, 1, 2, 3].map(f => {
+    const g = sheet(82, 72), b = (...a) => box(g, ...a);
+    b(3, 16, 76, 54, OUT); b(4, 17, 74, 53, dk(c, .45)); b(4, 17, 74, 1, lt(c, .3)); b(8, 21, 66, 49, '#1c1428');
+    g.imageSmoothingEnabled = true; g.drawImage(view.canvas, 40, 36, 160, 140, 14, 22, 54, 47); g.fillStyle = '#1c142840'; g.fillRect(14, 22, 54, 47);
+    // the two halves are tied back low down, so they swing out towards the middle at the top
+    for (const s of [0, 1]) for (let y = 0; y < 48; y++) { const w = Math.round(y < 30 ? 27 - (y / 30) ** 2 * 14 : 13 + (y - 30) * .22 + Math.sin(f * 1.57 + s) * .5); for (let k = 0; k < w; k++) { const fold = Math.sin(k / w * 9 + s); b(s ? 73 - k : 8 + k, 21 + y, 1, 1, y === 30 ? '#ffd23e' : fold > .5 ? lt(c, .2) : fold < -.4 ? dk(c, .34) : c); } }
+    b(6, 19, 70, 3, '#c4ccd8'); b(6, 19, 70, 1, '#ffffff');
+    pill(g, 2, 3, 78, 14, 2, OUT); pill(g, 3, 4, 76, 12, 2, '#2a1c4a'); sign(g, BACKDROPS[i].name.toUpperCase(), 41, 6, '#ffe45a'); for (let k = 0; k < 10; k++) b(5 + k * 8, 1, 2, 2, (k + f) % 3 ? '#fff0c0' : '#ff8ac0');
+    return finish(g, .04);
+  });
 }

@@ -80,9 +80,23 @@
 <section id="scroll" role="dialog" aria-label="Map" hidden>
   <div id="rolled">
     <canvas id="parchment" role="img" aria-label="Map of the neighbourhood on an old paper scroll. The red pin is you, the yellow pin is where to go next, and your friends have pins with their names."></canvas>
+    <div id="signs" role="group" aria-label="Look inside"></div>
     <button id="unroll" aria-label="Close the map"></button>
   </div>
+  <p id="maphint">Tap a red sign to look inside</p>
   <div id="mappals" role="group" aria-label="Where your friends are" hidden></div>
+  <div id="peek" role="dialog" aria-labelledby="peek-title" hidden>
+    <div class="panel">
+      <h2 class="bar" id="peek-title"></h2><button class="x" id="unpeek" aria-label="Back to the map"></button>
+      <div id="peek-body">
+        <div id="floors" role="group" aria-label="Floor"></div>
+        <div id="peek-room"><canvas id="peek-pic" role="img"></canvas><div id="peek-pins" aria-hidden="true"></div></div>
+        <p id="peek-who" aria-live="polite"></p>
+        <ul id="peek-list" aria-label="What is here"></ul>
+      </div>
+      <button id="peek-go">Walk there</button>
+    </div>
+  </div>
 </section>
 
 <section id="setup" class="veil" role="dialog" aria-labelledby="setup-title" hidden>

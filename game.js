@@ -58,7 +58,7 @@ function showMissions() {
 let side = {}, cheered = new Set();   // side: your booth photo, and whether Nek Som has seen it
 function missionList() {
   return [...MISSIONS.map(([last, name], i) => ({ name, how: HOW[i], done: stage > last, locked: i > 0 && stage <= MISSIONS[i - 1][0] })),
-    { name: 'Say cheese', how: 'Take a photo in the photo booth at Arked Lorong 8, then show it to Nek Som in her house on Lorong 6.', note: side.snapped ? 'Photo taken. Now show Nek Som.' : '', done: !!side.cheese },
+    { name: 'Say cheese', how: 'Take a photo in one of the photo booths upstairs at Arked Lorong 8, then show it to Nek Som in her house on Lorong 6.', note: side.snapped ? 'Photo taken. Now show Nek Som.' : '', done: !!side.cheese },
     { name: 'Meet the whole lorong', how: `Walk up to each of the ${people.length} neighbours and say hello. Look on the streets, in the shops and by the sea.`, note: `${met.size} of ${people.length} met`, done: met.size === people.length }];
 }
 // the badge by the goal, and a splash for anything newly finished
@@ -354,6 +354,7 @@ const CHATS = {
   farid:  ['Morning! Or evening! I lost count of my rounds.', 'I teach PJ. Today I am teaching myself not to stop at the cendol stall.', 'Run to the end of the jetty and back. Best view, free of charge.'],
   melur:  ['Welcome to Kedai Bunga! Take what you like from the wall and make your own bouquet.', 'My name means jasmine. My mother had a plan, and it worked.', 'Bunga raya is the national flower, but it only lasts one day. So enjoy it today.'],
   zul:    ['Welcome, welcome! Everything here is fresh. Even me, I just had a shower.', 'People see the beard and expect rock music. No, no. Buttercream.', 'The secret is to wait until the cake is cool. Nobody waits. That is why nobody\'s cake is nice.'],
+  zaki:   ['New machines! Not ready yet, dik. I am still looking for one screw. It is very small and very important.', 'Don\'t lift the sheets. Okay, you can peek a bit.', 'The photo booths are working. I tested all five. My mother has all the pictures.'],
   kavin:  ['Shh! Match point. It has been match point for twenty minutes.', 'Loser buys ais krim. I am very full of ais krim.'],
   xinyi:  ['He always looks at the puck. I look at his face. That is my secret.', 'I won the ghost from the claw machine! It took me nine tokens.'],
   jia:    ['I told myself one slice only. That was three slices ago.', 'I came to buy a cake for the office. The office can have the box.'],
@@ -366,6 +367,7 @@ const FULL = { pakmat: 'Pak Mat', ahma: 'Ah Ma', devi: 'Aunty Devi', arif: 'Arif
 
 // Things you can look at indoors. They also go through their lines in order.
 const THINGS = {
+  covered:  ['Coming soon', ['You lift one corner. A blinking light, a joystick, and a sticky note that says "not yet".', 'Something under here goes beep. You put the sheet back very quickly.', 'A new game is sleeping under this one. Abang Zaki says soon.', 'You find a screw on the floor. It looks very small and very important.'], 'Can\'t wait'],
   menu:     ['Menu', ['Kopi, teh, cendol, roti, kaya, telur. Prices last changed in 2009. Someone has drawn a smiley face next to the kaya.'], 'Good to know'],
   machine:  ['Coffee machine', ['Shiny, orange, and very loud. Uncle still makes the best kopi with his old cloth sock.', 'It hisses at you. Uncle says that means it likes you.'], 'Smells so good'],
   ready:    ['Ready-made bouquets', ['Five little bouquets, wrapped and ready. Or you can make your own at the flower wall.', 'One has a card that says "Sorry about the cat". You would like to know more.'], 'So sweet'],
@@ -505,7 +507,7 @@ const stops = [
   ...Object.values(rooms).flatMap(r => [...!r.exit ? [] : [{ room: r.id, leads: 'town', x: r.exit.x, y: r.exit.y, h: -34, label: 'Go outside', spot: { x: r.exit.x, y: r.exit.y - 14 } }], ...r.things.map(t => ({ ...t, room: r.id, thing: 1, run: () => ABROAD[t.id] ? ABROAD[t.id](t) : ZOOMS[t.id] || t.id === 'table' ? closeUp(t) : t.id === 'nap' ? nap() : t.id === 'wardrobe' ? openPanel('look') : t.id === 'basket' ? useBasket() : t.id === 'stove' && stage === 9 ? cookWith(t) : lookAt(t.id) }))]),
 ];
 let crowd = [], spots = [];
-function gather() { crowd = crew.filter(p => (p.room || 'town') === here.id); spots = [...crowd, ...stops.filter(p => p.room === here.id)]; }
+function gather() { here.lazy?.(); here.lazy = null; crowd = crew.filter(p => (p.room || 'town') === here.id); spots = [...crowd, ...stops.filter(p => p.room === here.id)]; }
 gather();
 for (const f of fixed) block(f.x - 5, f.y - 4, 10, 5);
 buildWalls();
@@ -617,10 +619,10 @@ function goThrough(door) {
   play(door.stairs ? 'stairs' : 'door'); goalPerson = null; path = []; me.moving = false; near = null; $('prompt').hidden = true; clearBubbles();
   const swap = () => {
     me.climb = null;
-    if (door.arrive) { here = rooms[door.leads]; Object.assign(me, { x: door.arrive[0], y: door.arrive[1], dir: 'r', flip: false, moving: false }); }
+    if (door.arrive) { here = rooms[door.leads]; Object.assign(me, { x: door.arrive[0], y: door.arrive[1], dir: 'r', flip: !!door.right, moving: false }); }
     else if (door.leads === 'town') { here = TOWN; Object.assign(me, { x: cameIn.x, y: cameIn.y + 13, dir: 'd', flip: false }); }
     else { cameIn = door; here = rooms[door.leads]; Object.assign(me, { x: here.exit.x, y: here.h - 46, dir: 'u', flip: false }); }
-    gather(); showGoal(); showBag(); aim(1); saveGame();
+    gather(); showGoal(); showBag(); aim(1); saveGame(); if (here === rooms.arkedatas) askBooths();
   };
   if (calm) return swap();
   mode = 'door'; fade = { t: door.climb ? -.9 : 0, swap }; me.climb = door.climb && { x: door.climb[0], y: door.climb[1] };
@@ -895,7 +897,8 @@ function drawLook(dt) {
 
 /* ---------- The map: a paper scroll that rolls open and shut ---------- */
 
-let scroll = null, inked;
+let scroll = null, inked, walkTo = null;
+const MAP_SIGNS = { KOPI: 'kopi', BUKU: 'buku', RUNCIT: 'runcit', BUNGA: 'bunga', KEK: 'kek', ARKED: 'arked', 'NEK SOM': 'rumah', TEKSI: 'airport' };
 function openMap() {
   const k = 1 / 3;
   if (!inked) {
@@ -905,12 +908,12 @@ function openMap() {
     inked = inkMap(mini.canvas);
   }
   play('paper', 1); mode = 'map'; path = []; held.clear(); near = null; $('prompt').hidden = true; clearBubbles();
-  const labels = [['LORONG 6', 700, 246], ['LORONG 7', 350, 480], ['LORONG 8', 640, 714], ['TAMAN', 1510, 560], ['PADANG', 850, 361], ['KAMPUNG', 640, 840], ['JETI', 1010, 1220]].map(([t, x, y]) => [t, x * k, y * k]);
-  for (const [t, x, y] of [['KOPI', 288, 548], ['BUKU', 744, 76], ['RUNCIT', 412, 76], ['BUNGA', 288, 312], ['KEK', 992, 76], ['ARKED', 158, 548], ['NEK SOM', 1655, 70]]) labels.push([t, x * k, y * k, 1]);
+  const labels = [['LORONG 6', 700, 246], ['LORONG 7', 350, 480], ['LORONG 8', 1000, 714], ['TAMAN', 1510, 560], ['PADANG', 850, 361], ['KAMPUNG', 640, 840], ['JETI', 1010, 1220]].map(([t, x, y]) => [t, x * k, y * k]);
+  for (const [t, x, y] of [['KOPI', 288, 548], ['BUKU', 744, 76], ['RUNCIT', 412, 76], ['BUNGA', 288, 312], ['KEK', 992, 76], ['ARKED', 158, 548], ['NEK SOM', 1655, 70], ['TEKSI', 575, 716]]) labels.push([t, x * k, y * k, 1, MAP_SIGNS[t]]);
   spreadLabels(labels);
   const want = target(), goal = want && (want.room && want.room !== 'town' ? DOORS.find(d => d.room === want.room) : want), you = here === TOWN ? me : cameIn;
   scroll = { t: 0, dir: 1, map: inked, labels, pins: [...goal ? [[goal.x * k, goal.y * k, '#f2a92a', 1]] : [], [you.x * k, you.y * k, '#d9343c']], pan: { x: 0, y: 0 }, you: { x: you.x * k, y: you.y * k } };
-  $('scroll').hidden = false; mapWho = ''; mapFriends(); fitMap(); $('unroll').focus({ preventScroll: true });
+  $('scroll').hidden = false; mapWho = ''; makeSigns(); mapFriends(); fitMap(); $('unroll').focus({ preventScroll: true });
 }
 // Signs that would sit on top of each other are nudged apart, sideways
 const labelWide = t => t.length * 12 + 8;
@@ -924,10 +927,11 @@ const PIN_COLS = ['#2f7fd0', '#2f9458', '#8a52c4', '#d14f92', '#178f8a', '#8a6a2
 let mapWho = '';
 function mapFriends() {
   const list = [...friends.values()].sort((a, b) => a.pal - b.pal).map((f, i) => {
-    const room = f.room === 'atas' ? 'rumah' : f.room === 'japan' || f.room === 'away' ? 'airport' : f.room, at = room === 'town' ? f : DOORS.find(d => d.room === room) || f, where = f.room === 'town' ? placeName(f.x, f.y) : f.room === 'away' ? 'away on a trip' : rooms[f.room]?.name || 'Lorong 8';
+    const room = doorFor(f.room), at = room === 'town' ? f : DOORS.find(d => d.room === room) || f, where = f.room === 'town' ? placeName(f.x, f.y) : f.room === 'away' ? 'away on a trip' : rooms[f.room]?.name || 'Lorong 8';
     return { f, name: f.name, where, x: at.x / 3, y: at.y / 3, col: PIN_COLS[i % PIN_COLS.length] };
   });
-  scroll.pals = list; const key = list.map(p => p.f.id + p.name + p.where + p.col).join();
+  scroll.pals = list; for (const l of scroll.labels) if (l[3]) l[5] = list.filter(p => p.f.room !== 'town' && doorFor(p.f.room) === l[4]).length;
+  const key = list.map(p => p.f.id + p.name + p.where + p.col).join();
   if (key === mapWho) return; const was = mapWho.length > 0 !== key.length > 0; mapWho = key;
   const focused = document.activeElement?.dataset?.pal;
   $('mappals').replaceChildren(...list.map(p => {
@@ -939,7 +943,7 @@ function mapFriends() {
 }
 function fitMap() {
   if (!scroll) return;
-  const S = scroll, w = Math.min(676, innerWidth - 32) & ~1, h = Math.min(502, innerHeight - ROLL * 2 - 40 - (scroll.pals?.length ? 64 : 0)) & ~1, q = Math.max(1, Math.round(window.devicePixelRatio || 1)), c = $('parchment');
+  const S = scroll, w = Math.min(676, innerWidth - 32) & ~1, h = Math.min(502, innerHeight - ROLL * 2 - 74 - (scroll.pals?.length ? 64 : 0)) & ~1, q = Math.max(1, Math.round(window.devicePixelRatio || 1)), c = $('parchment');
   Object.assign(S, { w, h, q, paper: paperArt(w / 2, h / 2), roll: rollArt(w / 2 + 8) });
   c.width = (w + 16) * q; c.height = (h + ROLL * 2) * q; c.style.width = w + 16 + 'px'; c.style.height = h + ROLL * 2 + 'px';
   // on a small screen the paper shows part of the map: start around you, then drag
@@ -947,21 +951,80 @@ function fitMap() {
 }
 function panMap(x, y) { const S = scroll; S.pan = { x: Math.round(Math.max(0, Math.min(S.map.width - S.w + 52, x))), y: Math.round(Math.max(0, Math.min(S.map.height - S.h + 28, y))) }; if (S.map.width < S.w - 52) S.pan.x = (S.map.width - S.w + 52) / 2 | 0; if (S.map.height < S.h - 28) S.pan.y = (S.map.height - S.h + 28) / 2 | 0; }
 addEventListener('resize', fitMap);
-function closeMap() { if (scroll && scroll.dir > 0) { scroll.dir = -1; play('paper'); } }
+function closeMap() { closePeek(); if (scroll && scroll.dir > 0) { scroll.dir = -1; play('paper'); } }
 function rollMap(dt) {
   if (!scroll) return;
   const S = scroll; S.t = calm ? (S.dir > 0 ? 1 : 0) : Math.max(0, Math.min(1, S.t + S.dir * dt * 1.7));
   $('unroll').classList.toggle('ready', S.t > .9);
   if (S.dir < 0 && S.t <= 0) { scroll = null; $('scroll').hidden = true; mode = 'walk'; return canvas.focus(); }
   const e = S.t < .5 ? 4 * S.t ** 3 : 1 - (-2 * S.t + 2) ** 3 / 2, c = $('parchment').getContext('2d');
-  mapFriends(); c.setTransform(S.q, 0, 0, S.q, 0, 0); c.imageSmoothingEnabled = false; drawScroll(c, S, e, calm ? 0 : clock);
+  mapFriends(); placeSigns(); peekTick(); c.setTransform(S.q, 0, 0, S.q, 0, 0); c.imageSmoothingEnabled = false; drawScroll(c, S, e, calm ? 0 : clock);
 }
 let dragging = null;
-$('parchment').addEventListener('pointerdown', e => { if (scroll) { dragging = { x: e.clientX + scroll.pan.x, y: e.clientY + scroll.pan.y }; $('parchment').setPointerCapture(e.pointerId); } });
-$('parchment').addEventListener('pointermove', e => { if (dragging && scroll) panMap(dragging.x - e.clientX, dragging.y - e.clientY); });
+$('parchment').addEventListener('pointerdown', e => { if (scroll) { dragging = { x: e.clientX + scroll.pan.x, y: e.clientY + scroll.pan.y, at: [e.clientX, e.clientY] }; $('parchment').setPointerCapture(e.pointerId); } });
+$('parchment').addEventListener('pointermove', e => { if (dragging && scroll) panMap(dragging.x - e.clientX, dragging.y - e.clientY); else if (scroll) $('parchment').classList.toggle('near', !!signAt(e)); });
+$('parchment').addEventListener('pointerup', e => { const d = dragging; if (d && scroll && Math.hypot(e.clientX - d.at[0], e.clientY - d.at[1]) < 7) { const room = signAt(e); if (room) openPeek(room); } });
 for (const t of ['pointerup', 'pointercancel']) $('parchment').addEventListener(t, () => dragging = null);
 $('unroll').onclick = closeMap;
 $('scroll').addEventListener('pointerdown', e => { if (e.target === $('scroll')) closeMap(); });
+
+// Every building you can enter has a red sign. Tap the sign or the building itself.
+function signAt(e) {
+  if (scroll.t < .9) return null; const r = $('parchment').getBoundingClientRect(), S = scroll, x = e.clientX - r.left - 34 + S.pan.x, y = e.clientY - r.top - ROLL - 14 + S.pan.y;
+  const sign = S.labels.find(([t, a, b, shop]) => shop && Math.abs(x - a) < labelWide(t) / 2 + 3 && Math.abs(y - b) < 16); if (sign) return sign[4];
+  return DOORS.find(d => { const taxi = d.room === 'airport'; return Math.abs(x * 3 - d.x) < (taxi ? 40 : 58) && y * 3 < d.y + 8 && y * 3 > d.y - (taxi ? 44 : 130); })?.room || null;
+}
+// The same signs as real buttons, for keyboards and screen readers
+function makeSigns() {
+  $('signs').replaceChildren(...scroll.labels.filter(l => l[3]).map(l => { const b = document.createElement('button'); b.onclick = () => openPeek(l[4]); b.onfocus = () => { if (scroll) panMap(l[1] - (scroll.w - 52) / 2, l[2] - (scroll.h - 28) / 2); }; l[6] = b; return b; }));
+}
+function placeSigns() {
+  const S = scroll; for (const l of S.labels) if (l[6]) { const w = labelWide(l[0]), text = `Look inside ${rooms[l[4]].name}${l[5] ? `, ${l[5]} ${l[5] > 1 ? 'friends' : 'friend'} here` : ''}`; Object.assign(l[6].style, { left: 34 - S.pan.x + l[1] - w / 2 + 'px', top: ROLL + 14 - S.pan.y + l[2] - 10 + 'px', width: w + 'px', height: '21px' }); if (l[6].getAttribute('aria-label') !== text) l[6].setAttribute('aria-label', text); }
+}
+
+/* ---------- Looking inside a building from the map ---------- */
+
+let peek = null;
+function openPeek(room) {
+  const floors = FLOORS[room] || [room], busiest = floors.find(r => here.id === r) || floors.find(r => [...friends.values()].some(f => f.room === r)) || room;
+  peek = { room, floors, was: document.activeElement, next: 0, seen: '' }; play('pick'); $('peek').hidden = false; $('peek-title').textContent = rooms[room].name;
+  $('floors').hidden = floors.length < 2; $('floors').replaceChildren(...floors.map((r, i) => { const b = document.createElement('button'); b.onclick = () => { play('switch', 1); peekFloor(r); }; b.dataset.r = r; b.dataset.t = i ? 'Upstairs' : 'Ground floor'; return b; }));
+  $('peek-go').hidden = here === rooms.japan || doorFor(here.id) === room; peekFloor(busiest); $('unpeek').focus({ preventScroll: true });
+}
+function peekFloor(r) {
+  peek.at = r; peek.next = 0; peek.seen = ''; const R = rooms[r]; R.lazy?.(); R.lazy = null; $('peek-pic').width = R.w; $('peek-pic').height = R.h; $('peek-pic').setAttribute('aria-label', `Inside ${R.name}`);
+  for (const b of $('floors').children) b.setAttribute('aria-pressed', b.dataset.r === r);
+  $('peek-list').replaceChildren(...ABOUT[r].map(t => { const li = document.createElement('li'); li.textContent = t; return li; })); peekTick(); $('peek-body').scrollTop = 0;
+}
+function closePeek() { if (!peek) return; const w = peek.was; peek = null; $('peek').hidden = true; if (scroll) (w?.isConnected && w !== document.body ? w : $('unroll')).focus({ preventScroll: true }); }
+// The room as it is right now, a few times a second. Neighbours get a small dot, friends and you a pin with a name.
+function peekTick() {
+  if (!peek || clock < peek.next) return; peek.next = clock + .25; const R = rooms[peek.at], keep = g, was = here, c = $('peek-pic').getContext('2d'), items = []; g = c; c.imageSmoothingEnabled = false;
+  const pals = [...friends.values()], inside = pals.filter(f => f.room === R.id), mine = here === R;
+  c.drawImage(R.floor, 0, 0);
+  for (const p of R.props) items.push({ y: p.y + (p.z || 0), go: () => sprite(p.frames ? p.frames[calm ? 0 : Math.floor(clock * p.fps) % p.frames.length] : p.img, p.x - p.img.width / 2, p.y - p.img.height + 2) });
+  for (const p of R.folk) items.push({ y: p.z || p.y, go: () => p.sit ? drawSitting(p, art.seat[p.id], p.sit > 0, 0, 0) : drawPerson(p, p.x, p.y) });
+  for (const t of R.things) if (t.cat) items.push({ y: t.z || t.y, go: () => catPose(art.comel, comelAwake, t, 0, 0) });
+  for (const p of [...inside, ...mine ? [me] : []]) items.push({ y: p.y, go: () => drawPerson(p, p.x, p.y) });
+  here = R; items.sort((a, b) => a.y - b.y).forEach(i => i.go()); here = was;
+  for (const p of R.folk) { const x = Math.round(p.x), y = Math.round(p.y) - (p.sit ? 50 : p.h + 8); oval(c, x, y, 4, 4, OUT); oval(c, x, y, 3, 3, '#ffd23e'); } g = keep;
+  const who2 = [...inside.map(f => ({ name: f.name, x: f.x, y: f.y - 46, col: scroll?.pals.find(p => p.f === f)?.col || PIN_COLS[0] })), ...mine ? [{ name: 'You', x: me.x, y: me.y - 46, col: '#d9343c' }] : []], pins = $('peek-pins');
+  while (pins.children.length > who2.length) pins.lastChild.remove(); while (pins.children.length < who2.length) pins.append(document.createElement('span'));
+  who2.forEach((p, i) => { const s = pins.children[i]; s.textContent = p.name; Object.assign(s.style, { left: Math.max(8, Math.min(92, p.x / R.w * 100)) + '%', top: Math.max(10, p.y / R.h * 100) + '%', background: p.col }); });
+  for (const b of $('floors').children) { const n = pals.filter(f => f.room === b.dataset.r).length, t = b.dataset.t + (n ? ` (${n})` : ''); if (b.textContent !== t) b.textContent = t; }
+  // in words too. Someone who flew off is counted at the airport
+  const gone = peek.room === 'airport' ? pals.filter(f => f.room === 'japan') : [], names = [...mine ? ['You'] : [], ...inside.map(f => f.name)], folks = R.folk.map(p => p.name), key = [names, folks, gone.map(f => f.name)].join('|');
+  if (key !== peek.seen) { peek.seen = key; const el = $('peek-who'); el.replaceChildren(); if (names.length) { const b = document.createElement('b'); b.textContent = `${listNames(names)} ${names.length > 1 || mine ? 'are' : 'is'} here. `; el.append(b); } if (gone.length) el.append(`${listNames(gone.map(f => f.name))} ${gone.length > 1 ? 'are' : 'is'} in Japan. `); el.append(folks.length ? `Neighbours here: ${folks.join(', ')}.` : 'No neighbours here right now.'); }
+}
+$('unpeek').onclick = closePeek;
+$('peek').addEventListener('pointerdown', e => { if (e.target === $('peek')) closePeek(); });
+// Walk there: out of wherever you are, then along the street to the door
+$('peek-go').onclick = () => { walkTo = peek.room; closeMap(); };
+function onward() {
+  if (here === TOWN) { const d = stops.find(s => s.room === 'town' && s.leads === walkTo); walkTo = null; path = route(beside(d)); return; }
+  if (cart?.items.length || here === rooms.japan) return void (walkTo = null);
+  goThrough(stops.find(s => s.room === here.id && s.leads === 'town') || stops.find(s => s.room === here.id && s.leads));
+}
 
 /* ---------- Input ---------- */
 
@@ -976,7 +1039,7 @@ addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   const k = KEYS[e.code], onButton = document.activeElement?.matches('button, a');
   if (mode === 'walk') {
-    if (k) { held.add(k); path = []; goalPerson = null; e.preventDefault(); }
+    if (k) { held.add(k); walkTo = null; path = []; goalPerson = null; e.preventDefault(); }
     else if (e.code === 'KeyR') toggleRain(); else if (e.code === 'KeyN') toggleNight(); else if (e.code === 'KeyM') openMap(); else if (e.code === 'KeyC') openPanel('look'); else if (e.code === 'KeyF' && LINE) openPals(); else if ((e.code === 'KeyT' || e.code === 'KeyE' || e.code === 'Enter' && !near && !onButton) && wire.state === 'in') { e.preventDefault(); toggleSayings(); } else if (e.code === 'Escape') openPanel('setup');
     else if ((e.code === 'Space' || e.code === 'Enter') && !(onButton && document.activeElement.id !== 'prompt')) {
       e.preventDefault();
@@ -987,6 +1050,7 @@ addEventListener('keydown', e => {
   if (mode === 'zoom') return;
   if (mode === 'panel') { if (e.code === 'Escape') { e.preventDefault(); closePanel(); } return; }
   if (mode === 'map') {
+    if (peek) { if (e.code === 'Escape' || e.code === 'KeyM') { e.preventDefault(); closePeek(); } return; }
     if (e.code === 'Escape' || e.code === 'KeyM') closeMap();
     else if (k) { e.preventDefault(); panMap(scroll.pan.x + ((k === 'r') - (k === 'l')) * 40, scroll.pan.y + ((k === 'd') - (k === 'u')) * 40); }
     return;
@@ -1007,7 +1071,7 @@ const point = e => ({ x: e.clientX * dpr / scale + cam.x, y: e.clientY * dpr / s
 canvas.addEventListener('pointerdown', e => {
   // tapping anywhere moves a conversation along, unless there is something to choose
   if (mode === 'talk' && $('choices').children.length === 1) return void $('choices').firstChild.click();
-  if (mode !== 'walk') return;
+  if (mode !== 'walk') return; walkTo = null;
   canvas.setPointerCapture(e.pointerId);
   const p = point(e);
   const inside = ([x0, y0, x1, y1]) => p.x > x0 && p.x < x1 && p.y > y0 && p.y < y1;
@@ -1083,6 +1147,7 @@ function step(who, dx, dy, dist, test) {
 }
 
 function walk(dt) {
+  if (walkTo) return void onward();
   let dx = 0, dy = 0, dist = 122 * dt;
   if (held.size) { dx = held.has('r') - held.has('l'); dy = held.has('d') - held.has('u'); }
   else if (path.length) {
@@ -1097,8 +1162,10 @@ function walk(dt) {
   me.moving = false;
   if (!dx && !dy) return;
   // walking into a doorway takes you through it
-  const way = stops.find(d => d.leads && d.room === here.id && (d.stairs ? dx < 0 && Math.abs(dx) >= Math.abs(dy) && me.x > d.x - 4 && me.x < d.x + 15 && Math.abs(me.y - d.y) < 13 : Math.abs(d.x - me.x) < 13 && Math.abs(dy) >= Math.abs(dx) && (here === TOWN ? dy < 0 && me.y > d.y - 4 && me.y < d.y + 9 : dy > 0 && me.y > d.y - 8)));
+  const way = stops.find(d => d.leads && d.room === here.id && (d.stairs ? dx * (d.right ? -1 : 1) < 0 && Math.abs(dx) >= Math.abs(dy) && (me.x - d.x) * (d.right ? -1 : 1) > -4 && (me.x - d.x) * (d.right ? -1 : 1) < 15 && Math.abs(me.y - d.y) < 13 : Math.abs(d.x - me.x) < 13 && Math.abs(dy) >= Math.abs(dx) && (here === TOWN ? dy < 0 && me.y > d.y - 4 && me.y < d.y + 9 : dy > 0 && me.y > d.y - 8)));
   if (way) return void goThrough(way);
+  // and walking into a curtain takes you behind it
+  if (here === rooms.arkedatas && dy < 0 && -dy >= Math.abs(dx) && me.y < 88) { const c = stops.find(s => s.id === 'booth' && Math.abs(s.x - me.x) < 16); if (c) return void interact(c); }
   greet();
   if (step(me, dx, dy, dist, blocked) < dist * .1 && path.length) path = [];
 }
@@ -1213,7 +1280,7 @@ function closeUp(t) {
     // the camera moves in on the spot first, then the close-up opens
     const k = scale / dpr, x = ((t.hit ? (t.hit[0] + t.hit[2]) / 2 : t.x) - cam.x) * k, y = ((t.hit ? (t.hit[1] + t.hit[3]) / 2 : t.y - 20) - cam.y) * k;
     canvas.style.transformOrigin = `${x}px ${y}px`; canvas.classList.add('near');
-    setTimeout(() => { if (!zoom) return; $('zoom').hidden = false; showBag(); fitZoom(); if (first) tableStart(); else if (t.id === 'stems') { bunch ||= { stems: [], paper: 0, ribbon: 0 }; cart = null; showGoal(); showBag(); makeBunch(); } else if (t.id === 'cook') cooking(); else if (t.id === 'postcard') postcardStart(); else if (t.id === 'tv') tvStart(); else if (t.id === 'booth') boothStart(); else if (CABINETS[t.id]) machine(t.id); else if (t.id === 'decor') { cake ||= { sponge: 0, icing: 0, drip: 0, tops: [] }; if (cart) { cart.items = cart.items.filter(i => !i.cake); if (!cart.items.length) cart = null; } showGoal(); showBag(); decorate(); } else shelfStart(); }, calm ? 0 : 620);
+    setTimeout(() => { if (!zoom) return; $('zoom').hidden = false; showBag(); fitZoom(); if (first) tableStart(); else if (t.id === 'stems') { bunch ||= { stems: [], paper: 0, ribbon: 0 }; cart = null; showGoal(); showBag(); makeBunch(); } else if (t.id === 'cook') cooking(); else if (t.id === 'postcard') postcardStart(); else if (t.id === 'tv') tvStart(); else if (t.id === 'booth') boothStart(t.theme); else if (CABINETS[t.id]) machine(t.id); else if (t.id === 'decor') { cake ||= { sponge: 0, icing: 0, drip: 0, tops: [] }; if (cart) { cart.items = cart.items.filter(i => !i.cake); if (!cart.items.length) cart = null; } showGoal(); showBag(); decorate(); } else shelfStart(); }, calm ? 0 : 620);
   });
 }
 function leaveZoom() {
@@ -1548,7 +1615,7 @@ function aim(ease) {
   const talking = mode === 'talk', bag = !$('bag').hidden && $('bag').getBoundingClientRect(), wide = innerWidth >= 900;
   // the basket panel takes a piece of the screen, so you are never behind it
   const VW = bag && wide ? vw - (innerWidth - bag.left + 12) * dpr / scale : vw, VH = bag && !wide ? vh - (innerHeight - bag.top + 8) * dpr / scale : vh;
-  const mid = talking ? Math.min(VH / 2, ($('talk').offsetTop - (innerWidth < 620 ? 120 : 20)) * dpr / scale - 34) : VH / 2;
+  const mid = talking ? Math.min(VH / 2, ($('talk').offsetTop - (innerWidth < 620 ? 120 : 20)) * dpr / scale - 34) : here === rooms.japan ? VH / 2 + Math.max(0, Math.min(64, (400 - me.y) * .5)) : VH / 2;   // in Japan you look up at the mountain
   // a place smaller than the screen sits in the middle of it
   const x = here.w < VW ? (here.w - VW) / 2 : Math.max(0, Math.min(here.w - VW, me.x - VW / 2));
   const top = here === TOWN ? 0 : -Math.max(0, $('hud').getBoundingClientRect().bottom + 10) * dpr / scale, foot = here.h + (talking ? 170 : here === TOWN ? 0 : 34) - VH;
@@ -1803,6 +1870,7 @@ function drawRoom(cx, cy) {
   items.sort((a, b) => a.y - b.y).forEach(i => i.go());
   puffs(here.smoke, cx, cy); wisps(here.steam, cx, cy);
   if (glowing > 0) { g.globalCompositeOperation = 'multiply'; g.globalAlpha = glowing * .42; box(g, 0, 0, vw, vh, '#ffc29a'); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; }
+  if (here === rooms.arkedatas) boothSigns(cx, cy);
   if (here === rooms.japan && !calm) japanAir(g, cx, cy, vw, vh, clock);
   drawHearts(cx, cy); tapMark(cx, cy); drawMarker(); drawFade(cx, cy);
 }
@@ -2155,7 +2223,7 @@ function duelOver() {
 
 /* ---------- The photo booth ---------- */
 
-// booth is you in the booth: which backdrop (-1 while you choose), where you stand, your pose and face.
+// booth is you behind a curtain: which backdrop, where you stand, your pose and face.
 // boothPals holds the same for each friend who is in there.
 let booth = null; const boothPals = new Map();
 const boothInside = room => [...boothPals].filter(([i, q]) => q.room === room && friends.has(i));
@@ -2166,21 +2234,24 @@ let boothLater = 0;
 function boothShare(now) { clearTimeout(boothLater); const send = () => { boothLater = 0; for (const f of friends.values()) boothTell(f.pal); }; if (now) send(); else boothLater = setTimeout(send, 180); }
 const freeSpot = room => FILL.find(s => !boothInside(room).some(([, q]) => q.spot === s)) ?? 0;
 function boothActs(list, grid) { const at = [...$('acts').children].indexOf(document.activeElement); acts(list, grid); ($('acts').children[at] || $('acts').firstChild).focus({ preventScroll: true }); }
-function boothStart() { booth = { room: -1, spot: 0, pose: 0, mug: 0, snap: 0, photo: null, frame: 0, seen: '' }; for (const f of friends.values()) toPal(f.pal, boothMsg(true)); boothLobby(); }
-function boothLeave() { const was = booth?.room >= 0; booth = null; if (was) boothShare(true); }
-const whoIn = room => { const n = boothInside(room).map(([i]) => friends.get(i).name); return n.length ? listNames(n) + ' inside' : 'Empty'; };
-function boothLobby() {
-  Object.assign(booth, { room: -1, snap: 0, photo: null }); tell('Photo Booth', 'Pick a backdrop to step behind its curtain.' + (friends.size ? ' Meet your friends behind the same one.' : ''));
-  hotspots(BACKDROPS.map((r, i) => ({ name: `${r.name}. ${whoIn(i)}`, x: 6 + (i % 3) * 78, y: 6 + (i / 3 | 0) * 92, w: 72, h: 86, run: () => boothEnter(i) })));
-  boothActs([...BACKDROPS.map((r, i) => [r.name, () => boothEnter(i), friends.size ? whoIn(i) : '']), ['Step back', leaveZoom, 0, 1]], 3); booth.seen = JSON.stringify([...boothPals]);
+function boothStart(i) { booth = { room: i, spot: freeSpot(i), pose: 0, mug: 0, snap: 0, photo: null, frame: 0, seen: '' }; play('switch', 1); for (const f of friends.values()) toPal(f.pal, boothMsg(true)); boothRoom(); }
+function boothLeave() { booth = null; boothShare(true); }
+// On your way up, ask which curtains your friends are behind
+function askBooths() { for (const f of friends.values()) toPal(f.pal, boothMsg(true)); }
+// Above each curtain: the faces of whoever is inside
+function boothSigns(cx, cy) {
+  if (!friends.size) return;
+  for (let i = 0; i < BACKDROPS.length; i++) {
+    const list = boothInside(i); if (!list.length) continue; const n = Math.min(4, list.length), w = n * 17 + 5, x = Math.round(56 + i * 86 - w / 2) - cx, y = 24 - cy;
+    pill(g, x - 1, y - 1, w + 2, 23, 3, OUT); pill(g, x, y, w, 21, 2, '#3f9a5a'); list.slice(0, n).forEach(([p], k) => g.drawImage(faceFor(friends.get(p).id, 0), x + 3 + k * 17, y + 2, 17, 17));
+  }
 }
-function boothEnter(i) { Object.assign(booth, { room: i, spot: freeSpot(i), photo: null }); play('switch', 1); boothShare(true); boothRoom(); }
 function boothRoom() {
   const B = booth, R = BACKDROPS[B.room], others = boothInside(B.room).map(([i]) => friends.get(i).name);
   tell(R.name, `${others.length ? listNames(others) + (others.length > 1 ? ' are' : ' is') + ' here with you.' : 'Just you in here.'} Tap a spot to stand there. Anyone can press Snap.`);
   hotspots(PLACES8.map(([x, y], s) => ({ name: `Stand in the ${s < 4 ? 'front' : 'back'} row, place ${s % 4 + 1}`, x: x - 20, y: s < 4 ? y - 44 : y - 78, w: 40, h: 44, run: () => { if (boothInside(B.room).some(([, q]) => q.spot === s)) return; B.spot = s; play('pick'); boothShare(); } })));
   const next = (key, list) => () => { B[key] = (B[key] + 1) % list.length; play('pick'); boothShare(); boothRoom(); };
-  boothActs([['Pose: ' + POSES[B.pose][1], next('pose', POSES)], ['Face: ' + MUGS[B.mug][1], next('mug', MUGS)], ['Snap!', boothSnap], ['Backdrops', () => { boothLobby(); boothShare(true); }, 0, 1], ['Step back', leaveZoom, 0, 1]], 3);
+  boothActs([['Pose: ' + POSES[B.pose][1], next('pose', POSES)], ['Face: ' + MUGS[B.mug][1], next('mug', MUGS)], ['Snap!', boothSnap], ['Step back', leaveZoom, 0, 1]], 2);
   B.seen = JSON.stringify(boothInside(B.room).map(([i]) => i));
 }
 // Three, two, one. Everyone behind the same curtain counts down together, and anyone can stop it.
@@ -2213,16 +2284,7 @@ function hearBooth(f, d) {
 function drawBooth() {
   const B = booth; if (!B) return; zg.imageSmoothingEnabled = false;
   // someone came or went: bring the words and buttons up to date
-  if (B.room < 0) { if (B.seen !== JSON.stringify([...boothPals])) boothLobby(); }
-  else if (!B.photo && !B.snap && B.seen !== JSON.stringify(boothInside(B.room).map(([i]) => i))) boothRoom();
-  if (B.room < 0) {
-    box(zg, 0, 0, ZW, ZH, '#2a1c40'); const thumbs8 = drawBooth.t ||= BACKDROPS.map(r => { const c = sheet(ZW, ZH); r.paint(c, true); return c.canvas; });
-    thumbs8.forEach((im, i) => { const x = 6 + (i % 3) * 78, y = 6 + (i / 3 | 0) * 92, inside = boothInside(i);
-      box(zg, x - 2, y - 2, 76, 90, zoom.hot === i ? '#ffe45a' : OUT); zg.drawImage(im, 40, 20, 160, 190 - 20, x, y, 72, 72); box(zg, x, y + 72, 72, 14, '#1c1428'); sign(zg, BACKDROPS[i].name === 'Pasar Malam' ? 'PASAR' : BACKDROPS[i].name.toUpperCase(), x + 36, y + 75, '#ffffff');
-      inside.forEach(([p], k) => zg.drawImage(faceFor(friends.get(p).id, 0), x + 2 + k * 8, y + 2, 18, 18)); if (inside.length) { oval(zg, x + 63, y + 10, 7, 7, '#3f9a5a'); sign(zg, String(inside.length), x + 63, y + 7, '#ffffff'); }
-    });
-    return;
-  }
+  if (!B.photo && !B.snap && B.seen !== JSON.stringify(boothInside(B.room).map(([i]) => i))) boothRoom();
   if (B.photo) { box(zg, 0, 0, ZW, ZH, '#2a1c40'); zg.drawImage(B.print.small, 0, 0); if (clock - B.flash < .5 && !calm) { zg.globalAlpha = 1 - (clock - B.flash) * 2; box(zg, 0, 0, ZW, ZH, '#ffffff'); zg.globalAlpha = 1; } return; }
   if (B.snap && clock >= B.snap) { const c = sheet(ZW, ZH); paintPhoto(c, B.room, boothPeople()); B.photo = c.canvas; B.snap = 0; B.flash = clock; play('shutter'); hotspots([]); boothPrint(); if (!side.snapped) { side.snapped = true; saveGame(); if (!side.cheese) news('Nice photo! Now show it to Nek Som'); } return; }
   paintPhoto(zg, B.room, boothPeople(), !B.snap);
@@ -2264,7 +2326,7 @@ async function checkIn() {
   const ids = Object.keys(SEASONS), i = await ask('Kak Farah', 'Lovely. Which season would you like to land in?', ids.map(k => ({ name: SEASONS[k].name, note: SEASONS[k].note })));
   await say('Kak Farah', `One boarding pass to Japan, ${SEASONS[ids[i]].name.toLowerCase()}. Gate 8. Have a good flight!`, 'Board the plane');
   // once the talking is over
-  setTimeout(() => fly(`Flying to Japan for ${SEASONS[ids[i]].name.toLowerCase()}...`, () => { paintJapan(rooms.japan, ids[i]); land(rooms.japan, 360, 330); news(`Welcome to Japan! ${SEASONS[ids[i]].name} it is.`); }), 0);
+  setTimeout(() => fly(`Flying to Japan for ${SEASONS[ids[i]].name.toLowerCase()}...`, () => { paintJapan(rooms.japan, ids[i]); land(rooms.japan, 310, 222 + JY); news(`Welcome to Japan! ${SEASONS[ids[i]].name} it is.`); }), 0);
 }
 function postcardStart() {
   const c = sheet(ZW, ZH), look = saved.look;
@@ -2309,7 +2371,7 @@ ZOOMS.postcard = { back() {} };
 
 // Your progress is kept in this browser. Things in your basket and half-finished games are not.
 function saveGame() {
-  if (!keeping) return; const inside = here === rooms.atas ? 'rumah' : here === rooms.japan ? 'airport' : here.id;
+  if (!keeping) return; const inside = here === rooms.atas ? 'rumah' : here === rooms.arkedatas ? 'arked' : here === rooms.japan ? 'airport' : here.id;
   remember({ game: { v: 1, stage, drink: DRINKS.indexOf(drink), met: [...met], given: [...given], kit: kit.map(k => k.name), gift, feast, onAir, tokens, greeted, want, errand, errandsDone, side, trip, at: [inside, Math.round(me.x), Math.round(me.y)] } });
 }
 function carryOn(d) {

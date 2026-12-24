@@ -206,6 +206,7 @@ const LOOKS = {
   alya:   { skin: '#d9a078', hair: '#3a2a30', tails: '#e88ab0', small: 1, top: '#f6d06a', legs: '#7a62b4', shoe: '#ffffff' },
   zul:    { skin: '#c8905e', hair: '#2b1d28', specs: '#c8303c', lens: 'round', top: '#8a6ab8', apron: '#fbf3e4', legs: '#3b3a56', shoe: '#5a4636' },
   amir:   { skin: '#b87a50', hair: '#33232e', top: '#ff9a5a', legs: '#3b496a', shoe: '#ffffff' },
+  zaki:   { skin: '#c98a5e', hair: '#2b1d28', cap: '#3f6ab8', top: '#5a6a80', legs: '#33384e', shoe: '#c8803e', tache: 1 },
   kavin:  { skin: '#8f5a3a', hair: '#2b1d28', small: 1, top: '#ffd23e', legs: '#4a6fa8', shoe: '#e0404a' },
   xinyi:  { skin: '#f3caa2', hair: '#2b1d28', tails: '#6fc8e0', small: 1, top: '#ff8ab0', legs: '#f8f4ec', shoe: '#7a62b4' },
   farah:  { skin: '#e6ad84', hair: '#3a2430', scarf: '#2f4a7a', fold: '#1f3458', top: '#3f6ab8', legs: '#2a3458', shoe: '#2a1826' },

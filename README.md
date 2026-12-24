@@ -13,7 +13,7 @@ Take the teksi on Lorong 8 to the airport, check in with Kak Farah, choose sprin
 3. **Flowers for everyone.** Deliver three bouquets for Kak Melur.
 4. **Cake for Friday tea.** Decorate a cake at Kedai Kek and bring it to Nek Som.
 5. **Beat uncle's high score.** Uncle missed the tea because of an arcade machine. Beat him at his own game.
-6. **Say cheese.** Take a photo in the booth and show it to Nek Som.
+6. **Say cheese.** Take a photo in one of the booths upstairs in the arcade and show it to Nek Som.
 7. **Meet the whole lorong.** Say hello to all 19 neighbours.
 
 The first five tell the story in order; the last two can be done at any time. A badge beside the goal counts them and opens a card explaining each one, and each one you finish gets a splash.
@@ -29,7 +29,8 @@ Get tokens from Abang Amir, then walk up to a machine:
 - **Kapten Kapcai:** fly a kapcai and shoot the aliens before they carry off your durians.
 - **Susun Kuih:** falling kuih. Put three or more of the same kind together.
 - **Teh Tarik:** pull the tea as high as you dare and catch it in the cup below.
-- **Photo booth** in the arcade: four backdrops, eight places to stand, poses and faces, and a countdown anyone in the booth can start or stop. Friends see who is behind which curtain, and everyone saves their own copy of the photo with a frame of their choice.
+- **Photo booths** upstairs: five curtains in the wall, one for each backdrop (Kopitiam, Pantai, Hari Raya, Pasar Malam and Japan). Eight places to stand, poses and faces, and a countdown anyone inside can start or stop. The faces above a curtain show which friends are in there, and everyone saves their own copy of the photo with a frame of their choice.
+- The covered machines upstairs are for new games, coming soon.
 - **Lompat Longkang:** a running game seen from the side. Jump over the drains and Oyen, land on the stalls, duck under the pigeons and collect coins. The road is different every time, and it gets faster.
 - **Hoki Angin:** air hockey against Xin Yi, Kavin, Abang Amir and then uncle.
 - **Capit Sayang:** a claw machine with eight plushies to win and hang on your bag. A green arrow means a sure grab, a yellow one might slip.
@@ -43,6 +44,8 @@ Your progress, outfit, high scores and plushies are saved in your browser.
 Press Friends, make a private lorong and send the link. Up to eight people can walk around together, each with their own name and look. There is no public lobby: only people with your link or code can get in.
 
 Press Chat (or T) to type a message, or tap one of six little pictures and ten ready-made lines. The chat also notes when a friend joins or leaves. Messages are not saved anywhere.
+
+Tap a red sign on the map to look inside that building: every floor, what you can do there, and who is there right now. **Walk there** takes you to the door.
 
 On the map, each friend has a pin with their name, and it moves as they walk. Under the map you can see where each one is; tap a name to bring the map to them.
 
@@ -91,7 +94,7 @@ All the art is original and drawn in code, so the game loads no images. The musi
 - `orders.js` has everything people ask for: the random lists, Kak Melur's cards (`CARDS`) and the errands (`ERRANDS`).
 - `pet.js` draws your cat.
 - `splash.js` draws the "mission complete" splash. The list of missions is `missionList` in `game.js`, and `HOW` explains each one.
-- `japan.js` has the Japan map, the seasons (`SEASONS`), the flight and the souvenirs.
+- `japan.js` has the Japan map and its art, the colours of each season (`SEASONS`), the flight and the souvenirs.
 - `booth.js` has the photo booth: the backdrops (`BACKDROPS`), frames (`FRAMES`), poses and the drawing of the photo.
 - `arked.js` has Kapten Kapcai, Susun Kuih and Capit Sayang, all the machines (`CABINETS`, with uncle's scores), the plushies (`PLUSH`) and the furniture.
 - `games.js` has Teh Tarik, Lompat Longkang and Hoki Angin. To add a game, give it `step(dt, keys)`, `draw(g)`, `score`, `over`, `beeps` and `out`, then add it to `CABINETS` and put a machine in the room.
