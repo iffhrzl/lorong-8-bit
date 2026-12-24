@@ -64,6 +64,8 @@ const SOUNDS = {
   tick: t => tone(420, t, .03, { type: 'square', vol: .018 }), turn: t => tone(620, t, .05, { type: 'square', vol: .022, to: 820 }), land: t => { puff(t, .06, 300, .14, 'lowpass'); tone(160, t, .06, { type: 'square', vol: .02 }); },
   clear: t => [659, 784, 988].forEach((n, i) => tone(n, t + i * .06, .12, { type: 'square', vol: .03 })), chain: t => [659, 784, 988, 1319, 1568].forEach((n, i) => tone(n, t + i * .055, .14, { type: 'square', vol: .032 })),
   motor: t => tone(110, t, .08, { type: 'sawtooth', vol: .02 }), win: t => [523, 659, 784, 1047, 784, 1047, 1319].forEach((n, i) => tone(n, t + i * .09, .18, { type: 'square', vol: .035 })),
+  tock: t => { puff(t, .03, 2400, .12); tone(720, t, .05, { type: 'square', vol: .03, to: 480 }); }, plop: t => { puff(t + .02, .16, 700, .12, 'lowpass', 200); tone(520, t, .14, { type: 'sine', vol: .07, to: 140 }); }, pour: t => puff(t, .13, 1500, .03, 'bandpass', 2100),
+  meow: t => { tone(620, t, .12, { type: 'triangle', vol: .07, to: 880 }); tone(880, t + .11, .2, { type: 'triangle', vol: .07, to: 520 }); },
   sleep: t => [784, 659, 523, 392].forEach((n, i) => tone(n, t + i * .22, .5, { type: 'sine', vol: .08 })),
 };
 function play(name, x) { if (audio.ctx && audio.sound && audio.ctx.state === 'running') SOUNDS[name](audio.ctx.currentTime + .005, x); }

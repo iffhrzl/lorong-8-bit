@@ -60,6 +60,7 @@ function portrait(id, mood = 0) {
   if (p.apron) { b(cx - 22, sy + 16, 44, 30, p.apron); b(cx - 22, sy + 16, 44, 2, lt(p.apron, .4)); for (const s of [-1, 1]) for (let i = 0; i < 22; i++) b(cx + s * (19 - i * .2 | 0) - 2, sy + i - 2, 4, 1, dk(p.apron, .1)); }
   if (p.bag) for (const s of [-1, 1]) for (let i = 0; i < 40; i++) { b(cx + s * (25 + (i >> 3)) - 3, sy + 3 + i, 7, 1, p.bag); b(cx + s * (25 + (i >> 3)) - 3, sy + 3 + i, 1, 1, lt(p.bag, .4)); }
 
+  if (x.jacket) x.blazer = x.jacket;
   if (x.blazer) for (const s of [-1, 1]) for (let y = sy + 4; y < FH; y++) for (let i = 9 + (y - sy) * .1; i < shoulder(y); i++) px(cx + s * i, y, i < 15 - (y - sy) * .1 + Math.max(0, 8 - (y - sy) * .4) ? lt(x.blazer, .22) : tone(x.blazer, -s * i / 50 - (y - sy) / 70));
 
   /* hair that sits behind the head */
@@ -72,8 +73,9 @@ function portrait(id, mood = 0) {
   if (!p.scarf) {
     if (style === 'bun') { part(g, s => { orb(s, cx + 3, 15 + dy, 14, 12, hcol); for (let q = 0; q < 6; q += .1) box(s, Math.round(cx + 3 + Math.cos(q) * 8), Math.round(15 + dy + Math.sin(q) * 6), 1, 1, dk(hcol, .24)); }); if (p.flower) for (const [a, c] of [[14, 6], [19, 12], [16, 19], [9, 3]]) { for (let k = 0; k < 5; k++) oval(g, Math.round(cx + a + Math.cos(k * 1.26) * 3), Math.round(c + dy + Math.sin(k * 1.26) * 3), 2, 2, p.flower); oval(g, cx + a, c + dy, 1, 1, '#f2c14a'); } }
     if (style === 'tails') for (const s of [-1, 1]) { part(g, q => tube(q, cx + s * (W + 5), 50 + dy, s < 0 ? 1.95 : 1.19, 42, t => 4 + Math.sin(t * 2.7) * 6.5, hcol, s * 1.1, (t, u) => (Math.round(u * 4) & 1) ? dk(hcol, .12) : 0)); part(g, q => { orb(q, cx + s * (W + 5), 50 + dy, 6, 5, p.tails); box(q, cx + s * (W + 5) - 3, 47 + dy, 3, 1, '#ffffff'); }); }
-    if (style === 'bob') part(g, s => { for (let y = 16; y < 96; y++) { const w = y < 48 ? 37 * Math.sqrt(1 - ((48 - y) / 34) ** 2) : 37 + (y - 48) * .1 - Math.max(0, y - 88) * 1.4; for (let i = -w; i < w; i++) box(s, Math.round(cx + i), y, 1, 1, shadeOf(hcol, glow(i / 40, (y - 50) / 60) + Math.sin(i * .7) * .16, Math.round(cx + i), y)); } });
-    if (!['shaved', 'bob'].includes(style) && !p.bald) mass(cx, 47 + dy, W + 4, 30, style === 'recede' || style === 'comb' ? dk(hcol, .06) : hcol);
+    if (style === 'bob' || style === 'long') part(g, s => { for (let y = 16; y < (style === 'long' ? 124 : 96); y++) { const w = y < 48 ? 37 * Math.sqrt(1 - ((48 - y) / 34) ** 2) : 37 + (y - 48) * .1 - Math.max(0, y - (style === 'long' ? 116 : 88)) * 1.4; for (let i = -w; i < w; i++) box(s, Math.round(cx + i), y, 1, 1, shadeOf(hcol, glow(i / 40, (y - 50) / 60) + Math.sin(i * .7) * .16, Math.round(cx + i), y)); } });
+    if (style === 'pony') { part(g, q => tube(q, cx + W - 2, 22 + dy, .5, 62, t => 5 + Math.sin(t * 2.7) * 7, hcol, 1.35, (t, u) => (Math.round(u * 4) & 1) ? dk(hcol, .12) : 0)); part(g, q => orb(q, cx + W - 1, 24 + dy, 6, 6, p.tie || '#f2c14a')); }
+    if (!['shaved', 'bob', 'long'].includes(style) && !p.bald) mass(cx, 47 + dy, W + 4, 30, style === 'recede' || style === 'comb' ? dk(hcol, .06) : hcol);
   }
 
   shineTo = '#fff3cf';
@@ -139,7 +141,7 @@ function portrait(id, mood = 0) {
   if (x.beard === 'wisp') for (let k = 0; k < 7; k++) for (let i = 0; i < 13 - Math.abs(k - 3) * 2; i++) hairy(cx + k + Math.sin(i / 4) * 1.4, chin - 6 + i, .1);
   if (x.beard === 'chin') for (let i = 0; i < 70; i++) { const a = hash(i, 5) * 26 - 11, c = my + 5 + hash(i, 6) * 9; if (c < chin - 1) px(cx + a, c, mix(S, H, .55)); }
   if (x.cleft) b(cx + 3, chin - 5, 1, 4, dk(S, .22));
-  const lip = x.lips || dk(mix(S, '#b0403a', .4), .16), M = cx + 4, line = dk(S, .56), teeth = (w, h, o = {}) => { for (let i = -w; i <= w; i++) { const q = 1 - (i / (w + .6)) ** 2, t = my - 2 + Math.round(-q * .6 + (i / w) ** 2 * -1.4), u = my - 1 + Math.round(q * h); b(M + i, t - 1, 1, 1, line); if (u > t) { b(M + i, t, 1, u - t + 1, '#5a1c28'); b(M + i, t, 1, Math.min(u - t + 1, o.t || 3), i % 4 === 0 && o.braces ? '#c4ccd8' : '#fffaf2'); } b(M + i, u + 1, 1, girl ? 2 : 1, girl ? lip : dk(S, .4)); } if (o.gap) b(M - 1, my - 2, 3, 3, '#5a1c28'); if (o.braces) for (let i = -w + 2; i < w - 1; i += 3) b(M + i, my - 1, 2, 2, '#8a9ab4'); };
+  const lip = x.lips || dk(mix(S, '#b0403a', .4), .16), M = cx + 4, line = parseInt(S.slice(1, 3), 16) < 130 ? '#1c0a12' : dk(S, .56), teeth = (w, h, o = {}) => { for (let i = -w; i <= w; i++) { const q = 1 - (i / (w + .6)) ** 2, t = my - 2 + Math.round(-q * .6 + (i / w) ** 2 * -1.4), u = my - 1 + Math.round(q * h); b(M + i, t - 1, 1, 1, line); if (u > t) { b(M + i, t, 1, u - t + 1, '#5a1c28'); b(M + i, t, 1, Math.min(u - t + 1, o.t || 3), i % 4 === 0 && o.braces ? '#c4ccd8' : '#fffaf2'); } b(M + i, u + 1, 1, girl ? 2 : 1, girl ? lip : dk(S, .4)); } if (o.gap) b(M - 1, my - 2, 3, 3, '#5a1c28'); if (o.braces) for (let i = -w + 2; i < w - 1; i += 3) b(M + i, my - 1, 2, 2, '#8a9ab4'); };
   if (mood === 1) { const w = W > 28 ? 9 : p.small ? 6 : 7; teeth(w, p.small ? 5 : 6, { t: 2, gap: x.mouth === 'gap', braces: x.mouth === 'braces' }); oval(g, M, my + (p.small ? 3 : 4), w - 3, 1, '#e0707a'); }
   else switch (x.mouth || 'smile') {
     case 'grin': teeth(W > 28 ? 10 : 8, 4); break;
@@ -194,7 +196,8 @@ function portrait(id, mood = 0) {
       case 'messy': cap(i => 34 + ((i + 40) % 9 > 5 ? 3 : 0), 58); for (const [a, y, n, l, r, c] of [[-22, 30, -2.6, 16, 7, .8], [-14, 22, -2.2, 17, 7, .8], [-2, 20, -1.9, 17, 7, .8], [12, 21, -.9, 16, 7, .8], [22, 29, -.4, 15, 7, .8], [-24, 30, 1.9, 22, 7, -.6], [-13, 26, 2, 23, 8, -.9], [0, 25, 1.9, 22, 8, -.8], [12, 25, 1.1, 22, 8, .5], [24, 30, 1.2, 22, 7, .3]]) tuft(cx + a, y, n, l, r, c); break;
       case 'spiky': cap(i => 36 + ((i + 33) % 9 > 5 ? 4 : 0) - Math.abs(i) * .1, 54); if (!p.cap) for (const [a, y, n, l] of [[-24, 34, -2.7, 13], [-19, 28, -2.35, 16], [-9, 24, -1.95, 18], [2, 23, -1.5, 19], [12, 24, -1.1, 18], [21, 29, -.7, 15], [26, 35, -.4, 12]]) tuft(cx + a, y, n, l, 8, 0); break;
       case 'curly': cap(i => 34, 50); if (p.cap) for (const [a, c] of [[-W - 1, 48], [-W - 2, 56], [W + 1, 48], [W + 2, 56], [-W + 5, 43], [W - 5, 43]]) curl(cx + a, c, 5); else for (const [a, c, r] of [[-26, 48, 6], [27, 48, 6], [-29, 38, 7], [30, 38, 7], [-24, 27, 8], [25, 27, 8], [-13, 19, 8], [14, 19, 8], [0, 16, 8], [-16, 33, 7], [-5, 30, 7], [6, 31, 7], [17, 33, 7], [-9, 25, 6], [10, 25, 6]]) curl(cx + a, c, r); break;
-      case 'bob': cap(i => 36 + (i < -8 ? 16 - (i + 30) * .5 : (i + 8) * .26), 0); lock(cx - 6, 22, 2.5, 40, 8, -.95); lock(cx - 6, 21, .5, 44, 8, 1); for (const s of [-1, 1]) part(g, q => tube(q, cx + s * (W + 4), 42, 1.57, 50, t => 5 + Math.sin(t * 3) * 2, hcol, s * .5, (t, u) => Math.abs(u) < .14 ? lt(hcol, .2) : 0), .6); break;
+      case 'pony': cap(i => 34 + Math.abs(i + 4) * .5 - (Math.abs(i + 4) < 2 ? 4 : 0), 54); break;
+      case 'long': case 'bob': cap(i => 36 + (i < -8 ? 16 - (i + 30) * .5 : (i + 8) * .26), 0); lock(cx - 6, 22, 2.5, 40, 8, -.95); lock(cx - 6, 21, .5, 44, 8, 1); for (const s of [-1, 1]) part(g, q => tube(q, cx + s * (W + 4), 42, 1.57, 50, t => 5 + Math.sin(t * 3) * 2, hcol, s * .5, (t, u) => Math.abs(u) < .14 ? lt(hcol, .2) : 0), .6); break;
       default: cap(i => 36 + (i < -4 ? (i + 30) * .2 : 5 - (i + 4) * .2) + ((i + 40) % 7 > 4 ? 2 : 0), 57);
     }
     shineTo = '#fff3cf';

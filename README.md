@@ -18,11 +18,28 @@ Get tokens from Abang Amir, then walk up to a machine:
 
 - **Kapten Kapcai:** fly a kapcai and shoot the aliens before they carry off your durians.
 - **Susun Kuih:** falling kuih. Put three or more of the same kind together.
+- **Teh Tarik:** pull the tea as high as you dare and catch it in the cup below.
+- **Lompat Longkang:** hop across the road and the drain to deliver five kopi. Oyen will not move for you.
+- **Hoki Angin:** air hockey against Xin Yi, Kavin, Abang Amir and then uncle.
 - **Capit Sayang:** a claw machine with eight plushies to win and hang on your bag.
 
-Arrow keys and Space play every game, and Esc or P pauses. On a phone there are buttons, and in Kapten Kapcai you can also drag on the screen.
+Arrow keys and Space play every game, and Esc or P pauses. On a phone there are buttons, and in Kapten Kapcai, Teh Tarik and Hoki Angin you can also drag on the screen.
 
 Your progress, outfit, high scores and plushies are saved in your browser.
+
+## Play with friends
+
+Press Friends, make a private lorong and send the link. Up to eight people can walk around together, each with their own name and look. There is no public lobby and no typing: you talk with six little pictures and ten ready-made lines.
+
+- The rain, the time of day and Nek Som's TV are the same for everyone. Missions stay your own.
+- **Kapten Kapcai** for two: fly together and share the score.
+- **Susun Kuih** for two: clear kuih to send burnt ones to your friend's tray.
+- **Teh Tarik** for two: a clean glass shakes your friend's arm. The last one still pouring wins.
+- **Lompat Longkang** for two: same road, same time. The first to deliver five kopi wins.
+- **Hoki Angin** for two: the first to five goals wins.
+- Each lorong keeps its own high score board.
+
+This part needs the small server in `server/`. Without it, the Friends button is hidden and the game is for one player.
 
 ## Play
 
@@ -33,7 +50,8 @@ Open `index.html` in a browser. There is nothing to install or build.
 - Walk into a door with a yellow mat to go inside
 - Walk up the stairs in Nek Som's house to reach the second floor
 - M rolls the map open and shut, R toggles the rain, N changes the time of day: day, sunset, then night
-- C opens your wardrobe: change your scarf or hair, specs, clothes, bag and umbrella. The wardrobe upstairs in Nek Som's house works too
+- C opens your wardrobe: choose your name, a woman, man, girl or boy, your skin tone, hair or headwear, face, clothes, bag and umbrella. The wardrobe upstairs in Nek Som's house works too
+- F opens Friends, and E lets you say something when friends are around
 - Go up to Nek Som's TV to choose from six channels
 - Esc opens the settings, where you can turn the music and the sounds on or off, or start over from the beginning
 - On a phone, tap a spot to walk there or tap a person to talk
@@ -53,14 +71,24 @@ All the art is original and drawn in code, so the game loads no images. The musi
 - `bunga.js` has the flowers and their prices (`FLOWERS`), the bouquets, Kak Melur's deliveries (`ORDERS`) and the furniture in Kedai Bunga.
 - `dapur.js` has the kuih talam: what goes in it (`TALAM`) and every step of the cooking.
 - `kek.js` has the cakes and their prices (`KEKS`), the toppings (`TOPS`), the cake you decorate and the furniture in Kedai Kek.
-- `arked.js` has the arcade: the three games, the machines (`CABINETS`, with uncle's scores), the plushies (`PLUSH`) and the furniture. To add a game, give it `step(dt, keys)`, `draw(g)`, `score`, `over` and `beeps`, then add it to `CABINETS` and put a machine in the room.
+- `arked.js` has Kapten Kapcai, Susun Kuih and Capit Sayang, all the machines (`CABINETS`, with uncle's scores), the plushies (`PLUSH`) and the furniture.
+- `games.js` has Teh Tarik, Lompat Longkang and Hoki Angin. To add a game, give it `step(dt, keys)`, `draw(g)`, `score`, `over`, `beeps` and `out`, then add it to `CABINETS` and put a machine in the room.
 - `tv.js` has the channels on Nek Som's TV (`CHANNELS`).
 - `faces.js` has the portraits for conversations. Each person's features are in `FACES`.
 - `paper.js` has the conversation frame, the button icons and the map scroll.
 - `sound.js` makes the music and every sound effect with the browser's own synth.
 - `game.js` has walking, talking, animals and weather. All the dialogue is at the top, with the goals in `GOALS` and the missions in `MISSIONS`.
+- `net.js` is the line to the server. The server's address goes in `SERVER`.
 - `style.css` styles the panels and buttons.
 - `icon.svg`, `icon.png` and `icon-180.png` are the kopi icon for browser tabs and phones, and `preview.jpg` is the picture shown when the link is shared.
 - `fonts/` has Jersey 10, under the SIL Open Font License.
+
+## The server
+
+`server/worker.js` runs on Cloudflare Workers, and every private lorong is one Durable Object. It passes on names, looks, positions and arcade moves, and keeps each lorong's high scores. A lorong nobody visits for 90 days is forgotten.
+
+To put it online, import this repo in Cloudflare under Workers & Pages with `server` as the root directory, or run `npx wrangler deploy` inside `server/`. Then put its address in `net.js`, starting with `wss://`.
+
+To try it on your own computer, run `npm install` and `npm run dev` inside `server/`, serve the game from `localhost`, and add `?server=ws://127.0.0.1:8787` to its address.
 
 2026 A project by Iffah Rezali
