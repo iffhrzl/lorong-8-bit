@@ -35,7 +35,7 @@
   <div class="tools">
     <button id="mapper" aria-label="Map"></button>
     <button id="pals" aria-label="Friends" hidden></button>
-    <button id="sayer" aria-label="Say something" aria-expanded="false" hidden></button>
+    <button id="sayer" aria-label="Chat" aria-expanded="false" hidden></button>
     <button id="settings" aria-label="Settings"></button>
     <button id="help" aria-label="Help"></button>
   </div>
@@ -43,7 +43,10 @@
 
 <div id="tags" aria-hidden="true"></div>
 <div id="bubbles" aria-hidden="true"></div>
-<div id="sayings" role="group" aria-label="Say something" hidden></div>
+<div id="sayings" role="group" aria-label="Chat" hidden>
+  <ol id="chatlog" aria-label="Messages" aria-live="polite" tabindex="0"></ol>
+  <form id="chatform" autocomplete="off"><input class="field" id="chatbox" type="text" maxlength="80" placeholder="Type a message" aria-label="Message" enterkeyhint="send"><button>Send</button></form>
+</div>
 <div id="ask" role="alertdialog" aria-labelledby="ask-text" hidden><p id="ask-text"></p><button id="ask-yes">Join</button><button id="ask-no" class="quiet">Not now</button></div>
 <p id="news" role="status" hidden></p>
 <button id="prompt" hidden></button>
