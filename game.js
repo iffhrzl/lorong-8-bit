@@ -794,7 +794,7 @@ function portraitWith(look, key) {
   if (!facePics.has(id)) { LOOKS.trying = wear(want); FACES.trying = LOOKS.trying.face; facePics.set(id, portrait('trying', 0)); } return facePics.get(id);
 }
 // The outfit for a body: what you wore last time, or a new one that suits it
-const bodyLook = (look, body) => saved.bodies?.[body] ? { ...safeLook(saved.bodies[body]), body, charm: look.charm } : { ...FIRST_LOOK, skin: look.skin, iris: look.iris, hair: look.hair, charm: look.charm, ...STARTERS[body], body };
+const bodyLook = (look, body) => saved.bodies?.[body] ? { ...safeLook(saved.bodies[body]), body, charm: look.charm, ...petLook(look) } : { ...FIRST_LOOK, ...petLook(look), skin: look.skin, iris: look.iris, hair: look.hair, charm: look.charm, ...STARTERS[body], body };
 function showTab(n) {
   tab = n; const look = saved.look, T = WARDROBE[n], closeUp2 = T.name === 'Face';
   $('tabs').replaceChildren(...WARDROBE.map((t, i) => { const b = document.createElement('button'); b.textContent = t.name; b.setAttribute('aria-pressed', i === n); b.onclick = () => { showTab(i); $('picks').scrollTop = 0; $('tabs').children[i].focus(); }; return b; }));
@@ -812,6 +812,7 @@ function showTab(n) {
       const d = row('styles');
       for (const [id, name] of Object.entries(w.styles)) {
         const want = w.key === 'body' ? bodyLook(look, id) : { ...look, [w.key]: id };
+        if (T.name === 'Cat') { const c = sheet(26, 24), im = petArt(want); if (im) petAt(c, im.sit[0], 13, 23); picture(d, c.canvas, name, look[w.key] === id, () => { if (look[w.key] !== id) put(want); }); continue; }
         // a snug scarf in the little pictures, so it doesn't cover the clothes
         const c = CLOSE[w.key] ? near3(want, w.key) : small(w.key === 'top' ? { ...want, head: isScarf(look.head) ? 'sport' : 'short' } : want, CROPS[w.key]);
         picture(d, c, name, look[w.key] === id, () => { if (look[w.key] !== id) put(want); }, w.key === 'body');
@@ -833,7 +834,7 @@ const cleanName = t => String(t || '').normalize('NFC').replace(/[^\p{L}\p{M}\p{
 function setName(t) { remember({ name: cleanName(t).trim() }); }
 $('left').onclick = () => turn = (turn + 3) % 4; $('right').onclick = () => turn = (turn + 1) % 4;
 $('shuffle').onclick = () => { dress(surprise(saved.look)); showTab(tab); };
-$('reset').onclick = () => { const { body, charm } = saved.look; dress({ ...FIRST_LOOK, ...STARTERS[body], body, charm }); showTab(tab); };
+$('reset').onclick = () => { const { body, charm } = saved.look; dress({ ...FIRST_LOOK, ...petLook(saved.look), ...STARTERS[body], body, charm }); showTab(tab); };
 // The mirror: you, walking on the spot
 function drawLook(dt) {
   if (!panel || panel.id !== 'look') return;
@@ -842,7 +843,7 @@ function drawLook(dt) {
   if ($('mirror').width > 60) { box(c, 0, 0, 124, 136, '#a9d4cc'); for (let i = 0; i < 124; i += 16) box(c, i, 0, 8, 136, '#b8ded6'); c.drawImage(faceFor('you', !calm && clock % 3.6 < .14 ? 2 : 0), 0, 8); return; }
   c.clearRect(0, 0, 60, 66);
   floorTiles(c, 0, 44, 60, 22, 'mosaic'); box(c, 0, 0, 60, 44, '#a9d4cc'); for (let i = 0; i < 60; i += 10) box(c, i, 0, 5, 38, '#b8ded6'); box(c, 0, 38, 60, 5, '#7fb8ac'); box(c, 0, 43, 60, 1, '#4a7a74'); oval(c, 30, 58, 10, 3, '#2a1c4844');
-  const im = art.people.you(v, f); c.save(); if (turn === 3) { c.translate(60, 0); c.scale(-1, 1); } c.drawImage(im, 12, 15); c.restore();
+  const im = art.people.you(v, f); c.save(); if (turn === 3) { c.translate(60, 0); c.scale(-1, 1); } c.drawImage(im, 12, 15); c.restore(); const pet = petArt(saved.look); if (pet) petAt(c, pet.sit[calm ? 0 : Math.floor(clock * 1.5) & 1], 49, 62);
 }
 
 /* ---------- The map: a paper scroll that rolls open and shut ---------- */
@@ -1310,7 +1311,7 @@ function startButtons(word, extra = []) {
   const go = tokens ? [word, insert, `1 token, you have ${tokens}`] : ['Get tokens', () => { leaveZoom(); const p = who('amir'); goalPerson = p; path = route(beside(p)); }, 'from Abang Amir']; acts([...word === 'Play' ? [go, ...extra] : [...extra, go], ['Step back', leaveZoom, 0, 1]]); $('acts').firstChild.focus({ preventScroll: true });
 }
 function insert() {
-  if (!tokens) return; tokens--; showGoal(); play('token'); const { C } = arc; Object.assign(arc, { G: C.make(Math.min(3, unlucky)), keys: {}, tap: {}, drag: null, end: 0, at: clock });
+  if (!tokens) return; tokens--; showGoal(); play('token'); const { C } = arc; Object.assign(arc, { G: C.make(Math.min(3, unlucky)), keys: {}, tap: {}, drag: null, end: 0, at: clock }); arc.G.pets = [petArt(saved.look)];
   ready2(); resumePlay();
 }
 function ready2() { const { C } = arc; for (const b of $('pad').querySelectorAll('button')) b.hidden = !C.pad.includes(b.dataset.p); $('pad').querySelector('[data-p=a]').textContent = C.act; $('pad').style.display = C.pad.length ? '' : 'none'; $('pad').style.justifyContent = C.pad.includes('a') ? '' : 'center'; }
@@ -1350,7 +1351,7 @@ function drawArcade() {
   // the lights chase each other, and the joystick and buttons follow your hands
   const beat = calm ? 0 : Math.floor(clock * (phase === 'play' ? 8 : 4)); for (let i = 0; i < 24; i++) if ((i + beat) % 3 === 0) box(zg, 4 + i * 10, 4, 3, 3, ['#ffe45a', '#ffffff', '#8fe8f8'][i % 3]);
   if (C.table) { // the table has a row of lights for each player instead of a joystick
-    const n = duel || G?.vs ? 5 : 3, { ours = 0, theirs = 0 } = G?.peek?.() || {}; for (let i = 0; i < n; i++) for (const [x, on, c] of [[22 + i * 13, i < ours, '#ffd23e'], [ZW - 22 - i * 13, i < theirs, '#6fe0a0']]) { oval(zg, x, 178, 5, 5, dk(C.body, .5)); oval(zg, x, 178, 4, 4, on ? c : '#24407a'); if (on) box(zg, x - 2, 175, 2, 1, '#ffffff'); } return;
+    const n = duel || G?.vs ? 5 : 3, { ours = 0, theirs = 0 } = G?.peek?.() || {}; for (let i = 0; i < n; i++) for (const [x, on, c] of [[22 + i * 13, i < ours, '#ffd23e'], [ZW - 22 - i * 13, i < theirs, '#6fe0a0']]) { oval(zg, x, 178, 5, 5, dk(C.body, .5)); oval(zg, x, 178, 4, 4, on ? c : '#24407a'); if (on) box(zg, x - 2, 175, 2, 1, '#ffffff'); } const pet = G?.pets?.[0]; if (pet) petAt(zg, pet.sit[calm ? 0 : Math.floor(clock * 1.4) & 1], ZW / 2, ZH - 2); return;
   }
   const x = 52 + ((keys.r ? 1 : 0) - (keys.l ? 1 : 0)) * 6, y = 168 + ((keys.d ? 1 : 0) - (keys.u ? 1 : 0)) * 3; for (let i = 0; i < 10; i++) box(zg, Math.round(52 + (x - 52) * i / 10) - 1, Math.round(178 + (y - 178) * i / 10), 4, 2, '#c4ccd8'); oval(zg, x, y, 7, 6, OUT); oval(zg, x, y, 6, 5, '#e0404a'); box(zg, x - 3, y - 3, 3, 2, '#ffb0a8');
   [[168, '#ffe45a', keys.a || arc.drag], [196, '#5fc8e8', keys.u]].forEach(([bx, c, on]) => { const h = on ? 0 : 3; oval(zg, bx, 178, 9, 5, dk(c, .4)); oval(zg, bx, 178 - h, 9, 5, c); box(zg, bx - 5, 176 - h, 5, 1, '#ffffff'); });
@@ -1526,6 +1527,20 @@ function drawTree(p, x, y) {
 
 function catPose(set, until, c, cx, cy) { const up = clock < until, f = calm ? 0 : Math.floor(clock * (up ? 3 : .9)) & 1, im = set[up ? (loved && loved.c === c && clock - loved.at < 4.5 ? 4 : 2) + f : f]; sprite(im, c.x - 16 - cx, c.y + 3 - im.height - cy, !up && me.x < c.x); }
 const bagArt = shopBag(), boxArt = kuihBox(), cakeBox = kekBox(), hands = new Map(), handOf = b => hands.get(b) || (hands.set(b, handBunch(b)), hands.get(b));
+// Your cat walks a few steps behind, and so do your friends' cats
+function petStep(dt) {
+  for (const p of [me, ...palsHere()]) {
+    const look = p === me ? saved.look : p.look; if (!petOut(look)) { p.cat = null; continue; }
+    let c = p.cat; const d = c ? Math.hypot(p.x - c.x, p.y - c.y) : 0;
+    if (!c || c.room !== here.id || d > 130) { const x = blocked(p.x - 18, p.y + 2) ? p.x : p.x - 18; c = p.cat = { room: here.id, x, y: p.y + 2, flip: false, walked: 0, rest: 1 }; continue; }
+    if (d > 22) { const go = Math.min(d - 20, (d > 46 ? 190 : 124) * dt); c.x += (p.x - c.x) / d * go; c.y += (p.y - c.y) / d * go; c.walked += go; c.rest = 0; if (Math.abs(p.x - c.x) > 3) c.flip = p.x < c.x; } else c.rest += dt;
+  }
+}
+function drawPet(p, cx, cy) {
+  const c = p.cat, set = petArt(p === me ? saved.look : p.look); if (!c || !set) return; const x = c.x - cx, y = c.y - cy;
+  shadow(x, y, 14); if (c.rest > .25) petAt(g, set.sit[calm ? 0 : Math.floor(clock * 1.4) & 1], x, y); else petAt(g, set.walk[Math.floor(c.walked / 6) & 1], x, y, c.flip);
+}
+const petItems = (cx, cy) => [me, ...palsHere()].filter(p => p.cat).map(p => ({ y: p.cat.y - .5, go: () => drawPet(p, cx, cy) }));
 function drawPerson(p, x, y) {
   const blink = !calm && (clock + p.id.length * 1.7 + p.id.charCodeAt(1)) % 4.3 < .13, f = p.moving ? 1 + Math.floor(p.walked / 4.6) % STEPS : blink ? 9 : 0, up = here === TOWN && art.brolly[p.id];
   shadow(x, y, 18);
@@ -1694,6 +1709,7 @@ function draw() {
   for (const p of critters) if (seen(p.x, p.y)) items.push({ y: p.y, go: () => drawCritter(p, p.x - cx, p.y - cy) });
   for (const [x, y] of [[942, 1106], [754, 1290], [1560, 1096]]) items.push({ y: y + 1, go: () => sprite(art.gull[3], x - 14 - cx, y - 44 - cy, Math.floor(clock / 5 + x) & 1) });
   items.push({ y: 362, go: () => { shadow(884 - cx, 364 - cy, 8); sprite(art.ball, 878 - cx, 354 - cy); } });
+  items.push(...petItems(cx, cy));
   items.sort((a, b) => a.y - b.y).forEach(i => i.go());
 
   // things in the air: smoke, petals, butterflies, gulls, and the odd jumping fish
@@ -1733,6 +1749,7 @@ function drawRoom(cx, cy) {
   for (const p of palsHere()) items.push({ y: p.y, go: () => drawPerson(p, p.x - cx, p.y - cy, 0) });
   for (const t of here.things) if (t.cat) items.push({ y: t.z || t.y, go: () => { shadow(t.x - cx, t.y - cy, 24); catPose(art.comel, comelAwake, t, cx, cy); } });
   items.push(me.seat ? { y: me.seat.z, go: () => drawSitting(me.seat, art.seat.you, true, cx, cy, sipping) } : { y: me.climb ? 999 : me.y, go: () => drawPerson(me, me.x - cx, me.y - cy, 0) });
+  items.push(...petItems(cx, cy));
   items.sort((a, b) => a.y - b.y).forEach(i => i.go());
   puffs(here.smoke, cx, cy); wisps(here.steam, cx, cy);
   if (glowing > 0) { g.globalCompositeOperation = 'multiply'; g.globalAlpha = glowing * .42; box(g, 0, 0, vw, vh, '#ffc29a'); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; }
@@ -1829,7 +1846,7 @@ function frame(now) {
   }
   aim(calm ? 1 : Math.min(1, dt * 9));
   if (arc) stepArcade(dt);
-  palsFrame(dt);
+  palsFrame(dt); petStep(dt);
   draw(); drawZoom(); placeLabels(); tellOn(); rollMap(dt); drawLook(dt); bagAt = Math.min(1, bagAt + dt * 2.1); showBag();
   const tread = me.moving ? Math.floor(me.walked / 18.4) : -1; if (tread >= 0 && tread !== treadWas) play('step', raining && here === TOWN); treadWas = tread;
   mixSound({ rain: raining, night, dusk, inside: here !== TOWN, sea: Math.max(0, Math.min(1, (me.y - 880) / 220)) });
@@ -1992,18 +2009,18 @@ function acceptInvite() { const c = invited; invited = ''; comeIn(c); }
 /* Everybody looks different. If you never made a look of your own, you get a random one when you visit a friend. */
 let arriving = false;       // true until you have met everybody who was already there
 const FACE_KEYS = ['skin', 'eyes', 'iris', 'brow', 'nose', 'mouth', 'beard', 'mark', 'specs', 'specsCol'];
-const untouched = a => Object.keys(FIRST_LOOK).every(k => k === 'charm' || k === 'pin' || a[k] === FIRST_LOOK[k]);
+const untouched = a => Object.keys(FIRST_LOOK).every(k => k === 'charm' || k === 'pin' || PET_KEYS.includes(k) || a[k] === FIRST_LOOK[k]);
 const onHead = a => isScarf(a.head) ? a.scarf : isHat(a.head) ? a.hat : a.hair;
 // From above you mostly see what is on somebody's head and what they are wearing
 const alike = (a, b) => onHead(a) === onHead(b) && a.topCol === b.topCol || ['body', 'head', 'top', 'topCol', 'bottomCol'].filter(k => a[k] === b[k]).length + (onHead(a) === onHead(b) ? 1 : 0) > 3;
 function newLook(others, keep) {
   let a; for (let i = 0; i < 60; i++) {
-    const body = keep?.body || pickLine(Object.keys(BODIES)); a = safeLook(surprise({ ...FIRST_LOOK, ...STARTERS[body], body, charm: '' })); if (keep) { for (const k of FACE_KEYS) a[k] = keep[k]; a.charm = keep.charm; }
+    const body = keep?.body || pickLine(Object.keys(BODIES)); a = safeLook(surprise({ ...FIRST_LOOK, ...STARTERS[body], body, charm: '' })); if (keep) { for (const k of FACE_KEYS) a[k] = keep[k]; a.charm = keep.charm; Object.assign(a, petLook(keep)); }
     if (!others.some(o => alike(a, o) || i < 40 && (a.topCol === o.topCol || a.brolly === o.brolly || onHead(a) === onHead(o)))) break;
   } return a;
 }
 function comeIn(code) { if (seat()?.code !== code) { arriving = true; if (untouched(saved.look)) visitorLook(); } wire.join(code); }
-function visitorLook() { const g = saved.guest ? safeLook(saved.guest) : newLook([FIRST_LOOK]); saved.guest = g; dress(g, true); remember({}); }
+function visitorLook() { const g = saved.guest ? safeLook(saved.guest) : newLook([FIRST_LOOK]); saved.guest = g; dress({ ...g, ...petLook(saved.look) }, true); remember({}); }
 // The person who was here first keeps their look, and the new one changes
 function standOut() {
   keepSeat(); if (!arriving) return false; arriving = false; const others = [...friends.values()].map(f => f.look), visiting = ownLook && untouched(ownLook); if (!others.some(o => alike(o, saved.look))) return false;
@@ -2061,7 +2078,7 @@ function goTo(id) {
 }
 function startDuel(seed) {
   const f = friends.get(duel.to); Object.assign(duel, { state: 'on', heard: clock, sent: 0 }); const names = [saved.name || 'Awak', f.name].map(ARKED.plain); if (!duel.host) names.reverse();
-  const G = CABINETS[duel.g].two({ host: duel.host, names, seed, vs: { name: ARKED.plain(f.name), face: f.id } }); Object.assign(arc, { G, keys: {}, tap: {}, drag: null, end: 0, at: clock }); play('wave'); ready2(); resumePlay();
+  const G = CABINETS[duel.g].two({ host: duel.host, names, seed, vs: { name: ARKED.plain(f.name), face: f.id } }); G.pets = [petArt(saved.look), petArt(f.look)]; if (!duel.host && duel.g === 'kapcai') G.pets.reverse(); Object.assign(arc, { G, keys: {}, tap: {}, drag: null, end: 0, at: clock }); play('wave'); ready2(); resumePlay();
 }
 // Send your side of the game, a few times a second
 function shareDuel() {

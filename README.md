@@ -25,7 +25,7 @@ Get tokens from Abang Amir, then walk up to a machine:
 - **Teh Tarik:** pull the tea as high as you dare and catch it in the cup below.
 - **Lompat Longkang:** a running game seen from the side. Jump over the drains and Oyen, land on the stalls, duck under the pigeons and collect coins. The road is different every time, and it gets faster.
 - **Hoki Angin:** air hockey against Xin Yi, Kavin, Abang Amir and then uncle.
-- **Capit Sayang:** a claw machine with eight plushies to win and hang on your bag.
+- **Capit Sayang:** a claw machine with eight plushies to win and hang on your bag. A green arrow means a sure grab, a yellow one might slip.
 
 Arrow keys and Space play every game, and Esc or P pauses. On a phone there are buttons, and in Kapten Kapcai, Teh Tarik and Hoki Angin you can also drag on the screen.
 
@@ -59,6 +59,7 @@ Open `index.html` in a browser. There is nothing to install or build.
 - Walk into a door with a yellow mat to go inside
 - Walk up the stairs in Nek Som's house to reach the second floor
 - M rolls the map open and shut, R toggles the rain, N changes the time of day: day, sunset, then night
+- The wardrobe has a Cat tab: adopt a cat, choose its fur, coat and eyes, and decide whether it comes with you. It follows you around and sits by you in the arcade, without ever affecting a game
 - C opens your wardrobe: choose your name, a woman, man, girl or boy, your skin tone, hair or headwear, face, clothes, bag and umbrella. The wardrobe upstairs in Nek Som's house works too
 - F opens Friends, and T, E or Enter opens the chat when friends are around
 - Go up to Nek Som's TV to choose from six channels
@@ -81,6 +82,7 @@ All the art is original and drawn in code, so the game loads no images. The musi
 - `dapur.js` has the kuih talam: what goes in it (`TALAM`) and every step of the cooking.
 - `kek.js` has the cakes and their prices (`KEKS`), the toppings (`TOPS`), the cake you decorate and the furniture in Kedai Kek.
 - `orders.js` has everything people ask for: the random lists, Kak Melur's cards (`CARDS`) and the errands (`ERRANDS`).
+- `pet.js` draws your cat.
 - `arked.js` has Kapten Kapcai, Susun Kuih and Capit Sayang, all the machines (`CABINETS`, with uncle's scores), the plushies (`PLUSH`) and the furniture.
 - `games.js` has Teh Tarik, Lompat Longkang and Hoki Angin. To add a game, give it `step(dt, keys)`, `draw(g)`, `score`, `over`, `beeps` and `out`, then add it to `CABINETS` and put a machine in the room.
 - `tv.js` has the channels on Nek Som's TV (`CHANNELS`).

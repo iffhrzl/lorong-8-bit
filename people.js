@@ -229,8 +229,11 @@ const WARDROBE = [
   { name: 'Bottom', rows: () => [{ key: 'bottom', styles: { pants: 'Pants', wide: 'Wide', kain: 'Maxi', skirt: 'Skirt', shorts: 'Shorts' } }, { key: 'bottomCol', title: 'Bottom colour', list: ['#f8f4ec', '#33364f', '#4a6fa8', '#8fb8dc', '#3a2c38', '#a5764e', '#6f8a4a', '#d9343c', '#ee7fa0', '#7a62b4', '#3f9a92', '#f2bd3e'] }] },
   { name: 'Bag', rows: a => [{ key: 'bag', styles: { none: 'No bag', cross: 'Crossbody', back: 'Backpack', tote: 'Tote' } }, ...a.bag === 'none' ? [] : [{ key: 'bagCol', title: 'Bag colour', list: CLOTH }]] },
   { name: 'Extras', rows: () => [{ key: 'shoe', title: 'Shoes', list: ['#6b4636', '#ffffff', '#2b2338', '#d9343c', '#f2bd3e', '#4a86c8', '#ee7fa0', '#5fae6c'] }, { key: 'brolly', title: 'Umbrella', list: ['#f6bc3a', '#d9343c', '#ee7fa0', '#4a86c8', '#4a9a5c', '#7a62b4', '#fbf3e4', '#3a3650'] }, { key: 'pin', title: 'Flower pin from Kak Melur', list: ['', '#ffffff', '#f27a9c', '#cf2338', '#ffc21c', '#9a72d8', '#6fb4e8'], gift: 1 }] },
+  { name: 'Cat', rows: a => [{ key: 'pet', title: 'Adopt a cat', styles: { '': 'No cat', cat: 'My cat' } }, ...a.pet !== 'cat' ? [] : [{ key: 'petOut', title: 'Bring it along?', styles: { yes: 'Come with me', no: 'Stay home' } }, { key: 'petCol', title: 'Fur colour', list: ['#f0a04a', '#fbf6ee', '#8a8490', '#4a3f4e', '#a5683a', '#e8c48a'] }, { key: 'petCoat', title: 'Coat', styles: { plain: 'Plain', stripes: 'Stripes', patches: 'Patches', socks: 'Socks' } }, { key: 'petEye', title: 'Eye colour', list: ['#5fbe4e', '#e8c04a', '#4a9ad8', '#c8762a'] }]] },
 ];
-const FIRST_LOOK = { body: 'woman', head: 'shawl', scarf: '#8a9446', hair: '#2b1d28', hat: '#2e2540', skin: '#e6ad84', eyes: 'round', iris: '#5a3424', brow: 'arch', nose: 'small', mouth: 'smile', beard: 'none', mark: 'none', specs: 'square', specsCol: '#7a3a2a', top: 'plain', topCol: '#d9343c', bottom: 'pants', bottomCol: '#f8f4ec', bag: 'none', bagCol: '#4a9a5c', shoe: '#6b4636', brolly: '#f6bc3a', pin: '', charm: '' };
+// Your cat stays yours when the rest of the look changes
+const PET_KEYS = ['pet', 'petOut', 'petCol', 'petCoat', 'petEye'], petLook = a => Object.fromEntries(PET_KEYS.map(k => [k, a[k]]));
+const FIRST_LOOK = { body: 'woman', head: 'shawl', scarf: '#8a9446', hair: '#2b1d28', hat: '#2e2540', skin: '#e6ad84', eyes: 'round', iris: '#5a3424', brow: 'arch', nose: 'small', mouth: 'smile', beard: 'none', mark: 'none', specs: 'square', specsCol: '#7a3a2a', top: 'plain', topCol: '#d9343c', bottom: 'pants', bottomCol: '#f8f4ec', bag: 'none', bagCol: '#4a9a5c', shoe: '#6b4636', brolly: '#f6bc3a', pin: '', charm: '', pet: '', petOut: 'yes', petCol: '#f0a04a', petCoat: 'stripes', petEye: '#5fbe4e' };
 // What changes when you first pick a body. After that it remembers what you wore.
 const STARTERS = {
   woman: {}, girl: { head: 'pony', hair: '#5a3626', eyes: 'big', mouth: 'grin', specs: 'none', top: 'heart', topCol: '#ee7fa0', bottom: 'skirt', bottomCol: '#7a62b4', shoe: '#ffffff', brolly: '#ee7fa0' },
@@ -275,7 +278,7 @@ function safeLook(a) {
 }
 function surprise(now) {
   const a = { ...now }, man = isMan(now.body);
-  for (let i = 0; i < 2; i++) for (const t of WARDROBE) for (const w of t.rows(a)) if (w.key !== 'body' && (!w.gift || saved.pinned)) a[w.key] = anyOf(w.styles ? Object.keys(w.styles).filter(k => w.key === 'beard' ? man && now.body !== 'boy' || k === 'none' : w.key === 'head' ? man ? !isScarf(k) && !['bun', 'pony', 'bob'].includes(k) : k !== 'songkok' && k !== 'kopiah' : man && w.key === 'bottom' ? k !== 'skirt' && k !== 'kain' : true) : w.list);
+  for (let i = 0; i < 2; i++) for (const t of WARDROBE) for (const w of t.name === 'Cat' ? [] : t.rows(a)) if (w.key !== 'body' && (!w.gift || saved.pinned)) a[w.key] = anyOf(w.styles ? Object.keys(w.styles).filter(k => w.key === 'beard' ? man && now.body !== 'boy' || k === 'none' : w.key === 'head' ? man ? !isScarf(k) && !['bun', 'pony', 'bob'].includes(k) : k !== 'songkok' && k !== 'kopiah' : man && w.key === 'bottom' ? k !== 'skirt' && k !== 'kain' : true) : w.list);
   return a;
 }
 LOOKS.you = wear(FIRST_LOOK);
