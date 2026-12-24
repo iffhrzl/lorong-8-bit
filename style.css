@@ -286,3 +286,4 @@ kbd img { width: 28px; height: 28px; image-rendering: pixelated; filter: drop-sh
 @media (max-width: 620px) { .tools button { flex: 0 1 50px; min-width: 0; } .tools #sayer { position: fixed; right: 12px; bottom: 14px; min-width: 58px; min-height: 58px; } #sayings { top: auto; bottom: 82px; right: 8px; } #ask { bottom: 12px; } .has-bag .tools #sayer { bottom: calc(var(--bag-h, 200px) + 14px); } }
 @media (max-width: 899px) { .has-bag :is(#ask, #news) { bottom: calc(var(--bag-h, 200px) + 20px); } }
 body:has(#zoom:not([hidden])) :is(#ask, #news), body:has(#talk:not([hidden])) :is(#ask, #news) { bottom: auto; top: 12px; }
+#card-face { width: 81px; height: 69px; flex: none; image-rendering: pixelated; }

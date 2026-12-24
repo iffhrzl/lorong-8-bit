@@ -31,6 +31,7 @@ Your progress, outfit, high scores and plushies are saved in your browser.
 
 Press Friends, make a private lorong and send the link. Up to eight people can walk around together, each with their own name and look. There is no public lobby and no typing: you talk with six little pictures and ten ready-made lines.
 
+- New friends get a random look, unless they have already made their own. If two people look the same, the one who came last gets new clothes.
 - The rain, the time of day and Nek Som's TV are the same for everyone. Missions stay your own.
 - **Kapten Kapcai** for two: fly together and share the score.
 - **Susun Kuih** for two: clear kuih to send burnt ones to your friend's tray.
