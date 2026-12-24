@@ -9,7 +9,7 @@ const FASTEST = 45;                             // messages a second from one pe
 const LONGEST = 4000;                           // characters in one message
 const KEEP = 90 * 24 * 60 * 60 * 1000;          // an empty lorong is forgotten after 90 days
 const ROOMS = ['town', 'kopi', 'buku', 'rumah', 'atas', 'runcit', 'bunga', 'kek', 'arked'];
-const GAMES = ['kapcai', 'kuih'];
+const GAMES = ['kapcai', 'kuih', 'tarik', 'lompat', 'hoki'], noScores = () => Object.fromEntries(GAMES.map(g => [g, []]));
 
 export default {
   async fetch(request, env) {
@@ -40,7 +40,7 @@ export class Lorong extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env); this.pace = new Map();
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'));
-    ctx.blockConcurrencyWhile(async () => { this.made = await ctx.storage.get('made'); this.world = await ctx.storage.get('world') || { rain: true, sky: 'day', tv: 0 }; this.scores = await ctx.storage.get('scores') || { kapcai: [], kuih: [] }; });
+    ctx.blockConcurrencyWhile(async () => { this.made = await ctx.storage.get('made'); this.world = await ctx.storage.get('world') || { rain: true, sky: 'day', tv: 0 }; this.scores = { ...noScores(), ...await ctx.storage.get('scores') }; });
   }
 
   async fetch() {
@@ -94,5 +94,5 @@ export class Lorong extends DurableObject {
     const me = ws.deserializeAttachment(); this.pace.delete(ws); if (me?.id) { ws.serializeAttachment({}); this.tellAll({ t: 'bye', i: me.id }, ws); }
     if (!this.inside(ws).length) await this.ctx.storage.setAlarm(Date.now() + KEEP);
   }
-  async alarm() { if (this.inside().length) return; await this.ctx.storage.deleteAll(); this.made = undefined; this.scores = { kapcai: [], kuih: [] }; this.world = { rain: true, sky: 'day', tv: 0 }; }
+  async alarm() { if (this.inside().length) return; await this.ctx.storage.deleteAll(); this.made = undefined; this.scores = noScores(); this.world = { rain: true, sky: 'day', tv: 0 }; }
 }

@@ -18,11 +18,12 @@ Get tokens from Abang Amir, then walk up to a machine:
 
 - **Kapten Kapcai:** fly a kapcai and shoot the aliens before they carry off your durians.
 - **Susun Kuih:** falling kuih. Put three or more of the same kind together.
+- **Teh Tarik:** pull the tea as high as you dare and catch it in the cup below.
+- **Lompat Longkang:** hop across the road and the drain to deliver five kopi. Oyen will not move for you.
+- **Hoki Angin:** air hockey against Xin Yi, Kavin, Abang Amir and then uncle.
 - **Capit Sayang:** a claw machine with eight plushies to win and hang on your bag.
 
-The one under the cover is still a secret.
-
-Arrow keys and Space play every game, and Esc or P pauses. On a phone there are buttons, and in Kapten Kapcai you can also drag on the screen.
+Arrow keys and Space play every game, and Esc or P pauses. On a phone there are buttons, and in Kapten Kapcai, Teh Tarik and Hoki Angin you can also drag on the screen.
 
 Your progress, outfit, high scores and plushies are saved in your browser.
 
@@ -33,6 +34,9 @@ Press Friends, make a private lorong and send the link. Up to eight people can w
 - The rain, the time of day and Nek Som's TV are the same for everyone. Missions stay your own.
 - **Kapten Kapcai** for two: fly together and share the score.
 - **Susun Kuih** for two: clear kuih to send burnt ones to your friend's tray.
+- **Teh Tarik** for two: a clean glass shakes your friend's arm. The last one still pouring wins.
+- **Lompat Longkang** for two: same road, same time. The first to deliver five kopi wins.
+- **Hoki Angin** for two: the first to five goals wins.
 - Each lorong keeps its own high score board.
 
 This part needs the small server in `server/`. Without it, the Friends button is hidden and the game is for one player.
@@ -67,7 +71,8 @@ All the art is original and drawn in code, so the game loads no images. The musi
 - `bunga.js` has the flowers and their prices (`FLOWERS`), the bouquets, Kak Melur's deliveries (`ORDERS`) and the furniture in Kedai Bunga.
 - `dapur.js` has the kuih talam: what goes in it (`TALAM`) and every step of the cooking.
 - `kek.js` has the cakes and their prices (`KEKS`), the toppings (`TOPS`), the cake you decorate and the furniture in Kedai Kek.
-- `arked.js` has the arcade: the three games, the machines (`CABINETS`, with uncle's scores), the plushies (`PLUSH`) and the furniture. To add a game, give it `step(dt, keys)`, `draw(g)`, `score`, `over` and `beeps`, then add it to `CABINETS` and put a machine in the room.
+- `arked.js` has Kapten Kapcai, Susun Kuih and Capit Sayang, all the machines (`CABINETS`, with uncle's scores), the plushies (`PLUSH`) and the furniture.
+- `games.js` has Teh Tarik, Lompat Longkang and Hoki Angin. To add a game, give it `step(dt, keys)`, `draw(g)`, `score`, `over`, `beeps` and `out`, then add it to `CABINETS` and put a machine in the room.
 - `tv.js` has the channels on Nek Som's TV (`CHANNELS`).
 - `faces.js` has the portraits for conversations. Each person's features are in `FACES`.
 - `paper.js` has the conversation frame, the button icons and the map scroll.

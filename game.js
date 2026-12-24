@@ -24,7 +24,7 @@ const GOALS = [
   'Get a cake for Nek Som\'s tea from Kedai Kek on Lorong 6',
   'Take the cake to Nek Som at the far end of Lorong 6',
   'Find out why uncle missed the tea. Ask at Arked Lorong 8, next to Kedai Kopi',
-  'Beat uncle\'s high score on Kapten Kapcai or Susun Kuih',
+  'Beat uncle\'s high score on any game at Arked Lorong 8',
   'Tell uncle about your score, in Kedai Kopi on Lorong 8',
   'All the missions are done. Now meet the rest of the neighbours',
   'You know everyone on the lorong now. Stay as long as you like',
@@ -180,7 +180,7 @@ async function talkAmir(p) {
     await say('Abang Amir', 'Uncle from next door? He comes every night after closing time. "Just one game," he says. Then it is 2 a.m.');
     await say('Abang Amir', 'Look at the machines. Every high score says UNCLE. Nobody has beaten him, not even the kids.');
     if (topScore()) { await say('Abang Amir', 'Wait. That new score at the top. That is YOU? You have to tell him. Please. I want to see his face.', 'With pleasure'); return setStage(18); }
-    await say('Abang Amir', 'If somebody beats him, maybe he will go home. Kapten Kapcai or Susun Kuih, you choose. Here, five tokens. On the house.', 'Leave it to me'); addTokens(5); return setStage(17);
+    await say('Abang Amir', 'If somebody beats him, maybe he will go home. Any game with a score, you choose. Here, five tokens. On the house.', 'Leave it to me'); addTokens(5); return setStage(17);
   }
   if (stage === 17 && !tokens) { await say('Abang Amir', 'Finished already? Take five more. I really want to see this.', 'One more try'); return addTokens(5); }
   if (p.said++ % 2 === 0 || !tokens) {
@@ -188,7 +188,7 @@ async function talkAmir(p) {
     if (i < 2) { addTokens(i ? 12 : 5); await say('Abang Amir', i ? 'Twelve! Somebody is serious today.' : 'Five tokens. Good luck, and don\'t kick the machine.', 'Thanks!'); }
   } else await say('Abang Amir', AMIR[(p.said >> 1) % AMIR.length], 'Bye bye');
 }
-const AMIR = ['The machine under the cloth? New game. It is coming soon. Don\'t ask me when, I also want to know.', 'Tip for the claw: wait until it stops swinging. Everybody rushes.', 'Teh ais in Kapten Kapcai gives you double shots. In real life it only makes you want more teh ais.', 'In Susun Kuih, burnt kuih only go away if you clear something beside them. Same as my oven at home.'];
+const AMIR = ['Three new games this week! I carried the machines in myself. My back is also new now.', 'Hoki Angin? Win against Xin Yi first, then Kavin, then me, then uncle. Uncle cheats with his eyebrows.', 'For Teh Tarik, don\'t watch the cup on top. Watch where the tea is landing.', 'In Lompat Longkang, be careful with the cat. Oyen does not move for anybody.', 'Tip for the claw: wait until it stops swinging. Everybody rushes.', 'Teh ais in Kapten Kapcai gives you double shots. In real life it only makes you want more teh ais.', 'In Susun Kuih, burnt kuih only go away if you clear something beside them. Same as my oven at home.'];
 
 async function talkZul(p) {
   if (cart?.items.length) {
@@ -307,7 +307,6 @@ const THINGS = {
   jars:     ['Big jars', ['One is flour, one is sugar. Neither has a label. Nek Som says you should just know.'], 'Close the lid'],
   stove:    ['Stove', ['The kettle is humming. It has been on that stove longer than you have been alive.'], 'Leave it'],
   newbooks: ['New arrivals', ['A stack of cookbooks, a stack of comics, and a poetry book with a Post-it: "Read this one first. Aina."'], 'Nice'],
-  soon:     ['Something under a cloth', ['A new machine! You lift one corner. It is very dark, and something goes "beep".', 'Somebody left a cup of kopi on top. It is still warm. Hmm.'], 'Can\'t wait'],
   ride:     ['Little boat', ['RM1 for one minute. The sign says "Under 12 only". You look around. You think about it.', 'It rocks by itself, very slowly. The captain has seen everything.'], 'Ahoy'],
   tower:    ['Three floors of cake', ['For display only. You poke it. It is made of plaster. Your finger hurts now.', 'Somebody has already taken a bite. There are tooth marks. In plaster.'], 'Poor person'],
   oven:     ['Oven', ['Butter, vanilla, and a little bit of burnt sugar. If this was a perfume, you would buy it.', 'Ding! Something is ready. Abang Zul does not even look up. He just knows.'], 'Mmm'],
@@ -1260,12 +1259,12 @@ function insert() {
   if (!tokens) return; tokens--; showGoal(); play('token'); const { C } = arc; Object.assign(arc, { G: C.make(Math.min(3, unlucky)), keys: {}, tap: {}, drag: null, end: 0, at: clock });
   ready2(); resumePlay();
 }
-function ready2() { const { C } = arc; for (const b of $('pad').querySelectorAll('button')) b.hidden = !C.pad.includes(b.dataset.p); $('pad').querySelector('[data-p=a]').textContent = C.act; }
+function ready2() { const { C } = arc; for (const b of $('pad').querySelectorAll('button')) b.hidden = !C.pad.includes(b.dataset.p); $('pad').querySelector('[data-p=a]').textContent = C.act; $('pad').style.display = C.pad.length ? '' : 'none'; $('pad').style.justifyContent = C.pad.includes('a') ? '' : 'center'; }
 function resumePlay() {
   const { C } = arc; arc.phase = 'play'; screenOn(true); $('close').setAttribute('aria-label', C.name + ', playing'); tell(C.name, howTo(C) + (thumbs.matches ? '' : duel ? ' Esc to stop.' : ' Esc to pause.')); acts([duel ? ['Stop playing', leaveZoom, 0, 1] : ['Pause', pause, 0, 1]]); $('stage').focus({ preventScroll: true });
 }
 function pause() {
-  if (arc?.phase !== 'play' || duel) return;   // your friend is still playing arc.phase = 'pause'; letGo(); screenOn(false); tell('Paused', 'Take a break. The game waits for you.');
+  if (arc?.phase !== 'play' || duel) return; arc.phase = 'pause'; letGo(); screenOn(false); tell('Paused', 'Take a break. The game waits for you.');
   acts([['Carry on', resumePlay], ['Stop playing', leaveZoom, 0, 1]]); $('acts').firstChild.focus({ preventScroll: true });
 }
 function endPlay() { if (duel) endDuel(); letGo(); arc = null; audio.quick = false; screenOn(false); }
@@ -1280,7 +1279,7 @@ function finished() {
   if (duel) return duelOver();
   const best = A.best[id] || 0, mine = G.score, beat = mine > C.uncle; wire.send({ t: 'score', g: id, n: mine }); G.record = mine > best; if (G.record) { A.best[id] = mine; remember({ arcade: A }); } play(beat ? 'win' : 'lost');
   const text = beat ? `${mine} points! Uncle only has ${C.uncle}.${stage === 17 ? ' Somebody has to tell him.' : ''}` : `${mine} points. Uncle has ${C.uncle}${mine > C.uncle * .6 ? '. So close!' : G.record && best ? ', but this is your best so far.' : '.'}`;
-  tell(beat ? 'You beat uncle!' : G.record && best ? 'Your new best!' : 'Game over', text); if (beat && stage === 17) setStage(18); startButtons('Play again');
+  tell(G.won ? 'Champion of the lorong!' : beat ? 'You beat uncle!' : G.record && best ? 'Your new best!' : 'Game over', text); if (beat && stage === 17) setStage(18); startButtons('Play again');
 }
 function stepArcade(dt) {
   audio.quick = arc.phase === 'play' && arc.id !== 'capit'; if (arc.phase !== 'play') return; const { G } = arc;
@@ -1293,9 +1292,12 @@ function drawArcade() {
   const { id, C, G, phase, keys } = arc, t = clock - arc.at, rows = phase === 'play' || phase === 'pause' ? [] : scoreRows(id); crt.globalAlpha = 1;
   if (phase === 'title') ARKED.attract(crt, id, t, rows, calm); else if (phase === 'over') ARKED.results(crt, G, id, rows, calm ? 0 : t); else G.draw(crt, calm);
   if (phase === 'pause') { crt.globalAlpha = .6; box(crt, 0, 0, AW, AH, '#160f30'); crt.globalAlpha = 1; sign(crt, 'BERHENTI SEKEJAP', AW / 2, 70, '#ffe45a', '#8a2a4a'); }
-  zg.drawImage(crt.canvas, ...AT); zg.globalAlpha = .07; for (let y = 0; y < AH; y += 2) box(zg, AT[0], AT[1] + y, AW, 1, '#000000'); zg.globalAlpha = 1;
+  zg.drawImage(crt.canvas, ...AT); if (!C.table) { zg.globalAlpha = .07; for (let y = 0; y < AH; y += 2) box(zg, AT[0], AT[1] + y, AW, 1, '#000000'); zg.globalAlpha = 1; }
   // the lights chase each other, and the joystick and buttons follow your hands
   const beat = calm ? 0 : Math.floor(clock * (phase === 'play' ? 8 : 4)); for (let i = 0; i < 24; i++) if ((i + beat) % 3 === 0) box(zg, 4 + i * 10, 4, 3, 3, ['#ffe45a', '#ffffff', '#8fe8f8'][i % 3]);
+  if (C.table) { // the table has a row of lights for each player instead of a joystick
+    const n = duel || G?.vs ? 5 : 3, { ours = 0, theirs = 0 } = G?.peek?.() || {}; for (let i = 0; i < n; i++) for (const [x, on, c] of [[22 + i * 13, i < ours, '#ffd23e'], [ZW - 22 - i * 13, i < theirs, '#6fe0a0']]) { oval(zg, x, 178, 5, 5, dk(C.body, .5)); oval(zg, x, 178, 4, 4, on ? c : '#24407a'); if (on) box(zg, x - 2, 175, 2, 1, '#ffffff'); } return;
+  }
   const x = 52 + ((keys.r ? 1 : 0) - (keys.l ? 1 : 0)) * 6, y = 168 + ((keys.d ? 1 : 0) - (keys.u ? 1 : 0)) * 3; for (let i = 0; i < 10; i++) box(zg, Math.round(52 + (x - 52) * i / 10) - 1, Math.round(178 + (y - 178) * i / 10), 4, 2, '#c4ccd8'); oval(zg, x, y, 7, 6, OUT); oval(zg, x, y, 6, 5, '#e0404a'); box(zg, x - 3, y - 3, 3, 2, '#ffb0a8');
   [[168, '#ffe45a', keys.a || arc.drag], [196, '#5fc8e8', keys.u]].forEach(([bx, c, on]) => { const h = on ? 0 : 3; oval(zg, bx, 178, 9, 5, dk(c, .4)); oval(zg, bx, 178 - h, 9, 5, c); box(zg, bx - 5, 176 - h, 5, 1, '#ffffff'); });
 }
@@ -1315,9 +1317,9 @@ for (const b of $('pad').querySelectorAll('button')) {
   for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(t, up); b.addEventListener('contextmenu', e => e.preventDefault());
 }
 let dragFrom = null;
-$('stage').addEventListener('pointerdown', e => { if (arc?.phase !== 'play' || arc.id !== 'kapcai') return; dragFrom = { x: e.clientX, y: e.clientY }; $('stage').setPointerCapture(e.pointerId); arc.drag = { x: 0, y: 0 }; });
-$('stage').addEventListener('pointermove', e => { if (!dragFrom || !arc?.drag) return; const k = ZW / $('stage').clientWidth * 1.3; arc.drag = { x: (e.clientX - dragFrom.x) * k, y: (e.clientY - dragFrom.y) * k }; });
-for (const t of ['pointerup', 'pointercancel']) $('stage').addEventListener(t, () => { dragFrom = null; if (arc) arc.drag = null; });
+$('zoom').addEventListener('pointerdown', e => { if (arc?.phase !== 'play' || !arc.C.drag || e.target.closest('button')) return; dragFrom = { x: e.clientX, y: e.clientY, id: e.pointerId }; $('zoom').setPointerCapture(e.pointerId); arc.drag = { x: 0, y: 0 }; });
+$('zoom').addEventListener('pointermove', e => { if (!dragFrom || e.pointerId !== dragFrom.id || !arc?.drag) return; const k = ZW / $('stage').clientWidth * 1.3; arc.drag = { x: (e.clientX - dragFrom.x) * k, y: (e.clientY - dragFrom.y) * k }; });
+for (const t of ['pointerup', 'pointercancel']) $('zoom').addEventListener(t, e => { if (e.pointerId !== dragFrom?.id) return; dragFrom = null; if (arc) arc.drag = null; });
 
 // Kuih talam, step by step. Steaming is about timing: lift the lid while the needle is in the green.
 async function cookWith(t) {
@@ -1786,7 +1788,7 @@ const friends = new Map(); let myId = 0, board = null, posted = 0, postedKey = '
 const wire = new Line(() => ({ name: saved.name || 'Friend', look: saved.look, p: spotNow() }), hearLine, lineChanged);
 const spotNow = () => [here.id, Math.round(me.x), Math.round(me.y), 'dur'.indexOf(me.dir), me.flip ? 1 : 0, busyNow()];
 // What you are busy with: 0 nothing, 1 talking or looking at something, 2 and up the arcade machines
-const busyNow = () => arc ? 2 + ['kapcai', 'kuih', 'capit'].indexOf(arc.id) : mode === 'walk' || mode === 'door' ? 0 : 1, BUSY = ['', '', 'Kapten Kapcai', 'Susun Kuih', 'Capit Sayang'];
+const busyNow = () => arc ? 2 + MACHINES.indexOf(arc.id) : mode === 'walk' || mode === 'door' ? 0 : 1, MACHINES = ['kapcai', 'kuih', 'capit', 'tarik', 'lompat', 'hoki'], BUSY = ['', '', ...MACHINES.map(id => CABINETS[id].name)];
 const palsHere = () => [...friends.values()].filter(f => f.room === here.id);
 
 function hearLine(m) {
@@ -1885,7 +1887,7 @@ function showPals() {
     parts.push(el('p', '', 'Send the link to your friends, or tell them the code. Up to eight people can be here together.'), el('p', 'bigcode', wire.code), el('div', 'centre', copy, ...share), url, name);
     parts.push(el('h3', '', 'Here now')); const who2 = [[saved.name || 'You', 'you', 'that\'s you'], ...[...friends.values()].map(f => [f.name, f.id, BUSY[f.busy] ? 'playing ' + BUSY[f.busy] : f.room === 'town' ? 'outside' : rooms[f.room]?.name || ''])];
     parts.push(el('ul', 'people', ...who2.map(([n, id, note]) => { const c = sheet(54, 46); c.drawImage(faceFor(id, 0), 8, 0, 108, 92, 0, 0, 54, 46); return el('li', '', c.canvas, el('span', '', n), el('small', '', note)); })));
-    for (const g2 of ['kapcai', 'kuih']) if (board?.[g2]?.length) parts.push(el('h3', '', CABINETS[g2].name), el('ul', 'people', ...board[g2].map((s, i) => el('li', '', el('small', '', String(i + 1)), el('span', '', s.name), String(s.n)))));
+    for (const g2 of MACHINES) if (board?.[g2]?.length) parts.push(el('h3', '', CABINETS[g2].name), el('ul', 'people', ...board[g2].map((s, i) => el('li', '', el('small', '', String(i + 1)), el('span', '', s.name), String(s.n)))));
     parts.push(el('div', 'centre', button('Leave this lorong', () => { wire.leave(); showPals(); news('You are on your own lorong again.'); }, 'quiet')));
   } else if (wire.state !== 'off') parts.push(el('p', '', wire.state === 'joining' ? 'Opening the lorong...' : 'Lost the line. Trying again...'), el('div', 'centre', button('Stop trying', () => { wire.leave(); showPals(); }, 'quiet')));
   else {
@@ -1904,7 +1906,7 @@ function acceptInvite() { const c = invited; invited = ''; wire.join(c); }
 /* ---------- Two players in the arcade ---------- */
 
 // duel is the game you share with a friend. In Kapten Kapcai the one who invited runs the game, and the other one's screen follows.
-// In Susun Kuih each of you runs your own tray.
+// In the other games each of you runs your own side, and sends the other one what they need to see.
 let duel = null, asking = null;
 const scoreRows = id => { const C = CABINETS[id]; if (!C.uncle) return []; const best = arcade().best[id] || 0, mine = saved.name || 'Awak', rows = [{ name: 'Uncle', n: C.uncle }, ...(board?.[id] || []).map(s => ({ ...s, mine: s.name === mine }))], own = rows.find(q => q.mine); if (best && !own) rows.push({ name: mine, n: best, mine: true }); else if (own) own.n = Math.max(own.n, best); return rows.sort((a, b) => b.n - a.n); };
 const toPal = (i, d) => wire.send({ t: 'to', to: i, d });
@@ -1919,12 +1921,13 @@ function hearDuel(f, d) {
   if (d.k === 'ask' && CABINETS[d.g]?.pair) { if (duel || asking || arc?.phase === 'play') return toPal(i, { k: 'busy' }); asking = { i, g: d.g, until: clock + 30 }; $('news').hidden = true; $('ask-text').textContent = `${f.name} wants to play ${CABINETS[d.g].name} with you!`; $('ask').hidden = false; play('order'); return; }
   if (d.k === 'off' && asking?.i === i) return closeAsk(); if (!mine) return;
   if (duel.state === 'asking' && (d.k === 'no' || d.k === 'busy')) { duel = null; tell(arc.C.name, d.k === 'no' ? `${f.name} can't play right now.` : `${f.name} is busy. Try again in a bit.`); return startButtons('Play', [['Play with a friend', chooseFriend]]); }
-  if (duel.state === 'asking' && d.k === 'yes') { tokens = Math.max(0, tokens - 1); showGoal(); toPal(i, { k: 'go' }); return startDuel(); }
-  if (duel.state === 'ready' && d.k === 'go') return startDuel();
+  if (duel.state === 'asking' && d.k === 'yes') { tokens = Math.max(0, tokens - 1); showGoal(); const seed = Math.random() * 1e9 | 0; toPal(i, { k: 'go', seed }); return startDuel(seed); }
+  if (duel.state === 'ready' && d.k === 'go') return startDuel(d.seed | 0);
   if (duel.state !== 'on' || !arc?.G) return; duel.heard = clock; const { G } = arc;
-  if (d.k === 's') { if (duel.g === 'kuih') G.other = { tray: String(d.b).slice(0, 70).replace(/[^.0-6]/g, '.'), score: +d.sc || 0 }; else if (duel.host) { const p = G.P[1]; p.to = [Math.max(20, Math.min(AW - 40, +d.x || 0)), Math.max(26, Math.min(116, +d.y || 0))]; p.fire = !!d.a; } else try { G.show(d.m); } catch { /* a broken picture: wait for the next one */ } }
-  if (d.k === 'hit' && duel.g === 'kuih') G.junk = Math.min(20, G.junk + Math.max(0, Math.min(12, d.n | 0)));
-  if (d.k === 'lost' && duel.g === 'kuih') { G.other = { ...G.other, score: +d.sc || 0 }; if (!G.over) { G.won = true; G.over = true; } }
+  if (['s', 'pass', 'goal'].includes(d.k)) try { G.hear(d); } catch { /* a broken picture: wait for the next one */ }
+  if (d.k === 'hit' && 'junk' in G) G.junk = Math.min(20, G.junk + Math.max(0, Math.min(12, d.n | 0)));
+  // both at the very same moment? Then the one who invited wins
+  if (d.k === 'lost') { if (!G.over) G.won = G.over = true; else if (!G.won && duel.host) G.won = true; } if (d.k === 'won') { if (!G.over) { G.won = false; G.over = true; } else if (!duel.host) G.won = false; }
   if (d.k === 'quit') duelGone();
 }
 function answer(yes) {
@@ -1939,26 +1942,25 @@ function goTo(id) {
   if (stage > 15 && here === rooms.rumah) moveDin(false); cart = null; fade = null; near = null; path = []; goalPerson = null; const s = stops.find(t => t.id === id && t.room === 'arked');
   if (here !== rooms.arked) { here = rooms.arked; cameIn = stops.find(t => t.room === 'town' && t.leads === 'arked'); gather(); } Object.assign(me, { x: s.spot.x + 12, y: s.spot.y + 4, dir: 'u', flip: false, moving: false }); mode = 'walk'; showGoal(); showBag(); aim(1); closeUp(s);
 }
-function startDuel() {
+function startDuel(seed) {
   const f = friends.get(duel.to); Object.assign(duel, { state: 'on', heard: clock, sent: 0 }); const names = [saved.name || 'Awak', f.name].map(ARKED.plain); if (!duel.host) names.reverse();
-  const G = duel.g === 'kapcai' ? ARKED.kapcaiGame({ two: true, guest: !duel.host, names }) : ARKED.kuihGame({ vs: { name: ARKED.plain(f.name), face: f.id } }); Object.assign(arc, { G, keys: {}, tap: {}, drag: null, end: 0, at: clock }); play('wave'); ready2(); resumePlay();
+  const G = CABINETS[duel.g].two({ host: duel.host, names, seed, vs: { name: ARKED.plain(f.name), face: f.id } }); Object.assign(arc, { G, keys: {}, tap: {}, drag: null, end: 0, at: clock }); play('wave'); ready2(); resumePlay();
 }
 // Send your side of the game, a few times a second
 function shareDuel() {
-  const { G } = arc; if (duel.state !== 'on') return; if (G.sent) { toPal(duel.to, { k: 'hit', n: G.sent }); G.sent = 0; }
-  if (duel.g === 'kuih' && G.over && !duel.told) { duel.told = true; if (!G.won) toPal(duel.to, { k: 'lost', sc: G.score }); }
-  const every = duel.g === 'kuih' ? .22 : duel.host ? .085 : .09; if (clock - duel.sent < every && !(G.over && !duel.last)) return; duel.sent = clock; if (G.over) duel.last = true;
-  if (duel.g === 'kuih') toPal(duel.to, { k: 's', b: G.tray(), sc: G.score }); else if (duel.host) toPal(duel.to, { k: 's', m: G.snap() }); else toPal(duel.to, { k: 's', x: Math.round(G.mine.x), y: Math.round(G.mine.y), a: G.mine.fire ? 1 : 0 });
+  const { G, C } = arc; if (duel.state !== 'on') return; if (G.sent) { toPal(duel.to, { k: 'hit', n: G.sent }); G.sent = 0; } for (const d of G.out.splice(0)) toPal(duel.to, d);
+  if (!C.team && G.over && !duel.told) { duel.told = true; toPal(duel.to, { k: G.won ? 'won' : 'lost' }); }
+  if (clock - duel.sent < C.every[duel.host ? 0 : 1] && !(G.over && !duel.last)) return; duel.sent = clock; if (G.over) duel.last = true; toPal(duel.to, { k: 's', ...G.state() });
   if (clock - duel.heard > 7 && !G.over) duelGone();
 }
 function duelGone() {
   const d = duel; if (!d) return; if (!arc || d.state === 'asking' || d.state === 'ready') { duel = null; if (arc) { machine(arc.id); tell(arc.C.name, `${d.name} left.`); } return; } if (arc.phase === 'over') { duel = null; return; }
-  if (d.g === 'kuih') { arc.G.won = true; arc.G.over = true; d.left = true; } else if (d.host) { arc.G.P[1].lives = 0; arc.G.P[1].fire = false; d.state = 'alone'; news(`${d.name} left. You're flying alone now.`); } else { arc.G.over = true; d.left = true; }
+  if (!arc.C.team) { arc.G.won = true; arc.G.over = true; d.left = true; } else if (d.host) { arc.G.P[1].lives = 0; arc.G.P[1].fire = false; d.state = 'alone'; news(`${d.name} left. You're flying alone now.`); } else { arc.G.over = true; d.left = true; }
 }
 function endDuel() { const d = duel; duel = null; if (d.state === 'asking') toPal(d.to, { k: 'off' }); else if (arc?.phase === 'play' || d.state === 'ready') toPal(d.to, { k: 'quit' }); }
 function duelOver() {
   const { G, C, id } = arc, d = duel, A = arcade(), again = friends.has(d.to) ? [['Play again together', () => invite(friends.get(d.to))]] : []; duel = null;
-  if (id === 'kuih') { play(G.won ? 'win' : 'lost'); if (G.score > (A.best.kuih || 0)) { A.best.kuih = G.score; remember({ arcade: A }); } wire.send({ t: 'score', g: id, n: G.score }); tell(d.left ? `${d.name} left` : G.won ? 'You win!' : `${d.name} wins!`, d.left ? 'So that one counts as yours.' : G.won ? `${d.name}'s tray is full. Yours looks delicious.` : 'So many burnt kuih! Ask for a rematch.'); if (topScore() && stage === 17) setStage(18); }
+  if (!C.team) { play(G.won ? 'win' : 'lost'); if (C.best) { if (G.score > (A.best[id] || 0)) { A.best[id] = G.score; remember({ arcade: A }); } wire.send({ t: 'score', g: id, n: G.score }); } tell(d.left ? `${d.name} left` : G.won ? 'You win!' : `${d.name} wins!`, d.left ? 'So that one counts as yours.' : G.won ? C.win(d.name) : C.lose(d.name)); if (topScore() && stage === 17) setStage(18); }
   else { if (d.host) wire.send({ t: 'score', g: id, n: G.score, with: d.to }); play('done'); tell(d.left ? `${d.name} left` : 'What a team!', `${G.score} points together, up to wave ${G.wave}.`); }
   startButtons('Play alone', again);
 }

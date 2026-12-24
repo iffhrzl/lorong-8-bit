@@ -1,4 +1,4 @@
-// Arked Lorong 8: three games to play, the plushies you can win, and the furniture in the arcade.
+// Arked Lorong 8: the first three games, the plushies you can win, every machine, and the furniture in the arcade. More games are in games.js.
 // Each game is a small machine of its own: step(dt, keys) moves it along, draw(g) paints it, and beeps collects the sounds to play.
 
 const AW = 216, AH = 150, AT = [12, 11];      // the size of the picture, and where it sits inside the cabinet
@@ -39,7 +39,7 @@ const ARKED = (() => {
 
   // two: a friend flies along. guest: the friend's screen decides what happens, and this one shows it.
   function kapcaiGame({ two = false, guest = false, names = [] } = {}) {
-    const P = [0, 1].slice(0, two ? 2 : 1).map(i => ({ i, x: 40, y: two ? 50 + i * 34 : 66, safe: 1.5, lives: 3, cool: 0, twin: 0, shield: 0, fire: false })), mine = P[guest ? 1 : 0], G = { score: 0, over: false, beeps: [], wave: 0, two, P, mine };
+    const P = [0, 1].slice(0, two ? 2 : 1).map(i => ({ i, x: 40, y: two ? 50 + i * 34 : 66, safe: 1.5, lives: 3, cool: 0, twin: 0, shield: 0, fire: false })), mine = P[guest ? 1 : 0], G = { score: 0, over: false, beeps: [], out: [], wave: 0, two, P, mine };
     let t = 0, shots = [], foes = [], bombs = [], bits = [], gifts = [], next = 1.2, queue = [], note = 'JAGA DURIAN!', noteAt = 0, shake = 0, boss = null, drag = null, ids = 0, news = [];
     const trees = [34, 72, 110].map(x => ({ x, y: 126, home: 126, by: null, gone: false })), up = () => P.filter(p => p.lives > 0);
     const boom = (x, y, c = '#ffb02a', n = 12) => { news.push(['b', Math.round(x), Math.round(y), c, n]); for (let i = 0; i < n; i++) { const a = Math.random() * TAU, v = rand(12, 60); bits.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: rand(.25, .6), c: pickOne([c, '#fff6c0', '#ff6a4a']) }); } };
@@ -116,6 +116,9 @@ const ARKED = (() => {
       shots = m.s.map(([x, y]) => ({ x, y })); bombs = m.b.map(([x, y, vx, vy]) => ({ x, y, vx, vy })); gifts = m.g.map(([x, y, k]) => ({ x, y, kind: k ? 'topi' : 'teh' })); m.d.forEach((q, i) => { const d = trees[i]; d.gone = !q; if (q) { d.y = q[0]; d.by = q[1] ? foes.find(f => f.id === q[1]) || null : null; } });
       for (const [k, a, b, c, n] of m.n) { if (k === 'b') boom(a, b, c, n); if (k === 'n') say2(a); if (k === 's') G.beeps.push(a); } news = []; if (m.o) G.over = true;
     };
+    // What the other screen needs from this one, and what to do with what comes back
+    G.state = () => guest ? { x: R(mine.x), y: R(mine.y), a: mine.fire ? 1 : 0 } : { m: G.snap() };
+    G.hear = d => { if (guest) return G.show(d.m); P[1].to = [clamp(+d.x || 0, 20, AW - 40), clamp(+d.y || 0, 26, 116)]; P[1].fire = !!d.a; };
     G.draw = (g, calm2) => {
       const f = Math.floor(t * 8) & 1, slow = calm2 ? 0 : 1, q = Math.round(t * 14 * slow) % AW, q2 = Math.round(t * 34 * slow) % AW; g.save(); if (shake > 0 && slow) g.translate(Math.round(rand(-2, 2)), Math.round(rand(-2, 2)));
       g.drawImage(nightSky, 0, 0); g.drawImage(skyline, -q, 0); g.drawImage(kampung, -q2, 96); box(g, 0, 132, AW, 18, '#3a5a3e'); box(g, 0, 132, AW, 1, '#7fae5a'); for (let i = 0; i < 20; i++) box(g, (i * 23 - q2 * 1 + AW * 3) % (AW + 8) - 4, 136 + i % 4 * 3, 4, 1, '#55804c');
@@ -155,7 +158,7 @@ const ARKED = (() => {
   });
   // vs: a friend plays at the same time. Good moves send burnt kuih to their tray.
   function kuihGame({ vs = null } = {}) {
-    const G = { score: 0, over: false, beeps: [], level: 1, cleared: 0, vs, sent: 0, junk: 0, other: null, won: false }, B = Array.from({ length: ROWS2 }, () => Array(COLS).fill(-1));
+    const G = { score: 0, over: false, beeps: [], out: [], level: 1, cleared: 0, vs, sent: 0, junk: 0, other: null, won: false }, B = Array.from({ length: ROWS2 }, () => Array(COLS).fill(-1));
     let t = 0, piece, coming, state = 'fall', at2 = 0, chain = 0, gone = [], pops = [], drop = 0, wait = 0, slide = 0, count = 0, note = '', noteAt = -9; const falls = {};
     const kinds = () => Math.min(6, 4 + (G.level > 2) + (G.level > 5)), one = () => count > 8 && Math.random() < Math.min(.16, .04 + G.level * .015) ? BURNT : Math.random() * kinds() | 0;
     // r is where the second kuih sits: right, below, left or above
@@ -181,6 +184,7 @@ const ARKED = (() => {
     function lock() { let out = false; for (const [x, y, k] of cells(piece)) { if (y < 0) out = true; else B[y][x] = k; } piece = null; G.beeps.push('land'); gravity(); if (out && !groups().length) G.over = true; }
     function gravity() { let moved = false; for (let x = 0; x < COLS; x++) { let w = ROWS2 - 1; for (let y = ROWS2 - 1; y >= 0; y--) if (B[y][x] >= 0) { if (w !== y) { B[w][x] = B[y][x]; B[y][x] = -1; falls[w * 9 + x] = w - y; moved = true; } w--; } } state = 'drop'; at2 = moved ? 0 : .3; }
     G.tray = () => B.map(r => r.map(k => k < 0 ? '.' : k).join('')).join('');
+    G.state = () => ({ b: G.tray(), sc: G.score }); G.hear = d => { G.other = { tray: String(d.b).slice(0, 70).replace(/[^.0-6]/g, '.'), score: +d.sc || 0 }; };
     coming = fresh(); spawn(); G.peek = () => ({ B, piece, coming, state, fits, COLS, ROWS2 });
     G.step = (dt, k) => {
       t += dt; for (const p of pops) p.t += dt; pops = pops.filter(p => p.t < 1); if (G.over) return; at2 += dt;
@@ -269,14 +273,14 @@ const ARKED = (() => {
 
   /* ---------- The screens before and after a game ---------- */
 
-  const TITLES = { kapcai: ['KAPTEN KAPCAI', '#ffe45a', '#c8343c'], kuih: ['SUSUN KUIH', '#ffffff', '#c8507a'], capit: ['CAPIT SAYANG', '#ffe45a', '#a83a7a'] };
+  const TITLES = { kapcai: ['KAPTEN KAPCAI', '#ffe45a', '#c8343c'], kuih: ['SUSUN KUIH', '#ffffff', '#c8507a'], capit: ['CAPIT SAYANG', '#ffe45a', '#a83a7a'], tarik: ['TEH TARIK', '#ffe8c0', '#a85a24'], lompat: ['LOMPAT LONGKANG', '#c0f8ff', '#2a5a94'], hoki: ['HOKI ANGIN', '#ffffff', '#c8343c'] };
   const big = (g, text, cx, y, c, u) => { const im = once('big' + text + c, text.length * 6 + 4, 12, s => sign(s, text, (text.length * 6 + 4) / 2, 2, c, u)); const w = im.width * 2; g.drawImage(im, Math.round(cx - w / 2), y, w, 24); };
   const demos = {};
   // While nobody plays, the machine plays by itself behind its title
   function attract(g, id, t, rows, calm2) {
     const d = demos[id] ||= { G: null, t: 0 }; const dt = Math.min(.05, Math.max(0, t - d.t)); d.t = t;
-    if (!d.G || d.G.over) { d.G = { kapcai: kapcaiGame, kuih: kuihGame, capit: clawGame }[id](); d.G.hush = 1; d.n = 0; } d.n += dt; const n = d.n, T = {}; if (id === 'kuih' && Math.floor(n * 1.6) !== Math.floor((n - dt) * 1.6)) T[pickOne(['l', 'r', 'a', 'l', 'r'])] = 1; if (id === 'capit' && n > 2.6 && n - dt <= 2.6) T.a = 1;
-    if (!calm2 || n < .1) d.G.step(calm2 ? .8 : dt, { tap: T, a: id === 'kapcai', u: id === 'kapcai' && Math.sin(n * 1.3) > .5, d: id === 'kapcai' ? Math.sin(n * 1.3) < -.5 : id === 'kuih' && n % 3 > 2.2, r: id === 'capit' && n < 2.4 }); d.G.beeps.length = 0;
+    if (!d.G || d.G.over) { d.G = { kapcai: kapcaiGame, kuih: kuihGame, capit: clawGame, tarik: MORE.tarikGame, lompat: MORE.lompatGame, hoki: MORE.hokiGame }[id](); d.G.hush = 1; d.n = 0; } d.n += dt; const n = d.n, T = {}; if (id === 'kuih' && Math.floor(n * 1.6) !== Math.floor((n - dt) * 1.6)) T[pickOne(['l', 'r', 'a', 'l', 'r'])] = 1; if (id === 'capit' && n > 2.6 && n - dt <= 2.6) T.a = 1;
+    if (!calm2 || n < .1) d.G.step(calm2 ? .8 : dt, d.G.demo ? { tap: T, ...d.G.demo() } : { tap: T, a: id === 'kapcai', u: id === 'kapcai' && Math.sin(n * 1.3) > .5, d: id === 'kapcai' ? Math.sin(n * 1.3) < -.5 : id === 'kuih' && n % 3 > 2.2, r: id === 'capit' && n < 2.4 }); d.G.beeps.length = 0;
     d.G.draw(g, calm2); g.globalAlpha = .68; box(g, 0, 0, AW, AH, '#160f30'); g.globalAlpha = 1; const [name, c, u] = TITLES[id]; big(g, name, AW / 2, 24, c, u);
     if (id === 'capit') { sign(g, 'MENANG SATU HADIAH', AW / 2, 62, '#ffffff'); PLUSH.forEach((p, i) => at(g, plushPic(p), 27 + i * 23, 90)); } else table(g, rows);
     if (calm2 || t % 1.2 < .8) sign(g, 'MASUKKAN TOKEN', AW / 2, 128, '#ffe45a');
@@ -287,8 +291,8 @@ const ARKED = (() => {
   function results(g, G, id, rows, t) {
     G.draw(g, 1); g.globalAlpha = .66; box(g, 0, 0, AW, AH, '#160f30'); g.globalAlpha = 1;
     if (id === 'capit') { if (G.won) { for (let i = 0; i < 16; i++) { const a = i / 16 * TAU + t * .4; for (let r = 26; r < 58; r += 4) box(g, Math.round(AW / 2 + Math.cos(a) * r), Math.round(80 + Math.sin(a) * r * .8), 3, 3, i % 2 ? '#ffe45a' : '#f8a8d0'); } const im = plushPic(G.won); g.drawImage(im, AW / 2 - 39, 42, 78, 78); big(g, 'MENANG!', AW / 2, 12, '#ffe45a', '#a83a7a'); } else big(g, 'ALAMAK!', AW / 2, 60, '#ffffff', '#a83a7a'); return; }
-    if (G.vs) { big(g, G.won ? 'AWAK MENANG!' : 'KALAH!', AW / 2, 22, G.won && Math.floor(t * 4) & 1 ? '#ffffff' : '#ffe45a', '#c8343c'); [['AWAK', G.score, '#ffb0d0'], [plain(G.vs.name), G.other?.score || 0, '#ffffff']].forEach(([n, v, c], i) => { sign(g, n, 62 + n.length * 3, 66 + i * 16, c); sign(g, num(v), 158, 66 + i * 16, c); }); return; }
-    big(g, G.record ? 'REKOD BARU!' : G.two ? 'TAMAT, KAWAN!' : 'TAMAT', AW / 2, 14, G.record && Math.floor(t * 4) & 1 ? '#ffffff' : '#ffe45a', '#c8343c'); sign(g, 'MARKAH ' + G.score, AW / 2, 44, '#ffffff'); table(g, rows, 66);
+    if (G.vs) { big(g, G.won ? 'AWAK MENANG!' : 'KALAH!', AW / 2, 22, G.won && Math.floor(t * 4) & 1 ? '#ffffff' : '#ffe45a', '#c8343c'); [['AWAK', G.score, '#ffb0d0'], [plain(G.vs.name), G.other?.score || 0, '#ffffff']].forEach(([n, v, c], i) => { sign(g, n, 62 + n.length * 3, 66 + i * 16, c); sign(g, G.few ? String(v) : num(v), 158, 66 + i * 16, c); }); return; }
+    big(g, G.won ? 'JUARA!' : G.record ? 'REKOD BARU!' : G.two ? 'TAMAT, KAWAN!' : 'TAMAT', AW / 2, 14, G.record && Math.floor(t * 4) & 1 ? '#ffffff' : '#ffe45a', '#c8343c'); sign(g, 'MARKAH ' + G.score, AW / 2, 44, '#ffffff'); table(g, rows, 66);
   }
   return { plain, kapcaiGame, kuihGame, clawGame, PLUSH, GOLD, plushPic, charmOf, attract, results, KUIH, kuihPic, kapcaiArt, saucer, sotong, thief, bossArt, durian };
 })();
@@ -296,15 +300,18 @@ const charmCols = id => ARKED.charmOf(id)?.col || ['#ffffff', '#c0c0c0'];
 const PRIZES = [...ARKED.PLUSH, ARKED.GOLD];
 // Uncle's scores, and how each machine is played
 const CABINETS = {
-  kapcai: { name: 'Kapten Kapcai', uncle: 5000, body: '#d8343c', make: () => ARKED.kapcaiGame(), pair: 'You fly together and share the score.', how: 'Protect the three durians. Shoot the aliens before they carry them off.', keys: 'Arrow keys to fly, hold Space to shoot', touch: 'Drag on the screen to fly and shoot, or use the buttons', pad: ['l', 'u', 'd', 'r', 'a'], act: 'Shoot' },
-  kuih: { name: 'Susun Kuih', uncle: 2000, body: '#3f9a7c', make: () => ARKED.kuihGame(), pair: 'You each get a tray. Big matches send burnt kuih to the other one, and the last one with space wins.', how: 'Put three or more of the same kuih together. Burnt ones only go when you clear a kuih beside them.', keys: 'Left and right to move, Up or Space to turn, Down to drop', touch: 'Use the buttons to move, turn and drop', pad: ['l', 'd', 'r', 'a'], act: 'Turn' },
+  kapcai: { name: 'Kapten Kapcai', uncle: 5000, body: '#d8343c', make: () => ARKED.kapcaiGame(), two: o => ARKED.kapcaiGame({ two: true, guest: !o.host, names: o.names }), team: true, every: [.085, .09], drag: true, pair: 'You fly together and share the score.', how: 'Protect the three durians. Shoot the aliens before they carry them off.', keys: 'Arrow keys to fly, hold Space to shoot', touch: 'Drag on the screen to fly and shoot, or use the buttons', pad: ['l', 'u', 'd', 'r', 'a'], act: 'Shoot' },
+  kuih: { name: 'Susun Kuih', uncle: 2000, body: '#3f9a7c', make: () => ARKED.kuihGame(), two: o => ARKED.kuihGame(o), every: [.22, .22], best: true, win: n => `${n}'s tray is full. Yours looks delicious.`, lose: () => 'So many burnt kuih! Ask for a rematch.', pair: 'You each get a tray. Big matches send burnt kuih to the other one, and the last one with space wins.', how: 'Put three or more of the same kuih together. Burnt ones only go when you clear a kuih beside them.', keys: 'Left and right to move, Up or Space to turn, Down to drop', touch: 'Use the buttons to move, turn and drop', pad: ['l', 'd', 'r', 'a'], act: 'Turn' },
+  tarik: { name: 'Teh Tarik', uncle: 5000, body: '#e0893a', make: () => MORE.tarikGame(), two: o => MORE.tarikGame(o), every: [.12, .12], best: true, drag: true, win: n => `${n} spilled everything. You are the tea master!`, lose: () => 'Tea on the table, tea on the floor. Ask for a rematch.', pair: 'You each pull your own tea. A clean glass shakes the other one\'s arm, and the last one still pouring wins.', how: 'Catch the tea with the cup below. Pull higher for more points, but don\'t spill.', keys: 'Left and right to move the cup, hold Space to pull higher', touch: 'Drag on the screen to move the cup, and drag up to pull higher', pad: ['l', 'r', 'a'], act: 'Pull' },
+  lompat: { name: 'Lompat Longkang', uncle: 2000, body: '#3f8fd8', make: () => MORE.lompatGame(), two: o => MORE.lompatGame(o), every: [.1, .1], win: () => 'Five kopi, all still hot. Fastest legs on the lorong!', lose: n => `${n} got all five there first. Ask for a rematch.`, pair: 'Same road, same time. The first one to deliver five kopi wins.', how: 'Bring a kopi to all five tables. Mind the traffic, and stay out of the longkang.', keys: 'Arrow keys to hop', touch: 'Use the arrows to hop', pad: ['l', 'u', 'd', 'r'], act: '' },
+  hoki: { name: 'Hoki Angin', uncle: 2500, body: '#3f6ab8', table: true, make: () => MORE.hokiGame(), two: o => MORE.hokiGame(o), every: [.06, .06], drag: true, win: n => `The puck went straight past ${n}. Nice shots!`, lose: n => `${n} was too quick this time. Ask for a rematch.`, pair: 'You both see yourself on the left. The first one with five goals wins.', how: 'Hit the puck into the goal on the right. Win with three goals, then meet the next neighbour.', keys: 'Arrow keys to move, or drag with your mouse', touch: 'Drag anywhere on the screen to move', pad: [], act: '' },
   capit: { name: 'Capit Sayang', body: '#e07ab0', make: luck => ARKED.clawGame(luck), how: 'Line the claw up over a plushie, wait for it to stop swinging, then drop it.', keys: 'Left and right to move, Space to drop', touch: 'Hold the arrows to move, then drop', pad: ['l', 'r', 'a'], act: 'Drop' },
 };
 
 // The machine up close: a coloured frame around the screen, and the controls below it
 for (const id in CABINETS) ZOOMS[id] = { back(g) {
   const c = CABINETS[id].body, b = (...a) => box(g, ...a); b(0, 0, ZW, ZH, dk(c, .1)); b(0, 0, ZW, 2, lt(c, .5)); b(0, 0, 2, ZH, lt(c, .3)); b(ZW - 2, 0, 2, ZH, dk(c, .4)); for (let i = 0; i < 24; i++) { b(4 + i * 10, 4, 3, 3, dk(c, .45)); }
-  b(AT[0] - 5, AT[1] - 3, AW + 10, AH + 7, OUT); b(AT[0] - 4, AT[1] - 2, AW + 8, AH + 5, '#3a3048'); b(AT[0] - 1, AT[1] - 1, AW + 2, AH + 2, '#120c1a'); for (let i = 0; i < 22; i++) b(0, 167 + i, ZW, 1, mix(lt(c, .3), dk(c, .2), i / 22)); b(0, 166, ZW, 1, '#ffffff'); b(0, 188, ZW, 2, dk(c, .5));
+  b(AT[0] - 5, AT[1] - 3, AW + 10, AH + 7, OUT); b(AT[0] - 4, AT[1] - 2, AW + 8, AH + 5, '#3a3048'); b(AT[0] - 1, AT[1] - 1, AW + 2, AH + 2, '#120c1a'); for (let i = 0; i < 22; i++) b(0, 167 + i, ZW, 1, mix(lt(c, .3), dk(c, .2), i / 22)); b(0, 166, ZW, 1, '#ffffff'); b(0, 188, ZW, 2, dk(c, .5)); if (CABINETS[id].table) return;
   oval(g, 52, 180, 14, 6, dk(c, .45)); oval(g, 52, 179, 12, 5, '#33283f'); for (const x of [168, 196]) { oval(g, x, 180, 11, 6, dk(c, .45)); }
 } };
 
@@ -313,20 +320,16 @@ for (const id in CABINETS) ZOOMS[id] = { back(g) {
 // An upright cabinet: a lit sign, a screen with something moving on it, a joystick and two buttons
 function cabinetArt(kind, f) {
   const g = sheet(50, 84), b = (...a) => box(g, ...a), c = CABINETS[kind].body, d = dk(c, .3);
-  slab(g, 4, 3, 42, 6, 72, d); b(5, 9, 40, 12, OUT); b(6, 10, 38, 10, lt(c, .1)); b(6, 10, 38, 1, '#ffffff'); tiny(g, { kapcai: 'KAPCAI', kuih: 'KUIH' }[kind], 25, 13, f % 2 ? '#ffffff' : '#ffe45a'); for (let i = 0; i < 9; i++) b(7 + i * 4, 21, 2, 1, (i + f) % 3 ? '#8a6a2a' : '#fff0a0');
+  slab(g, 4, 3, 42, 6, 72, d); b(5, 9, 40, 12, OUT); b(6, 10, 38, 10, lt(c, .1)); b(6, 10, 38, 1, '#ffffff'); tiny(g, { kapcai: 'KAPCAI', kuih: 'KUIH', tarik: 'TEH TARIK', lompat: 'LOMPAT' }[kind], 25, 13, f % 2 ? '#ffffff' : '#ffe45a'); for (let i = 0; i < 9; i++) b(7 + i * 4, 21, 2, 1, (i + f) % 3 ? '#8a6a2a' : '#fff0a0');
   b(8, 23, 34, 25, OUT); b(9, 24, 32, 23, '#33283f'); b(11, 26, 28, 19, '#1a1238'); const p = (x, y, w, h, q) => b(11 + x, 26 + y, w, h, q);
   if (kind === 'kapcai') { p(0, 0, 28, 19, '#2a1f5a'); p(0, 15, 28, 4, '#3f6a44'); for (const [x, y] of [[3, 2], [12, 4], [20, 1], [25, 6]]) p(x, y, 1, 1, '#ffffff'); const y = 7 + (f % 4 < 2 ? 0 : 1); p(3, y, 7, 2, '#e0404a'); p(5, y - 2, 3, 2, '#ffd23e'); p(3, y + 2, 2, 2, '#c4ccd8'); p(8, y + 2, 2, 2, '#c4ccd8'); p(12 + f * 3 % 9, y, 3, 1, '#fff6c0'); p(20 - f, 5 + f % 2, 6, 2, '#c49ae8'); p(22 - f, 3 + f % 2, 2, 2, '#a9ecf4'); p(7, 14, 3, 3, '#a4b83e'); p(17, 14, 3, 3, '#a4b83e'); }
+  else if (kind === 'tarik') { p(0, 0, 28, 19, '#3a5068'); for (let i = 0; i < 7; i++) p(i * 4, 0, 4, 3, i % 2 ? '#fff4dc' : '#d8484a'); p(0, 16, 28, 3, '#c98a4e'); const x = [9, 12, 16, 18, 18, 15, 12, 9][f % 8]; p(x, 4, 6, 3, '#dfe5ee'); for (let i = 0; i < 7; i++) p(Math.round(x + (13 - x) * i / 14), 6 + i, 2, 1, i % 3 ? '#d08a48' : '#ffd8a0'); p(10, 12, 8, 1, '#fff6e4'); p(10, 13, 7, 3, '#c4ced8'); p(17, 13, 2, 2, '#8a94a6'); p(3, 12, 3, 4, '#c8803e'); p(3, 12, 3, 1, '#fff6e4'); p(23, 12, 3, 4, '#c8803e'); p(23, 12, 3, 1, '#fff6e4'); }
+  else if (kind === 'lompat') { p(0, 0, 28, 19, '#5a566c'); p(0, 0, 28, 3, '#d8b890'); p(0, 4, 28, 4, '#3f8fa8'); p(0, 15, 28, 4, '#c8a4a0'); p((f * 3) % 26, 5, 8, 2, '#c98a4e'); p((f * 3 + 15) % 26, 5, 7, 2, '#6fb84a'); p(24 - (f * 3) % 28, 9, 5, 2, '#f0c03a'); p((f * 4 + 9) % 28, 12, 4, 2, '#e0404a'); p(13, [16, 16, 12, 12, 9, 9, 5, 1][f % 8], 3, 2, '#8a9446'); p(13, [18, 18, 14, 14, 11, 11, 7, 3][f % 8], 3, 1, '#d9343c'); for (const x of [3, 13, 23]) p(x, 1, 3, 1, '#ffffff'); }
   else { p(0, 0, 28, 19, '#7fc4b4'); p(7, 0, 14, 19, '#33284a'); const C = ['#6fb84a', '#e0383e', '#f8a0bc', '#eeaa42', '#9a6ac8']; for (let r = 0; r < 3; r++) for (let i = 0; i < 4; i++) if (r || i !== 2) p(8 + i * 3, 9 + r * 3, 3, 3, C[(i * 2 + r) % 5]); p(14, f % 4 * 2, 3, 3, C[1]); p(14, f % 4 * 2 + 3, 3, 3, C[3]); p(1, 3, 5, 4, '#fff4dc'); p(22, 3, 5, 7, '#fff4dc'); }
   for (let i = 0; i < 9; i++) b(30 - i, 26 + i, 3, 1, '#ffffff2a');
   // the control panel leans out towards you
   for (let i = 0; i < 9; i++) b(5 - (i >> 2), 49 + i, 40 + (i >> 2) * 2, 1, i ? lt(c, .25 - i * .02) : '#ffffff'); b(3, 58, 44, 3, dk(c, .4)); b(13, 47, 2, 7, '#33283f'); oval(g, 14, 47, 3, 3, '#e0404a'); b(12, 45, 2, 1, '#ffb0a8'); for (const [x, q] of [[29, '#ffe45a'], [37, '#5fc8e8']]) { oval(g, x, 53, 3, 2, OUT); oval(g, x, 52, 3, 2, q); b(x - 1, 51, 2, 1, '#ffffff'); }
   b(18, 65, 14, 10, '#33283f'); b(20, 67, 4, 5, '#c4ccd8'); b(27, 67, 3, 5, '#c4ccd8'); b(22, 68, 1, 3, OUT); b(28, 68, 1, 3, OUT); b(27, 66, 3, 1, f % 2 ? '#ff6a5a' : '#8a2a2a'); return finish(g, .06, .16, .82);
-}
-// The next game is hiding under a cloth
-function coveredArt() {
-  const g = sheet(54, 86); part(g, s => { for (let y = 0; y < 72; y++) { const w = Math.round(17 + Math.min(4, y * .3) + y * .06), wave = y > 62 ? Math.round(Math.sin(y) * 1) : 0; for (let x = -w; x < w; x++) { const fold = Math.sin(x * .42 + Math.sin(y * .05) * 2) * .5; if (y > 66 + (x + 40) % 9 / 3) continue; box(s, 27 + x + wave, 8 + y, 1, 1, shadeOf('#8a6ac0', fold + (y < 5 ? .4 : 0) - Math.abs(x / w) * .2, x + 40, y)); } } });
-  part(g, (s, b) => { b(12, 34, 30, 20, '#fff4dc'); b(12, 34, 30, 1, '#ffffff'); b(26, 30, 2, 5, '#c8343c'); }); sign(g, 'AKAN', 27, 36, '#c8343c'); tiny(g, 'DATANG', 27, 46, '#6a3a2a');
-  part(g, (s, b) => { b(32, 3, 8, 7, '#fffdf6'); b(40, 4, 2, 4, '#fffdf6'); b(33, 3, 6, 1, '#6b3a22'); b(32, 7, 8, 1, '#3f9a6c'); }); return finish(g, .04, .08, .8);
 }
 function clawArt(f) {
   const g = sheet(62, 94), b = (...a) => box(g, ...a), c = '#e07ab0'; slab(g, 4, 3, 54, 7, 80, c); b(6, 11, 50, 12, OUT); b(7, 12, 48, 10, '#a83a7a'); sign(g, 'CAPIT', 31, 14, f % 2 ? '#ffffff' : '#ffe45a'); b(6, 24, 50, 38, OUT); for (let y = 0; y < 36; y++) b(7, 25 + y, 48, 1, mix('#6fd0dc', '#fbc0dc', y / 36));
@@ -334,7 +337,7 @@ function clawArt(f) {
   const x = [18, 22, 28, 34, 38, 34, 28, 22][f % 8]; b(7, 27, 48, 2, '#dfe5ee'); b(x - 3, 26, 7, 4, '#ffc62e'); b(x, 30, 1, 7, '#6a7488'); b(x - 2, 36, 5, 2, '#c4ccd8'); b(x - 4, 38, 2, 4, '#eef2f6'); b(x + 3, 38, 2, 4, '#eef2f6'); for (let i = 0; i < 24; i++) b(48 - i, 26 + i, 4, 1, '#ffffff33');
   for (let i = 0; i < 6; i++) b(4, 63 + i, 54, 1, lt(c, .3 - i * .04)); b(38, 61, 2, 5, '#33283f'); oval(g, 39, 61, 3, 3, '#5fc8e8'); oval(g, 48, 66, 3, 2, '#e0404a'); b(10, 71, 20, 13, OUT); b(11, 72, 18, 11, '#4a1838'); b(11, 72, 18, 3, '#7a2a5a'); tiny(g, 'HADIAH', 43, 75, '#ffffff'); return finish(g, .06, .16, .82);
 }
-// Air hockey: the puck goes back and forth forever
+// Air hockey: Kavin and Xin Yi play all day
 function hockeyTable(f) {
   const g = sheet(110, 58), b = (...a) => box(g, ...a); for (const x of [10, 94]) b(x, 40, 7, 15, '#4a4078'); slab(g, 3, 4, 104, 34, 11, '#3f6ab8', '#f0f6fc'); b(8, 8, 94, 26, '#dff0fa'); for (let y = 10; y < 34; y += 4) for (let x = 10; x < 102; x += 4) b(x, y, 1, 1, '#a9cce0'); b(54, 8, 2, 26, '#f0607a'); for (let i = 0; i < 30; i++) { const a = i / 30 * TAU; b(Math.round(55 + Math.cos(a) * 9), Math.round(21 + Math.sin(a) * 7), 2, 1, '#f0607a'); } b(5, 14, 4, 14, OUT); b(101, 14, 4, 14, OUT);
   const q = f / 12, x = Math.round(q < .5 ? 22 + q * 2 * 66 : 88 - (q - .5) * 2 * 66), y = Math.round(21 + Math.sin(q * TAU * 1.5) * 8); oval(g, x + 1, y + 1, 3, 2, '#7a98b0'); oval(g, x, y, 3, 2, '#e0404a'); for (const [X, Y, c] of [[15, 21 + Math.round(Math.sin(q * TAU) * 6), '#ffd23e'], [95, 21 + Math.round(Math.sin(q * TAU + 2) * 6), '#4fae7a']]) { oval(g, X, Y + 1, 5, 3, OUT); oval(g, X, Y, 4, 3, c); oval(g, X, Y - 1, 2, 1, lt(c, .5)); } return finish(g, .05, .16);
