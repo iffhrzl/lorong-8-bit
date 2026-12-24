@@ -706,14 +706,13 @@ $('redo-no').onclick = () => closePanel(); $('redo-yes').onclick = () => { close
 $('help').onclick = () => { if (mode === 'walk') showCard('help'); };
 $('mapper').onclick = () => { if (mode === 'walk') openMap(); };
 function label(id, pic, text) { const im = document.createElement('img'), s = document.createElement('span'); im.src = icon(pic); im.alt = ''; s.textContent = text; $(id).replaceChildren(im, s); $(id).title = text; }
-label('rain', 'rain', 'Rain on'); label('sky', 'day', 'Day'); label('mapper', 'map', 'Map'); label('style', 'look', 'Look'); label('settings', 'gear', 'Settings'); label('help', 'help', 'Help'); label('pals', 'pals', 'Friends'); label('sayer', 'say', 'Say');
+label('mapper', 'map', 'Map'); label('settings', 'gear', 'Settings'); label('help', 'help', 'Help'); label('pals', 'pals', 'Friends'); label('sayer', 'say', 'Say');
 label('restyle', 'look', 'Change your look'); label('to-look', 'look', 'Change your look'); label('to-help', 'help', 'How to play'); label('shuffle', 'dice', 'Surprise me'); label('to-redo', 'redo', 'Start over');
 for (const im of document.querySelectorAll('img[data-icon]')) im.src = icon(im.dataset.icon);
 for (const [name, pic] of Object.entries({ ...uiArt(), cross: icon('close') })) document.documentElement.style.setProperty('--' + ({ gold: 'gold-art', red: 'red-art' }[name] || name), `url(${pic})`);
-$('rain').onclick = toggleRain; $('sky').onclick = toggleNight;
 function toggleRain() {
   raining = !raining;
-  label('rain', raining ? 'rain' : 'dry', raining ? 'Rain on' : 'Rain off'); $('rain').setAttribute('aria-pressed', raining); switches(); shareWorld();
+  switches(); shareWorld();
   if (mode === 'walk') canvas.focus();
 }
 // The day goes round: day, sunset, night, and day again
@@ -721,7 +720,7 @@ const SKIES = { day: 'Day', sunset: 'Sunset', night: 'Night' };
 const skyNow = () => night ? 'night' : dusk ? 'sunset' : 'day';
 function setSky(to) {
   night = to === 'night'; dusk = to === 'sunset';
-  label('sky', to, SKIES[to]); $('sky').setAttribute('aria-label', `Time of day: ${SKIES[to]}`); switches(); shareWorld();
+  switches(); shareWorld();
   if (mode === 'walk') canvas.focus();
 }
 function toggleNight() { setSky({ day: 'sunset', sunset: 'night', night: 'day' }[skyNow()]); }
@@ -745,7 +744,6 @@ function closePanel() {
 }
 for (const id of ['setup', 'look', 'redo', 'crowd']) { $(id).addEventListener('pointerdown', e => { if (e.target === $(id)) closePanel(); }); $(id).querySelector('.x').onclick = closePanel; }
 $('settings').onclick = () => { if (mode === 'walk') openPanel('setup'); };
-$('style').onclick = () => { if (mode === 'walk') openPanel('look'); };
 $('restyle').onclick = $('to-look').onclick = () => openPanel('look');
 $('to-help').onclick = () => { closePanel(); if (mode === 'walk') showCard('help'); };
 $('done').onclick = closePanel;

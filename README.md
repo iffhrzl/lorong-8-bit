@@ -54,7 +54,7 @@ Open `index.html` in a browser. There is nothing to install or build.
 - C opens your wardrobe: choose your name, a woman, man, girl or boy, your skin tone, hair or headwear, face, clothes, bag and umbrella. The wardrobe upstairs in Nek Som's house works too
 - F opens Friends, and E lets you say something when friends are around
 - Go up to Nek Som's TV to choose from six channels
-- Esc opens the settings, where you can turn the music and the sounds on or off, or start over from the beginning
+- Esc opens the settings, where you can turn the music, the sounds and the rain on or off, choose the time of day, change your look, or start over from the beginning
 - On a phone, tap a spot to walk there or tap a person to talk
 
 ## Files
