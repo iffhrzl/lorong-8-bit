@@ -31,6 +31,25 @@ const GOALS = [
 
 // Where the story is up to when each mission ends, and the two stages after the last one
 const MISSIONS = [[4, 'One kopi, please'], [10, 'Kuih talam for Nek Som'], [13, 'Flowers for everyone'], [15, 'Cake for Friday tea'], [18, 'Beat uncle\'s high score']], FREE = 19, ALL = 20;
+// Five missions tell the story, in order. Two more can be done at any time.
+let side = {}, cheered = new Set();   // side: your booth photo, and whether Nek Som has seen it
+function missionList() {
+  return [...MISSIONS.map(([last, name]) => ({ name, done: stage > last })),
+    { name: 'Say cheese', hint: side.snapped ? 'show Nek Som your photo' : 'take a booth photo at the arcade, then show Nek Som', done: !!side.cheese },
+    { name: 'Meet the whole lorong', hint: `${met.size} of ${people.length} neighbours`, done: met.size === people.length }];
+}
+// the badge by the goal, and a splash for anything newly finished
+function checkMissions() {
+  const list = missionList(), n = list.filter(m => m.done).length; $('quests').textContent = `Missions ${n}/${list.length}`;
+  const fresh = list.filter(m => m.done && !cheered.has(m.name));
+  fresh.forEach((m, i) => { cheered.add(m.name); const at = n - fresh.length + 1 + i; held.clear(); celebrate({ name: m.name, n: at, of: list.length, all: at === list.length }); });
+}
+async function showPhoto() {
+  await say('Nek Som', 'What is that? A photo? Come, come, bring it closer. My glasses.');
+  await say('Nek Som', 'Look at you! So happy. We only had one camera on this lorong, and Din always had his thumb on it.');
+  await say('Nek Som', 'Keep it somewhere nice. One day you will be glad you did.', 'I will, Nek');
+  side.cheese = true; setStage(stage);
+}
 
 const DRINKS = [
   { name: 'Kopi', note: 'with condensed milk', col: '#a5683c', reply: 'The classic. Thick, sweet, and thanks to you, it has milk.' },
@@ -267,7 +286,7 @@ async function errandTalk(p) {
     treat = null; const e = errand; if (e.kind === 'bunga') p.holds = handBunch(e.got); play('pick');
     await say(name, other(e.from)(E.thanks[e.line])); if (e.kind === 'kek') { play('done'); await say(name, '(You sing the birthday song together. Oyen joins in from outside.)'); }
     await say(name, `And this is for you. Three tokens for the arcade${e.from === p.id ? '' : `, ${nameOf(e.from)} left them with me`}.`, 'Thank you!');
-    errandsDone++; errand = newErrand(e); addTokens(3); showGoal(); return true;
+    errandsDone++; errand = newErrand(e); addTokens(3); showGoal(); news(`Errand done! ${errandsDone} so far`); return true;
   }
   return false;
 }
@@ -478,6 +497,7 @@ function showGoal() {
   if (stage === 8) text += `, ${kit.length} of ${TALAM.length} so far`;
   if (stage === 12) text += ': ' + undelivered().map(id => `${nameOf(id)} (${whereIs(id).replace('in ', '')})`).join(', ');
   if (stage === 17 && here === rooms.arked && !tokens) text = 'Get more tokens from Abang Amir';
+  if ($('goal').textContent !== text && !calm) { $('goal').classList.remove('new'); void $('goal').offsetWidth; $('goal').classList.add('new'); }
   $('goal').textContent = text; $('coins').hidden = here !== rooms.arked; $('coins').textContent = `Tokens ${tokens}`;
 }
 function setStage(n) {
@@ -486,7 +506,7 @@ function setStage(n) {
   if (stage === FREE && met.size === people.length) stage = ALL;
   if (stage >= FREE) errand ||= newErrand();
   showGoal();
-  $('met').textContent = `Neighbours met ${met.size}/${people.length}`; saveGame();
+  $('met').textContent = `Neighbours met ${met.size}/${people.length}`; checkMissions(); saveGame();
 }
 
 /* ---------- Dialogue ---------- */
@@ -556,7 +576,8 @@ async function interact(p) {
   face(me, p); if (p.pace) face(p, me);
   standAt = beside(p); talkingTo = p;
   if (!p.thing && !p.extra) { met.add(p.id); setStage(stage); }
-  if (p.thing || p.extra || !(await handOver(p.id) || await errandTalk(p))) await p.run();
+  if (p.id === 'neksom' && side.snapped && !side.cheese) await showPhoto();
+  else if (p.thing || p.extra || !(await handOver(p.id) || await errandTalk(p))) await p.run();
   $('talk').hidden = true;
   p.ignoreMe = clock + 4; p.busy = 0;
   standAt = null; me.moving = false; saveGame();
@@ -710,10 +731,10 @@ function showCard(kind) {
     talam: [() => talam(1.3), 'Kuih talam!', 'Two layers, one box, and one old friend coming for tea. Next, Kak Melur has too many orders and only two hands. Find her in Kedai Bunga on Lorong 7.'],
     bunga: [() => wrapped(gift), 'Special delivery!', 'Three bouquets, three smiles, and a flower pin for you. Next, Nek Som\'s tea is today and there is no cake. Kedai Kek is on Lorong 6, the pink one.'],
     kek: [() => iced(feast), 'Happy birthday, Nek!', 'One candle, two old friends, and a very big slice for you. Next, uncle missed the whole party. Somebody at Arked Lorong 8 must know why. It is right next to Kedai Kopi.'],
-    arked: [trophyArt, 'Orang lorong!', `That means you are one of us now. Uncle's score is beaten, all ${MISSIONS.length} missions are done, and you've met ${met.size} of ${people.length} neighbours. Somebody on the lorong always needs a hand, so there is a new errand every time you come back.`] }[kind];
+    arked: [trophyArt, 'Orang lorong!', `That means you are one of us now. Uncle's score is beaten, the story is done, and you've met ${met.size} of ${people.length} neighbours. Somebody on the lorong always needs a hand, so there is a new errand every time you come back.`] }[kind];
   $('card-title').textContent = end ? end[1] : 'Lorong 8-Bit';
   $('card-text').textContent = end ? end[2] : $('goal').textContent + '.';
-  $('missions').hidden = !!end; $('missions').replaceChildren(...[...MISSIONS.map(([last, name]) => [name, stage > last]), [`Meet all ${people.length} neighbours, ${met.size} so far`, met.size === people.length], ...stage >= FREE ? [[`Errands for the neighbours, ${errandsDone} so far`, false]] : []].map(([name, done]) => { const li = document.createElement('li'), t = document.createElement(done ? 's' : 'span'); t.textContent = name; li.className = done ? 'got' : 'need'; if (done) t.setAttribute('aria-label', name + ', done'); li.append(t); return li; }));
+  $('missions').hidden = !!end; $('missions').replaceChildren(...[...missionList().map(m => [m.done || !m.hint ? m.name : `${m.name}: ${m.hint}`, m.done]), ...stage >= FREE ? [[`Errands for the neighbours, ${errandsDone} so far`, false]] : []].map(([name, done]) => { const li = document.createElement('li'), t = document.createElement(done ? 's' : 'span'); t.textContent = name; li.className = done ? 'got' : 'need'; if (done) t.setAttribute('aria-label', name + ', done'); li.append(t); return li; }));
   const pic = $('card-pic'); $('keys').hidden = !!end; pic.hidden = !end;
   if (end) { const im = kind === 'end' ? kopiBag(drink.col) : end[0](), k = kind === 'talam' || kind === 'arked' ? 2 : kind === 'end' ? 1.5 : 1.25; pic.width = im.width; pic.height = im.height; pic.style.width = im.width * k + 'px'; pic.style.height = im.height * k + 'px'; pic.classList.toggle('swing', kind === 'end'); pic.getContext('2d').drawImage(im, 0, 0); pic.setAttribute('aria-label', { end: 'Your drink in a plastic bag, tied at the side, with a straw', talam: 'Two slices of kuih talam on a plate', bunga: 'The bouquet you made for Nek Som', kek: 'The cake you decorated', arked: 'A gold trophy shaped like a cup of kopi' }[kind]); }
   $('card-name').hidden = true; $('go').textContent = 'Keep walking'; $('restyle').hidden = !!end;
@@ -726,11 +747,11 @@ $('go').onclick = () => { wakeAudio(); if (invited) acceptInvite(); $('card').hi
 function startOver() {
   here = TOWN; goalPerson = null; path = []; Object.assign(me, START, { dir: 'd', flip: false, moving: false }); drink = drinkArt = treat = cart = bunch = gift = pan = cake = feast = loved = null; onAir = 0; tokens = 0; greeted = false; want = newWants(); errand = null; errandsDone = 0; for (const k in carried) delete carried[k]; remember({ arcade: { prizes: arcade().prizes, best: {} } }); moveDin(false); kit = []; given.clear(); met.clear();
   for (const p of crew) { delete p.holds; if (p.said) p.said = 0; } for (const k in looked) delete looked[k]; rooms.rumah.props = rooms.rumah.props.filter(p => !p.vase);
-  gather(); setStage(0); showBag(); aim(1); $('go').onclick();
+  side = {}; cheered = new Set(); clearSplashes(); gather(); setStage(0); showBag(); aim(1); $('go').onclick();
 }
 $('again').onclick = $('to-redo').onclick = () => openPanel('redo');
 $('redo-no').onclick = () => closePanel(); $('redo-yes').onclick = () => { closePanel(); startOver(); };
-$('help').onclick = () => { if (mode === 'walk') showCard('help'); };
+$('quests').onclick = $('help').onclick = () => { if (mode === 'walk') showCard('help'); };
 $('mapper').onclick = () => { if (mode === 'walk') openMap(); };
 function label(id, pic, text) { const im = document.createElement('img'), s = document.createElement('span'); im.src = icon(pic); im.alt = ''; s.textContent = text; $(id).replaceChildren(im, s); $(id).title = text; }
 label('mapper', 'map', 'Map'); label('settings', 'gear', 'Settings'); label('help', 'help', 'Help'); label('pals', 'pals', 'Friends'); label('sayer', 'say', 'Chat');
@@ -2172,7 +2193,7 @@ function drawBooth() {
     return;
   }
   if (B.photo) { box(zg, 0, 0, ZW, ZH, '#2a1c40'); zg.drawImage(B.print.small, 0, 0); if (clock - B.flash < .5 && !calm) { zg.globalAlpha = 1 - (clock - B.flash) * 2; box(zg, 0, 0, ZW, ZH, '#ffffff'); zg.globalAlpha = 1; } return; }
-  if (B.snap && clock >= B.snap) { const c = sheet(ZW, ZH); paintPhoto(c, B.room, boothPeople()); B.photo = c.canvas; B.snap = 0; B.flash = clock; play('shutter'); hotspots([]); boothPrint(); return; }
+  if (B.snap && clock >= B.snap) { const c = sheet(ZW, ZH); paintPhoto(c, B.room, boothPeople()); B.photo = c.canvas; B.snap = 0; B.flash = clock; play('shutter'); hotspots([]); boothPrint(); if (!side.snapped) { side.snapped = true; saveGame(); if (!side.cheese) news('Nice photo! Now show it to Nek Som'); } return; }
   paintPhoto(zg, B.room, boothPeople(), !B.snap);
   if (!B.snap) { const [x, y] = PLACES8[B.spot], ay = y - 90 - (calm ? 0 : Math.floor(clock * 3) & 1); for (let i = 0; i < 5; i++) box(zg, x - 4 + i, ay + i, 9 - i * 2, 1, '#ffe45a'); }
   else { const left = Math.ceil(B.snap - clock); if (left < B.beep) { B.beep = left; play('token'); } oval(zg, 120, 30, 18, 18, '#1c1428cc'); zg.save(); zg.translate(120, 30); zg.scale(3, 3); sign(zg, String(left), 0, -3, '#ffe45a'); zg.restore(); }
@@ -2183,10 +2204,10 @@ function drawBooth() {
 // Your progress is kept in this browser. Things in your basket and half-finished games are not.
 function saveGame() {
   if (!keeping) return; const inside = here === rooms.atas ? 'rumah' : here.id;
-  remember({ game: { v: 1, stage, drink: DRINKS.indexOf(drink), met: [...met], given: [...given], kit: kit.map(k => k.name), gift, feast, onAir, tokens, greeted, want, errand, errandsDone, at: [inside, Math.round(me.x), Math.round(me.y)] } });
+  remember({ game: { v: 1, stage, drink: DRINKS.indexOf(drink), met: [...met], given: [...given], kit: kit.map(k => k.name), gift, feast, onAir, tokens, greeted, want, errand, errandsDone, side, at: [inside, Math.round(me.x), Math.round(me.y)] } });
 }
 function carryOn(d) {
-  d = d && { met: [], given: [], kit: [], ...d }; if (!d || d.v !== 1 || !(d.stage >= 0 && d.stage <= ALL) || d.stage % 1 || !d.stage && !d.met.length) return;
+  d = d && { met: [], given: [], kit: [], ...d }; if (!d || d.v !== 1 || !(d.stage >= 0 && d.stage <= ALL) || d.stage % 1 || !d.stage && !d.met.length && !d.side?.snapped) return;
   stage = d.stage; tokens = d.tokens || 0; greeted = !!d.greeted; onAir = CHANNELS[d.onAir] || d.onAir === -1 ? d.onAir : 0; for (const id of d.met) if (people.some(p => p.id === id)) met.add(id);
   want = keepWants(d.want, stage); for (const k in carried) delete carried[k]; errand = stage >= FREE ? keepErrand(d.errand) : null; errandsDone = d.errandsDone > 0 ? d.errandsDone | 0 : 0;
   if (stage > 4) { drink = DRINKS[d.drink] || DRINKS[0]; drinkArt = bungkus(drink.col); }
@@ -2196,6 +2217,9 @@ function carryOn(d) {
   if (stage > 14) { feast = d.feast || { sponge: 0, icing: 1, drip: 1, tops: [...want.cake.tops] }; if (stage === 15) moveDin(true); else rooms.rumah.props.push({ img: littleCake(feast), x: 352, y: 283, z: 60, vase: 1 }); }
   const [place, x, y] = d.at || [];
   if (rooms[place]?.exit) { here = rooms[place]; cameIn = stops.find(s => s.room === 'town' && s.leads === place); Object.assign(me, { x: here.exit.x, y: here.h - 46, dir: 'u' }); } else if (place === 'town' && !blocked(x, y)) Object.assign(me, { x, y });
+  side = { snapped: !!d.side?.snapped, cheese: !!d.side?.cheese };
+  // whatever was finished before needs no splash now
+  cheered = new Set(missionList().filter(m => m.done).map(m => m.name));
   gather(); setStage(stage); showCard('help'); $('card-title').textContent = 'Welcome back!'; $('go').textContent = 'Carry on'; aim(1);
 }
 for (const [on, t] of [[window, 'pagehide'], [document, 'visibilitychange']]) on.addEventListener(t, () => { if (t === 'pagehide' || document.hidden) { saveGame(); pause(); } });

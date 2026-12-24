@@ -9,8 +9,10 @@ A pixel art walk around a Malaysian neighbourhood by the sea, seen from above. D
 3. **Flowers for everyone.** Deliver three bouquets for Kak Melur.
 4. **Cake for Friday tea.** Decorate a cake at Kedai Kek and bring it to Nek Som.
 5. **Beat uncle's high score.** Uncle missed the tea because of an arcade machine. Beat him at his own game.
+6. **Say cheese.** Take a photo in the booth and show it to Nek Som.
+7. **Meet the whole lorong.** Say hello to all 19 neighbours.
 
-There are also 19 neighbours to meet.
+The first five tell the story in order; the last two can be done at any time. A badge beside the goal counts them, and each one you finish gets a splash.
 
 Nobody asks for the same thing twice. Uncle's shopping list, Nek Som's bouquet and cake, and the people Kak Melur sends flowers to are picked at random for every new game, and the shelves and flower buckets are in a new order on every visit.
 
@@ -84,6 +86,7 @@ All the art is original and drawn in code, so the game loads no images. The musi
 - `kek.js` has the cakes and their prices (`KEKS`), the toppings (`TOPS`), the cake you decorate and the furniture in Kedai Kek.
 - `orders.js` has everything people ask for: the random lists, Kak Melur's cards (`CARDS`) and the errands (`ERRANDS`).
 - `pet.js` draws your cat.
+- `splash.js` draws the "mission complete" splash. The list of missions is `missionList` in `game.js`.
 - `booth.js` has the photo booth: the backdrops (`BACKDROPS`), frames (`FRAMES`), poses and the drawing of the photo.
 - `arked.js` has Kapten Kapcai, Susun Kuih and Capit Sayang, all the machines (`CABINETS`, with uncle's scores), the plushies (`PLUSH`) and the furniture.
 - `games.js` has Teh Tarik, Lompat Longkang and Hoki Angin. To add a game, give it `step(dt, keys)`, `draw(g)`, `score`, `over`, `beeps` and `out`, then add it to `CABINETS` and put a machine in the room.
