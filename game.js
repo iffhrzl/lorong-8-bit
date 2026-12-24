@@ -377,8 +377,10 @@ buildWalls();
 LOOKS.you = wear(saved.look = safeLook(saved.look)); FACES.you = LOOKS.you.face;
 const art = makeArt();
 // Put on whatever you picked in the wardrobe
-function dress(look) {
-  remember({ look, bodies: { ...saved.bodies, [look.body]: look } }); LOOKS.you = wear(look); FACES.you = LOOKS.you.face; art.people.you = frames(LOOKS.you); for (const k of [0, 1, 2]) delete faceCache['you' + k];
+function dress(look, lent) {
+  // a look the game picked for you is only for this visit, so it never replaces the one you made yourself
+  if (lent) { ownLook ||= saved.look; saved.look = look; } else { ownLook = null; remember({ look, bodies: { ...saved.bodies, [look.body]: look } }); }
+  LOOKS.you = wear(look); FACES.you = LOOKS.you.face; art.people.you = frames(LOOKS.you); for (const k of [0, 1, 2]) delete faceCache['you' + k];
   art.seat.you = [seated(LOOKS.you, 0), seated(LOOKS.you, 1)]; art.brolly.you = [umbrella(look.brolly, 0), umbrella(look.brolly, 1)];
 }
 dress(saved.look);
@@ -704,14 +706,13 @@ $('redo-no').onclick = () => closePanel(); $('redo-yes').onclick = () => { close
 $('help').onclick = () => { if (mode === 'walk') showCard('help'); };
 $('mapper').onclick = () => { if (mode === 'walk') openMap(); };
 function label(id, pic, text) { const im = document.createElement('img'), s = document.createElement('span'); im.src = icon(pic); im.alt = ''; s.textContent = text; $(id).replaceChildren(im, s); $(id).title = text; }
-label('rain', 'rain', 'Rain on'); label('sky', 'day', 'Day'); label('mapper', 'map', 'Map'); label('style', 'look', 'Look'); label('settings', 'gear', 'Settings'); label('help', 'help', 'Help'); label('pals', 'pals', 'Friends'); label('sayer', 'say', 'Say');
+label('mapper', 'map', 'Map'); label('settings', 'gear', 'Settings'); label('help', 'help', 'Help'); label('pals', 'pals', 'Friends'); label('sayer', 'say', 'Say');
 label('restyle', 'look', 'Change your look'); label('to-look', 'look', 'Change your look'); label('to-help', 'help', 'How to play'); label('shuffle', 'dice', 'Surprise me'); label('to-redo', 'redo', 'Start over');
 for (const im of document.querySelectorAll('img[data-icon]')) im.src = icon(im.dataset.icon);
 for (const [name, pic] of Object.entries({ ...uiArt(), cross: icon('close') })) document.documentElement.style.setProperty('--' + ({ gold: 'gold-art', red: 'red-art' }[name] || name), `url(${pic})`);
-$('rain').onclick = toggleRain; $('sky').onclick = toggleNight;
 function toggleRain() {
   raining = !raining;
-  label('rain', raining ? 'rain' : 'dry', raining ? 'Rain on' : 'Rain off'); $('rain').setAttribute('aria-pressed', raining); switches(); shareWorld();
+  switches(); shareWorld();
   if (mode === 'walk') canvas.focus();
 }
 // The day goes round: day, sunset, night, and day again
@@ -719,7 +720,7 @@ const SKIES = { day: 'Day', sunset: 'Sunset', night: 'Night' };
 const skyNow = () => night ? 'night' : dusk ? 'sunset' : 'day';
 function setSky(to) {
   night = to === 'night'; dusk = to === 'sunset';
-  label('sky', to, SKIES[to]); $('sky').setAttribute('aria-label', `Time of day: ${SKIES[to]}`); switches(); shareWorld();
+  switches(); shareWorld();
   if (mode === 'walk') canvas.focus();
 }
 function toggleNight() { setSky({ day: 'sunset', sunset: 'night', night: 'day' }[skyNow()]); }
@@ -743,7 +744,6 @@ function closePanel() {
 }
 for (const id of ['setup', 'look', 'redo', 'crowd']) { $(id).addEventListener('pointerdown', e => { if (e.target === $(id)) closePanel(); }); $(id).querySelector('.x').onclick = closePanel; }
 $('settings').onclick = () => { if (mode === 'walk') openPanel('setup'); };
-$('style').onclick = () => { if (mode === 'walk') openPanel('look'); };
 $('restyle').onclick = $('to-look').onclick = () => openPanel('look');
 $('to-help').onclick = () => { closePanel(); if (mode === 'walk') showCard('help'); };
 $('done').onclick = closePanel;
@@ -1793,7 +1793,7 @@ const palsHere = () => [...friends.values()].filter(f => f.room === here.id);
 
 function hearLine(m) {
   const f = friends.get(m.i);
-  if (m.t === 'in') { friends.clear(); myId = m.i; for (const w of m.friends) meetPal(w); board = m.scores; takeWorld(m.world); postedKey = ''; news(m.friends.length ? `${listNames(m.friends.map(w => w.name))} ${m.friends.length > 1 ? 'are' : 'is'} here!` : 'Your lorong is ready. Send the link to your friends.'); }
+  if (m.t === 'in') { friends.clear(); myId = m.i; for (const w of m.friends) meetPal(w); board = m.scores; takeWorld(m.world); postedKey = ''; stepAside(); const changed = standOut(); news((changed ? 'You two looked the same, so here is a new look! ' : '') + (m.friends.length ? `${listNames(m.friends.map(w => w.name))} ${m.friends.length > 1 ? 'are' : 'is'} here!` : 'Your lorong is ready. Send the link to your friends.')); }
   else if (m.t === 'new') { meetPal(m); news(`${friends.get(m.id).name} is here!`); play('hello'); }
   else if (m.t === 'bye' && f) { friends.delete(m.i); f.tag.remove(); delete LOOKS[f.id]; delete FACES[f.id]; delete art.people[f.id]; delete art.brolly[f.id]; news(`${f.name} went home`); if (duel?.to === m.i) duelGone(); if (asking?.i === m.i) closeAsk(); }
   else if (m.t === 'p' && f) movePal(f, m.p);
@@ -1844,7 +1844,7 @@ function palsFrame(dt) {
 const myTag = document.createElement('p'); myTag.className = 'mine'; myTag.hidden = true; $('tags').append(myTag);
 let newsUntil = 0; function news(t) { $('news').textContent = t; $('news').hidden = !!asking; newsUntil = clock + 4.5; }
 // After you change your clothes or your name
-function introduce() { wire.send({ t: 'me', name: saved.name || 'Friend', look: saved.look }); }
+function introduce() { keepSeat(); chip(); wire.send({ t: 'me', name: saved.name || 'Friend', look: saved.look }); }
 
 // The weather, the time of day and Nek Som's TV are the same for everyone
 function shareWorld() { if (quietly || wire.state !== 'in') return; wire.send({ t: 'world', rain: raining, sky: skyNow(), tv: onAir }); }
@@ -1888,20 +1888,51 @@ function showPals() {
     parts.push(el('h3', '', 'Here now')); const who2 = [[saved.name || 'You', 'you', 'that\'s you'], ...[...friends.values()].map(f => [f.name, f.id, BUSY[f.busy] ? 'playing ' + BUSY[f.busy] : f.room === 'town' ? 'outside' : rooms[f.room]?.name || ''])];
     parts.push(el('ul', 'people', ...who2.map(([n, id, note]) => { const c = sheet(54, 46); c.drawImage(faceFor(id, 0), 8, 0, 108, 92, 0, 0, 54, 46); return el('li', '', c.canvas, el('span', '', n), el('small', '', note)); })));
     for (const g2 of MACHINES) if (board?.[g2]?.length) parts.push(el('h3', '', CABINETS[g2].name), el('ul', 'people', ...board[g2].map((s, i) => el('li', '', el('small', '', String(i + 1)), el('span', '', s.name), String(s.n)))));
-    parts.push(el('div', 'centre', button('Leave this lorong', () => { wire.leave(); showPals(); news('You are on your own lorong again.'); }, 'quiet')));
+    parts.push(el('div', 'centre', button('Leave this lorong', () => { wire.leave(); keepSeat(); showPals(); news('You are on your own lorong again.'); }, 'quiet')));
   } else if (wire.state !== 'off') parts.push(el('p', '', wire.state === 'joining' ? 'Opening the lorong...' : 'Lost the line. Trying again...'), el('div', 'centre', button('Stop trying', () => { wire.leave(); showPals(); }, 'quiet')));
   else {
-    const code = el('input', 'field'); Object.assign(code, { maxLength: 7, placeholder: 'Code', autocomplete: 'off', spellcheck: false }); code.setAttribute('aria-label', 'Code'); const go = () => { const c = goodCode(code.value); if (c) wire.join(c); else { code.value = ''; code.placeholder = '6 letters or numbers'; } }; code.onkeydown = e => { if (e.key === 'Enter') go(); };
-    parts.push(el('p', '', 'Make your own private lorong and walk around it with friends. You can wave, watch TV and play the arcade together. Your missions stay your own.'), name, el('div', 'centre', button('Make a private lorong', () => wire.join(newCode(), true))), el('h3', '', 'Got a code from a friend?'), el('div', 'joinrow', code, button('Join', go, 'gold')));
+    const code = el('input', 'field'); Object.assign(code, { maxLength: 7, placeholder: 'Code', autocomplete: 'off', spellcheck: false }); code.setAttribute('aria-label', 'Code'); const go = () => { const c = goodCode(code.value); if (c) comeIn(c); else { code.value = ''; code.placeholder = '6 letters or numbers'; } }; code.onkeydown = e => { if (e.key === 'Enter') go(); };
+    parts.push(el('p', '', 'Make your own private lorong and walk around it with friends. You can wave, watch TV and play the arcade together. Your missions stay your own.'), name, el('div', 'centre', button('Make a private lorong', () => { arriving = false; wire.join(newCode(), true); })), el('h3', '', 'Got a code from a friend?'), el('div', 'joinrow', code, button('Join', go, 'gold')));
   }
   body.replaceChildren(...parts); if (at >= 0) body.querySelectorAll('button, input')[at]?.focus({ preventScroll: true });
 }
 // Somebody sent you a link
 function openInvite() {
-  const c = goodCode(asked.get('lorong')); if (!LINE || !c) return; invited = c; $('card-title').textContent = 'You\'re invited!'; $('card-text').textContent = 'A friend is waiting for you on the lorong. Choose a name and a look, then walk right in.'; $('missions').hidden = $('again').hidden = true;
+  const c = goodCode(asked.get('lorong')); if (!LINE || !c) return; invited = c; $('card-title').textContent = 'You\'re invited!'; const picked = findSeat(c); $('card-text').textContent = 'A friend is waiting for you on the lorong. ' + (picked ? 'We picked a look for you, but you can change it.' : 'Choose a name and a look, then walk right in.'); chip(); $('missions').hidden = $('again').hidden = true;
   $('card-name').hidden = false; const i = $('card-name').querySelector('input'); i.value = saved.name || ''; i.oninput = () => setName(i.value); i.onkeydown = e => { if (e.key === 'Enter') $('go').click(); }; $('go').textContent = 'Join your friend'; i.focus({ preventScroll: true });
 }
-function acceptInvite() { const c = invited; invited = ''; wire.join(c); }
+function acceptInvite() { const c = invited; invited = ''; comeIn(c); }
+
+/* Everybody looks different. If you never made a look of your own, you get a random one when you visit a friend. */
+let arriving = false;       // true until you have met everybody who was already there
+const FACE_KEYS = ['skin', 'eyes', 'iris', 'brow', 'nose', 'mouth', 'beard', 'mark', 'specs', 'specsCol'];
+const untouched = a => Object.keys(FIRST_LOOK).every(k => k === 'charm' || k === 'pin' || a[k] === FIRST_LOOK[k]);
+const onHead = a => isScarf(a.head) ? a.scarf : isHat(a.head) ? a.hat : a.hair;
+// From above you mostly see what is on somebody's head and what they are wearing
+const alike = (a, b) => onHead(a) === onHead(b) && a.topCol === b.topCol || ['body', 'head', 'top', 'topCol', 'bottomCol'].filter(k => a[k] === b[k]).length + (onHead(a) === onHead(b) ? 1 : 0) > 3;
+function newLook(others, keep) {
+  let a; for (let i = 0; i < 60; i++) {
+    const body = keep?.body || pickLine(Object.keys(BODIES)); a = safeLook(surprise({ ...FIRST_LOOK, ...STARTERS[body], body, charm: '' })); if (keep) { for (const k of FACE_KEYS) a[k] = keep[k]; a.charm = keep.charm; }
+    if (!others.some(o => alike(a, o) || i < 40 && (a.topCol === o.topCol || a.brolly === o.brolly || onHead(a) === onHead(o)))) break;
+  } return a;
+}
+function comeIn(code) { if (seat()?.code !== code) { arriving = true; if (untouched(saved.look)) visitorLook(); } wire.join(code); }
+function visitorLook() { const g = saved.guest ? safeLook(saved.guest) : newLook([FIRST_LOOK]); saved.guest = g; dress(g, true); remember({}); }
+// The person who was here first keeps their look, and the new one changes
+function standOut() {
+  keepSeat(); if (!arriving) return false; arriving = false; const others = [...friends.values()].map(f => f.look), visiting = ownLook && untouched(ownLook); if (!others.some(o => alike(o, saved.look))) return false;
+  const a = newLook(others, visiting ? null : saved.look); if (visiting) saved.guest = a; dress(a, true); remember({}); introduce(); return !visiting;
+}
+// Everybody starts at the same spot, so take a few steps to the side if somebody is standing there
+function stepAside() {
+  const near2 = (x, y, d) => palsHere().some(f => Math.abs(f.x - x) < d && Math.abs(f.y - y) < 20), line = (x, y) => { for (let i = 1; i <= 20; i++) if (blocked(me.x + (x - me.x) * i / 20, me.y + (y - me.y) * i / 20)) return false; return true; }; if (!near2(me.x, me.y, 24)) return;
+  for (const [gap, rows] of [[44, [0]], [44, [30, -30]], [30, [0, 24, -24]]]) for (let d = gap; d < 230; d += gap) for (const y of rows) for (const x of [d, -d]) if (!near2(me.x + x, me.y + y, gap - 2) && line(me.x + x, me.y + y)) return void Object.assign(me, { x: me.x + x, y: me.y + y });
+}
+// This tab remembers who you are in this lorong, so a refresh doesn't change you
+const seat = () => { try { return JSON.parse(sessionStorage.getItem('lorong-8-bit')); } catch { return null; } };
+function keepSeat() { try { if (wire.code) sessionStorage.setItem('lorong-8-bit', JSON.stringify({ code: wire.code, look: saved.look })); else sessionStorage.removeItem('lorong-8-bit'); } catch { /* it just won't be remembered */ } }
+function findSeat(code) { const s = seat(); if (s?.code === code) { const a = safeLook(s.look); if (JSON.stringify(a) !== JSON.stringify(saved.look)) dress(a, true); return false; } if (!untouched(saved.look)) return false; visitorLook(); return true; }
+function chip() { const c = $('card-face')?.getContext('2d'); if (!c) return; c.imageSmoothingEnabled = false; c.clearRect(0, 0, 54, 46); c.drawImage(faceFor('you', 0), 8, 0, 108, 92, 0, 0, 54, 46); }
 
 /* ---------- Two players in the arcade ---------- */
 

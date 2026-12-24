@@ -2,7 +2,8 @@
 // Nothing plays until you press Start, because browsers only allow sound after a click.
 
 const saved = (() => { try { return JSON.parse(localStorage.getItem('lorong-8-bit')) || {}; } catch { return {}; } })();
-function remember(changes) { Object.assign(saved, changes); try { localStorage.setItem('lorong-8-bit', JSON.stringify(saved)); } catch { /* private window: it just won't be remembered */ } }
+let ownLook = null;     // your own look, while you walk around in one the game picked for you
+function remember(changes) { Object.assign(saved, changes); try { localStorage.setItem('lorong-8-bit', JSON.stringify(ownLook ? { ...saved, look: ownLook } : saved)); } catch { /* private window: it just won't be remembered */ } }
 
 const audio = { music: saved.music !== false, sound: saved.sound !== false, ctx: null };
 
