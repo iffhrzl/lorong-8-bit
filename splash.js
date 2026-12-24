@@ -37,3 +37,15 @@ addEventListener('keydown', e => {
   if (!splashing || e.ctrlKey || e.metaKey || e.altKey) return; e.preventDefault(); e.stopImmediatePropagation();
   if (!e.repeat && ['Enter', 'Space', 'Escape'].includes(e.code)) closeSplash();
 }, true);
+
+// A little picture for each mission, in the order they are listed
+const MISSION_ICONS = [
+  b => { b(3, 6, 9, 8, '#fffaf0'); b(12, 8, 3, 4, '#fffaf0'); b(12, 9, 1, 2, '#2a1826'); b(4, 7, 7, 2, '#7a4a2a'); b(2, 14, 11, 1, '#c8343c'); b(5, 2, 1, 3, '#b59a86'); b(8, 1, 1, 4, '#b59a86'); },
+  b => { b(2, 6, 12, 4, '#fffaf0'); b(2, 10, 12, 4, '#4f9a4a'); b(2, 6, 12, 1, '#ffffff'); b(2, 10, 12, 1, '#7fc46a'); b(2, 13, 12, 1, '#2f6a34'); },
+  b => { b(7, 8, 2, 7, '#3f9a5a'); b(9, 11, 3, 2, '#5fc06a'); for (const [x, y] of [[6, 1], [3, 4], [9, 4], [6, 7]]) b(x, y, 4, 4, '#f0708a'); b(6, 5, 4, 2, '#ffd23e'); },
+  b => { b(2, 9, 12, 6, '#f0a0b8'); b(2, 7, 12, 3, '#fffaf0'); for (const x of [3, 7, 11]) b(x, 10, 2, 2, '#fffaf0'); b(7, 3, 2, 4, '#5fc8e8'); b(7, 0, 2, 3, '#ffc62e'); },
+  b => { b(4, 2, 8, 6, '#ffc62e'); b(5, 8, 6, 2, '#ffc62e'); b(2, 3, 2, 3, '#ffc62e'); b(12, 3, 2, 3, '#ffc62e'); b(7, 10, 2, 3, '#e0a020'); b(4, 13, 8, 2, '#8a5a34'); b(5, 3, 1, 4, '#fff4b0'); },
+  b => { b(1, 5, 14, 9, '#4a3a6a'); b(4, 3, 5, 2, '#4a3a6a'); b(5, 6, 6, 7, '#c4ccd8'); b(6, 7, 4, 5, '#5fc8e8'); b(7, 8, 1, 1, '#ffffff'); b(12, 6, 2, 2, '#ffd23e'); },
+  b => { for (const [x, c, s] of [[1, '#e0404a', '#e8b084'], [9, '#3f8fd8', '#c0824f']]) { b(x + 1, 2, 4, 5, s); b(x + 1, 1, 4, 2, '#2a1826'); b(x, 8, 6, 7, c); } },
+];
+function missionIcon(i) { const g = sheet(16, 16); MISSION_ICONS[i]((...a) => box(g, ...a)); return g.canvas; }

@@ -31,12 +31,35 @@ const GOALS = [
 
 // Where the story is up to when each mission ends, and the two stages after the last one
 const MISSIONS = [[4, 'One kopi, please'], [10, 'Kuih talam for Nek Som'], [13, 'Flowers for everyone'], [15, 'Cake for Friday tea'], [18, 'Beat uncle\'s high score']], FREE = 19, ALL = 20;
+const HOW = [
+  'Order a kopi at Kedai Kopi, then run uncle\'s errand: shop at the runcit, fetch the fish from Pak Din and bring back the milk.',
+  'Visit Nek Som, bring her a bouquet, find the ingredients, cook the kuih and take it to Pak Din on the jetty.',
+  'Help Kak Melur at Kedai Bunga deliver her bouquets, then go back to her.',
+  'Decorate a cake at Kedai Kek and take it to Nek Som.',
+  'Find out at the arcade why uncle missed the tea, beat his score on any game, then tell him.',
+];
+// The missions card, opened from the badge
+function showMissions() {
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.append(text); return e; };
+  const list = missionList(), n = list.filter(m => m.done).length, now = list.slice(0, MISSIONS.length).findIndex(m => !m.done);
+  $('quest-count').textContent = n === list.length ? `All ${n} done. Orang lorong!` : `${n} of ${list.length} done`;
+  $('quest-stars').replaceChildren(...list.map(m => el('span', m.done ? 'on' : '', '★')));
+  $('missions').replaceChildren(...list.map((m, i) => {
+    const li = el('li', m.done ? 'got' : i === now ? 'now' : m.locked ? 'locked' : ''), words = el('div'), title = el('h3', '', m.name), pic = missionIcon(i);
+    pic.setAttribute('aria-hidden', 'true');
+    title.append(el('small', '', m.done ? 'Done' : i === now ? 'Now' : m.locked ? `After mission ${i}` : 'Any time'));
+    words.append(title, el('p', '', m.how));
+    const note = m.done ? '' : i === now ? `Next: ${$('goal').textContent}` : m.note; if (note) words.append(el('p', 'note', note));
+    li.append(pic, words); return li;
+  }), ...stage >= FREE ? [el('li', 'extra', `Errands for the neighbours: ${errandsDone} done. There is always one more.`)] : []);
+  openPanel('quest-book');
+}
 // Five missions tell the story, in order. Two more can be done at any time.
 let side = {}, cheered = new Set();   // side: your booth photo, and whether Nek Som has seen it
 function missionList() {
-  return [...MISSIONS.map(([last, name]) => ({ name, done: stage > last })),
-    { name: 'Say cheese', hint: side.snapped ? 'show Nek Som your photo' : 'take a booth photo at the arcade, then show Nek Som', done: !!side.cheese },
-    { name: 'Meet the whole lorong', hint: `${met.size} of ${people.length} neighbours`, done: met.size === people.length }];
+  return [...MISSIONS.map(([last, name], i) => ({ name, how: HOW[i], done: stage > last, locked: i > 0 && stage <= MISSIONS[i - 1][0] })),
+    { name: 'Say cheese', how: 'Take a photo in the photo booth at Arked Lorong 8, then show it to Nek Som in her house on Lorong 6.', note: side.snapped ? 'Photo taken. Now show Nek Som.' : '', done: !!side.cheese },
+    { name: 'Meet the whole lorong', how: `Walk up to each of the ${people.length} neighbours and say hello. Look on the streets, in the shops and by the sea.`, note: `${met.size} of ${people.length} met`, done: met.size === people.length }];
 }
 // the badge by the goal, and a splash for anything newly finished
 function checkMissions() {
@@ -734,7 +757,6 @@ function showCard(kind) {
     arked: [trophyArt, 'Orang lorong!', `That means you are one of us now. Uncle's score is beaten, the story is done, and you've met ${met.size} of ${people.length} neighbours. Somebody on the lorong always needs a hand, so there is a new errand every time you come back.`] }[kind];
   $('card-title').textContent = end ? end[1] : 'Lorong 8-Bit';
   $('card-text').textContent = end ? end[2] : $('goal').textContent + '.';
-  $('missions').hidden = !!end; $('missions').replaceChildren(...[...missionList().map(m => [m.done || !m.hint ? m.name : `${m.name}: ${m.hint}`, m.done]), ...stage >= FREE ? [[`Errands for the neighbours, ${errandsDone} so far`, false]] : []].map(([name, done]) => { const li = document.createElement('li'), t = document.createElement(done ? 's' : 'span'); t.textContent = name; li.className = done ? 'got' : 'need'; if (done) t.setAttribute('aria-label', name + ', done'); li.append(t); return li; }));
   const pic = $('card-pic'); $('keys').hidden = !!end; pic.hidden = !end;
   if (end) { const im = kind === 'end' ? kopiBag(drink.col) : end[0](), k = kind === 'talam' || kind === 'arked' ? 2 : kind === 'end' ? 1.5 : 1.25; pic.width = im.width; pic.height = im.height; pic.style.width = im.width * k + 'px'; pic.style.height = im.height * k + 'px'; pic.classList.toggle('swing', kind === 'end'); pic.getContext('2d').drawImage(im, 0, 0); pic.setAttribute('aria-label', { end: 'Your drink in a plastic bag, tied at the side, with a straw', talam: 'Two slices of kuih talam on a plate', bunga: 'The bouquet you made for Nek Som', kek: 'The cake you decorated', arked: 'A gold trophy shaped like a cup of kopi' }[kind]); }
   $('card-name').hidden = true; $('go').textContent = 'Keep walking'; $('restyle').hidden = !!end;
@@ -751,7 +773,8 @@ function startOver() {
 }
 $('again').onclick = $('to-redo').onclick = () => openPanel('redo');
 $('redo-no').onclick = () => closePanel(); $('redo-yes').onclick = () => { closePanel(); startOver(); };
-$('quests').onclick = $('help').onclick = () => { if (mode === 'walk') showCard('help'); };
+$('quests').onclick = () => { if (mode === 'walk') showMissions(); };
+$('help').onclick = () => { if (mode === 'walk') showCard('help'); };
 $('mapper').onclick = () => { if (mode === 'walk') openMap(); };
 function label(id, pic, text) { const im = document.createElement('img'), s = document.createElement('span'); im.src = icon(pic); im.alt = ''; s.textContent = text; $(id).replaceChildren(im, s); $(id).title = text; }
 label('mapper', 'map', 'Map'); label('settings', 'gear', 'Settings'); label('help', 'help', 'Help'); label('pals', 'pals', 'Friends'); label('sayer', 'say', 'Chat');
@@ -790,7 +813,7 @@ function closePanel() {
   if (p.back === 'card') { mode = 'card'; $('card').hidden = false; $('go').focus(); } else { mode = 'walk'; canvas.focus(); }
   p.done();
 }
-for (const id of ['setup', 'look', 'redo', 'crowd']) { $(id).addEventListener('pointerdown', e => { if (e.target === $(id)) closePanel(); }); $(id).querySelector('.x').onclick = closePanel; }
+for (const id of ['setup', 'look', 'redo', 'crowd', 'quest-book']) { $(id).addEventListener('pointerdown', e => { if (e.target === $(id)) closePanel(); }); $(id).querySelector('.x').onclick = closePanel; }
 $('settings').onclick = () => { if (mode === 'walk') openPanel('setup'); };
 $('restyle').onclick = $('to-look').onclick = () => openPanel('look');
 $('to-help').onclick = () => { closePanel(); if (mode === 'walk') showCard('help'); };
@@ -2023,7 +2046,7 @@ function showPals() {
 }
 // Somebody sent you a link
 function openInvite() {
-  const c = goodCode(asked.get('lorong')); if (!LINE || !c) return; invited = c; $('card-title').textContent = 'You\'re invited!'; const picked = findSeat(c); $('card-text').textContent = 'A friend is waiting for you on the lorong. ' + (picked ? 'We picked a look for you, but you can change it.' : 'Choose a name and a look, then walk right in.'); chip(); $('missions').hidden = $('again').hidden = true;
+  const c = goodCode(asked.get('lorong')); if (!LINE || !c) return; invited = c; $('card-title').textContent = 'You\'re invited!'; const picked = findSeat(c); $('card-text').textContent = 'A friend is waiting for you on the lorong. ' + (picked ? 'We picked a look for you, but you can change it.' : 'Choose a name and a look, then walk right in.'); chip(); $('again').hidden = true;
   $('card-name').hidden = false; const i = $('card-name').querySelector('input'); i.value = saved.name || ''; i.oninput = () => setName(i.value); i.onkeydown = e => { if (e.key === 'Enter') $('go').click(); }; $('go').textContent = 'Join your friend'; i.focus({ preventScroll: true });
 }
 function acceptInvite() { const c = invited; invited = ''; comeIn(c); }

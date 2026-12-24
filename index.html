@@ -30,7 +30,7 @@
 <header id="hud" hidden>
   <div class="info">
     <p id="goal" role="status"></p>
-    <button id="quests" aria-label="Missions"></button>
+    <button id="quests" aria-haspopup="dialog"></button>
     <p id="stats"><span id="place"></span><span id="met"></span><span id="coins" hidden></span></p>
   </div>
   <div class="tools">
@@ -100,6 +100,14 @@
   </div>
 </section>
 
+<section id="quest-book" class="veil" role="dialog" aria-labelledby="quest-title" hidden>
+  <div class="panel">
+    <h2 class="bar" id="quest-title">Missions</h2><button class="x" aria-label="Close missions"></button>
+    <div id="quest-head"><p id="quest-count"></p><p id="quest-stars" aria-hidden="true"></p></div>
+    <ul id="missions" aria-label="Missions"></ul>
+  </div>
+</section>
+
 <section id="redo" class="veil" role="alertdialog" aria-labelledby="redo-title" aria-describedby="redo-text" hidden>
   <div class="panel">
     <h2 class="bar" id="redo-title">Start over?</h2><button class="x" aria-label="Close"></button>
@@ -153,7 +161,6 @@
   <h1 id="card-title">Lorong 8-Bit</h1>
   <p id="card-text">It's a hujan panas kind of day, sunny and raining at the same time, and you want one kopi. Wander the lorong, the park and the jetty, and say hi to the neighbours. If a door has a yellow mat, you can go inside.</p>
   <label id="card-name" class="namebox" hidden><canvas id="card-face" width="54" height="46" aria-hidden="true"></canvas>Name<input maxlength="12" placeholder="Your name" autocomplete="off" spellcheck="false"></label>
-  <ul id="missions" aria-label="Missions" hidden></ul>
   <ul id="keys">
     <li class="kb"><span class="sr">Arrow keys or W, A, S, D</span><span class="caps" aria-hidden="true"><span class="pad"><kbd data-k="ArrowUp"><img data-icon="up" alt=""></kbd><kbd data-k="ArrowLeft"><img data-icon="left" alt=""></kbd><kbd data-k="ArrowDown"><img data-icon="down" alt=""></kbd><kbd data-k="ArrowRight"><img data-icon="right" alt=""></kbd></span><i>or</i><span class="pad"><kbd data-k="KeyW">W</kbd><kbd data-k="KeyA">A</kbd><kbd data-k="KeyS">S</kbd><kbd data-k="KeyD">D</kbd></span></span><span>to walk</span></li>
     <li class="kb"><kbd class="space" data-k="Space">Space</kbd><span>to talk, sit down or open things</span></li>
