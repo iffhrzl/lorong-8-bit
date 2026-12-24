@@ -51,7 +51,7 @@ const FLOWERS = {
   daisi: { name: 'Daisy', price: 2.5, col: '#ffffff', mid: '#ffc21c', draw(g) { for (const [x, y, r] of [[13, 14, 9], [32, 17, 9], [20, 31, 10]]) { ring(g, x, y, 11, r, 1.9, '#ffffff', x, { vein: 0, edge: .6 }); part(g, s => { orb(s, x, y, 4, 4, '#ffbf1e'); specks(s, 7, x, y, 2, 2, ['#e08a10', '#fff0a0'], x); }); } } },
   melur: { name: 'Jasmine', price: 2, col: '#fffdf0', mid: '#cfe08a', draw(g) { for (const [x, y, a] of [[8, 32, 2.6], [36, 30, .5], [22, 8, -1.4]]) blade(g, 22, 22, a, 18, 4.4, '#4f9a48', { veins: 1 }); for (const [x, y] of [[13, 14], [31, 13], [22, 24], [12, 31], [33, 31]]) { ring(g, x, y, 5, 8, 2.9, '#fffdf4', x * .7, { vein: '#e4e4c8', round: .6, edge: .7 }); part(g, s => orb(s, x, y, 2, 2, '#d8d874'), .4); } } },
 };
-const KINDS = Object.keys(FLOWERS);
+const KINDS = mixUp(Object.keys(FLOWERS));   // the buckets are in a new order on every visit
 const bloomArt = {}, bloom = k => bloomArt[k] ||= (() => { const g = sheet(44, 52); FLOWERS[k].draw(g); return g.canvas; })();
 
 /* ---------- Bouquets ---------- */
@@ -103,15 +103,7 @@ function handBunch(b) {
 function vaseOf(b) { const g = sheet(34, 46); part(g, (s, q) => { for (let i = 0; i < 8; i++) q(8 + i * 2, 12 + i % 3 * 3, 2, 18, i % 2 ? '#4f9a48' : '#2f7a3e'); for (const x of [4, 26]) q(x, 14, 5, 3, '#57a650'); }); b.stems.forEach((k, i) => part(g, s => dotBloom(s, [17, 9, 25, 12, 22, 17, 6, 28, 17][i], [15, 16, 16, 9, 9, 21, 10, 10, 5][i], k), .6)); part(g, s => { turned(s, 17, 26, 43, y => y < 29 ? 6 : Math.round(6 + Math.sin((y - 29) / 14 * 2.6) * 4), y => y === 34 || y === 38 ? '#ffffff' : '#5f9fc4'); }); return g.canvas; }
 // The jasmine garland for Aunty Devi
 function garland() { const g = sheet(22, 24); part(g, s => { for (let i = 0; i < 18; i++) { const a = i / 18 * TAU, x = 11 + Math.cos(a) * 7, y = 10 + Math.sin(a) * 8; box(s, Math.round(x) - 1, Math.round(y) - 1, 3, 3, i % 6 === 0 ? '#f08a2a' : i % 2 ? '#ffffff' : '#f0f0d8'); } box(s, 9, 18, 5, 4, '#d8303a'); box(s, 10, 21, 3, 2, '#f6c94e'); }); return g.canvas; }
-// Kak Melur's three deliveries: who gets what
-const ORDERS = {
-  devi: { who: 'Aunty Devi', art: garland },
-  aina: { who: 'Kak Aina', art: () => handBunch({ stems: ['matahari', 'matahari', 'matahari', 'daisi', 'daisi'], paper: 3, ribbon: 1 }) },
-  makcik: { who: 'Mak Cik', art: () => handBunch({ stems: ['orkid', 'mawar', 'orkid', 'melur', 'mawar'], paper: 0, ribbon: 2 }) },
-};
-
-// The three flowers Nek Som asks for. You choose the rest.
-const WISH = ['matahari', 'mawar', 'lavender'];
+// What people ask for is in orders.js
 
 /* ---------- Furniture for the shop ---------- */
 

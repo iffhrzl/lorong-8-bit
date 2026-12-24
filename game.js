@@ -26,8 +26,7 @@ const GOALS = [
   'Find out why uncle missed the tea. Ask at Arked Lorong 8, next to Kedai Kopi',
   'Beat uncle\'s high score on any game at Arked Lorong 8',
   'Tell uncle about your score, in Kedai Kopi on Lorong 8',
-  'All the missions are done. Now meet the rest of the neighbours',
-  'You know everyone on the lorong now. Stay as long as you like',
+  '', '',   // after the missions there are errands
 ];
 
 // Where the story is up to when each mission ends, and the two stages after the last one
@@ -77,8 +76,12 @@ async function talkUncle() {
 }
 
 async function talkMakcik() {
-  if (await handOver('makcik')) return;
-  const missing = LIST.filter(([n]) => !cart?.items.some(i => i.name === n)).map(l => l[0]);
+  const missing = stillToBuy();
+  if (stage !== 1 && needShop()) {
+    if (!cart) return void await say('Mak Cik', `Shopping for ${nameOf(errand.from)}? So kind. Take a basket by the door, dik.`, 'Okay, Mak Cik');
+    if (missing.length) return void await say('Mak Cik', `Let me see the list. Still missing: ${missing.join(', ')}.`, 'Keep looking');
+    await pay('Mak Cik'); return void fetched();
+  }
   if (stage !== 1 && cart?.items.length) { await pay('Mak Cik'); return; }
   if (stage === 0) {
     await say('Mak Cik', 'Looking for kopi? Not here, dik. Try the uncle in Kedai Kopi on Lorong 8. Red signboard, just walk in.');
@@ -134,11 +137,11 @@ async function talkNeksom(p) {
   if (stage === 5) {
     await say('Nek Som', 'There you are! Uncle says you can find anything on this lorong.');
     await say('Nek Som', 'My old school friends are coming for tea. Fifty years I have known them, and look at my table. So empty!');
-    await say('Nek Som', 'Get me a bouquet from Kedai Bunga on Lorong 7. One sunflower, one pink rose, one lavender. The rest, you choose.');
+    await say('Nek Som', 'Get me a bouquet from Kedai Bunga on Lorong 7. ' + oneOfEach(want.wish) + ' The rest, you choose.');
     await say('Nek Som', 'Here is RM50. Make it pretty, ya.', 'Leave it to me');
     setStage(6);
   } else if (stage === 6) {
-    await say('Nek Som', 'Kedai Bunga is on Lorong 7, the green signboard. A sunflower, a pink rose and a lavender, and whatever else you like.');
+    await say('Nek Som', 'Kedai Bunga is on Lorong 7, the green signboard. ' + oneOfEach(want.wish) + ' And whatever else you like.');
   } else if (stage === 7) {
     await say('Nek Som', 'Wah. You made this yourself? The colours!');
     rooms.rumah.props.push({ img: vaseOf(gift), x: 190, y: 162, z: 20, vase: 1 }); play('drop');
@@ -188,18 +191,18 @@ async function talkAmir(p) {
     if (i < 2) { addTokens(i ? 12 : 5); await say('Abang Amir', i ? 'Twelve! Somebody is serious today.' : 'Five tokens. Good luck, and don\'t kick the machine.', 'Thanks!'); }
   } else await say('Abang Amir', AMIR[(p.said >> 1) % AMIR.length], 'Bye bye');
 }
-const AMIR = ['Three new games this week! I carried the machines in myself. My back is also new now.', 'Hoki Angin? Win against Xin Yi first, then Kavin, then me, then uncle. Uncle cheats with his eyebrows.', 'For Teh Tarik, don\'t watch the cup on top. Watch where the tea is landing.', 'In Lompat Longkang, be careful with the cat. Oyen does not move for anybody.', 'Tip for the claw: wait until it stops swinging. Everybody rushes.', 'Teh ais in Kapten Kapcai gives you double shots. In real life it only makes you want more teh ais.', 'In Susun Kuih, burnt kuih only go away if you clear something beside them. Same as my oven at home.'];
+const AMIR = ['Three new games this week! I carried the machines in myself. My back is also new now.', 'Hoki Angin? Win against Xin Yi first, then Kavin, then me, then uncle. Uncle cheats with his eyebrows.', 'For Teh Tarik, don\'t watch the cup on top. Watch where the tea is landing.', 'Lompat Longkang gets faster and faster. Hold the button for a big jump, tap it for a small one. And Oyen does not move for anybody.', 'Tip for the claw: wait until it stops swinging. Everybody rushes.', 'Teh ais in Kapten Kapcai gives you double shots. In real life it only makes you want more teh ais.', 'In Susun Kuih, burnt kuih only go away if you clear something beside them. Same as my oven at home.'];
 
 async function talkZul(p) {
   if (cart?.items.length) {
     const made = cart.items.some(i => i.cake); await pay('Abang Zul');
     if (stage === 14 && made) { feast = cake; await say('Abang Zul', 'Tell her happy birthday from me. She thinks nobody knows. Everybody knows.', 'I will'); moveDin(true); setStage(15); }
-    if (made) cake = null; return;
+    if (made && needCake()) fetched(cake); if (made) cake = null; return;
   }
   if (stage === 14) {
     await say('Abang Zul', 'For Nek Som\'s tea? She has called me three times already.');
     await say('Abang Zul', 'The sponge is ready, but my helper is busy "checking the donuts". So today, you decorate!');
-    await say('Abang Zul', 'She wants a strawberry, a cream swirl and one candle. Everything else, up to you. The table is over there.', 'Best mission so far');
+    await say('Abang Zul', `She wants a ${cakeWords(want.cake)}. Everything else, up to you. The table is over there.`, 'Best mission so far');
   } else await chat(p);
 }
 
@@ -207,18 +210,19 @@ async function talkMelur(p) {
   if (cart?.items.length) {
     await pay('Kak Melur');
     if (stage === 6) { gift = bunch; await say('Kak Melur', 'For Nek Som? She will cry a little. Don\'t tell her I said so.', 'Off I go'); setStage(7); }
+    if (needFlowers()) { await say('Kak Melur', `For ${nameOf(errand.to)}? Hold it the right way up, ya.`, 'I will'); fetched(bunch); }
     bunch = null; return;
   }
   if (stage === 6) {
-    await say('Kak Melur', 'A bouquet for Nek Som? She wants a sunflower, a pink rose and a lavender, right? Same as every year.');
+    await say('Kak Melur', 'A bouquet for Nek Som? She already called me. ' + oneOfEach(want.wish) + ' Next year it will be something else.');
     await say('Kak Melur', 'Pick them from the flower wall. Add anything else you like, then choose the paper and the ribbon.', 'Fun!');
   } else if (stage === 11) {
     await say('Kak Melur', 'You came! Three orders, and I only have two hands.');
-    await say('Kak Melur', 'Jasmine for Aunty Devi. She is out walking somewhere. Sunflowers for Kak Aina in Kedai Buku. Orchids for Mak Cik in Kedai Runcit.');
+    await say('Kak Melur', want.post.map(p => `${cap1(MANY[p.main])} for ${nameOf(p.id)}, ${whereIs(p.id)}.`).join(' '));
     await say('Kak Melur', 'Every one has a card. No peeking!', 'I will not peek');
-    given.clear(); setStage(12);
+    given.clear(); for (const k in carried) delete carried[k]; setStage(12);
   } else if (stage === 12) {
-    await say('Kak Melur', `Still to go: ${undelivered().map(id => ORDERS[id].who).join(', ')}. Hold them the right way up, ya.`);
+    await say('Kak Melur', `Still to go: ${undelivered().map(nameOf).join(', ')}. Hold them the right way up, ya.`);
   } else if (stage === 13) {
     await say('Kak Melur', 'All three? Already? You are faster than Arif, and he has a motorbike.');
     await say('Kak Melur', 'I made you something. It is a flower pin, for your scarf. Or your hair, or anywhere.', 'It is so pretty!');
@@ -229,22 +233,44 @@ async function talkMelur(p) {
   } else await chat(p);
 }
 
-// Handing over one of Kak Melur's orders. The first line is what they say, the second is the card.
-const CARDS = {
-  devi:   ['Is that jasmine? For me?', 'The card says: "Sorry I put your good saree in the washing machine. Love, Anand."', 'That man! Hmm. It smells lovely. I forgive him. Don\'t tell him yet.'],
-  aina:   ['Sunflowers! Who on earth...', 'The card says: "I finished all the comics. Thank you. From the girl behind the big shelf."', 'So she knows that I know! These are going right next to the comics.'],
-  makcik: ['Flowers? For me? Who died?', 'The card says: "For my tab. From Uncle, Kedai Kopi."', 'Twenty years of tab, and he sends orchids! They are nice, lah. Tell him he is paid up until 2009.'],
-};
-const undelivered = () => Object.keys(ORDERS).filter(id => !given.has(id));
+// Handing over one of Kak Melur's orders. The words are in CARDS, in orders.js.
+const undelivered = () => want.post.map(p => p.id).filter(id => !given.has(id));
 async function handOver(id) {
-  if (stage !== 12 || !ORDERS[id] || given.has(id)) return false;
-  const { who: name } = ORDERS[id], [a, card, c] = CARDS[id];
+  if (stage !== 12 || cart?.items.length || !undelivered().includes(id)) return false;
+  const { main } = want.post.find(p => p.id === id), name = nameOf(id), [a, card, c] = CARDS[id].map(t => t.replace(/^FLOWERS/, cap1(MANY[main])).replace('FLOWERS', MANY[main]));
   await say(name, a, 'Give the flowers'); given.add(id); who(id).holds = bouquetFor(id); play('pick'); showGoal();
   await say('Card', card); await say(name, c, 'Bye bye');
   if (!undelivered().length) setStage(13);
   return true;
 }
-const carried = {}, bouquetFor = id => carried[id] ||= ORDERS[id].art();
+const carried = {}, bouquetFor = id => carried[id] ||= handBunch(want.post.find(p => p.id === id)?.bunch || readyBunch('matahari'));
+
+/* What people want right now. want is for the missions, and errand is for afterwards. */
+let want = newWants(), errand = null, errandsDone = 0;
+const nameOf = id => FULL[id] || { pakdin: 'Pak Din', raju: 'Uncle Raju', cat: 'Oyen' }[id] || who(id).name;
+const whereIs = id => { const p = who(id); return p.room ? 'in ' + (p.room === 'rumah' ? 'the big house on Lorong 6' : rooms[p.room].name) : { pakdin: 'at the end of the jetty', raju: 'at the park' }[id] || 'out walking'; };
+const oneOfEach = l => l.map(k => `One ${FLOWERS[k].name.toLowerCase()}.`).join(' '), cakeWords = c => `${SPONGE[c.sponge][0]} cake with ${inWords(c.tops.filter(k => k !== 'lilin').map(k => TOPS[k].name.toLowerCase()))}, and one candle`;
+const doing = kind => stage >= FREE && errand?.kind === kind && errand.step === 1;
+const needShop = () => stage === 1 ? want.shop : doing('shop') ? errand.want : null, needFlowers = () => stage === 6 ? want.wish : doing('bunga') ? errand.want : null, needCake = () => stage === 14 ? want.cake : doing('kek') ? errand.want : null;
+const asker = () => stage === 1 ? 'Uncle' : stage < FREE ? 'Nek Som' : nameOf(errand.from), stillToBuy = () => (needShop() || []).filter(n => !cart?.items.some(i => i.name === n));
+function fetched(got) { errand.step = 2; if (got) errand.got = got; play('done'); showGoal(); showBag(); saveGame(); }
+// Somebody always needs a hand. Everybody asks for something else, and it is never the same list twice.
+async function errandTalk(p) {
+  if (stage < FREE || !errand || cart?.items.length) return false; const E = ERRANDS[errand.kind], name = nameOf(p.id), other = id => t => t.replace(/NAME/g, nameOf(id));
+  if (errand.step === 0 && errand.from === p.id) {
+    const i = await ask(name, other(errand.to)(E.ask[errand.line]), [{ name: 'Leave it to me', note: 'three tokens' }, { name: 'Maybe later', note: 'somebody else will ask' }]);
+    if (i) { errand = newErrand(errand); showGoal(); await say(name, 'No problem. Another time, ya.', 'Bye bye'); return true; }
+    await say(name, errand.kind === 'shop' ? `Here is the list: ${errand.want.join(', ')}. Kedai Runcit is on Lorong 6.` : errand.kind === 'bunga' ? `${oneOfEach(errand.want)} The rest, you choose. Kak Melur has everything, on Lorong 7.` : `A ${cakeWords(errand.want)}. You can make it at Kedai Kek, on Lorong 6.`, 'On my way');
+    errand.step = 1; showGoal(); saveGame(); return true;
+  }
+  if (errand.step === 2 && errand.to === p.id) {
+    treat = null; const e = errand; if (e.kind === 'bunga') p.holds = handBunch(e.got); play('pick');
+    await say(name, other(e.from)(E.thanks[e.line])); if (e.kind === 'kek') { play('done'); await say(name, '(You sing the birthday song together. Oyen joins in from outside.)'); }
+    await say(name, `And this is for you. Three tokens for the arcade${e.from === p.id ? '' : `, ${nameOf(e.from)} left them with me`}.`, 'Thank you!');
+    errandsDone++; errand = newErrand(e); addTokens(3); showGoal(); return true;
+  }
+  return false;
+}
 
 async function talkRaju() {
   await say('Uncle Raju', ['Ais krim, ais krim! Rain or shine, I am here.', 'Sirap, coklat or pandan? Trick question. Take all three.', 'Go over the red bridge. If you stand still, the koi come and look at you.'][rajuSaid++ % 3], 'Thank you, uncle');
@@ -424,11 +450,10 @@ const walkers = [
 function crossing(name, off) { return { x: NODES[name][0] + off * .7, y: NODES[name][1] + off }; }
 
 async function talkWalker(id) {
-  if (await handOver(id)) return;
   const w = walkers.find(w => w.id === id);
   await say(FULL[id], CHATS[id][w.said++ % CHATS[id].length], 'Bye bye');
 }
-const folk = Object.values(rooms).flatMap(r => r.folk.map(f => Object.assign(f, { room: r.id, label: 'Talk to ' + f.name, said: 0, run: { uncle: talkUncle, makcik: talkMakcik, neksom: () => talkNeksom(f), melur: () => talkMelur(f), amir: () => talkAmir(f), zul: () => talkZul(f), aina: async () => await handOver('aina') || chat(f) }[f.id] || (() => chat(f)) })));
+const folk = Object.values(rooms).flatMap(r => r.folk.map(f => Object.assign(f, { room: r.id, label: 'Talk to ' + f.name, said: 0, run: { uncle: talkUncle, makcik: talkMakcik, neksom: () => talkNeksom(f), melur: () => talkMelur(f), amir: () => talkAmir(f), zul: () => talkZul(f), }[f.id] || (() => chat(f)) })));
 async function chat(p) { await say(p.name, CHATS[p.id][p.said++ % CHATS[p.id].length], 'Bye bye'); }
 const crew = [...folk, ...fixed, ...walkers], people = crew.filter(p => !p.extra);   // extras are customers: fun to talk to, but not on your list
 // Doors, exits and things to look at. You can use them, but they aren't neighbours.
@@ -445,12 +470,13 @@ buildWalls();
 
 // While you shop, the goal follows what you still need
 function showGoal() {
-  const left = LIST.filter(([n]) => !cart?.items.some(i => i.name === n)).length; let text = GOALS[stage];
-  if (stage === 1 && here === rooms.runcit) text = !cart ? 'Take a basket by the door' : left ? `Find everything on uncle's list, ${LIST.length - left} of ${LIST.length} so far` : 'Pay Mak Cik at the counter';
-  if (stage === 6 && here === rooms.bunga) text = cart ? 'Pay Kak Melur at the counter' : 'Make a bouquet at the flower wall';
-  if (stage === 14 && here === rooms.kek) text = cart?.items.some(i => i.cake) ? 'Pay Abang Zul at the counter' : 'Decorate a cake at the table';
+  const list = needShop(), left = stillToBuy().length; let text = GOALS[stage];
+  if (errand && stage >= FREE) { const by = nameOf(errand.from), to = nameOf(errand.to); text = errand.step === 0 ? `${by} needs a hand, ${whereIs(errand.from)}` : errand.step === 1 ? { shop: `Shop for ${by} at Kedai Runcit on Lorong 6`, bunga: `Make a bouquet for ${to} at Kedai Bunga on Lorong 7`, kek: `Make a cake for ${to} at Kedai Kek on Lorong 6` }[errand.kind] : `Bring the ${{ shop: 'shopping', bunga: 'bouquet', kek: 'cake' }[errand.kind]} to ${to}, ${whereIs(errand.to)}`; }
+  if (list && here === rooms.runcit) text = !cart ? 'Take a basket by the door' : left ? `Find everything on ${asker()}'s list, ${list.length - left} of ${list.length} so far` : 'Pay Mak Cik at the counter';
+  if (needFlowers() && here === rooms.bunga) text = cart ? 'Pay Kak Melur at the counter' : 'Make a bouquet at the flower wall';
+  if (needCake() && here === rooms.kek) text = cart?.items.some(i => i.cake) ? 'Pay Abang Zul at the counter' : 'Decorate a cake at the table';
   if (stage === 8) text += `, ${kit.length} of ${TALAM.length} so far`;
-  if (stage === 12) text += ': ' + undelivered().map(id => ORDERS[id].who + { devi: ' (out walking)', aina: ' (Kedai Buku)', makcik: ' (Kedai Runcit)' }[id]).join(', ');
+  if (stage === 12) text += ': ' + undelivered().map(id => `${nameOf(id)} (${whereIs(id).replace('in ', '')})`).join(', ');
   if (stage === 17 && here === rooms.arked && !tokens) text = 'Get more tokens from Abang Amir';
   $('goal').textContent = text; $('coins').hidden = here !== rooms.arked; $('coins').textContent = `Tokens ${tokens}`;
 }
@@ -458,6 +484,7 @@ function setStage(n) {
   if (n > stage) play('done');
   stage = n;
   if (stage === FREE && met.size === people.length) stage = ALL;
+  if (stage >= FREE) errand ||= newErrand();
   showGoal();
   $('met').textContent = `Neighbours met ${met.size}/${people.length}`; saveGame();
 }
@@ -529,7 +556,7 @@ async function interact(p) {
   face(me, p); if (p.pace) face(p, me);
   standAt = beside(p); talkingTo = p;
   if (!p.thing && !p.extra) { met.add(p.id); setStage(stage); }
-  await p.run();
+  if (p.thing || p.extra || !(await handOver(p.id) || await errandTalk(p))) await p.run();
   $('talk').hidden = true;
   p.ignoreMe = clock + 4; p.busy = 0;
   standAt = null; me.moving = false; saveGame();
@@ -579,21 +606,21 @@ function bagView() {
   if (here === TOWN || zoom && (!zoom.Z || zoom.id === 'cook' || zoom.id === 'tv') || innerWidth < 900 && mode === 'talk') return null;
   if (stage === 8 && (here === rooms.rumah || here === rooms.atas)) return { title: 'For the kuih talam', list: TALAM.map(t => t[0]), items: kit, tray: 1, sum: `${kit.length} of ${TALAM.length} found` };
   if (here === rooms.bunga) {
-    const making = zoom?.id === 'stems', list = stage === 6 ? WISH.map(k => FLOWERS[k].name) : [], items = making ? bill().filter(i => list.includes(i.name)) : cart?.items || [];
+    const making = zoom?.id === 'stems', list = (needFlowers() || []).map(k => FLOWERS[k].name), items = making ? bill().filter(i => list.includes(i.name)) : cart?.items || [];
     if (making && innerWidth < 900) return null;   // small screens need the room for the flowers
-    return list.length || cart ? { title: list.length ? 'Nek Som\'s list' : 'To pay', list, items, bunch: !making && cart ? bunch : 0, none: making || !cart, sum: cart ? 'RM' + rm(total()) : '' } : null;
+    return list.length || cart ? { title: list.length ? asker() + '\'s list' : 'To pay', list, items, bunch: !making && cart ? bunch : 0, none: making || !cart, sum: cart ? 'RM' + rm(total()) : '' } : null;
   }
-  if (here === rooms.kek && (stage === 14 || zoom?.id === 'decor' || cart?.items.some(i => i.cake))) {
-    const making = zoom?.id === 'decor', list = stage === 14 ? WISH_CAKE.map(k => TOPS[k].name) : [], items = making ? cakeBill().filter(i => list.includes(i.name)) : [...cart?.items || []], made = items.some(i => i.cake); if (making && innerWidth < 900) return null;
+  if (here === rooms.kek && (needCake() || zoom?.id === 'decor' || cart?.items.some(i => i.cake))) {
+    const making = zoom?.id === 'decor', wish = needCake(), list = wish ? [cakeName(wish.sponge), ...wish.tops.map(k => TOPS[k].name)] : [], items = making ? cakeBill().filter(i => list.includes(i.name)) : [...cart?.items || []], made = items.some(i => i.cake); if (making && innerWidth < 900) return null;
     // just for fun, the whole cake is one line; the receipt has every topping
     if (!list.length && made) items.splice(0, items.length, ...[{ name: 'Your cake', price: items.filter(i => i.cake).reduce((t, i) => t + i.price, 0) }, ...items.filter(i => !i.cake)]);
-    return list.length || made && !making ? { title: list.length ? 'Nek Som\'s cake' : 'To pay', list, items, bunch: !making && made ? cake : 0, none: making || !cart?.items.length, tray: 1, sum: cart ? 'RM' + rm(total()) : '', undo: !making && !!cart?.items.some(i => !i.cake) } : null;
+    return list.length || made && !making ? { title: list.length ? `${asker()}'s cake` : 'To pay', list, items, bunch: !making && made ? cake : 0, none: making || !cart?.items.length, tray: 1, sum: cart ? 'RM' + rm(total()) : '', undo: !making && !!cart?.items.some(i => !i.cake) } : null;
   }
   const tray = here === rooms.kopi || here === rooms.kek, n = cart?.items.length; if (!cart || tray && !n) return null;
-  return { title: !tray && stage === 1 ? 'Uncle\'s list' : tray ? 'To pay' : 'Your basket', list: !tray && stage === 1 ? LIST.map(l => l[0]) : [], items: cart.items, tray, sum: n ? `${n} ${n > 1 ? 'things' : 'thing'}, RM${rm(total())}` : 'Empty', undo: cart.items.some(i => !i.plate && !i.cake) };
+  return { title: !tray && needShop() ? `${asker()}'s list` : tray ? 'To pay' : 'Your basket', list: !tray && needShop() || [], items: cart.items, tray, sum: n ? `${n} ${n > 1 ? 'things' : 'thing'}, RM${rm(total())}` : 'Empty', undo: cart.items.some(i => !i.plate && !i.cake) };
 }
 function showBag() {
-  const V = bagView(), key = V ? JSON.stringify([V.title, V.items.map(i => i.name), V.none, V.bunch && JSON.stringify(V.bunch), stage, innerWidth < 900]) : '';
+  const V = bagView(), key = V ? JSON.stringify([V.title, V.list, V.items.map(i => i.name), V.none, V.bunch && JSON.stringify(V.bunch), stage, innerWidth < 900]) : '';
   if (key !== bagKey) {
     bagKey = key; $('bag').hidden = !V; document.body.classList.toggle('has-bag', !!V);
     if (V) {
@@ -626,7 +653,7 @@ async function unpaid(door) {
 }
 // At the counter: everything gets scanned, and the receipt rolls out
 async function pay(who) {
-  const kopi = here === rooms.kopi, items = cart.items, sum = total(), cash = [5, 10, 20, 50, 100, 200, 500].find(n => n >= ([1, 6, 14].includes(stage) ? Math.max(50, sum) : sum)) || Math.ceil(sum);
+  const kopi = here === rooms.kopi, items = cart.items, sum = total(), cash = [5, 10, 20, 50, 100, 200, 500].find(n => n >= (needShop() || needFlowers() || needCake() ? Math.max(50, sum) : sum)) || Math.ceil(sum);
   await say(who, kopi ? 'Finished? Let me count...' : 'Okay, put it here. Let me count...', 'Here you go'); $('talk').hidden = true;
   const rows = []; for (const i of items) { const r = rows.find(r => r.name === i.name); if (r) r.n++; else rows.push({ ...i, n: 1 }); }
   const row = (a, b, cls) => { const tr = document.createElement('tr'), x = document.createElement('td'), y = document.createElement('td'); x.textContent = a; y.textContent = b; if (cls) tr.className = cls; tr.append(x, y); return tr; };
@@ -640,7 +667,7 @@ async function pay(who) {
     lines.forEach((l, i) => setTimeout(() => { l.style.visibility = ''; roll.style.maxHeight = Math.round(70 + (full - 70) * (i + 1) / lines.length) + 'px'; play(i < rows.length ? 'beep' : i === lines.length - 1 ? 'till' : 'step'); if (i === lines.length - 1) { roll.style.maxHeight = ''; ok.style.visibility = ''; ok.focus({ preventScroll: true }); } }, 260 + i * 190));
   }
   await closed;
-  const last = items.findLast(i => !i.plate); if (here === rooms.bunga) treat = { name: 'bouquet', art: handBunch(bunch) }; else if (items.some(i => i.cake)) treat = { name: 'cake', art: cakeBox }; else if (last && stage !== 1) treat = { name: last.name, art: halfSize(last.pic) };
+  const last = items.findLast(i => !i.plate); if (here === rooms.bunga) treat = { name: 'bouquet', art: handBunch(bunch) }; else if (items.some(i => i.cake)) treat = { name: 'cake', art: cakeBox }; else if (last && !needShop()) treat = { name: last.name, art: halfSize(last.pic) };
   cart = null; showGoal(); showBag();
 }
 $('slip-ok').onclick = () => closePanel();
@@ -683,10 +710,10 @@ function showCard(kind) {
     talam: [() => talam(1.3), 'Kuih talam!', 'Two layers, one box, and one old friend coming for tea. Next, Kak Melur has too many orders and only two hands. Find her in Kedai Bunga on Lorong 7.'],
     bunga: [() => wrapped(gift), 'Special delivery!', 'Three bouquets, three smiles, and a flower pin for you. Next, Nek Som\'s tea is today and there is no cake. Kedai Kek is on Lorong 6, the pink one.'],
     kek: [() => iced(feast), 'Happy birthday, Nek!', 'One candle, two old friends, and a very big slice for you. Next, uncle missed the whole party. Somebody at Arked Lorong 8 must know why. It is right next to Kedai Kopi.'],
-    arked: [trophyArt, 'Orang lorong!', `That means you are one of us now. Uncle's score is beaten, all ${MISSIONS.length} missions are done, and you've met ${met.size} of ${people.length} neighbours. Stay as long as you like.`] }[kind];
+    arked: [trophyArt, 'Orang lorong!', `That means you are one of us now. Uncle's score is beaten, all ${MISSIONS.length} missions are done, and you've met ${met.size} of ${people.length} neighbours. Somebody on the lorong always needs a hand, so there is a new errand every time you come back.`] }[kind];
   $('card-title').textContent = end ? end[1] : 'Lorong 8-Bit';
   $('card-text').textContent = end ? end[2] : $('goal').textContent + '.';
-  $('missions').hidden = !!end; $('missions').replaceChildren(...[...MISSIONS.map(([last, name]) => [name, stage > last]), [`Meet all ${people.length} neighbours, ${met.size} so far`, met.size === people.length]].map(([name, done]) => { const li = document.createElement('li'), t = document.createElement(done ? 's' : 'span'); t.textContent = name; li.className = done ? 'got' : 'need'; if (done) t.setAttribute('aria-label', name + ', done'); li.append(t); return li; }));
+  $('missions').hidden = !!end; $('missions').replaceChildren(...[...MISSIONS.map(([last, name]) => [name, stage > last]), [`Meet all ${people.length} neighbours, ${met.size} so far`, met.size === people.length], ...stage >= FREE ? [[`Errands for the neighbours, ${errandsDone} so far`, false]] : []].map(([name, done]) => { const li = document.createElement('li'), t = document.createElement(done ? 's' : 'span'); t.textContent = name; li.className = done ? 'got' : 'need'; if (done) t.setAttribute('aria-label', name + ', done'); li.append(t); return li; }));
   const pic = $('card-pic'); $('keys').hidden = !!end; pic.hidden = !end;
   if (end) { const im = kind === 'end' ? kopiBag(drink.col) : end[0](), k = kind === 'talam' || kind === 'arked' ? 2 : kind === 'end' ? 1.5 : 1.25; pic.width = im.width; pic.height = im.height; pic.style.width = im.width * k + 'px'; pic.style.height = im.height * k + 'px'; pic.classList.toggle('swing', kind === 'end'); pic.getContext('2d').drawImage(im, 0, 0); pic.setAttribute('aria-label', { end: 'Your drink in a plastic bag, tied at the side, with a straw', talam: 'Two slices of kuih talam on a plate', bunga: 'The bouquet you made for Nek Som', kek: 'The cake you decorated', arked: 'A gold trophy shaped like a cup of kopi' }[kind]); }
   $('card-name').hidden = true; $('go').textContent = 'Keep walking'; $('restyle').hidden = !!end;
@@ -697,7 +724,7 @@ function showCard(kind) {
 $('go').onclick = () => { wakeAudio(); if (invited) acceptInvite(); $('card').hidden = true; $('hud').hidden = false; mode = 'walk'; canvas.focus(); };
 // Back to the very beginning. Your clothes and settings stay.
 function startOver() {
-  here = TOWN; goalPerson = null; path = []; Object.assign(me, START, { dir: 'd', flip: false, moving: false }); drink = drinkArt = treat = cart = bunch = gift = pan = cake = feast = loved = null; onAir = 0; tokens = 0; greeted = false; remember({ arcade: { prizes: arcade().prizes, best: {} } }); moveDin(false); kit = []; given.clear(); met.clear();
+  here = TOWN; goalPerson = null; path = []; Object.assign(me, START, { dir: 'd', flip: false, moving: false }); drink = drinkArt = treat = cart = bunch = gift = pan = cake = feast = loved = null; onAir = 0; tokens = 0; greeted = false; want = newWants(); errand = null; errandsDone = 0; for (const k in carried) delete carried[k]; remember({ arcade: { prizes: arcade().prizes, best: {} } }); moveDin(false); kit = []; given.clear(); met.clear();
   for (const p of crew) { delete p.holds; if (p.said) p.said = 0; } for (const k in looked) delete looked[k]; rooms.rumah.props = rooms.rumah.props.filter(p => !p.vase);
   gather(); setStage(0); showBag(); aim(1); $('go').onclick();
 }
@@ -1040,15 +1067,15 @@ function serve(dt) {
 
 function findNear() {
   near = null; let best = 1;
-  for (const s of [...spots, ...palsHere()]) { if (s.id === 'basket' && cart && stage === 1 || loved && loved.c === s && clock - loved.at < 3.4) continue; const q = s.spot || s, d = Math.hypot(q.x - me.x, (q.y - me.y) * 1.2) / (s.leads ? 24 : s.spot ? 30 : 42); if (d < best) { best = d; near = s; } }
+  for (const s of [...spots, ...palsHere()]) { if (s.id === 'basket' && cart && needShop() || loved && loved.c === s && clock - loved.at < 3.4) continue; const q = s.spot || s, d = Math.hypot(q.x - me.x, (q.y - me.y) * 1.2) / (s.leads ? 24 : s.spot ? 30 : 42); if (d < best) { best = d; near = s; } }
 }
 const who = id => people.find(p => p.id === id);
-const target = () => who(['uncle', 'makcik', 'pakdin', 'makcik', 'uncle', 'neksom', 'melur', 'neksom', 'neksom', 'neksom', 'pakdin', 'melur', undelivered()[0], 'melur', 'zul', 'neksom', 'amir', 'amir', 'uncle'][stage]);
+const target = () => who(['uncle', 'makcik', 'pakdin', 'makcik', 'uncle', 'neksom', 'melur', 'neksom', 'neksom', 'neksom', 'pakdin', 'melur', undelivered()[0], 'melur', 'zul', 'neksom', 'amir', 'amir', 'uncle'][stage] || (!errand ? '' : errand.step === 0 ? errand.from : errand.step === 2 ? errand.to : { shop: 'makcik', bunga: 'melur', kek: 'zul' }[errand.kind]));
 // Where to go for that from here: the person, the door they are behind, or the way out
 function nextStop() {
-  if (stage === 1 && here === rooms.runcit) { const next = !cart ? 'basket' : (LIST.find(([n]) => !cart.items.some(i => i.name === n)) || [])[1]; if (next) return stops.find(s => s.room === 'runcit' && s.id === next); }
-  if (stage === 6 && here === rooms.bunga && !cart) return stops.find(s => s.id === 'stems');
-  if (stage === 14 && here === rooms.kek && !cart?.items.some(i => i.cake)) return stops.find(s => s.id === 'decor');
+  if (needShop() && here === rooms.runcit) { const next = !cart ? 'basket' : SHELF[stillToBuy()[0]]; if (next) return stops.find(s => s.room === 'runcit' && s.id === next); }
+  if (needFlowers() && here === rooms.bunga && !cart) return stops.find(s => s.id === 'stems');
+  if (needCake() && here === rooms.kek && !cart?.items.some(i => i.cake)) return stops.find(s => s.id === 'decor');
   if (stage === 17 && here === rooms.arked && tokens) return stops.find(s => s.id === 'kapcai');
   if (here === rooms.rumah && (stage === 8 || stage === 9)) { const id = stage === 9 ? 'stove' : TALAM.find(([n]) => !kit.some(k => k.name === n))?.[1]; if (id) return stops.find(s => s.room === 'rumah' && s.id === id); }
   if (cart?.items.length) return who(TILLS[here.id].id);   // the counter first, if you owe money
@@ -1162,7 +1189,7 @@ function pickUp(i) {
 const wraps = {}, wrapped = b => wraps[JSON.stringify([b.stems, b.paper, b.ribbon])] ||= bouquetArt(b);
 const bill = () => !bunch ? [] : [...bunch.stems.map(k => ({ name: FLOWERS[k].name, price: FLOWERS[k].price })), ...bunch.stems.length ? [{ name: 'Paper and ribbon', price: WRAP_PRICE }] : []];
 function makeBunch(text) {
-  const n = bunch.stems.length, inHot = [...$('hot').children].indexOf(document.activeElement), inActs = [...$('acts').children].indexOf(document.activeElement), left = stage === 6 ? WISH.filter(k => !bunch.stems.includes(k)) : [];
+  const n = bunch.stems.length, inHot = [...$('hot').children].indexOf(document.activeElement), inActs = [...$('acts').children].indexOf(document.activeElement), left = (needFlowers() || []).filter(k => !bunch.stems.includes(k));
   hotspots(KINDS.map((k, i) => { const [x, y] = bucketAt(i); return { name: `${FLOWERS[k].name}, RM${rm(FLOWERS[k].price)}`, x: x + 3, y: y + 3, w: CELL_W - 6, h: CELL_H - 7, run: () => stem(k) }; }));
   tell(n ? `Your bouquet, RM${rm(bill().reduce((t, i) => t + i.price, 0))}` : 'Make a bouquet', text || (left.length && innerWidth < 900 ? `Still needed: ${left.map(k => FLOWERS[k].name.toLowerCase()).join(', ')}.` : n ? n < MOST ? 'Tap a bucket to add another flower.' : 'That is as many as your hand can hold.' : 'Tap a bucket to pick a flower.'));
   const next = (key, list) => () => { bunch[key] = (bunch[key] + 1) % list.length; play('paper', 1); makeBunch(); };
@@ -1174,8 +1201,8 @@ function stem(k) {
   bunch.stems.push(k); bunch.at = clock; play('pick'); makeBunch();
 }
 function wrapUp() {
-  const left = stage === 6 ? WISH.filter(k => !bunch.stems.includes(k)) : [];
-  if (left.length) return makeBunch(`Not yet! Nek Som also asked for ${left.map(k => FLOWERS[k].name.toLowerCase()).join(', ')}.`);
+  const left = (needFlowers() || []).filter(k => !bunch.stems.includes(k));
+  if (left.length) return makeBunch(`Not yet! ${asker()} also asked for ${left.map(k => FLOWERS[k].name.toLowerCase()).join(', ')}.`);
   if (bunch.stems.length < 3) return makeBunch('A little lonely. Pick at least three flowers.');
   cart = { items: bill() }; play('done'); leaveZoom(); showGoal();
 }
@@ -1188,8 +1215,9 @@ function drawBench() {
 
 // Decorating a cake works the same way: tap the bowls, change the cake with the buttons, then box it up
 const icings = {}, iced = c => icings[JSON.stringify([c.sponge, c.icing, c.drip, c.tops])] ||= bigCake(c), cap1 = s => s[0].toUpperCase() + s.slice(1);
-const cakeBill = () => !cake ? [] : [{ name: cap1(SPONGE[cake.sponge][0]) + ' cake', price: CAKE_PRICE, cake: 1 }, ...cake.tops.map(k => ({ name: TOPS[k].name, price: TOPS[k].price, cake: 1 }))];
-const missingTops = () => stage === 14 ? WISH_CAKE.filter(k => !cake.tops.includes(k)).map(k => TOPS[k].name.toLowerCase()) : [];
+const cakeBill = () => !cake ? [] : [{ name: cakeName(cake.sponge), price: CAKE_PRICE, cake: 1 }, ...cake.tops.map(k => ({ name: TOPS[k].name, price: TOPS[k].price, cake: 1 }))];
+const cakeName = s => cap1(SPONGE[s][0]) + ' cake';
+const missingTops = () => { const w = needCake(); return !w ? [] : [...w.sponge === cake.sponge ? [] : [cakeName(w.sponge).toLowerCase()], ...w.tops.filter(k => !cake.tops.includes(k)).map(k => TOPS[k].name.toLowerCase())]; };
 function decorate(text) {
   const n = cake.tops.length, left = missingTops(), inHot = [...$('hot').children].indexOf(document.activeElement), inActs = [...$('acts').children].indexOf(document.activeElement);
   hotspots(TOP_KINDS.map((k, i) => { const [x, y] = topAt(i); return { name: `${TOPS[k].name}, RM${rm(TOPS[k].price)}`, x: x + 3, y: y + 3, w: CELL_W - 6, h: CELL_H - 7, run: () => { if (cake.tops.length < MOST_TOPS) { cake.tops.push(k); cake.at = clock; play('pick'); } decorate(); } }; }));
@@ -1199,7 +1227,7 @@ function decorate(text) {
   (inActs >= 0 ? $('acts').children[inActs] : $('hot').children[Math.max(0, inHot)]).focus({ preventScroll: true });
 }
 function boxUp() {
-  const left = missingTops(); if (left.length) return decorate(`Not yet! Nek Som also wants: ${left.join(', ')}.`);
+  const left = missingTops(); if (left.length) return decorate(`Not yet! ${asker()} also wants: ${left.join(', ')}.`);
   if (!cake.tops.length) return decorate('It looks a bit naked. Put something on top first.');
   cart ||= { items: [] }; cart.items.push(...cakeBill()); play('done'); leaveZoom(); showGoal();
 }
@@ -1317,9 +1345,9 @@ for (const b of $('pad').querySelectorAll('button')) {
   for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(t, up); b.addEventListener('contextmenu', e => e.preventDefault());
 }
 let dragFrom = null;
-$('zoom').addEventListener('pointerdown', e => { if (arc?.phase !== 'play' || !arc.C.drag || e.target.closest('button')) return; dragFrom = { x: e.clientX, y: e.clientY, id: e.pointerId }; $('zoom').setPointerCapture(e.pointerId); arc.drag = { x: 0, y: 0 }; });
+$('zoom').addEventListener('pointerdown', e => { if (arc?.phase !== 'play' || !(arc.C.drag || arc.C.tap) || e.target.closest('button')) return; if (arc.C.tap) { arc.keys.a = 1; arc.tap.a = 1; dragFrom = { id: e.pointerId }; $('zoom').setPointerCapture(e.pointerId); return; } dragFrom = { x: e.clientX, y: e.clientY, id: e.pointerId }; $('zoom').setPointerCapture(e.pointerId); arc.drag = { x: 0, y: 0 }; });
 $('zoom').addEventListener('pointermove', e => { if (!dragFrom || e.pointerId !== dragFrom.id || !arc?.drag) return; const k = ZW / $('stage').clientWidth * 1.3; arc.drag = { x: (e.clientX - dragFrom.x) * k, y: (e.clientY - dragFrom.y) * k }; });
-for (const t of ['pointerup', 'pointercancel']) $('zoom').addEventListener(t, e => { if (e.pointerId !== dragFrom?.id) return; dragFrom = null; if (arc) arc.drag = null; });
+for (const t of ['pointerup', 'pointercancel']) $('zoom').addEventListener(t, e => { if (e.pointerId !== dragFrom?.id) return; dragFrom = null; if (arc) { arc.drag = null; if (arc.C.tap) delete arc.keys.a; } });
 
 // Kuih talam, step by step. Steaming is about timing: lift the lid while the needle is in the green.
 async function cookWith(t) {
@@ -1477,7 +1505,7 @@ function drawPerson(p, x, y) {
   shadow(x, y, 18);
   sprite(art.people[p.id](p.dir || 'd', f), x - 18, y - 44, p.flip);
   if (p === me) {
-    const hold = cart && here === rooms.runcit ? handBasket(cart.items.map(i => GOODS[i.name.length % 7])) : stage === 2 ? bagArt : stage === 3 ? art.fish : stage === 4 ? art.tin : stage === 7 ? handOf(gift) : stage === 10 ? boxArt : stage === 15 ? cakeBox : stage === 12 && undelivered().length ? bouquetFor(undelivered()[0]) : treat ? treat.art : drinkArt;
+    const hold = errand?.step === 2 && !cart ? { shop: () => bagArt, bunga: () => handOf(errand.got), kek: () => cakeBox }[errand.kind]() : cart && here === rooms.runcit ? handBasket(cart.items.map(i => GOODS[i.name.length % 7])) : stage === 2 ? bagArt : stage === 3 ? art.fish : stage === 4 ? art.tin : stage === 7 ? handOf(gift) : stage === 10 ? boxArt : stage === 15 ? cakeBox : stage === 12 && undelivered().length ? bouquetFor(undelivered()[0]) : treat ? treat.art : drinkArt;
     if (hold && me.dir !== 'u') sprite(hold, me.dir === 'd' ? x - 9 - hold.width / 2 : x + (me.flip ? -10 : 10) - hold.width / 2, y - 18, me.flip);
   }
   if (p.holds && p.dir !== 'u') sprite(p.holds, (p.dir || 'd') === 'd' ? x - 9 - p.holds.width / 2 : x + (p.flip ? -10 : 10) - p.holds.width / 2, y - 22, p.flip);
@@ -2001,16 +2029,17 @@ function duelOver() {
 // Your progress is kept in this browser. Things in your basket and half-finished games are not.
 function saveGame() {
   if (!keeping) return; const inside = here === rooms.atas ? 'rumah' : here.id;
-  remember({ game: { v: 1, stage, drink: DRINKS.indexOf(drink), met: [...met], given: [...given], kit: kit.map(k => k.name), gift, feast, onAir, tokens, greeted, at: [inside, Math.round(me.x), Math.round(me.y)] } });
+  remember({ game: { v: 1, stage, drink: DRINKS.indexOf(drink), met: [...met], given: [...given], kit: kit.map(k => k.name), gift, feast, onAir, tokens, greeted, want, errand, errandsDone, at: [inside, Math.round(me.x), Math.round(me.y)] } });
 }
 function carryOn(d) {
   d = d && { met: [], given: [], kit: [], ...d }; if (!d || d.v !== 1 || !(d.stage >= 0 && d.stage <= ALL) || d.stage % 1 || !d.stage && !d.met.length) return;
   stage = d.stage; tokens = d.tokens || 0; greeted = !!d.greeted; onAir = CHANNELS[d.onAir] || d.onAir === -1 ? d.onAir : 0; for (const id of d.met) if (people.some(p => p.id === id)) met.add(id);
+  want = keepWants(d.want, stage); for (const k in carried) delete carried[k]; errand = stage >= FREE ? keepErrand(d.errand) : null; errandsDone = d.errandsDone > 0 ? d.errandsDone | 0 : 0;
   if (stage > 4) { drink = DRINKS[d.drink] || DRINKS[0]; drinkArt = bungkus(drink.col); }
   if (stage > 6) { gift = d.gift || { stems: ['matahari', 'mawar', 'lavender'], paper: 0, ribbon: 0 }; if (stage > 7) rooms.rumah.props.push({ img: vaseOf(gift), x: 190, y: 162, z: 20, vase: 1 }); }
   if (stage === 8 || stage === 9) kit = TALAM.filter(([n]) => stage === 9 || d.kit.includes(n)).map(([n]) => ({ name: n, pic: KIT[n]() }));
-  if (stage > 11) for (const id of stage > 12 ? Object.keys(ORDERS) : d.given) if (ORDERS[id]) { given.add(id); who(id).holds = bouquetFor(id); }
-  if (stage > 14) { feast = d.feast || { sponge: 0, icing: 1, drip: 1, tops: [...WISH_CAKE] }; if (stage === 15) moveDin(true); else rooms.rumah.props.push({ img: littleCake(feast), x: 352, y: 283, z: 60, vase: 1 }); }
+  if (stage > 11) for (const id of stage > 12 ? want.post.map(p => p.id) : d.given) if (want.post.some(p => p.id === id)) { given.add(id); who(id).holds = bouquetFor(id); }
+  if (stage > 14) { feast = d.feast || { sponge: 0, icing: 1, drip: 1, tops: [...want.cake.tops] }; if (stage === 15) moveDin(true); else rooms.rumah.props.push({ img: littleCake(feast), x: 352, y: 283, z: 60, vase: 1 }); }
   const [place, x, y] = d.at || [];
   if (rooms[place]?.exit) { here = rooms[place]; cameIn = stops.find(s => s.room === 'town' && s.leads === place); Object.assign(me, { x: here.exit.x, y: here.h - 46, dir: 'u' }); } else if (place === 'town' && !blocked(x, y)) Object.assign(me, { x, y });
   gather(); setStage(stage); showCard('help'); $('card-title').textContent = 'Welcome back!'; $('go').textContent = 'Carry on'; aim(1);
