@@ -859,13 +859,39 @@ function openMap() {
   play('paper', 1); mode = 'map'; path = []; held.clear(); near = null; $('prompt').hidden = true; clearBubbles();
   const labels = [['LORONG 6', 700, 246], ['LORONG 7', 350, 480], ['LORONG 8', 640, 714], ['TAMAN', 1510, 560], ['PADANG', 850, 361], ['KAMPUNG', 640, 840], ['JETI', 1010, 1220]].map(([t, x, y]) => [t, x * k, y * k]);
   for (const [t, x, y] of [['KOPI', 288, 548], ['BUKU', 744, 76], ['RUNCIT', 412, 76], ['BUNGA', 288, 312], ['KEK', 992, 76], ['ARKED', 158, 548], ['NEK SOM', 1655, 70]]) labels.push([t, x * k, y * k, 1]);
+  spreadLabels(labels);
   const want = target(), goal = want && (want.room && want.room !== 'town' ? DOORS.find(d => d.room === want.room) : want), you = here === TOWN ? me : cameIn;
   scroll = { t: 0, dir: 1, map: inked, labels, pins: [...goal ? [[goal.x * k, goal.y * k, '#f2a92a', 1]] : [], [you.x * k, you.y * k, '#d9343c']], pan: { x: 0, y: 0 }, you: { x: you.x * k, y: you.y * k } };
-  $('scroll').hidden = false; fitMap(); $('unroll').focus({ preventScroll: true });
+  $('scroll').hidden = false; mapWho = ''; mapFriends(); fitMap(); $('unroll').focus({ preventScroll: true });
+}
+// Signs that would sit on top of each other are nudged apart, sideways
+const labelWide = t => t.length * 12 + 8;
+function spreadLabels(labels) {
+  for (let again = 0; again < 4; again++) for (const a of labels) for (const b of labels) {
+    if (a === b || a[1] > b[1] || Math.abs(a[2] - b[2]) >= 23) continue; const over = (labelWide(a[0]) + labelWide(b[0])) / 2 + 4 - (b[1] - a[1]); if (over > 0) { const left = Math.max(labelWide(a[0]) / 2 + 3, a[1] - over / 2); b[1] += over - (a[1] - left); a[1] = left; }   // never off the edge of the map
+  }
+}
+// Friends on the map. Someone indoors is pinned at the door.
+const PIN_COLS = ['#2f7fd0', '#2f9458', '#8a52c4', '#d14f92', '#178f8a', '#8a6a2a', '#5a62c8'];
+let mapWho = '';
+function mapFriends() {
+  const list = [...friends.values()].sort((a, b) => a.pal - b.pal).map((f, i) => {
+    const room = f.room === 'atas' ? 'rumah' : f.room, at = room === 'town' ? f : DOORS.find(d => d.room === room) || f, where = f.room === 'town' ? placeName(f.x, f.y) : rooms[f.room]?.name || 'Lorong 8';
+    return { f, name: f.name, where, x: at.x / 3, y: at.y / 3, col: PIN_COLS[i % PIN_COLS.length] };
+  });
+  scroll.pals = list; const key = list.map(p => p.f.id + p.name + p.where + p.col).join();
+  if (key === mapWho) return; const was = mapWho.length > 0 !== key.length > 0; mapWho = key;
+  const focused = document.activeElement?.dataset?.pal;
+  $('mappals').replaceChildren(...list.map(p => {
+    const b = document.createElement('button'), dot = document.createElement('i'), who2 = document.createElement('b'), at = document.createElement('span');
+    dot.style.background = p.col; who2.textContent = p.name; at.textContent = p.where; b.dataset.pal = p.f.id; b.title = 'Show on the map'; b.append(dot, who2, at);
+    b.onclick = () => { const q = scroll?.pals.find(q => q.f.id === p.f.id); if (q) panMap(q.x - (scroll.w - 52) / 2, q.y - (scroll.h - 28) / 2); }; return b;
+  }));
+  $('mappals').hidden = !list.length; if (focused) $('mappals').querySelector(`[data-pal="${focused}"]`)?.focus({ preventScroll: true }); if (was && scroll.w) fitMap();
 }
 function fitMap() {
   if (!scroll) return;
-  const S = scroll, w = Math.min(676, innerWidth - 32) & ~1, h = Math.min(502, innerHeight - ROLL * 2 - 40) & ~1, q = Math.max(1, Math.round(window.devicePixelRatio || 1)), c = $('parchment');
+  const S = scroll, w = Math.min(676, innerWidth - 32) & ~1, h = Math.min(502, innerHeight - ROLL * 2 - 40 - (scroll.pals?.length ? 64 : 0)) & ~1, q = Math.max(1, Math.round(window.devicePixelRatio || 1)), c = $('parchment');
   Object.assign(S, { w, h, q, paper: paperArt(w / 2, h / 2), roll: rollArt(w / 2 + 8) });
   c.width = (w + 16) * q; c.height = (h + ROLL * 2) * q; c.style.width = w + 16 + 'px'; c.style.height = h + ROLL * 2 + 'px';
   // on a small screen the paper shows part of the map: start around you, then drag
@@ -880,7 +906,7 @@ function rollMap(dt) {
   $('unroll').classList.toggle('ready', S.t > .9);
   if (S.dir < 0 && S.t <= 0) { scroll = null; $('scroll').hidden = true; mode = 'walk'; return canvas.focus(); }
   const e = S.t < .5 ? 4 * S.t ** 3 : 1 - (-2 * S.t + 2) ** 3 / 2, c = $('parchment').getContext('2d');
-  c.setTransform(S.q, 0, 0, S.q, 0, 0); c.imageSmoothingEnabled = false; drawScroll(c, S, e, calm ? 0 : clock);
+  mapFriends(); c.setTransform(S.q, 0, 0, S.q, 0, 0); c.imageSmoothingEnabled = false; drawScroll(c, S, e, calm ? 0 : clock);
 }
 let dragging = null;
 $('parchment').addEventListener('pointerdown', e => { if (scroll) { dragging = { x: e.clientX + scroll.pan.x, y: e.clientY + scroll.pan.y }; $('parchment').setPointerCapture(e.pointerId); } });

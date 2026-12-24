@@ -71,6 +71,11 @@ button, kbd, .panel, .bar, #card, #goal, #note, #talk, #who, button img { image-
 /* The map scroll */
 #scroll { position: fixed; inset: 0; display: grid; place-items: center; background: #1c142899; }
 #rolled { position: relative; }
+#scroll { align-content: center; gap: 8px; }
+body:has(#scroll:not([hidden])) #news { bottom: auto; top: 12px; }
+#mappals { display: flex; justify-content: safe center; gap: 6px; max-width: min(920px, calc(100vw - 16px)); overflow-x: auto; padding: 2px; }
+#mappals button { --up: var(--cream); --in: var(--cream-down); color: var(--ink); flex: none; display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 6px; }
+#mappals i { width: 12px; height: 12px; border: 2px solid var(--ink); } #mappals span { color: #7a675c; font-size: .85em; }
 #parchment { display: block; cursor: grab; touch-action: none; }
 #parchment:active { cursor: grabbing; }
 .x, #unroll { position: absolute; right: -12px; top: -14px; width: 51px; height: 51px; min-height: 0; padding: 0; z-index: 1; }

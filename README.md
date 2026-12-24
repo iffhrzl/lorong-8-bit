@@ -37,6 +37,8 @@ Press Friends, make a private lorong and send the link. Up to eight people can w
 
 Press Chat (or T) to type a message, or tap one of six little pictures and ten ready-made lines. The chat also notes when a friend joins or leaves. Messages are not saved anywhere.
 
+On the map, each friend has a pin with their name, and it moves as they walk. Under the map you can see where each one is; tap a name to bring the map to them.
+
 - New friends get a random look, unless they have already made their own. If two people look the same, the one who came last gets new clothes.
 - The rain, the time of day and Nek Som's TV are the same for everyone. Missions stay your own.
 - **Kapten Kapcai** for two: fly together and share the score.
