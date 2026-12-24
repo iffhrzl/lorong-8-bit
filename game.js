@@ -1795,7 +1795,7 @@ const palsHere = () => [...friends.values()].filter(f => f.room === here.id);
 
 function hearLine(m) {
   const f = friends.get(m.i);
-  if (m.t === 'in') { friends.clear(); myId = m.i; for (const w of m.friends) meetPal(w); board = m.scores; takeWorld(m.world); postedKey = ''; const changed = standOut(); news((changed ? 'You two looked the same, so here is a new look! ' : '') + (m.friends.length ? `${listNames(m.friends.map(w => w.name))} ${m.friends.length > 1 ? 'are' : 'is'} here!` : 'Your lorong is ready. Send the link to your friends.')); }
+  if (m.t === 'in') { friends.clear(); myId = m.i; for (const w of m.friends) meetPal(w); board = m.scores; takeWorld(m.world); postedKey = ''; stepAside(); const changed = standOut(); news((changed ? 'You two looked the same, so here is a new look! ' : '') + (m.friends.length ? `${listNames(m.friends.map(w => w.name))} ${m.friends.length > 1 ? 'are' : 'is'} here!` : 'Your lorong is ready. Send the link to your friends.')); }
   else if (m.t === 'new') { meetPal(m); news(`${friends.get(m.id).name} is here!`); play('hello'); }
   else if (m.t === 'bye' && f) { friends.delete(m.i); f.tag.remove(); delete LOOKS[f.id]; delete FACES[f.id]; delete art.people[f.id]; delete art.brolly[f.id]; news(`${f.name} went home`); if (duel?.to === m.i) duelGone(); if (asking?.i === m.i) closeAsk(); }
   else if (m.t === 'p' && f) movePal(f, m.p);
@@ -1924,6 +1924,11 @@ function visitorLook() { const g = saved.guest ? safeLook(saved.guest) : newLook
 function standOut() {
   keepSeat(); if (!arriving) return false; arriving = false; const others = [...friends.values()].map(f => f.look), visiting = ownLook && untouched(ownLook); if (!others.some(o => alike(o, saved.look))) return false;
   const a = newLook(others, visiting ? null : saved.look); if (visiting) saved.guest = a; dress(a, true); remember({}); introduce(); return !visiting;
+}
+// Everybody starts at the same spot, so take a few steps to the side if somebody is standing there
+function stepAside() {
+  const near2 = (x, y, d) => palsHere().some(f => Math.abs(f.x - x) < d && Math.abs(f.y - y) < 20), line = (x, y) => { for (let i = 1; i <= 20; i++) if (blocked(me.x + (x - me.x) * i / 20, me.y + (y - me.y) * i / 20)) return false; return true; }; if (!near2(me.x, me.y, 24)) return;
+  for (const [gap, rows] of [[44, [0]], [44, [30, -30]], [30, [0, 24, -24]]]) for (let d = gap; d < 230; d += gap) for (const y of rows) for (const x of [d, -d]) if (!near2(me.x + x, me.y + y, gap - 2) && line(me.x + x, me.y + y)) return void Object.assign(me, { x: me.x + x, y: me.y + y });
 }
 // This tab remembers who you are in this lorong, so a refresh doesn't change you
 const seat = () => { try { return JSON.parse(sessionStorage.getItem('lorong-8-bit')); } catch { return null; } };
