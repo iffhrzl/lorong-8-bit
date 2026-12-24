@@ -53,7 +53,7 @@ function paintPhoto(g, room, people, names) {
   for (const q of [...people].sort((a, b) => PLACES8[b.spot][1] === PLACES8[a.spot][1] ? 0 : PLACES8[a.spot][1] - PLACES8[b.spot][1])) {
     const [x, y] = PLACES8[q.spot], up = q.pose === 'jump' ? 14 : 0, im = poserPic(q.key, q.look, q.pose, q.mug);
     oval(g, x, y - 6, up ? 16 : 22, 4, '#1c102844'); g.drawImage(im, x - PW, y - 84 - up, PW * 2, PH * 2);
-    if (q.cat) { const c = q.cat.sit[0]; g.drawImage(c, x < 54 ? x + 10 : x - 40, y - 33, c.width * 1.5, c.height * 1.5); }
+    if (q.cat) { const c = q.cat.sit[0]; g.drawImage(c, x < 54 ? x + 10 : x - 34, y - c.height * 1.5, c.width * 1.5, c.height * 1.5); }
   }
   if (names) for (const q of people) { const [x, y] = PLACES8[q.spot], w = Math.min(52, q.name.length * 6 + 4); box(g, x - (w >> 1), y + 1, w, 9, '#1c1428d0'); sign(g, q.name.slice(0, 8), x, y + 3, q.mine ? '#ffe45a' : '#ffffff'); }
 }
