@@ -55,6 +55,15 @@ const SOUNDS = {
   order: t => { tone(1175, t, .5, { type: 'sine', vol: .09 }); tone(1568, t + .1, .6, { type: 'sine', vol: .07 }); },
   hello: t => { tone(480, t, .06, { vol: .05 }); tone(640, t + .06, .08, { vol: .05 }); },
   done: t => [523, 659, 784, 1047].forEach((n, i) => tone(n, t + i * .1, .3, { type: 'square', vol: .035 })),
+  // the arcade: short square beeps, like the old machines
+  token: t => { tone(988, t, .07, { type: 'square', vol: .04 }); tone(1319, t + .07, .3, { type: 'square', vol: .04 }); },
+  shoot: t => tone(1100, t, .07, { type: 'square', vol: .014, to: 420 }), spit: t => tone(260, t, .14, { type: 'square', vol: .02, to: 140 }),
+  boom: t => { puff(t, .22, 900, .13, 'lowpass', 120); tone(180, t, .16, { type: 'square', vol: .03, to: 60 }); }, hit: t => tone(320, t, .05, { type: 'square', vol: .025 }),
+  wave: t => [440, 554, 659].forEach((n, i) => tone(n, t + i * .08, .1, { type: 'square', vol: .03 })), beam: t => { for (let i = 0; i < 5; i++) tone(300 + i * 60, t + i * .06, .06, { type: 'sine', vol: .05 }); },
+  lost: t => [494, 415, 330].forEach((n, i) => tone(n, t + i * .11, .16, { type: 'square', vol: .035 })), coin: t => { tone(784, t, .05, { type: 'square', vol: .03 }); tone(1175, t + .05, .14, { type: 'square', vol: .03 }); },
+  tick: t => tone(420, t, .03, { type: 'square', vol: .018 }), turn: t => tone(620, t, .05, { type: 'square', vol: .022, to: 820 }), land: t => { puff(t, .06, 300, .14, 'lowpass'); tone(160, t, .06, { type: 'square', vol: .02 }); },
+  clear: t => [659, 784, 988].forEach((n, i) => tone(n, t + i * .06, .12, { type: 'square', vol: .03 })), chain: t => [659, 784, 988, 1319, 1568].forEach((n, i) => tone(n, t + i * .055, .14, { type: 'square', vol: .032 })),
+  motor: t => tone(110, t, .08, { type: 'sawtooth', vol: .02 }), win: t => [523, 659, 784, 1047, 784, 1047, 1319].forEach((n, i) => tone(n, t + i * .09, .18, { type: 'square', vol: .035 })),
   sleep: t => [784, 659, 523, 392].forEach((n, i) => tone(n, t + i * .22, .5, { type: 'sine', vol: .08 })),
 };
 function play(name, x) { if (audio.ctx && audio.sound && audio.ctx.state === 'running') SOUNDS[name](audio.ctx.currentTime + .005, x); }
@@ -71,13 +80,13 @@ const VOICES = { C: [48, 64, 67, 71], Am: [45, 60, 64, 67], F: [41, 60, 64, 69],
 const hz = m => 440 * 2 ** ((m - 69) / 12), named = n => hz({ C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[n[0]] + 12 * (+n[1] + 1));
 // Writes the next few notes ahead of time. After dark it slows down and softens.
 function playMusic(night, until, dusk) {
-  const c = audio.ctx, bus = audio.songs, len = night ? .39 : dusk ? .355 : .32;
+  const c = audio.ctx, bus = audio.songs, quick = audio.quick, len = quick ? .19 : night ? .39 : dusk ? .355 : .32;
   while (audio.next < until) {
     const i = audio.beat % 128, round = audio.beat / 128 | 0, bar = i >> 3, q = i % 8, t = audio.next + (q % 2 ? len * .12 : 0), [bass, ...notes] = VOICES[CHORDS[bar]];
     if (q === 0 || q === 5) tone(hz(bass), t, len * 2.6, { vol: .13, bus, soft: .01 });
     if (q % 2) tone(hz(notes[(q >> 1) % 3]), t, len * 1.7, { type: 'sine', vol: .045, bus, soft: .008 });
     // the tune rests every third time round, so it never nags
-    if (round % 3 !== 2 && TUNE[i] !== '.') { const f = named(TUNE[i]); tone(night ? f / 2 : f, t, len * 2.2, { vol: night ? .06 : .07, bus, soft: .006 }); if (!night) tone(f * 2, t, len * .7, { type: 'sine', vol: .012, bus }); }
+    if (round % 3 !== 2 && TUNE[i] !== '.') { const f = named(TUNE[i]); if (quick) tone(f, t, len * 1.2, { type: 'square', vol: .018, bus }); else tone(night ? f / 2 : f, t, len * 2.2, { vol: night ? .06 : .07, bus, soft: .006 }); if (!night) tone(f * 2, t, len * .7, { type: 'sine', vol: .012, bus }); }
     if (!night && q % 4 === 2 && audio.music) { const s = c.createBufferSource(), h = c.createBiquadFilter(), v = c.createGain(); s.buffer = audio.hiss; h.type = 'highpass'; h.frequency.value = 6500; v.gain.setValueAtTime(.022, t); v.gain.exponentialRampToValueAtTime(.0005, t + .06); s.connect(h).connect(v).connect(bus); s.start(t, .2); s.stop(t + .08); }
     audio.next += len; audio.beat++;
   }

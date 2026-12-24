@@ -1,6 +1,6 @@
 # Lorong 8-Bit
 
-A pixel art walk around a Malaysian neighbourhood by the sea, seen from above. Doors with a yellow mat lead inside: Kedai Kopi, Kedai Buku, Kedai Runcit, Kedai Bunga, Kedai Kek and Nek Som's house, which has an upstairs.
+A pixel art walk around a Malaysian neighbourhood by the sea, seen from above. Doors with a yellow mat lead inside: Kedai Kopi, Kedai Buku, Kedai Runcit, Kedai Bunga, Kedai Kek, Arked Lorong 8 and Nek Som's house, which has an upstairs.
 
 ## Missions
 
@@ -8,8 +8,21 @@ A pixel art walk around a Malaysian neighbourhood by the sea, seen from above. D
 2. **Kuih talam for Nek Som.** Make her a bouquet at Kedai Bunga, find the ingredients in her house, then cook with her.
 3. **Flowers for everyone.** Deliver three bouquets for Kak Melur.
 4. **Cake for Friday tea.** Decorate a cake at Kedai Kek and bring it to Nek Som.
+5. **Beat uncle's high score.** Uncle missed the tea because of an arcade machine. Beat him at his own game.
 
-There are also 18 neighbours to meet.
+There are also 19 neighbours to meet.
+
+## The arcade
+
+Get tokens from Abang Amir, then walk up to a machine:
+
+- **Kapten Kapcai:** fly a kapcai and shoot the aliens before they carry off your durians.
+- **Susun Kuih:** falling kuih. Put three or more of the same kind together.
+- **Capit Sayang:** a claw machine with eight plushies to win and hang on your bag.
+
+Arrow keys and Space play every game, and Esc or P pauses. On a phone there are buttons, and in Kapten Kapcai you can also drag on the screen.
+
+Your progress, outfit, high scores and plushies are saved in your browser.
 
 ## Play
 
@@ -40,6 +53,7 @@ All the art is original and drawn in code, so the game loads no images. The musi
 - `bunga.js` has the flowers and their prices (`FLOWERS`), the bouquets, Kak Melur's deliveries (`ORDERS`) and the furniture in Kedai Bunga.
 - `dapur.js` has the kuih talam: what goes in it (`TALAM`) and every step of the cooking.
 - `kek.js` has the cakes and their prices (`KEKS`), the toppings (`TOPS`), the cake you decorate and the furniture in Kedai Kek.
+- `arked.js` has the arcade: the three games, the machines (`CABINETS`, with uncle's scores), the plushies (`PLUSH`) and the furniture. To add a game, give it `step(dt, keys)`, `draw(g)`, `score`, `over` and `beeps`, then add it to `CABINETS` and put a machine in the room.
 - `tv.js` has the channels on Nek Som's TV (`CHANNELS`).
 - `faces.js` has the portraits for conversations. Each person's features are in `FACES`.
 - `paper.js` has the conversation frame, the button icons and the map scroll.

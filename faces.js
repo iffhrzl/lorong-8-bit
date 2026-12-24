@@ -32,6 +32,9 @@ const FACES = {
   alya:   { shape: 'kid', eyes: 'big', iris: '#4a3020', nose: 'button', brow: 'thin', mouth: 'smile', lips: '#d8707a', freckles: 1, lash: 1 },
   raju:   { shape: 'plump', eyes: 'happy', nose: 'bulb', brow: 'thick', tache: 'curl', mouth: 'grin', wide: 60, style: 'crop' },
   zul:    { shape: 'square', eyes: 'round', iris: '#5a3a24', nose: 'broad', brow: 'bushy', beard: 'full', tache: 'walrus', mouth: 'grin', lens: 'round', style: 'shaved', wide: 61, ears: 6 },
+  amir:   { shape: 'long', eyes: 'sleepy', nose: 'broad', brow: 'flat', mouth: 'smirk', beard: 'chin', style: 'curly', stud: '#c4ccd8', wide: 54 },
+  kavin:  { shape: 'kid', eyes: 'round', nose: 'button', brow: 'thick', mouth: 'gap', style: 'quiff', ears: 7 },
+  xinyi:  { shape: 'kid', eyes: 'big', nose: 'small', brow: 'thin', mouth: 'tongue', lips: '#e07a86', freckles: 1 },
   jia:    { shape: 'oval', eyes: 'big', nose: 'small', brow: 'flat', mouth: 'smirk', lips: '#d8405e', style: 'bob', stud: '#f6d06a', lash: 1, blazer: '#4a4a66' },
   haikal: { shape: 'kid', eyes: 'round', nose: 'broad', brow: 'raised', mouth: 'open', style: 'curly', ears: 6 },
 };

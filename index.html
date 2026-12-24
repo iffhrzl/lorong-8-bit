@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <title>Lorong 8-Bit</title>
-<meta name="claude:search" content="A pixel art exploring game seen from above, set in a Malaysian neighbourhood by the sea. Walk between lorong of colourful shophouses, a park with a koi pond, kampung houses and a fishing jetty, bump into neighbours, step inside a kopitiam, a bookshop, a grocery shop, a flower shop, a cake shop and a house. Four missions: earn a kopi, cook kuih talam, deliver bouquets, and decorate a birthday cake. Retro role-playing game look with rain, day, sunset and night, boats and a cat.">
-<meta name="description" content="A tiny pixel art walk around a Malaysian neighbourhood. Do uncle's shopping, cook kuih talam, make a bouquet, decorate a cake and meet the neighbours.">
+<meta name="claude:search" content="A pixel art exploring game seen from above, set in a Malaysian neighbourhood by the sea. Walk between lorong of colourful shophouses, a park with a koi pond, kampung houses and a fishing jetty, bump into neighbours, step inside a kopitiam, a bookshop, a grocery shop, a flower shop, a cake shop, an arcade and a house. Five missions: earn a kopi, cook kuih talam, deliver bouquets, decorate a birthday cake, and beat uncle's high score. The arcade has three small games: a space shooter on a flying motorbike, a falling kuih puzzle and a claw machine. Retro role-playing game look with rain, day, sunset and night, boats and a cat.">
+<meta name="description" content="A tiny pixel art walk around a Malaysian neighbourhood. Do uncle's shopping, cook kuih talam, make a bouquet, decorate a cake, play the arcade and meet the neighbours.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="icon.png" sizes="48x48" type="image/png">
 <link rel="icon" href="icon.svg" sizes="any" type="image/svg+xml">
@@ -14,7 +14,7 @@
 <meta property="og:site_name" content="Lorong 8-Bit">
 <meta property="og:url" content="https://iffhrzl.github.io/lorong-8-bit/">
 <meta property="og:title" content="Lorong 8-Bit: a pixel walk around a kopitiam neighbourhood">
-<meta property="og:description" content="Do uncle's shopping, cook kuih talam, decorate a cake and meet the neighbours.">
+<meta property="og:description" content="Do uncle's shopping, cook kuih talam, decorate a cake, play the arcade and meet the neighbours.">
 <meta property="og:image" content="https://iffhrzl.github.io/lorong-8-bit/preview.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
@@ -30,7 +30,7 @@
 <header id="hud" hidden>
   <div class="info">
     <p id="goal" role="status"></p>
-    <p id="stats"><span id="place"></span><span id="met"></span></p>
+    <p id="stats"><span id="place"></span><span id="met"></span><span id="coins" hidden></span></p>
   </div>
   <div class="tools">
     <button id="rain" aria-pressed="true" aria-label="Rain"></button>
@@ -58,10 +58,14 @@
 </section>
 
 <section id="zoom" role="dialog" aria-labelledby="zoom-title" hidden>
-  <div id="stage"><canvas id="close" width="240" height="190" role="img" aria-label="Close-up"></canvas><div id="hot"></div></div>
+  <div id="stage" tabindex="-1"><canvas id="close" width="240" height="190" role="img" aria-label="Close-up"></canvas><div id="hot"></div></div>
   <div id="note">
     <h2 id="zoom-title"></h2>
     <p id="zoom-text" aria-live="polite"></p>
+    <div id="pad" hidden>
+      <div class="cross"><button data-p="u" aria-label="Up"><img data-icon="up" alt=""></button><button data-p="l" aria-label="Left"><img data-icon="left" alt=""></button><button data-p="d" aria-label="Down"><img data-icon="down" alt=""></button><button data-p="r" aria-label="Right"><img data-icon="right" alt=""></button></div>
+      <button data-p="a" class="gold"></button>
+    </div>
     <div id="acts"></div>
   </div>
 </section>
@@ -91,7 +95,7 @@
 <section id="redo" class="veil" role="alertdialog" aria-labelledby="redo-title" aria-describedby="redo-text" hidden>
   <div class="panel">
     <h2 class="bar" id="redo-title">Start over?</h2><button class="x" aria-label="Close"></button>
-    <p id="redo-text">You go back to the beginning, and your missions and the neighbours you met are cleared. Your outfit and settings stay.</p>
+    <p id="redo-text">You go back to the beginning, and your missions, your high scores and the neighbours you met are cleared. Your outfit, plushies and settings stay.</p>
     <div class="stack"><button id="redo-yes">Yes, start over</button><button id="redo-no" class="gold">No, keep playing</button></div>
   </div>
 </section>
@@ -168,6 +172,7 @@
 <script src="dapur.js"></script>
 <script src="kek.js"></script>
 <script src="faces.js"></script>
+<script src="arked.js"></script>
 <script src="tv.js"></script>
 <script src="paper.js"></script>
 <script src="sound.js"></script>

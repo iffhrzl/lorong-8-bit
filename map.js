@@ -14,7 +14,7 @@ const SHOPS = [
   [0, 0, ['dobi', 'home', 'runcit', 'jahit']],
   [1, 0, ['buku', '', 'kek', 'home']],
   [0, 1, ['gunting', 'bunga', '', 'roti']],
-  [0, 2, ['', 'kopi', 'home', 'bakar']],
+  [0, 2, ['arked', 'kopi', 'home', 'bakar']],
   [1, 2, ['cendol', '', 'home', 'ikan']],
   [2, 3, ['ikan', 'bakar', '', 'cendol']],
 ];
@@ -22,7 +22,7 @@ const SIGNS = {
   kopi: ['KEDAI KOPI', '#c0343c', '#ffe9a8'], runcit: ['KEDAI RUNCIT', '#f6c94e', '#2a3f86'], dobi: ['DOBI', '#3f95b8', '#ffffff'],
   buku: ['KEDAI BUKU', '#35564e', '#f7e2b0'], gunting: ['GUNTING RAMBUT', '#fbf3e4', '#c0343c'], bunga: ['KEDAI BUNGA', '#5a9a62', '#fff0f4'],
   roti: ['ROTI CANAI', '#ec8034', '#fff8e0'], jahit: ['TUKANG JAHIT', '#8656a0', '#ffeaf4'], kek: ['KEDAI KEK', '#f4b0c0', '#7a2a4a'],
-  cendol: ['CENDOL', '#5aa886', '#fffbe0'], ikan: ['IKAN SEGAR', '#3a78b0', '#ffffff'], bakar: ['IKAN BAKAR', '#d85a34', '#ffeeb0'],
+  arked: ['ARKED 8', '#4a3a94', '#ffe45a'], cendol: ['CENDOL', '#5aa886', '#fffbe0'], ikan: ['IKAN SEGAR', '#3a78b0', '#ffffff'], bakar: ['IKAN BAKAR', '#d85a34', '#ffeeb0'],
 };
 const PAINT = [
   { wall: '#d98a92', trim: '#fbeae0', shut: '#4f9a92' }, { wall: '#eec06a', trim: '#fff4d8', shut: '#4f8a64' }, { wall: '#7dbcb4', trim: '#f3faec', shut: '#a85a44' },
@@ -97,8 +97,8 @@ function shophouse(g, x, front, n, kind) {
   box(g, x + 7, fy, w - 14, 13, dk(bg, .55)); box(g, x + 8, fy + 1, w - 16, 11, bg); box(g, x + 8, fy + 1, w - 16, 1, lt(bg, .4)); box(g, x + 8, fy + 11, w - 16, 1, dk(bg, .25));
   if (!s) return;
   GLOWS.push([x + 8, fy + 1, w - 16, 11]); sign(g, s[0], x + w / 2, fy + 3, s[2], dk(bg, .35));
-  awning(g, x + 5, gy, w - 10, kind === 'gunting' ? '#4a7ec0' : kind === 'kek' ? '#ee8aa4' : bg, '#fbf3e0', 6);
-  if (kind === 'kopi' || kind === 'buku' || kind === 'runcit' || kind === 'bunga' || kind === 'kek') { door(g, x + 53, gy + 9, 18, 20, { kopi: '#8a3a34', buku: '#3f7a6a', runcit: '#2f7f8f', bunga: '#c85a7c', kek: '#a83a5a' }[kind], { f: p.trim, glass: 1 }); }
+  awning(g, x + 5, gy, w - 10, kind === 'gunting' ? '#4a7ec0' : kind === 'kek' ? '#ee8aa4' : kind === 'arked' ? '#e0508a' : bg, '#fbf3e0', 6);
+  if (kind === 'kopi' || kind === 'buku' || kind === 'runcit' || kind === 'bunga' || kind === 'kek' || kind === 'arked') { door(g, x + 53, gy + 9, 18, 20, { kopi: '#8a3a34', buku: '#3f7a6a', runcit: '#2f7f8f', bunga: '#c85a7c', kek: '#a83a5a', arked: '#c02a7a' }[kind], { f: p.trim, glass: 1 }); }
   if (kind === 'bakar') SMOKE.push([x + 84, front - 20]);
   if (kind === 'kopi') SMOKE.push([x + 86, front - 22, 1]);
 }
@@ -141,6 +141,9 @@ function inside(g, kind, x, y) {
   } else if (kind === 'kek') {
     wall('#fde4e4', '#d8a0a8'); b(4, 16, 98, 18, '#a8606c'); b(5, 17, 96, 10, '#eafafc'); b(5, 27, 96, 6, '#e08a9c'); b(5, 27, 96, 1, '#f8c0cc'); b(5, 17, 96, 1, '#ffffff');
     for (let i = 0; i < 8; i++) { const q = 8 + i * 12, c = ['#fff3dc', '#8a5236', '#f49ab0', '#9ad0a0'][i % 4]; b(q, 21, 9, 6, c); b(q, 21, 9, 2, i % 4 === 1 ? '#fbe8d0' : '#ffffff'); b(q + 4, 19, 1, 2, '#e0503f'); b(q + 8, 23, 1, 4, dk(c, .2)); }
+  } else if (kind === 'arked') {
+    wall('#3a2e6e', '#4a3f88'); for (let i = 0; i < 26; i++) b(1 + i * 4, 13, 2, 1, ['#ffe45a', '#6fe0f0', '#ff8ac0'][i % 3]);
+    for (const [q, c, s] of [[4, '#d8343c', '#6f8af0'], [24, '#3f9a7c', '#8fe8c8'], [74, '#e0a02a', '#ffb0dc'], [92, '#5a7ae0', '#fff0a0']]) { b(q, 15, 12, 17, c); b(q, 15, 1, 17, lt(c, .4)); b(q + 11, 15, 1, 17, dk(c, .3)); b(q + 2, 17, 8, 6, '#1a1238'); b(q + 3, 18, 6, 4, s); b(q + 5, 19, 2, 2, '#ffffff'); b(q, 25, 12, 2, lt(c, .3)); b(q + 2, 24, 1, 2, '#e0404a'); b(q + 7, 25, 2, 1, '#ffe45a'); }
   } else if (kind === 'cendol') {
     wall('#dff3e2', '#9a8a6a'); b(4, 20, 98, 14, '#4f9a7a'); b(4, 20, 98, 2, '#f3fbf0'); for (let i = 6; i < 100; i += 12) { b(i, 24, 9, 8, '#5fae8c'); b(i, 24, 9, 1, '#8fd0b0'); }
     for (const [q, c] of [[10, '#7fc45a'], [24, '#c4703c'], [38, '#e8604a'], [52, '#f6e8c0']]) { b(q, 12, 9, 8, '#e4f4f6'); b(q + 1, 14, 7, 6, c); b(q, 12, 9, 1, '#9ab4bc'); b(q + 1, 14, 1, 5, '#ffffff'); } b(70, 13, 16, 7, '#c9d4de'); b(72, 12, 12, 3, '#ffffff'); b(90, 16, 7, 4, '#fff'); b(91, 14, 5, 2, '#7fc45a');

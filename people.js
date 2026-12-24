@@ -73,6 +73,8 @@ function person(dir, f, p) {
   if (p.bag && !side) { if (back) { r(6, 15, 12, 9, 2, p.bag); b(8, 19, 8, 4, dk(p.bag, .18)); b(8, 19, 8, 1, lt(p.bag, .35)); } else { b(7, 14, 2, 7, p.bag); b(15, 14, 2, 7, p.bag); } }
   if (p.cross) { const c = p.cross; if (side) { for (let i = 0; i < 6; i++) b(13 - i, 14 + i, 2, 1, dk(c, .16)); r(4, 19, 7, 6, 1, c); b(5, 21, 5, 1, dk(c, .3)); b(7, 21, 1, 2, '#f2c14a'); } else { for (let i = 0; i < 8; i++) b(back ? 15 - i : 7 + i, 14 + i, 2, 1, dk(c, .16)); r(back ? 4 : 13, 20, 7, 6, 1, c); b(back ? 5 : 14, 20, 4, 1, lt(c, .4)); b(back ? 5 : 14, 22, 5, 1, dk(c, .3)); b(back ? 7 : 16, 22, 1, 2, '#f2c14a'); } }
   if (p.tote) { const c = p.tote; if (side) { r(7, 20, 8, 7, 1, c); b(9, 17, 1, 3, dk(c, .3)); b(13, 17, 1, 3, dk(c, .3)); b(9, 23, 4, 2, dk(c, .18)); } else { const x = back ? 1 : 17; b(x + 1, 16, 1, 5, dk(c, .3)); b(x + 4, 16, 1, 5, dk(c, .3)); r(x, 20, 6, 7, 1, c); b(x + 1, 22, 4, 2, dk(c, .18)); } }
+  /* a plushie on a short string, hanging from the bag or the waist */
+  if (p.charm) { const [c, d] = charmCols(p.charm), x = side ? (p.cross || p.tote ? 3 : 6) : back ? (p.cross ? 5 : p.tote ? 1 : 15) : p.cross ? 15 : p.tote ? 18 : 4, y = p.cross ? 25 : p.tote ? 26 : 22; b(x + 1, y - 1, 1, 2, '#6a4a3a'); b(x - 1, y + 1, 6, 6, dk(c, .55)); b(x, y + 1, 4, 5, c); b(x, y + 1, 1, 1, lt(c, .6)); b(x + 1, y + 4, 2, 2, d); }
   if (p.towel) { b(side ? 9 : 14, 14, 4, 9, '#fffaf0'); b(side ? 9 : 14, 20, 4, 1, '#d8433f'); }
 
   /* head */
@@ -188,6 +190,9 @@ const LOOKS = {
   syafiq: { skin: '#c98a5e', hair: '#2b1d28', specs: '#2b2338', top: '#7aa8d8', legs: '#3b3a56', shoe: '#5a4636' },
   alya:   { skin: '#d9a078', hair: '#3a2a30', tails: '#e88ab0', small: 1, top: '#f6d06a', legs: '#7a62b4', shoe: '#ffffff' },
   zul:    { skin: '#c8905e', hair: '#2b1d28', specs: '#c8303c', lens: 'round', top: '#8a6ab8', apron: '#fbf3e4', legs: '#3b3a56', shoe: '#5a4636' },
+  amir:   { skin: '#b87a50', hair: '#33232e', top: '#ff9a5a', legs: '#3b496a', shoe: '#ffffff' },
+  kavin:  { skin: '#8f5a3a', hair: '#2b1d28', small: 1, top: '#ffd23e', legs: '#4a6fa8', shoe: '#e0404a' },
+  xinyi:  { skin: '#f3caa2', hair: '#2b1d28', tails: '#6fc8e0', small: 1, top: '#ff8ab0', legs: '#f8f4ec', shoe: '#7a62b4' },
   jia:    { skin: '#f3caa2', hair: '#b8305e', top: '#f6e07a', legs: '#4a4a66', shoe: '#33283f' },
   haikal: { skin: '#a86c46', hair: '#3a2430', small: 1, top: '#5fae6c', legs: '#3b496a', shoe: '#ffffff' },
   raju:   { skin: '#7d4e33', hair: '#2b1d28', cap: '#ffffff', top: '#fdf3e6', apron: '#f08aa8', legs: '#4a6a8a', shoe: '#2b2338', tache: 1 },
@@ -231,7 +236,7 @@ function wear(a) {
   if (a.top === 'tee') p.tee = 1; if (a.top === 'stripe') p.stripe = contrast; if (a.top === 'heart') Object.assign(p, { tee: 1, heart: contrast });
   if (a.top === 'jacket') Object.assign(p, { jacket: a.topCol, top: a.topCol === cream ? '#8fb8dc' : cream }); if (a.top === 'bib') Object.assign(p, { bib: a.topCol, top: a.topCol === cream ? '#d9343c' : cream }); if (a.top === 'kurung') p.tunic = 1;
   if (a.bottom === 'wide') p.wide = 1; if (a.bottom === 'shorts') p.shorts = 1; if (a.bottom === 'skirt') Object.assign(p, { skirt: 1, skirtCol: a.bottomCol }); if (a.bottom === 'kain') Object.assign(p, { long: a.bottomCol, trim: a.top === 'kurung' ? lt(a.bottomCol, .5) : dk(a.bottomCol, .2) });
-  if (a.pin) p.pin = a.pin;
+  if (a.pin) p.pin = a.pin; if (a.charm) p.charm = a.charm;
   if (a.bag === 'cross') p.cross = a.bagCol; if (a.bag === 'back') p.bag = a.bagCol; if (a.bag === 'tote') p.tote = a.bagCol;
   return p;
 }
