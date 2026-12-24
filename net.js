@@ -1,5 +1,5 @@
-// The line to the server behind "Invite friends". Without an address here the game is for one player, and nothing connects.
-const SERVER = '';                 // for example 'wss://lorong-8-bit.your-name.workers.dev'
+// The line to the server behind "Friends". Without an address here the game is for one player, and nothing connects.
+const SERVER = 'wss://lorong-8-bit.iffhrzl.workers.dev';
 
 // While trying things out on your own computer you can add ?server=ws://127.0.0.1:8787 to the address
 const home = /^(localhost|127\.0\.0\.1)$/.test(location.hostname), asked = new URLSearchParams(location.search);
