@@ -46,6 +46,7 @@ All the art is original and drawn in code, so the game loads no images. The musi
 - `sound.js` makes the music and every sound effect with the browser's own synth.
 - `game.js` has walking, talking, animals and weather. All the dialogue is at the top, with the goals in `GOALS` and the missions in `MISSIONS`.
 - `style.css` styles the panels and buttons.
+- `icon.svg`, `icon.png` and `icon-180.png` are the kopi icon for browser tabs and phones, and `preview.jpg` is the picture shown when the link is shared.
 - `fonts/` has Jersey 10, under the SIL Open Font License.
 
 2026 A project by Iffah Rezali
