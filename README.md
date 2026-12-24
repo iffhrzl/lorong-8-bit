@@ -4,7 +4,7 @@ A pixel art walk around a Malaysian neighbourhood by the sea, seen from above. D
 
 ## Japan
 
-Take the teksi on Lorong 8 to the airport, check in with Kak Farah, choose spring, summer, autumn or winter, and fly. Japan has Mount Fuji (take a postcard photo), a torii path and shrine (draw a fortune), a temple gate with stalls (buy a souvenir) and a city crossing (ramen and vending machines). Each gets a stamp in your passport, and your cat comes along.
+Take the teksi on Lorong 8 to the airport, check in with Kak Farah, choose spring, summer, autumn or winter, and fly. Japan has Mount Fuji (take a postcard photo), a torii path and shrine (draw a fortune), a temple gate with stalls (buy a souvenir) and a city crossing (ramen and vending machines). Each gets a stamp in your passport, and your cat comes along. The rain switch changes with the season there: petals in spring, real rain in summer, leaves in autumn and snow in winter. With it off, summer evenings have fireworks.
 
 ## Missions
 

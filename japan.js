@@ -345,17 +345,20 @@ function paintJapan(place, id) {
   JLAMPS.forEach(([x, y]) => put(lanternArt(), x, y, 1)); JTREES.forEach(([x, y, w, h], i) => put(sakura(w, h, i + 3, S, i), x, y));
   return place;
 }
-// Petals, fireflies and fireworks, leaves or snow, drawn over everything
+// A dry summer evening: fireworks over the hills and fireflies in the grass
+function japanNight(g, cx, cy, t) {
+  if (tripSeason !== 'summer') return; const S = SEASONS.summer;
+  for (let i = 0; i < 3; i++) { const q = t * .45 + i * .37, n = Math.floor(q), p = q - n, x = 60 + hash(i, n) * 620 - cx | 0, y = 24 + hash(n, i + 7) * 70 - cy | 0, c = ['#ffd23e', '#ff6a8a', '#6fe0f0', '#a0f080'][(n + i) % 4];
+    if (p < .2) box(g, x, y + Math.round((.2 - p) * 260), 2, 5, '#fff4c0'); else { g.globalAlpha = 1 - (p - .2) / .8; for (let k = 0; k < 18; k++) { const a = k * .349, r = (p - .2) * (k % 2 ? 62 : 44); box(g, Math.round(x + Math.cos(a) * r), Math.round(y + Math.sin(a) * r + p * p * 14), 2, 2, c); } g.globalAlpha = 1; } }
+  for (let i = 0; i < 24; i++) if (Math.sin(t * 2 + i * 1.7) > 0) box(g, hash(i, 61) * JW - cx + Math.sin(t + i) * 9 | 0, 310 + hash(i, 62) * 290 - cy + Math.cos(t * .7 + i) * 7 | 0, 2, 2, S.bits[i & 1]);
+}
+// What comes down instead of rain: petals in spring, leaves in autumn, snow in winter
 function japanAir(g, cx, cy, vw, vh, t) {
-  const S = SEASONS[tripSeason], wrap = (v, m) => ((v % m) + m) % m;
-  if (tripSeason === 'summer') {
-    for (let i = 0; i < 3; i++) { const q = t * .45 + i * .37, n = Math.floor(q), p = q - n, x = 60 + hash(i, n) * 620 - cx | 0, y = 24 + hash(n, i + 7) * 70 - cy | 0, c = ['#ffd23e', '#ff6a8a', '#6fe0f0', '#a0f080'][(n + i) % 4];
-      if (p < .2) box(g, x, y + Math.round((.2 - p) * 260), 2, 5, '#fff4c0'); else { g.globalAlpha = 1 - (p - .2) / .8; for (let k = 0; k < 18; k++) { const a = k * .349, r = (p - .2) * (k % 2 ? 62 : 44); box(g, Math.round(x + Math.cos(a) * r), Math.round(y + Math.sin(a) * r + p * p * 14), 2, 2, c); } g.globalAlpha = 1; } }
-    for (let i = 0; i < 24; i++) if (Math.sin(t * 2 + i * 1.7) > 0) box(g, hash(i, 61) * JW - cx + Math.sin(t + i) * 9 | 0, 310 + hash(i, 62) * 290 - cy + Math.cos(t * .7 + i) * 7 | 0, 2, 2, S.bits[i & 1]);
-    return;
+  const S = SEASONS[tripSeason], snow = tripSeason === 'winter', leaf = tripSeason === 'autumn', wrap = (v, m) => ((v % m) + m) % m, tones = leaf ? [...S.bits, '#eca636'] : S.bits;
+  for (let i = 0; i < (snow ? 170 : leaf ? 90 : 110); i++) {
+    const x = wrap(hash(i, 71) * 900 + Math.sin(t * 1.3 + i) * 12 - t * (snow ? 3 : 14) - cx, vw + 20) - 10 | 0, y = wrap(hash(i, 72) * 700 + t * (snow ? 22 + i % 5 * 4 : leaf ? 20 + i % 5 * 5 : 14 + i % 5 * 4) - cy, vh + 20) - 10 | 0, turn = Math.floor(t * 3 + i) & 1, c = tones[i % tones.length];
+    if (snow) { const q = i % 4 ? 2 : 3; box(g, x + 1, y + 1, q, q, '#8aa8d088'); box(g, x, y, q, q, c); } else if (leaf) { box(g, x, y, turn ? 5 : 3, turn ? 2 : 4, c); box(g, x + (turn ? 5 : 1), y + (turn ? 1 : 4), 1, 1, dk(c, .4)); } else { box(g, x, y, turn ? 4 : 3, turn ? 2 : 3, c); box(g, x, y, 1, 1, '#fff0f6'); }
   }
-  const n = tripSeason === 'winter' ? 130 : 60, v = tripSeason === 'winter' ? 22 : 16;
-  for (let i = 0; i < n; i++) { const x = wrap(hash(i, 71) * 900 + Math.sin(t * 1.3 + i) * 12 - t * (tripSeason === 'winter' ? 3 : 14) - cx, vw + 20) - 10 | 0, y = wrap(hash(i, 72) * 700 + t * (v + i % 5 * 4) - cy, vh + 20) - 10 | 0; box(g, x, y, tripSeason === 'winter' ? 2 : 3, 1 + (Math.floor(t * 3 + i) & 1), S.bits[i & 1]); }
 }
 
 // The backdrop for a Fuji photo, in the booth or by the lake. It is painted once for each season.

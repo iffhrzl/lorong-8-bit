@@ -786,6 +786,10 @@ label('mapper', 'map', 'Map'); label('settings', 'gear', 'Settings'); label('hel
 label('restyle', 'look', 'Change your look'); label('to-look', 'look', 'Change your look'); label('to-help', 'help', 'How to play'); label('shuffle', 'dice', 'Surprise me'); label('to-redo', 'redo', 'Start over');
 for (const im of document.querySelectorAll('img[data-icon]')) im.src = icon(im.dataset.icon);
 for (const [name, pic] of Object.entries({ ...uiArt(), cross: icon('close') })) document.documentElement.style.setProperty('--' + ({ gold: 'gold-art', red: 'red-art' }[name] || name), `url(${pic})`);
+// What the rain switch brings where you are. Japan has its own weather: only its summer gets real rain.
+const FALLS = { spring: 'Falling petals', autumn: 'Falling leaves', winter: 'Snow' };
+const falls = () => here === rooms.japan && FALLS[tripSeason] || 'Rain';
+const rainsHere = () => here === TOWN || here === rooms.japan && tripSeason === 'summer';
 function toggleRain() {
   raining = !raining;
   switches(); shareWorld();
@@ -825,7 +829,7 @@ $('to-help').onclick = () => { closePanel(); if (mode === 'walk') showCard('help
 $('done').onclick = closePanel;
 
 const SWITCHES = { 'sw-music': [() => audio.music, () => setAudio('music', !audio.music)], 'sw-sound': [() => audio.sound, () => setAudio('sound', !audio.sound)], 'sw-rain': [() => raining, () => toggleRain()] };
-function switches() { for (const id in SWITCHES) { const on = SWITCHES[id][0](); $(id).setAttribute('aria-checked', on); $(id).querySelector('b').textContent = on ? 'On' : 'Off'; } for (const b of $('skies').children) b.setAttribute('aria-pressed', b.dataset.sky === skyNow()); }
+function switches() { $('sw-rain').querySelector('span').textContent = falls(); for (const id in SWITCHES) { const on = SWITCHES[id][0](); $(id).setAttribute('aria-checked', on); $(id).querySelector('b').textContent = on ? 'On' : 'Off'; } for (const b of $('skies').children) b.setAttribute('aria-pressed', b.dataset.sky === skyNow()); }
 for (const b of $('skies').children) b.onclick = () => { setSky(b.dataset.sky); play('switch', 1); };
 for (const id in SWITCHES) $(id).onclick = () => { SWITCHES[id][1](); switches(); play('switch', SWITCHES[id][0]()); };
 // Every other button makes a small click
@@ -1659,7 +1663,7 @@ function drawPet(p, cx, cy) {
 }
 const petItems = (cx, cy) => [me, ...palsHere()].filter(p => p.cat).map(p => ({ y: p.cat.y - .5, go: () => drawPet(p, cx, cy) }));
 function drawPerson(p, x, y) {
-  const blink = !calm && (clock + p.id.length * 1.7 + p.id.charCodeAt(1)) % 4.3 < .13, f = p.moving ? 1 + Math.floor(p.walked / 4.6) % STEPS : blink ? 9 : 0, up = here === TOWN && art.brolly[p.id];
+  const blink = !calm && (clock + p.id.length * 1.7 + p.id.charCodeAt(1)) % 4.3 < .13, f = p.moving ? 1 + Math.floor(p.walked / 4.6) % STEPS : blink ? 9 : 0, up = rainsHere() && art.brolly[p.id];
   shadow(x, y, 18);
   sprite(art.people[p.id](p.dir || 'd', f), x - 18, y - 44, p.flip);
   if (p === me) {
@@ -1871,7 +1875,7 @@ function drawRoom(cx, cy) {
   puffs(here.smoke, cx, cy); wisps(here.steam, cx, cy);
   if (glowing > 0) { g.globalCompositeOperation = 'multiply'; g.globalAlpha = glowing * .42; box(g, 0, 0, vw, vh, '#ffc29a'); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; }
   if (here === rooms.arkedatas) boothSigns(cx, cy);
-  if (here === rooms.japan && !calm) japanAir(g, cx, cy, vw, vh, clock);
+  if (here === rooms.japan) { if (!raining) { if (!calm) japanNight(g, cx, cy, clock); } else if (rainsHere()) drawRain(cx, cy); else japanAir(g, cx, cy, vw, vh, calm ? 9 : clock); }
   drawHearts(cx, cy); tapMark(cx, cy); drawMarker(); drawFade(cx, cy);
 }
 // Everyone lifts their cup now and then, each at their own time
@@ -1909,7 +1913,7 @@ function drawRain(cx, cy) {
   // splashes on the ground and rings on the water
   for (let i = 0; i < 70; i++) {
     const q = (calm ? .3 : clock * 1.5) + i * .37, n = Math.floor(q), p = q - n, x = wrap(i * 83 + n * 47 - cx, vw) | 0, y = wrap(i * 59 + n * 31 - cy, vh) | 0, wx = x + cx, wy = y + cy;
-    const wet = (wy > shoreY(wx) + 8 && !onJetty(wx, wy, -4)) || inPond(wx, wy, -5);
+    const wet = here === rooms.japan ? isWater(wx, wy - JY) : (wy > shoreY(wx) + 8 && !onJetty(wx, wy, -4)) || inPond(wx, wy, -5);
     if (!wet && blocked(wx, wy)) continue;
     const w = 1 + Math.floor(p * (wet ? 7 : 4)); g.globalAlpha = (1 - p) * .9; g.fillStyle = '#ffffff';
     if (wet) { g.fillRect(x - w, y, 2, 1); g.fillRect(x + w - 1, y, 2, 1); g.fillRect(x - w / 2 | 0, y - 1 - (w >> 2), w, 1); g.fillRect(x - w / 2 | 0, y + 1 + (w >> 2), w, 1); }
@@ -1924,7 +1928,7 @@ function pin(el, x, y) {
   const px = Math.max(8, Math.min(innerWidth - w - 8, (x - cam.x) * k - w / 2));
   el.style.transform = `translate(${Math.round(px)}px, ${Math.round((y - cam.y) * k - el.offsetHeight)}px)`;
 }
-const overhead = p => p.y - p.h - (here === TOWN && brolly > .5 && art.brolly[p.id] ? 22 : 6);
+const overhead = p => p.y - p.h - (rainsHere() && brolly > .5 && art.brolly[p.id] ? 22 : 6);
 function placeLabels() {
   const el = $('prompt'), show = near && mode === 'walk' && !bubbles.some(b => b.who === near);
   el.hidden = !show;
@@ -1967,8 +1971,8 @@ function frame(now) {
   if (arc) stepArcade(dt);
   palsFrame(dt); petStep(dt);
   draw(); drawZoom(); placeLabels(); tellOn(); rollMap(dt); drawLook(dt); bagAt = Math.min(1, bagAt + dt * 2.1); showBag();
-  const tread = me.moving ? Math.floor(me.walked / 18.4) : -1; if (tread >= 0 && tread !== treadWas) play('step', raining && here === TOWN); treadWas = tread;
-  mixSound({ rain: raining && here !== rooms.japan, night, dusk, inside: here !== TOWN, sea: Math.max(0, Math.min(1, (me.y - 880) / 220)) });
+  const tread = me.moving ? Math.floor(me.walked / 18.4) : -1; if (tread >= 0 && tread !== treadWas) play('step', raining && rainsHere()); treadWas = tread;
+  mixSound({ rain: raining && (here !== rooms.japan || rainsHere()), night, dusk, inside: !rainsHere(), sea: Math.max(0, Math.min(1, (me.y - 880) / 220)) });
 }
 
 /* ---------- Friends ---------- */
