@@ -92,45 +92,58 @@ function sakura(W, H, seed, S, k = 0) {
   return finish(g, .03, .06, .62);
 }
 
-// A tiled roof with a sagging ridge and corners that curl up
-function curlRoof(g, cx, y, top, wide, h, C) {
-  const [c, hi, lo, rim] = C;
-  for (let i = -wide; i <= wide; i++) {
-    const u = Math.abs(i) / wide, lift = Math.round(u ** 3.2 * h * .42), s = Math.max(0, (Math.abs(i) - top) / (wide - top)), y0 = y + Math.round(s ** .75 * h) - Math.round(s ** 3 * h * .42), y1 = y + h - lift + 1;
-    for (let j = y0; j < y1; j++) { const row = (j - y + lift) % 5, col = (i + wide + (Math.floor((j - y + lift) / 5) & 1) * 3) % 6; box(g, cx + i, j, 1, 1, row === 0 ? lo : row === 1 && col < 4 ? hi : col === 5 ? lo : c); }
-    box(g, cx + i, y1, 1, 2, rim); box(g, cx + i, y1 + 2, 1, 1, dk(rim, .4));
+// In winter most of a roof is under snow, with the tiles showing through here and there
+const snowy = (col, x, y) => { if (tripSeason !== 'winter') return col; const n = haze(x * .11, y * .17, 12) + (hash(x, y) - .5) * .1; return n > .7 ? col : n > .62 ? '#b8c8de' : n < .3 ? '#ffffff' : '#eaf0f9'; };
+// A Japanese hip roof seen from above: the far slope, the ridge, and a long near slope whose corners curl up
+function eaveRoof(g, cx, y, w, h, c, o = {}) {
+  const { ridge = w * .45, at = .34, curl = h * .15, taper = w * .12, shade = 0, rim = '#d8a850', seed = 0 } = o, ry = Math.round(h * at), hx = (w - ridge) / 2, x0 = Math.round(cx - w / 2);
+  const eave = i => h - Math.round((Math.abs(i + .5 - w / 2) / (w / 2)) ** 4 * curl), edge = v => taper * (1 - v / h) ** .75;
+  // an upper roof throws its shadow on the one below
+  if (shade) { g.globalCompositeOperation = 'source-atop'; for (let i = -3; i < w + 3; i++) { const H = eave(Math.max(0, Math.min(w - 1, i))); g.fillStyle = '#1a143466'; for (let j = 6; j < H + shade; j++) { const q = edge(Math.min(h, j / H * h)); if (i >= q - 3 && i < w - q + 3) g.fillRect(x0 + i, y + j, 1, 1); } } g.globalCompositeOperation = 'source-over'; }
+  for (let i = 0; i < w; i++) {
+    const H = eave(i);
+    for (let j = 0; j < H; j++) {
+      const v = j / H * h, inset = edge(v); if (i < inset || i >= w - inset) continue;
+      const front = v >= ry, f = front ? (v - ry) / (h - ry) : (ry - v) / ry, xb = front ? hx * (1 - f ** .85) : hx - (hx - taper) * f, e = Math.min(i - xb, w - 1 - i - xb), left = i < w / 2;
+      let col = e > 0 ? front ? roofPixel(c, 0, v - ry, i, seed) : roofPixel(lt(c, .16), 0, (ry - v) * 1.5, i, seed + 5) : left ? roofPixel(lt(c, .22), 0, (xb - i) * .8, v, seed + 2) : roofPixel(dk(c, .26), 0, (i - (w - xb)) * .8, v, seed + 3);
+      col = snowy(col, x0 + i, y + j); if (Math.abs(e) < 1.7) col = left ? lt(c, .5) : lt(c, .24);
+      if (H - j <= 4) col = H - j > 2 ? rim : dk(rim, .45); if (i < inset + 1 || i >= w - inset - 1 || !j) col = OUT; box(g, x0 + i, y + j, 1, 1, col);
+    }
   }
-  pill(g, cx - top - 2, y - 4, top * 2 + 5, 6, 1, lo); box(g, cx - top - 1, y - 4, top * 2 + 3, 1, hi);
+  const rx = Math.round(cx - ridge / 2) - 2, rw = Math.round(ridge) + 4; pill(g, rx, y + ry - 3, rw, 6, 1, dk(c, .35)); box(g, rx + 1, y + ry - 3, rw - 2, 2, lt(c, .5)); box(g, rx + 1, y + ry - 1, rw - 2, 1, c); for (const q of [rx - 1, rx + rw - 3]) { box(g, q, y + ry - 5, 4, 8, rim); box(g, q, y + ry - 5, 4, 2, lt(rim, .5)); }
 }
-const SLATE = ['#38486e', '#5470a0', '#25304e', '#c89a4a'];
+const NAVY = '#40548a', JADE = '#4c8e8a';
 
-// The great gate: a curved double beam under a dark cap, leaning pillars on black feet, and a gold-framed plaque
-function toriiArt(W = 128, H = 112) {
+// The great gate from a little above: you see the top of the curved beam, leaning pillars on black feet, and a gold-framed plaque
+function toriiArt(W = 128, H = 118) {
   const g = sheet(W, H), b = (...a) => box(g, ...a), R = ['#f07a5a', '#d8453c', '#ae2f36', '#7a2036'], N = ['#4a6090', '#2c3c66', '#1c2646'], cx = W / 2, half = W / 2 - 2;
-  for (const s of [-1, 1]) for (let y = 24; y < H - 6; y++) {
-    const x = Math.round(cx + s * (W * .285 + (y - 24) * .055)), foot = y > H - 24, w = foot ? 17 : 12; b(x - (w >> 1), y, w, 1, foot ? N[1] : R[1]);
-    b(x - (w >> 1), y, 3, 1, foot ? N[0] : R[0]); b(x + (w >> 1) - 3, y, 4, 1, foot ? N[2] : R[2]); if (!foot && (y & 1)) b(x + (w >> 1) - 5, y, 1, 1, R[2]); if (!foot && hash(y >> 2, s) > .7) b(x - 1, y, 1, 3, R[2]); if (y === H - 24) b(x - 9, y, 18, 2, N[0]);
+  for (const s of [-1, 1]) for (let y = 32; y < H - 6; y++) {
+    const x = Math.round(cx + s * (W * .285 + (y - 32) * .055)), foot = y > H - 24, w = foot ? 17 : 12; b(x - (w >> 1), y, w, 1, foot ? N[1] : R[1]);
+    b(x - (w >> 1), y, 3, 1, foot ? N[0] : R[0]); b(x + (w >> 1) - 3, y, 4, 1, foot ? N[2] : R[2]); if (!foot && (y & 1)) b(x + (w >> 1) - 5, y, 1, 1, R[2]); if (!foot && hash(y >> 2, s) > .7) b(x - 1, y, 1, 3, R[2]); if (y === H - 24) b(x - 9, y - 2, 18, 4, '#6a82b4');
   }
-  // the lower beam, its wedges, and the plaque
-  b(cx - half * .82, 38, half * 1.64, 9, R[1]); b(cx - half * .82, 38, half * 1.64, 2, R[0]); b(cx - half * .82, 44, half * 1.64, 3, R[3]); for (const s of [-1, 1]) { const x = Math.round(cx + s * W * .29); b(x - 11, 36, 5, 4, R[2]); b(x + 7, 36, 5, 4, R[2]); }
-  b(cx - 8, 22, 16, 19, '#d8a23c'); b(cx - 8, 22, 16, 1, '#ffe08a'); b(cx - 6, 24, 12, 15, '#2a1c30'); b(cx - 2, 26, 4, 11, '#e8bc58'); b(cx - 4, 29, 8, 2, '#e8bc58');
-  // the top beam bends up at both ends
-  for (let i = -half; i <= half; i++) { const u = Math.abs(i) / half, y = 13 - Math.round(u ** 2.4 * 9); if (u < .95) { b(cx + i, y + 6, 1, 4, R[0]); b(cx + i, y + 9, 1, 5, R[1]); b(cx + i, y + 14, 1, u < .9 ? 4 : 2, R[3]); if ((i & 3) === 0) b(cx + i, y + 12, 2, 1, R[2]); } b(cx + i, y, 1, 7, N[1]); b(cx + i, y, 1, 2, N[0]); b(cx + i, y + 5, 1, 2, N[2]); }
+  b(cx - half * .82, 44, half * 1.64, 5, R[0]); b(cx - half * .82, 44, half * 1.64, 1, '#ffb08a'); b(cx - half * .82, 49, half * 1.64, 6, R[1]); b(cx - half * .82, 53, half * 1.64, 3, R[3]);
+  b(cx - 8, 31, 16, 19, '#d8a23c'); b(cx - 8, 31, 16, 1, '#ffe08a'); b(cx - 6, 33, 12, 15, '#2a1c30'); b(cx - 2, 35, 4, 11, '#e8bc58'); b(cx - 4, 38, 8, 2, '#e8bc58');
+  // the top beam bends up at both ends, with its tiled top showing
+  for (let i = -half; i <= half; i++) {
+    const u = Math.abs(i) / half, y = 12 - Math.round(u ** 2.4 * 9); if (u < .95) { b(cx + i, y + 14, 1, 3, R[0]); b(cx + i, y + 17, 1, 5, R[1]); b(cx + i, y + 21, 1, u < .9 ? 4 : 2, R[3]); }
+    for (let k = 0; k < 11; k++) b(cx + i, y + k, 1, 1, snowy(k === 4 ? '#8aa2d0' : k < 4 ? ((i + 200) % 6 === 0 ? N[1] : '#6078ac') : (i + 200) % 6 === 0 ? N[2] : N[0], cx + i, y + k)); b(cx + i, y + 11, 1, 3, N[2]);
+  }
   return finish(g, .03, .1);
 }
 function shrineArt() {
-  const g = sheet(184, 142), b = (...a) => box(g, ...a), red = '#c83c3a';
-  // stone base with wooden steps
-  b(14, 114, 156, 24, '#6c7c88'); for (let r = 0; r < 4; r++) for (let x = 14 - (r & 1) * 6; x < 170; x += 13) { const X = Math.max(14, x), w = Math.min(170, x + 12) - X; if (w > 0) { b(X, 115 + r * 6, w, 5, ['#8a9ca6', '#7a8c98', '#94a6ae'][(x + r * 5 & 15) % 3]); b(X, 115 + r * 6, w, 1, '#b4c4c8'); } }
+  const g = sheet(188, 160), b = (...a) => box(g, ...a), red = '#c83c3a', wall = '#f2e2c0';
+  // the stone platform, its top and its front, with wooden steps
+  b(14, 112, 160, 26, '#a4b2b8'); for (let y = 116; y < 138; y += 7) b(14, y, 160, 1, '#8a9aa2'); for (let x = 20; x < 174; x += 14) b(x, 112, 1, 26, '#94a4ac'); b(14, 137, 160, 1, '#d4e0e0');
+  for (let r = 0; r < 3; r++) for (let x = 14 - (r & 1) * 6; x < 174; x += 13) { const X = Math.max(14, x), w = Math.min(174, x + 12) - X; if (w > 0) { b(X, 138 + r * 6, w, 5, ['#7c8c98', '#6c7c88', '#84969e'][(x + r * 5 & 15) % 3]); b(X, 143 + r * 6, w, 1, '#56646e'); } }
   // the hall
-  b(28, 68, 128, 46, '#f2e2c0'); b(28, 68, 128, 7, dk('#f2e2c0', .3)); for (const x of [28, 52, 76, 102, 126, 150]) { b(x, 66, 6, 48, red); b(x, 66, 2, 48, '#f0705a'); b(x + 5, 66, 1, 48, '#7a2036'); } b(24, 106, 136, 4, red); b(24, 106, 136, 1, '#f0705a'); for (let x = 26; x < 158; x += 6) if (x < 72 || x > 108) b(x, 110, 2, 5, '#a02c34');
-  for (const x of [35, 59, 109, 133]) { b(x, 78, 14, 20, '#7a3a34'); b(x + 1, 79, 12, 18, '#ffd98a'); for (let i = 3; i < 12; i += 4) b(x + i, 79, 1, 18, '#7a3a34'); for (let i = 5; i < 18; i += 6) b(x + 1, 79 + i, 12, 1, '#7a3a34'); }
-  b(82, 76, 20, 38, '#4a2430'); b(91, 76, 2, 38, '#c89a4a'); for (let x = 84; x < 101; x += 4) b(x, 78, 1, 34, '#7a4440');
-  for (let i = 0; i < 6; i++) { b(72 - i, 110 + i * 5, 40 + i * 2, 5, '#c98540'); b(72 - i, 110 + i * 5, 40 + i * 2, 2, '#f0b45c'); b(72 - i, 114 + i * 5, 40 + i * 2, 1, '#7a4a30'); }
-  // upper floor between two roofs, then a thick straw rope with paper streamers
-  curlRoof(g, 92, 42, 46, 86, 24, SLATE); b(56, 32, 72, 11, '#f2e2c0'); b(56, 32, 72, 3, dk('#f2e2c0', .3)); for (let x = 56; x < 130; x += 12) { b(x, 31, 4, 12, red); b(x, 31, 1, 12, '#f0705a'); } b(52, 39, 80, 3, red); curlRoof(g, 92, 9, 28, 58, 21, SLATE);
-  for (const x of [60, 122]) { b(x, 2, 3, 8, '#e0b050'); b(x - 1, 1, 5, 2, '#ffe08a'); }
-  for (let i = 0; i < 40; i++) { const y = 73 + Math.round(Math.sin(i / 39 * Math.PI) * 5); b(72 + i, y, 1, 4, i % 4 < 2 ? '#f6dc90' : '#d0a850'); } for (const x of [79, 91, 103]) { b(x, 79, 3, 4, '#ffffff'); b(x + 2, 82, 3, 4, '#ffffff'); }
+  b(32, 88, 124, 40, wall); b(32, 88, 124, 9, dk(wall, .34)); for (const x of [32, 55, 78, 104, 127, 150]) { b(x, 86, 6, 44, red); b(x, 86, 2, 44, '#f0705a'); b(x + 5, 86, 1, 44, '#7a2036'); }
+  for (const x of [39, 62, 111, 134]) { b(x, 100, 15, 18, '#7a3a34'); b(x + 1, 101, 13, 16, '#ffd98a'); for (let i = 3; i < 13; i += 4) b(x + i, 101, 1, 16, '#7a3a34'); b(x + 1, 108, 13, 1, '#7a3a34'); } b(28, 121, 132, 4, red); b(28, 121, 132, 1, '#f0705a'); for (let x = 30; x < 160; x += 6) if (x < 74 || x > 110) b(x, 125, 2, 5, '#a02c34');
+  b(84, 98, 20, 32, '#4a2430'); b(93, 98, 2, 32, '#c89a4a'); for (let x = 86; x < 103; x += 4) b(x, 99, 1, 30, '#7a4440');
+  for (let i = 0; i < 6; i++) { b(74 - i, 127 + i * 5, 40 + i * 2, 5, '#f0b45c'); b(74 - i, 127 + i * 5, 40 + i * 2, 1, '#ffd890'); b(74 - i, 130 + i * 5, 40 + i * 2, 2, '#a86a3c'); }
+  // the two roofs, with the upper floor between them
+  eaveRoof(g, 94, 26, 180, 66, NAVY, { ridge: 96, seed: 2 }); b(52, 47, 84, 14, wall); b(52, 47, 84, 6, dk(wall, .34)); for (let x = 52; x < 138; x += 13) { b(x, 46, 4, 15, red); b(x, 46, 1, 15, '#f0705a'); } b(48, 58, 92, 4, red); b(48, 58, 92, 1, '#f0705a'); b(46, 62, 96, 3, dk(NAVY, .5));
+  eaveRoof(g, 94, 4, 124, 48, NAVY, { ridge: 56, seed: 6, shade: 7 });
+  for (let i = 0; i < 40; i++) { const y = 95 + Math.round(Math.sin(i / 39 * Math.PI) * 5); b(74 + i, y, 1, 4, i % 4 < 2 ? '#f6dc90' : '#d0a850'); } for (const x of [81, 93, 105]) { b(x, 101, 3, 4, '#ffffff'); b(x + 2, 104, 3, 4, '#ffffff'); }
   return finish(g, .03, .1);
 }
 function lanternArt() {
@@ -139,80 +152,81 @@ function lanternArt() {
   for (let i = 0; i < 6; i++) b(9 - i * 1.4 | 0, 8 + i, 9 + i * 2.8 | 0, 1, i < 2 ? h : i === 5 ? d : c); b(1, 12, 3, 2, c); b(22, 12, 3, 2, c); pill(g, 10, 3, 6, 6, 2, c); b(11, 3, 2, 2, h); return finish(g, .04, .1);
 }
 // The temple gate: two tiled roofs with a gable in front, a guard room on each side and a great red lantern between them
-const JADE = ['#4f8488', '#86b8b4', '#2c5058', '#d8a850'];
 function templeArt() {
-  const g = sheet(200, 172), b = (...a) => box(g, ...a), red = '#cc4038', hi = '#f0745a', lo = '#7e2430', wall = '#d8d0c4';
-  b(18, 160, 164, 8, '#7c7890'); b(18, 160, 164, 2, '#aca8bc'); b(76, 160, 48, 8, '#948fa6');
-  for (const x of [22, 136]) { // the rooms at the sides
-    b(x, 96, 42, 64, wall); b(x, 96, 42, 6, dk(wall, .3)); b(x, 134, 42, 26, dk(wall, .12)); b(x + 11, 110, 20, 14, '#33283f'); for (let i = 0; i < 5; i++) b(x + 13 + i * 4, 110, 2, 14, '#8a8494'); b(x + 9, 108, 24, 2, lo); b(x + 9, 124, 24, 2, lo);
-    b(x, 134, 42, 4, red); b(x, 134, 42, 1, hi); b(x, 146, 42, 3, red); for (let i = 4; i < 42; i += 6) b(x + i, 138, 2, 22, red); for (const [p, q] of [[4, 114], [34, 128], [8, 130]]) b(x + p, q, 3, 1, dk(wall, .3));
+  const g = sheet(200, 176), b = (...a) => box(g, ...a), red = '#cc4038', hi = '#f0745a', lo = '#7e2430', wall = '#d8d0c4';
+  b(16, 148, 168, 18, '#b4b0c0'); for (let x = 30; x < 184; x += 16) b(x, 148, 1, 18, '#9c98ac'); b(16, 157, 168, 1, '#9c98ac'); b(16, 165, 168, 1, '#d8d4e0'); b(16, 166, 168, 6, '#7c7890');
+  for (const x of [24, 134]) {
+    b(x, 96, 42, 62, wall); b(x, 96, 42, 12, dk(wall, .34)); b(x, 134, 42, 24, dk(wall, .12)); b(x + 11, 114, 20, 12, '#33283f'); for (let i = 0; i < 5; i++) b(x + 13 + i * 4, 114, 2, 12, '#8a8494'); b(x + 9, 112, 24, 2, lo); b(x + 9, 126, 24, 2, lo);
+    b(x, 132, 42, 4, red); b(x, 132, 42, 1, hi); b(x, 146, 42, 3, red); for (let i = 4; i < 42; i += 6) b(x + i, 136, 2, 22, red);
   }
-  for (const x of [18, 62, 130, 174]) { b(x, 92, 8, 72, red); b(x, 92, 2, 72, hi); b(x + 6, 92, 2, 72, lo); b(x - 1, 158, 10, 8, '#4a4458'); }
-  b(14, 90, 172, 9, red); b(14, 90, 172, 2, hi); b(14, 97, 172, 2, lo); for (let x = 18; x < 182; x += 10) b(x, 93, 4, 3, '#f0c060');
-  curlRoof(g, 100, 60, 58, 96, 28, JADE);
-  b(50, 40, 100, 22, wall); b(50, 40, 100, 5, dk(wall, .3)); for (const x of [50, 74, 120, 144]) { b(x, 40, 6, 22, red); b(x, 40, 2, 22, hi); } b(84, 47, 32, 9, '#33283f'); for (let i = 0; i < 7; i++) b(86 + i * 4, 47, 2, 9, '#8a8494'); b(46, 57, 108, 4, red); b(46, 57, 108, 1, hi);
-  curlRoof(g, 100, 16, 38, 72, 25, JADE);
-  // the gable, filled with red lattice
-  for (let y = 0; y < 22; y++) { const w = y * 1.25 | 0; b(100 - w, 14 + y, w * 2 + 1, 1, '#a8343a'); if (y > 5) for (let x = -w + 2; x < w - 1; x++) if (y % 5 === 0 || (x + 60) % 6 === 0) b(100 + x, 14 + y, 1, 1, '#e8c890'); }
-  for (let y = 0; y < 25; y++) for (const d of [-1, 1]) { const x = Math.round(100 + d * y * 1.28); b(x - 3, 9 + y, 7, 5, JADE[y % 4 === 3 ? 2 : 0]); b(x - 3, 9 + y, 7, 1, JADE[1]); b(x - 1, 14 + y, 3, 1, JADE[3]); }
-  b(98, 2, 5, 11, JADE[2]); b(99, 2, 2, 11, JADE[1]); b(96, 5, 9, 2, JADE[1]);
-  for (const x of [10, 184]) { b(x + 2, 86, 2, 5, '#33283f'); b(x, 91, 7, 9, '#ffe08a'); b(x, 91, 7, 1, '#7a4a38'); b(x, 99, 7, 2, '#7a4a38'); b(x + 3, 92, 1, 7, '#c88a4a'); }
-  b(86, 98, 28, 5, '#2a2434'); for (let y = -22; y <= 22; y++) { const l = Math.round(22 * Math.sqrt(1 - (y / 24) ** 2)); b(100 - l, 125 + y, l * 2, 1, (y + 22) % 6 === 0 ? '#a82830' : '#e0383a'); b(100 - l, 125 + y, 3, 1, '#f47a5a'); b(100 + l - 5, 125 + y, 5, 1, '#b42c36'); } b(86, 146, 28, 5, '#2a2434'); b(96, 115, 8, 20, '#2a2434'); b(92, 120, 16, 3, '#2a2434'); b(92, 128, 16, 3, '#2a2434');
+  for (const x of [20, 62, 130, 172]) { b(x, 92, 8, 68, red); b(x, 92, 2, 68, hi); b(x + 6, 92, 2, 68, lo); b(x - 1, 156, 10, 7, '#4a4458'); }
+  b(16, 98, 168, 8, red); b(16, 98, 168, 2, hi); b(16, 104, 168, 2, lo); for (let x = 20; x < 180; x += 10) b(x, 101, 4, 3, '#f0c060');
+  eaveRoof(g, 100, 32, 194, 70, JADE, { ridge: 110, seed: 3 });
+  b(46, 54, 108, 15, wall); b(46, 54, 108, 6, dk(wall, .34)); for (const x of [46, 72, 122, 148]) { b(x, 53, 6, 16, red); b(x, 53, 2, 16, hi); } b(84, 60, 32, 7, '#33283f'); for (let i = 0; i < 7; i++) b(86 + i * 4, 60, 2, 7, '#8a8494'); b(42, 66, 116, 4, red); b(42, 66, 116, 1, hi); b(40, 70, 120, 3, dk(JADE, .5));
+  eaveRoof(g, 100, 6, 148, 54, JADE, { ridge: 74, seed: 7, shade: 7 });
+  // the gable leans out of the near slope, filled with red lattice
+  for (let i = 0; i < 20; i++) { b(100 - i, 36 + i, i * 2 + 1, 1, '#a8343a'); if (i > 4) for (let x = -i + 2; x < i - 1; x++) if (i % 5 === 0 || (x + 60) % 6 === 0) b(100 + x, 36 + i, 1, 1, '#e8c890'); } gableRoof(g, 100, 18, 48, 18, 22, JADE, { seed: 9, trim: '#d8a850' });
+  for (const x of [8, 185]) { b(x + 3, 90, 1, 5, OUT); b(x, 95, 7, 9, '#ffe08a'); b(x, 95, 7, 1, '#7a4a38'); b(x, 103, 7, 2, '#7a4a38'); b(x + 3, 96, 1, 7, '#c88a4a'); }
+  b(86, 102, 28, 5, '#2a2434'); for (let y = -20; y <= 20; y++) { const l = Math.round(21 * Math.sqrt(1 - (y / 22) ** 2)); b(100 - l, 127 + y, l * 2, 1, (y + 20) % 6 === 0 ? '#a82830' : '#e0383a'); b(100 - l, 127 + y, 3, 1, '#f47a5a'); b(100 + l - 5, 127 + y, 5, 1, '#b42c36'); } b(86, 146, 28, 5, '#2a2434'); b(96, 117, 8, 20, '#2a2434'); b(92, 122, 16, 3, '#2a2434'); b(92, 130, 16, 3, '#2a2434');
   return finish(g, .03, .1);
 }
+// A stall from above: a striped cloth roof over a counter with things laid out on it
 function stallArt(a, goods) {
-  const g = sheet(72, 66), b = (...q) => box(g, ...q);
-  for (const x of [6, 63]) b(x, 16, 3, 46, '#6a4a34'); b(4, 38, 64, 24, '#a5764e'); b(4, 38, 64, 3, '#d8a870');
-  for (let i = 0; i < 8; i++) { b(2 + i * 8.5 | 0, 6, 9, 16, i % 2 ? '#fff4dc' : a); b(3 + i * 8.5 | 0, 22, 7, 3, i % 2 ? '#fff4dc' : a); }
-  for (let i = 0; i < 5; i++) { oval(g, 14 + i * 11, 34, 4, 4, goods[i % goods.length]); b(13 + i * 11, 31, 2, 1, '#ffffff'); }
+  const g = sheet(76, 72), b = (...q) => box(g, ...q);
+  for (const x of [7, 66]) b(x, 26, 3, 42, '#6a4a34'); slab(g, 5, 44, 66, 13, 12, '#8a5a3c', '#d8a870'); for (let i = 0; i < 10; i++) { const x = 11 + i % 5 * 12, y = 47 + (i / 5 | 0) * 6; oval(g, x, y, 4, 3, goods[i % goods.length]); b(x - 1, y - 2, 2, 1, '#ffffff'); }
+  for (let i = 0; i < 9; i++) for (let y = 0; y < 34; y++) { const c = i % 2 ? '#fff4dc' : a, X = 2 + i * 8; for (let k = 0; k < 8; k++) b(X + k, 3 + y, 1, 1, snowy(y < 11 ? lt(c, .25) : y < 13 ? lt(c, .6) : y > 28 ? dk(c, .2) : c, X + k, y)); } b(2, 37, 72, 1, '#3a2438'); for (let i = 0; i < 9; i++) b(3 + i * 8, 38, 6, 3, i % 2 ? '#e4d4bc' : dk(a, .25));
   return finish(g, .06);
 }
-// An apartment block over a karaoke place: balconies up the sunny side, long windows, and clutter on the roof
+// An apartment block over a karaoke place. From up here you see the whole flat roof: water tank, washing lines, air conditioners
 function flatsArt(dusk) {
-  const g = sheet(80, 162), b = (...a) => box(g, ...a), N = ['#46548c', '#343f70', '#252c54'], cream = '#e4dcc8', glass = ['#4a7cd0', '#7cb4ec', '#a8d8f8'];
-  // the roof: a water tank, an aerial and air conditioners
-  b(50, 8, 18, 13, '#8a94a8'); b(50, 8, 18, 3, '#c4ccd8'); b(64, 8, 4, 13, '#5f6a80'); b(52, 21, 2, 5, '#33283f'); b(64, 21, 2, 5, '#33283f'); b(38, 4, 1, 21, '#33283f'); b(34, 7, 9, 1, '#33283f'); b(35, 11, 7, 1, '#33283f'); b(24, 18, 10, 7, '#c4ccd8'); oval(g, 29, 21, 2, 2, '#5f6a80');
-  b(18, 24, 58, 134, N[1]); b(18, 24, 14, 134, N[0]); b(70, 24, 6, 134, N[2]); b(16, 22, 62, 4, N[2]); b(16, 22, 62, 1, '#8a9cd0');
-  for (let r = 0; r < 4; r++) {
-    const y = 34 + r * 24; b(35, y, 34, 13, N[2]); for (let i = 0; i < 4; i++) { const lit = dusk ? hash(i, r) > .35 : hash(i, r + 5) > .86, c = lit ? '#ffd878' : glass[hash(i, r) * 2 | 0]; b(36 + i * 8, y + 1, 7, 11, c); if (!lit) { b(36 + i * 8, y + 1, 3, 4, glass[2]); b(39 + i * 8, y + 5, 2, 3, glass[1]); } else b(36 + i * 8, y + 9, 7, 3, '#e8a848'); } b(34, y + 13, 36, 2, '#5c6ca4');
-    // a balcony with washing out
-    b(20, y - 2, 9, 15, '#1c2244'); b(21, y - 1, 7, 13, lt(glass[0], .1)); b(6, y + 12, 26, 3, cream); b(6, y + 14, 26, 1, dk(cream, .4)); b(6, y + 4, 26, 1, cream); for (let x = 6; x < 32; x += 4) b(x, y + 4, 1, 8, cream); b(31, y + 4, 1, 8, cream); if (r !== 1) { b(9, y - 1, 5, 6, ['#e86a6a', '', '#f2c84a', '#7cc4a0'][r]); b(15, y - 1, 4, 5, '#ffffff'); } else { b(9, y - 1, 7, 6, '#4f9a5a'); b(11, y - 3, 3, 3, '#7cc46a'); }
+  const g = sheet(84, 168), b = (...a) => box(g, ...a), N = ['#46548c', '#343f70', '#252c54'], cream = '#e4dcc8', glass = ['#4a7cd0', '#7cb4ec', '#a8d8f8'], top = 58;
+  for (let y = 0; y < 52; y++) for (let x = 0; x < 62; x++) b(18 + x, 6 + y, 1, 1, snowy((x % 12 === 0 || y % 12 === 0) ? '#8c94ac' : hash(x >> 1, y >> 1) > .9 ? '#a4acc0' : '#9aa2b8', x, y));
+  b(16, 3, 66, 4, '#c8cede'); b(16, 3, 4, 58, '#c8cede'); b(78, 3, 4, 58, '#aab2c8'); b(16, 56, 66, 4, '#d8deea'); b(20, 7, 58, 4, '#6a7290'); b(20, 7, 3, 49, '#6a7290');
+  oval(g, 62, 30, 11, 5, '#5f6a80'); b(51, 20, 22, 10, '#a4b0c4'); b(51, 20, 5, 10, '#c8d2e0'); b(68, 20, 5, 10, '#7c88a0'); oval(g, 62, 20, 11, 5, '#d8e0ec'); oval(g, 62, 20, 7, 3, '#b4c0d2'); b(61, 18, 3, 2, '#5f6a80');
+  for (const [x, y] of [[54, 42], [66, 42]]) { slab(g, x, y, 10, 7, 4, '#a8b0c0', '#e0e6ee'); oval(g, x + 5, y + 3, 3, 2, '#5f6a80'); } slab(g, 26, 13, 18, 12, 9, '#7a5a5c', '#b88a7c'); b(32, 26, 6, 8, '#3a2438');
+  b(26, 38, 1, 13, '#5a4a4c'); b(48, 38, 1, 13, '#5a4a4c'); b(26, 40, 23, 1, '#f4f2f8'); for (const [x, c] of [[28, '#e86a6a'], [34, '#ffffff'], [40, '#7cc4a0']]) b(x, 41, 5, 7, c);
+  b(18, 60, 62, 104, N[1]); b(18, 60, 14, 104, N[0]); b(74, 60, 6, 104, N[2]); b(18, 60, 62, 3, dk(N[1], .5));
+  for (let r = 0; r < 3; r++) {
+    const y = top + 9 + r * 23; b(36, y, 36, 13, N[2]); for (let i = 0; i < 4; i++) { const lit = dusk ? hash(i, r) > .35 : hash(i, r + 5) > .86, X = 37 + i * 9 - (i >> 1), c = lit ? '#ffd878' : glass[hash(i, r) * 2 | 0]; b(X, y + 1, 7, 11, c); if (!lit) { b(X, y + 1, 3, 4, glass[2]); b(X + 3, y + 5, 2, 3, glass[1]); } else b(X, y + 9, 7, 3, '#e8a848'); } b(35, y + 13, 38, 2, '#5c6ca4');
+    // balconies: the floor shows, with plants and washing on it
+    b(20, y - 3, 10, 14, '#1c2244'); b(21, y - 2, 8, 12, lt(glass[0], .1)); b(5, y + 5, 28, 8, '#b8b0a4'); b(5, y + 5, 28, 1, cream); b(5, y + 13, 28, 4, cream); b(5, y + 16, 28, 1, dk(cream, .4)); for (let x = 5; x < 33; x += 4) b(x, y + 7, 1, 6, cream); if (r === 1) { oval(g, 12, y + 6, 4, 3, '#4f9a5a'); oval(g, 11, y + 5, 2, 1, '#7cc46a'); oval(g, 20, y + 7, 3, 2, '#e86a8a'); } else { b(8, y + 2, 6, 7, r ? '#f2c84a' : '#e86a6a'); b(16, y + 2, 5, 6, '#ffffff'); }
   }
-  for (const [x, y] of [[20, 52], [40, 53], [58, 77], [38, 101], [22, 100], [62, 125]]) { b(x, y, 5, 1, N[2]); b(x + 3, y + 2, 5, 1, N[2]); }
   // the karaoke place downstairs
-  b(18, 130, 58, 28, '#5a3a4c'); b(14, 126, 64, 13, OUT); b(15, 127, 62, 11, '#241844'); b(15, 127, 62, 1, '#ff8ac0'); b(15, 137, 62, 1, '#6fe0f0'); sign(g, 'KARAOKE', 46, 129, '#ff9ad0', '#c02a7a'); b(24, 142, 14, 16, '#1c1428'); b(25, 143, 12, 15, '#8a4a8c'); b(31, 143, 1, 15, '#1c1428'); b(35, 149, 1, 3, '#ffe45a'); b(44, 143, 27, 11, '#1c1428'); b(45, 144, 25, 9, '#ffd878'); for (const [x, c] of [[49, '#e0486a'], [58, '#3f78c8'], [65, '#3f9a5a']]) { b(x, 147, 3, 6, c); b(x, 145, 3, 2, '#5a3a4c'); } b(18, 156, 58, 2, '#3a2438');
+  b(18, 138, 62, 26, '#5a3a4c'); slab(g, 14, 130, 68, 6, 11, '#241844', '#5a3a80'); b(14, 136, 68, 1, '#ff8ac0'); b(14, 146, 68, 1, '#6fe0f0'); sign(g, 'KARAOKE', 48, 138, '#ff9ad0', '#c02a7a'); b(24, 149, 14, 15, '#1c1428'); b(25, 150, 12, 14, '#8a4a8c'); b(31, 150, 1, 14, '#1c1428'); b(35, 156, 1, 3, '#ffe45a'); b(46, 149, 28, 11, '#1c1428'); b(47, 150, 26, 9, '#ffd878'); for (const [x, c] of [[51, '#e0486a'], [60, '#3f78c8'], [67, '#3f9a5a']]) { b(x, 153, 3, 6, c); b(x, 151, 3, 2, '#5a3a4c'); } b(18, 162, 62, 2, '#3a2438');
   return finish(g, .03, .08);
 }
-// A wooden noodle shop with rooms upstairs, a painted board, curtains over the door and red lanterns
+// A wooden noodle shop: a big tiled roof, rooms upstairs, a painted board on the lower roof, curtains and red lanterns
 function ramenArt(S) {
-  const g = sheet(108, 124), b = (...a) => box(g, ...a), W = ['#a86c48', '#7a4838', '#4e2c30'], P = '#f0cc94', roof = (y, x0, x1, h, slant) => { for (let j = 0; j < h; j++) for (let x = Math.round(x0 - j * slant); x < x1 + j * slant; x++) { const row = j % 6, c = (x + 60 + (Math.floor(j / 6) & 1) * 3) % 6; b(x, y + j, 1, 1, row === 5 ? '#23263c' : c === 5 ? '#2e3350' : row === 0 && c < 4 ? '#7c86a8' : hash(Math.floor((x + 60) / 6), Math.floor((y + j) / 6)) > .93 ? '#6fa0b4' : '#465072'); } b(Math.round(x0 - h * slant), y + h, Math.round(x1 - x0 + h * slant * 2), 2, '#23263c'); };
-  b(14, 40, 80, 80, P); b(8, 118, 92, 4, '#6c6880'); b(8, 118, 92, 1, '#9c98ac');
+  const g = sheet(112, 142), b = (...a) => box(g, ...a), W = ['#a86c48', '#7a4838', '#4e2c30'], P = '#f0cc94', tile = '#4a5678';
+  b(16, 58, 80, 80, P); b(10, 134, 92, 5, '#9c98ac'); b(10, 138, 92, 2, '#6c6880');
   // upstairs: paper windows behind a railing
-  b(14, 34, 80, 26, W[1]); for (let i = 0; i < 4; i++) { b(17 + i * 19, 37, 17, 17, '#fff0c4'); for (const k of [4, 8, 12]) b(17 + i * 19 + k, 37, 1, 17, W[0]); b(17 + i * 19, 45, 17, 1, W[0]); } b(10, 50, 88, 2, W[0]); b(10, 58, 88, 3, W[0]); b(10, 58, 88, 1, lt(W[0], .3)); for (let x = 11; x < 98; x += 5) b(x, 50, 2, 9, W[0]);
-  roof(10, 16, 92, 24, .42); b(14, 6, 80, 5, '#23263c'); b(14, 6, 80, 1, '#7c86a8'); b(10, 4, 6, 8, '#2e3350'); b(92, 4, 6, 8, '#2e3350');
-  roof(62, 12, 96, 13, .5);
-  // the board: a bowl of noodles and the name
-  b(24, 46, 60, 21, W[2]); b(25, 47, 58, 19, W[0]); b(27, 49, 54, 15, '#fff4dc'); sign(g, 'RAMEN', 62, 53, '#c8383c'); b(31, 56, 12, 2, '#c8383c'); b(32, 58, 10, 2, '#c8383c'); b(34, 60, 6, 1, '#c8383c'); b(33, 54, 8, 2, '#f2c14a'); b(38, 50, 1, 5, W[2]); b(41, 50, 1, 5, W[2]);
-  // downstairs: posts, an open counter and a sliding door
-  b(14, 77, 80, 41, P); b(14, 104, 80, 14, W[1]); for (let x = 16; x < 94; x += 4) b(x, 105, 1, 13, W[2]); b(18, 82, 44, 23, '#2e1c2c'); b(18, 82, 44, 6, '#5a3038'); for (const [x, c] of [[23, '#e0b050'], [31, '#8ac0a0'], [39, '#e0b050'], [47, '#d86a5a'], [54, '#8ac0a0']]) b(x, 90, 4, 5, c); b(18, 95, 44, 1, W[0]); b(16, 102, 48, 4, '#d09a62'); b(16, 102, 48, 1, '#f4cc94');
-  for (const x of [28, 50]) { b(x - 6, 97, 13, 3, '#f8f4ec'); b(x - 5, 100, 11, 2, '#c8383c'); b(x - 4, 95, 9, 2, '#f2c14a'); b(x + 1, 95, 3, 2, '#5fae6c'); }
-  b(67, 80, 23, 38, W[2]); b(69, 82, 19, 36, '#2e1c2c'); b(79, 82, 9, 36, '#b87850'); for (let y = 84; y < 106; y += 6) b(80, y, 7, 5, '#ffe4a4'); b(69, 82, 19, 1, W[0]);
-  for (let i = 0; i < 4; i++) { b(18 + i * 11, 79, 10, 11, '#c8383c'); b(18 + i * 11, 79, 10, 1, '#f0745a'); b(22 + i * 11, 83, 2, 4, '#fff4dc'); } for (let i = 0; i < 2; i++) { b(69 + i * 10, 80, 9, 12, '#2f4a8a'); b(73 + i * 10, 84, 2, 5, '#fff4dc'); }
-  for (const x of [13, 63, 91]) { b(x, 76, 4, 43, W[1]); b(x, 76, 1, 43, lt(W[0], .2)); }
-  for (const x of [5, 96]) { b(x + 3, 77, 1, 4, OUT); pill(g, x, 81, 8, 12, 2, '#e0383a'); b(x + 1, 82, 1, 9, '#ff8a6a'); b(x + 2, 80, 4, 1, OUT); b(x + 2, 93, 4, 1, OUT); for (const y of [84, 87, 90]) b(x, y, 8, 1, '#a82830'); }
-  b(95, 108, 9, 10, '#a85a3c'); b(95, 108, 9, 2, '#d08a5c'); oval(g, 99, 102, 6, 6, '#3f8a4a'); oval(g, 97, 100, 3, 3, '#7cc46a');
+  b(16, 54, 80, 22, W[1]); b(16, 54, 80, 5, W[2]); for (let i = 0; i < 4; i++) { b(19 + i * 19, 59, 17, 13, '#fff0c4'); for (const k of [4, 8, 12]) b(19 + i * 19 + k, 59, 1, 13, W[0]); b(19 + i * 19, 65, 17, 1, W[0]); } b(12, 67, 88, 2, W[0]); b(12, 67, 88, 1, lt(W[0], .3)); for (let x = 13; x < 100; x += 5) b(x, 68, 2, 7, W[0]);
+  // the lower roof, then the upper one with both slopes showing
+  const roof = (y, h, w, at, seed) => { for (let j = 0; j < h; j++) { const grow = Math.round(j / h * 4), X = 56 - (w >> 1) - grow, L = w + grow * 2, ry = Math.round(h * at); for (let i = 0; i < L; i++) b(X + i, y + j, 1, 1, snowy(j < ry ? roofPixel(lt(tile, .18), 0, (ry - j) * 1.5, i, seed + 5) : roofPixel(tile, 0, j - ry, i - grow, seed), X + i, y + j)); } b(56 - (w >> 1) - 4, y + h - 1, w + 8, 3, '#23263c'); if (at) { const ry = y + Math.round(h * at); b(56 - (w >> 1) - 3, ry - 3, w + 6, 6, dk(tile, .4)); b(56 - (w >> 1) - 2, ry - 3, w + 4, 2, lt(tile, .5)); for (const x of [56 - (w >> 1) - 5, 56 + (w >> 1) + 1]) { b(x, ry - 6, 5, 10, '#2e3350'); b(x, ry - 6, 5, 2, '#7c86a8'); } } };
+  roof(74, 20, 90, 0, 4); roof(4, 50, 88, .32, 2);
+  // the board stands on the lower roof: a bowl of noodles and the name
+  b(25, 68, 62, 4, lt(W[0], .3)); b(25, 71, 62, 19, W[2]); b(26, 72, 60, 17, W[0]); b(28, 73, 56, 14, '#fff4dc'); sign(g, 'RAMEN', 64, 77, '#c8383c'); b(32, 79, 12, 2, '#c8383c'); b(33, 81, 10, 2, '#c8383c'); b(35, 83, 6, 1, '#c8383c'); b(34, 77, 8, 2, '#f2c14a'); b(39, 74, 1, 4, W[2]); b(42, 74, 1, 4, W[2]);
+  // downstairs: an open counter, its top laid with bowls, and a sliding door
+  b(16, 96, 80, 38, P); b(16, 96, 80, 6, dk(P, .4)); b(16, 124, 80, 10, W[1]); for (let x = 18; x < 96; x += 4) b(x, 125, 1, 9, W[2]); b(20, 100, 44, 17, '#2e1c2c'); b(17, 113, 50, 9, '#d09a62'); b(17, 113, 50, 1, '#f4cc94'); b(17, 121, 50, 3, W[1]);
+  for (const x of [27, 42, 57]) { oval(g, x, 117, 6, 3, '#f8f4ec'); oval(g, x, 116, 4, 2, '#f2c14a'); b(x + 1, 115, 3, 1, '#5fae6c'); b(x - 3, 116, 2, 1, '#e86a5a'); }
+  b(69, 99, 23, 35, W[2]); b(71, 101, 19, 33, '#2e1c2c'); b(81, 101, 9, 33, '#b87850'); for (let y = 103; y < 122; y += 6) b(82, y, 7, 5, '#ffe4a4');
+  for (let i = 0; i < 4; i++) { b(20 + i * 11, 98, 10, 11, '#c8383c'); b(20 + i * 11, 98, 10, 1, '#f0745a'); b(24 + i * 11, 102, 2, 4, '#fff4dc'); } for (let i = 0; i < 2; i++) { b(71 + i * 10, 99, 9, 12, '#2f4a8a'); b(75 + i * 10, 103, 2, 5, '#fff4dc'); }
+  for (const x of [15, 65, 93]) { b(x, 96, 4, 39, W[1]); b(x, 96, 1, 39, lt(W[0], .2)); }
+  for (const x of [6, 98]) { b(x + 3, 96, 1, 4, OUT); pill(g, x, 100, 8, 12, 2, '#e0383a'); b(x + 1, 101, 1, 9, '#ff8a6a'); b(x + 2, 99, 4, 1, OUT); b(x + 2, 112, 4, 1, OUT); for (const y of [103, 106, 109]) b(x, y, 8, 1, '#a82830'); }
+  b(98, 126, 9, 10, '#a85a3c'); b(98, 126, 9, 2, '#d08a5c'); oval(g, 102, 121, 6, 6, '#3f8a4a'); oval(g, 100, 119, 3, 3, '#7cc46a');
   // blossom, leaves or snow spilling over the roof
-  const T = S.leaf[0]; for (const [x, y, r] of [[84, 14, 9], [93, 22, 8], [76, 8, 6], [92, 64, 7], [99, 70, 5]]) for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) if ((i * i + j * j * 1.5) / r / r < .55 + hash(i + x, j + y) * .5) b(x + i, y + j, 1, 1, T[Math.max(0, Math.min(4, Math.round(1.6 + (i + j * 1.5) / r + (hash(i + 9, j + x) - .5) * 1.8)))]);
+  const T = S.leaf[0]; for (const [x, y, r] of [[88, 14, 10], [97, 24, 9], [78, 7, 6], [95, 84, 7], [102, 91, 5]]) for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) if ((i * i + j * j * 1.5) / r / r < .55 + hash(i + x, j + y) * .5) b(x + i, y + j, 1, 1, T[Math.max(0, Math.min(4, Math.round(1.6 + (i + j * 1.5) / r + (hash(i + 9, j + x) - .5) * 1.8)))]);
   return finish(g, .03, .08);
 }
 function vendingArt() {
-  const g = sheet(52, 68), b = (...q) => box(g, ...q);
-  for (const [x, c] of [[2, '#d8434a'], [27, '#3f78c8']]) { b(x, 4, 23, 62, c); b(x, 4, 23, 3, lt(c, .4)); b(x + 3, 10, 17, 30, '#dff4fc'); for (let y = 13; y < 38; y += 9) for (let i = 0; i < 3; i++) b(x + 5 + i * 5, y, 3, 6, ['#e0583e', '#f2bd3e', '#5fae6c', '#4a86c8'][(i + y) % 4]); b(x + 4, 44, 9, 4, '#2a2434'); b(x + 5, 53, 13, 7, '#2a2434'); }
+  const g = sheet(52, 74), b = (...q) => box(g, ...q);
+  for (const [x, c] of [[2, '#d8434a'], [27, '#3f78c8']]) { slab(g, x, 3, 23, 13, 56, c, lt(c, .35)); b(x + 4, 6, 15, 6, lt(c, .12)); for (let i = 0; i < 5; i++) b(x + 6 + i * 3, 7, 1, 4, dk(c, .2)); b(x + 3, 20, 17, 27, '#dff4fc'); for (let y = 22; y < 44; y += 8) { for (let i = 0; i < 3; i++) b(x + 5 + i * 5, y, 3, 6, ['#e0583e', '#f2bd3e', '#5fae6c', '#4a86c8'][(i + y) % 4]); b(x + 3, y + 6, 17, 1, '#a8c4d4'); } b(x + 4, 50, 9, 4, '#2a2434'); b(x + 5, 58, 13, 7, '#2a2434'); }
   return finish(g, .06);
 }
 function busStopArt() {
-  const g = sheet(56, 66), b = (...q) => box(g, ...q);
-  b(8, 20, 3, 44, '#6a7488'); b(45, 20, 3, 44, '#6a7488'); b(2, 4, 52, 18, '#2f7a9a'); b(2, 4, 52, 3, '#6fc0dc'); sign(g, 'AIRPORT', 28, 10, '#ffffff'); b(14, 46, 28, 5, '#c98a4e'); b(16, 51, 3, 12, '#8a5a34'); b(37, 51, 3, 12, '#8a5a34');
+  const g = sheet(60, 74), b = (...q) => box(g, ...q);
+  b(8, 30, 3, 42, '#6a7488'); b(49, 30, 3, 42, '#6a7488'); slab(g, 13, 51, 34, 8, 4, '#a5683c', '#dca062'); b(13, 55, 34, 1, '#b87c48'); b(15, 63, 3, 8, '#6a4028'); b(42, 63, 3, 8, '#6a4028');
+  for (let y = 0; y < 22; y++) for (let x = 0; x < 56; x++) b(2 + x, 3 + y, 1, 1, snowy(x % 8 === 0 ? '#4a9cbc' : y < 2 ? '#c4ecf8' : (x + y) % 23 < 4 ? '#a4dcf0' : '#74bcd8', x, y)); b(2, 25, 56, 13, '#2f7a9a'); b(2, 25, 56, 1, '#8fd4ea'); b(2, 36, 56, 2, '#1f5470'); sign(g, 'AIRPORT', 30, 28, '#ffffff');
   return finish(g, .06);
 }
 
@@ -228,12 +242,12 @@ function japanPlace() {
   mark(0, -JY, JW, JY, 0, 1); for (const s of r.solid) mark(...s, 6, 1); for (let y = 0; y < LAKE[3]; y += 2) for (const [a, b] of lakeRow(y)) mark(a, LAKE[1] + y, b - a, 2, 5, 1);
   mark(PIER[0] + 6, PIER[1] + 6, PIER[2] - 12, PIER[3], 0, 0);   // you can walk out on the little pier
   r.things.push({ id: 'fuji', x: 282, y: 172, h: 34, label: 'Take a photo of Mount Fuji', hit: [60, -76, 340, 194], spot: { x: 282, y: 182 } },
-    { id: 'hut', x: 406, y: 128, h: 46, label: 'Knock on the hut', hit: [372, 74, 440, 132], spot: { x: 404, y: 142 } },
-    { id: 'shrine', x: 560, y: 166, h: 80, label: 'Draw a fortune', hit: [474, 30, 646, 170], spot: { x: 560, y: 186 } },
+    { id: 'hut', x: 406, y: 128, h: 46, label: 'Knock on the hut', hit: [370, 64, 444, 132], spot: { x: 404, y: 142 } },
+    { id: 'shrine', x: 560, y: 166, h: 80, label: 'Draw a fortune', hit: [474, 14, 646, 170], spot: { x: 560, y: 186 } },
     { id: 'souvenir', x: 282, y: 472, h: 62, label: 'Buy a souvenir', hit: [246, 410, 318, 476], spot: { x: 282, y: 492 } },
-    { id: 'ramen', x: 456, y: 390, h: 72, label: 'Order ramen', hit: [404, 272, 510, 392], spot: { x: 456, y: 408 } },
-    { id: 'vending', x: 614, y: 390, h: 66, label: 'Get a drink', hit: [588, 324, 640, 392], spot: { x: 614, y: 408 } },
-    { id: 'busstop', x: 360, y: 278, h: 62, label: 'Fly home', hit: [332, 214, 388, 282], spot: { x: 360, y: 298 } });
+    { id: 'ramen', x: 456, y: 390, h: 72, label: 'Order ramen', hit: [402, 252, 512, 392], spot: { x: 456, y: 408 } },
+    { id: 'vending', x: 614, y: 390, h: 66, label: 'Get a drink', hit: [588, 318, 640, 392], spot: { x: 614, y: 408 } },
+    { id: 'busstop', x: 360, y: 278, h: 62, label: 'Fly home', hit: [330, 206, 390, 282], spot: { x: 360, y: 298 } });
   r.folk.push({ id: 'yuki', name: 'Yuki', extra: 1, x: 206, y: 222, h: 37 }, { id: 'kenji', name: 'Kenji', extra: 1, x: 172, y: 488, h: 37 }, { id: 'sora', name: 'Sora', extra: 1, x: 562, y: 466, h: 31 });
   for (const t of r.things) { t.y += JY; t.spot.y += JY; t.hit[1] += JY; t.hit[3] += JY; } for (const f of r.folk) f.y += JY;
   return r;
@@ -273,14 +287,14 @@ function pierArt() {
 }
 function rowboat() { const g = sheet(46, 20), b = (...a) => box(g, ...a); for (let i = 0; i < 40; i++) { const u = Math.abs(i - 20) / 20, y = 6 - Math.round(u ** 3 * 4), h = 9 - Math.round(u ** 2 * 5); b(3 + i, y, 1, h, '#a8563c'); b(3 + i, y, 1, 2, '#e89a5c'); b(3 + i, y + h - 2, 1, 2, '#6a2c34'); } b(10, 7, 26, 3, '#5a3038'); b(16, 6, 3, 4, '#d8a060'); b(27, 6, 3, 4, '#d8a060'); return finish(g, .03, .1); }
 function lakeHut() {
-  // the end wall with its pointed gable, then the long side under a tiled roof
-  const g = sheet(74, 60), b = (...a) => box(g, ...a), W = '#e8d2a8', T = '#7a4a38';
-  b(7, 28, 60, 27, W); b(7, 28, 17, 27, dk(W, .16)); for (let y = 33; y < 54; y += 5) { b(7, y, 17, 1, dk(W, .3)); b(25, y, 42, 1, dk(W, .12)); }
-  for (let y = 0; y < 21; y++) { const w = Math.round(y * .43); b(15 - w, 8 + y, w * 2 + 1, 1, dk(W, .16)); }
-  for (const x of [6, 23, 65]) { b(x, 27, 3, 28, T); b(x, 27, 1, 28, lt(T, .3)); } b(7, 27, 17, 2, T); b(6, 53, 62, 3, '#8a8494'); b(6, 53, 62, 1, '#b4b0bc');
-  for (let y = 0; y < 23; y++) { const x0 = 15 + Math.round(y * .47); for (let x = x0; x < x0 + 49 - Math.round(y * .12); x++) { const row = y % 5, c = (x - x0 + (Math.floor(y / 5) & 1) * 3) % 7; b(x, 6 + y, 1, 1, row === 4 ? '#7a2c38' : c === 6 ? '#96343c' : row === 0 ? '#ec7a5c' : '#c84a40'); } }
-  for (let y = 0; y < 23; y++) { b(14 - Math.round(y * .47), 6 + y, 3, 2, '#6a3440'); b(14 + Math.round(y * .47), 6 + y, 3, 2, '#e89a6c'); } b(14, 4, 51, 3, '#6a3440'); b(14, 4, 51, 1, '#a85a50'); b(26, 28, 40, 2, '#5a2c38');
-  b(12, 36, 7, 12, T); b(13, 37, 5, 10, '#ffe08a'); b(15, 37, 1, 10, T); b(32, 35, 11, 19, T); b(33, 36, 9, 18, '#a8643c'); b(37, 36, 1, 18, T); b(40, 45, 1, 2, '#ffd23e'); b(49, 36, 12, 11, T); b(50, 37, 10, 9, '#ffe08a'); b(54, 37, 1, 9, T); b(50, 41, 10, 1, T); b(48, 47, 14, 2, lt(T, .3)); b(50, 0, 7, 9, '#8a7a84'); b(50, 0, 7, 2, '#b4a8b0');
+  // a tiled roof seen from above, both slopes, over the end wall with its pointed gable
+  const g = sheet(78, 70), b = (...a) => box(g, ...a), W = '#e8d2a8', T = '#7a4a38', C = '#c84a40';
+  b(8, 40, 62, 25, W); b(8, 40, 17, 25, dk(W, .16)); for (let y = 45; y < 64; y += 5) { b(8, y, 17, 1, dk(W, .3)); b(26, y, 44, 1, dk(W, .12)); } for (let y = 0; y < 23; y++) { const w = Math.round(y * .42); b(16 - w, 18 + y, w * 2 + 1, 1, dk(W, .16)); }
+  for (const x of [7, 24, 68]) { b(x, 39, 3, 26, T); b(x, 39, 1, 26, lt(T, .3)); } b(6, 63, 66, 3, '#8a8494'); b(6, 63, 66, 1, '#b4b0bc');
+  for (let y = 0; y < 12; y++) for (let x = 17 + (11 - y) * .55 | 0; x < 66 + (11 - y) * .3; x++) b(x, 4 + y, 1, 1, snowy(roofPixel(lt(C, .2), 0, (12 - y) * 1.4, x, 5), x, y));
+  for (let y = 0; y < 27; y++) { const x0 = 16 + Math.round(y * .4); for (let x = x0; x < 67 + y * .16; x++) b(x, 16 + y, 1, 1, snowy(roofPixel(C, 0, y, x - x0, 3), x, y + 16)); b(15 - Math.round(y * .45), 16 + y, 3, 2, '#6a3440'); b(15 + Math.round(y * .4), 16 + y, 3, 2, '#e89a6c'); }
+  b(15, 13, 53, 4, '#6a3440'); b(15, 13, 53, 2, '#e8806a'); b(27, 43, 45, 2, '#5a2c38'); b(27, 45, 43, 4, dk(W, .3));
+  b(13, 47, 7, 11, T); b(14, 48, 5, 9, '#ffe08a'); b(16, 48, 1, 9, T); b(33, 47, 11, 17, T); b(34, 48, 9, 16, '#a8643c'); b(38, 48, 1, 16, T); b(41, 56, 1, 2, '#ffd23e'); b(51, 48, 13, 10, T); b(52, 49, 11, 8, '#ffe08a'); b(57, 49, 1, 8, T); b(50, 58, 15, 2, lt(T, .3)); slab(g, 52, 3, 8, 5, 8, '#8a7a84', '#c4b8bc'); b(54, 4, 4, 3, '#33283f');
   return finish(g, .04, .1);
 }
 function shoreRock(seed) { const g = sheet(24, 18); oval(g, 12, 11, 9, 6, '#6c7488'); oval(g, 11, 9, 8, 5, '#8c94a4'); oval(g, 9, 7, 5, 3, '#b4bcc4'); box(g, 12 + seed % 3, 11, 4, 1, '#5a6278'); return finish(g, .05, .14); }
@@ -324,10 +338,10 @@ function paintJapan(place, id) {
   place.props = [];
   const put = (img, x, y, cap, o) => place.props.push({ img: cap && id === 'winter' ? snowcap(img) : img, x, y: y + JY, frames: 0, ...o });
   const glints = [0, 1, 2, 3].map(f => lakeGlints(S, f)); put(glints[0], lx + lw / 2, ly + lh - 2, 0, { frames: glints, fps: 2, z: -500 });
-  put(pierArt(), PIER[0] + 14, PIER[1] + 38, 0, { z: -400 }); put(rowboat(), 222, 176, 0, { z: -300 }); put(lakeHut(), 406, 130, 1); for (const [x, y] of [[166, 197], [190, 202], [384, 192]]) put(shoreRock(x), x, y, 1, { z: -300 });
-  put(shrineArt(), 560, 170, 1, { z: -4 }); put(toriiArt(), 560, 306, 1);
-  put(templeArt(), 182, 390, 1); put(stallArt('#d8434a', ['#f2bd3e', '#e0583e']), 80, 474, 1); put(stallArt('#3f78c8', ['#e0383a', '#fffaf0', '#c8a24a']), 282, 474, 1);
-  put(ramenArt(S), 456, 391, 1); put(vendingArt(), 614, 390, 1); put(flatsArt(id === 'summer'), 673, 391, 1); put(busStopArt(), 360, 280, 1);
+  put(pierArt(), PIER[0] + 14, PIER[1] + 38, 0, { z: -400 }); put(rowboat(), 222, 176, 0, { z: -300 }); put(lakeHut(), 406, 130, 0); for (const [x, y] of [[166, 197], [190, 202], [384, 192]]) put(shoreRock(x), x, y, 1, { z: -300 });
+  put(shrineArt(), 560, 170, 0, { z: -4 }); put(toriiArt(), 560, 306, 0);
+  put(templeArt(), 182, 390, 0); put(stallArt('#d8434a', ['#f2bd3e', '#e0583e']), 80, 474, 0); put(stallArt('#3f78c8', ['#e0383a', '#fffaf0', '#c8a24a']), 282, 474, 0);
+  put(ramenArt(S), 456, 391, 0); put(vendingArt(), 614, 390, 1); put(flatsArt(id === 'summer'), 673, 391, 0); put(busStopArt(), 360, 280, 0);
   JLAMPS.forEach(([x, y]) => put(lanternArt(), x, y, 1)); JTREES.forEach(([x, y, w, h], i) => put(sakura(w, h, i + 3, S, i), x, y));
   return place;
 }
