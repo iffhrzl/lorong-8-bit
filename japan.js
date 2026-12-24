@@ -3,16 +3,16 @@
 
 // leaf: tones from the lightest petal to the deepest shade. fuji: rock, foot and snow, each from the lit side to the dark side; snow is how far down it lies.
 const SEASONS = {
-  spring: { name: 'Spring', note: 'cherry blossoms', grass: '#93cc6a', blade: '#7ab856', path: '#ead8ae', stone: '#b4aeb4', sky: ['#4a9ce4', '#c8f0fa'], cloud: ['#ffffff', '#eaf5ff', '#b4dcf4'], water: ['#2f7ab8', '#4a9cd0', '#7cc8e8', '#d4f4fc'], hills: ['#8cb4dc', '#6c94c4'], firs: ['#6a9cb4', '#3f7a6a'], bits: ['#ffc4d8', '#f48aac'], under: '#6aa84e', bloom: '#ffe8f0',
+  spring: { name: 'Spring', note: 'cherry blossoms', grass: '#93cc6a', blade: '#7ab856', path: '#ead8ae', stone: '#b4aeb4', sky: ['#4a9ce4', '#c8f0fa'], cloud: ['#ffffff', '#eaf5ff', '#b4dcf4'], water: ['#2f7ab8', '#4a9cd0', '#7cc8e8', '#d4f4fc'], hills: ['#8cc4c0', '#5a9e8c'], shrub: ['#86c878', '#3f8a5e'], bits: ['#ffc4d8', '#f48aac'], under: '#6aa84e', bloom: '#ffe8f0',
     leaf: [['#ffeef4', '#fdc6d8', '#f49abc', '#d0689c', '#94467c'], ['#fff6f8', '#ffd8e4', '#f8b0ca', '#dc82ac', '#a4548a'], ['#ffdce8', '#f8a4c2', '#e8749e', '#bc4c82', '#7e3468']],
     fuji: { snow: .5, white: ['#ffffff', '#eaf2ff', '#b8cdee', '#86a2d4'], rock: ['#8c9cd0', '#6c80bc', '#5268a6', '#3e5290'], foot: ['#6a94b8', '#5480aa', '#456e9a', '#3a5e88'] } },
-  summer: { name: 'Summer', note: 'festival nights and fireworks', grass: '#56a24c', blade: '#46903f', path: '#d8c08e', stone: '#a49ca4', sky: ['#3c3a78', '#f8b088'], cloud: ['#ffd8b8', '#f0a89c', '#a8749c'], water: ['#2c4a8c', '#3f6cac', '#7a88c0', '#ffc8a0'], hills: ['#8c6090', '#64487c'], firs: ['#5c5084', '#2c4a5c'], bits: ['#fff6a0', '#ffd860'], under: '#3f8a3c', bloom: '',
+  summer: { name: 'Summer', note: 'festival nights and fireworks', grass: '#56a24c', blade: '#46903f', path: '#d8c08e', stone: '#a49ca4', sky: ['#3c3a78', '#f8b088'], cloud: ['#ffd8b8', '#f0a89c', '#a8749c'], water: ['#2c4a8c', '#3f6cac', '#7a88c0', '#ffc8a0'], hills: ['#94608c', '#644a7c'], shrub: ['#5f8c64', '#2f5a58'], bits: ['#fff6a0', '#ffd860'], under: '#3f8a3c', bloom: '',
     leaf: [['#a8dc70', '#6cbc58', '#459a50', '#2c7450', '#1e5048'], ['#c0e47c', '#86c85c', '#58a452', '#387e50', '#245a4a']],
     fuji: { snow: .06, white: ['#ffe4d0', '#f4c0b0', '#b890a8', '#8c7098'], rock: ['#ff9470', '#e0746c', '#a05878', '#6c4874'], foot: ['#8c5c84', '#644c80', '#48407a', '#383868'] } },
-  autumn: { name: 'Autumn', note: 'red and orange leaves', grass: '#bcae5c', blade: '#a49448', path: '#e0c696', stone: '#b0a498', sky: ['#6ca8dc', '#ffeccc'], cloud: ['#ffffff', '#fff0dc', '#e0ccc8'], water: ['#2f6a9c', '#4a8cb8', '#80b8d0', '#fff0cc'], hills: ['#a8a4c0', '#8480a4'], firs: ['#a08884', '#6a5a48'], bits: ['#e8762c', '#c8383c'], under: '#a08a3c', bloom: '',
+  autumn: { name: 'Autumn', note: 'red and orange leaves', grass: '#bcae5c', blade: '#a49448', path: '#e0c696', stone: '#b0a498', sky: ['#6ca8dc', '#ffeccc'], cloud: ['#ffffff', '#fff0dc', '#e0ccc8'], water: ['#2f6a9c', '#4a8cb8', '#80b8d0', '#fff0cc'], hills: ['#c8a48c', '#a07c68'], shrub: ['#dc9c4c', '#94603a'], bits: ['#e8762c', '#c8383c'], under: '#a08a3c', bloom: '',
     leaf: [['#ffc060', '#f48a3c', '#dc5c30', '#a83c34', '#6c2838'], ['#ff9c70', '#e8543c', '#c83438', '#90283c', '#5c2038'], ['#ffec8c', '#f8c048', '#e09430', '#ac642c', '#6e4030']],
     fuji: { snow: .3, white: ['#ffffff', '#f4eef4', '#c4c4e0', '#949cc8'], rock: ['#a8a0c4', '#8480b0', '#686898', '#505480'], foot: ['#a88c94', '#8a7888', '#706680', '#585474'] } },
-  winter: { name: 'Winter', note: 'snow and warm coats', grass: '#e8eef8', blade: '#cbd8ea', path: '#c6cede', stone: '#a4acbc', sky: ['#7c9cc8', '#eef4fa'], cloud: ['#ffffff', '#eef4fa', '#c4d4e6'], water: ['#4c80ac', '#6ca0c4', '#a0cce0', '#f4fcff'], hills: ['#b4c4dc', '#94a8c8'], firs: ['#a4b8d0', '#64809c'], bits: ['#ffffff', '#e4eefa'], under: '#d4dfee', bloom: '', bare: 1,
+  winter: { name: 'Winter', note: 'snow and warm coats', grass: '#e8eef8', blade: '#cbd8ea', path: '#c6cede', stone: '#a4acbc', sky: ['#7c9cc8', '#eef4fa'], cloud: ['#ffffff', '#eef4fa', '#c4d4e6'], water: ['#4c80ac', '#6ca0c4', '#a0cce0', '#f4fcff'], hills: ['#bccce2', '#98aeca'], shrub: ['#f4f8fd', '#7f98b6'], bits: ['#ffffff', '#e4eefa'], under: '#d4dfee', bloom: '', bare: 1,
     leaf: [['#ffffff', '#eef4fc', '#ccdcee', '#a0b8d4', '#7890b4']],
     fuji: { snow: .95, white: ['#ffffff', '#ecf2fc', '#bccde6', '#8ca4cc'], rock: ['#90a0c8', '#7486b4', '#5c6e9e', '#4a5a88'], foot: ['#a8bcd8', '#8ca4c8', '#748eb4', '#607aa0'] } },
 };
@@ -40,19 +40,13 @@ function fuji(g, cx, base, half, high, S) {
     }
   }
 }
-// Other hills, far off: flat shapes with jagged tops that fade into the haze. Each peak is [x, height, width].
-function hills(g, w, base, peaks, col, haze2, seed) {
-  for (let x = 0; x < w; x++) {
-    let h = 0; for (const [px, ph, pw] of peaks) { const d = Math.abs(x - px) / pw; if (d < 1) h = Math.max(h, ph * (1 - d ** .86) + (haze(x * .16, px, seed) - .5) * 9 * Math.min(1, d * 5) * (1 - d) + (haze(x * .5, px, seed + 1) - .5) * 3); }
-    for (let y = Math.round(h); y > 0; y--) box(g, x, base - y, 1, 1, mix(col, haze2, Math.max(0, Math.round((1 - y / 60) * 5) / 5) * .55));
-    if (h > 3) box(g, x, base - Math.round(h), 1, 1, lt(col, .16));
-  }
+// Low, rolling hills in one flat colour. Each bump is [x, height, width].
+function hills(g, w, base, bumps, col, seed) {
+  for (let x = 0; x < w; x += 2) { let h = 5; for (const [bx, bh, bw] of bumps) { const d = Math.abs(x - bx) / bw; if (d < 1) h = Math.max(h, bh * (.5 + .5 * Math.cos(d * Math.PI))); } h = Math.round((h + (haze(x * .07, 1, seed) - .5) * 5) / 2) * 2; box(g, x, base - h, 2, h, col); }
 }
-// The edge of the forest: rows of round treetops
-function grove(g, w, base, tall, step, col, seed) {
-  const T = [lt(col, .26), col, dk(col, .16), dk(col, .34)];
-  for (let i = -1; i * step < w + step; i++) { const r = step * (.62 + hash(i, seed) * .35), cx = i * step + hash(i, seed + 1) * step * .5, cy = base - tall * (.62 + hash(i, seed + 2) * .38) + r;
-    for (let y = Math.floor(-r); cy + y < base; y++) for (let x = Math.floor(-r); x <= r; x++) { if (y < 0 && x * x + y * y > r * r * (.86 + hash(x >> 1, i) * .2)) continue; const v = x / r * .45 + y / r * .7 + (hash((x + 99) >> 1, y + i * 7) - .5) * .5; box(g, Math.round(cx + x), Math.round(cy + y), 1, 1, T[v < -.42 ? 0 : v < .1 ? 1 : v < .55 ? 2 : 3]); } }
+// The bushes along the shore: one flat shape with a lighter top
+function shoreBush(g, w, base, tall, [lip, body], seed) {
+  for (let x = 0; x < w; x += 2) { const h = Math.round((tall * (.5 + haze(x * .035, 1, seed) * .6) + haze(x * .16, 2, seed) * 3) / 2) * 2, l = Math.max(0, Math.round(haze(x * .06, 3, seed) * 9 - 2)); box(g, x, base - h, 2, h, body); box(g, x, base - h, 2, Math.min(h, l), lip); if (haze(x * .05, 6, seed) > .62) box(g, x, base - Math.round(h * .45), 2, 2, lip); }
 }
 function jSky(g, w, h, S) { for (let y = 0; y < h; y++) for (let x = 0, t = y / h * 9, i = Math.floor(t), f = t - i; x < (f > .5 ? 2 : 1); x++) { const a = mix(S.sky[0], S.sky[1], Math.min(1, (i + x) / 9)); if (!x) box(g, 0, y, w, 1, a); else for (let k = (y & 1) * 2; k < w; k += 4) box(g, k, y, f > .8 ? 3 : 1, 1, a); } }
 // A heap of cloud: billows piled up, bright on top, blue-grey underneath, flat at the bottom
@@ -62,6 +56,7 @@ function cloud(g, x, y, w, seed, C) {
   for (const [a, b, r] of lumps) for (let j = Math.ceil(-r); j <= r; j++) for (let i = Math.ceil(-r * 1.15); i <= r * 1.15; i++) { const d = (i / 1.15) ** 2 + j * j, Y = Math.round(b + j); if (d > r * r || Y > y) continue; const v = (j * .8 + i * .45) / r + (haze(i * .3 + a, j * .3, seed) - .5) * .5 + (Y - y + w * .1) / w * 1.6; box(g, Math.round(a + i), Y, 1, 1, v < .3 ? C[0] : v < .72 ? C[1] : C[2]); }
   for (let i = 0; i < 4; i++) box(g, Math.round(x - w * .6 + hash(i, seed + 5) * w * .9), y + 1 + i % 3 * 2, Math.round(w * (.15 + hash(i, seed + 6) * .25)), 1, C[i & 1 ? 2 : 1]);
 }
+
 // Snow settles on the top edge of whatever is already drawn on a sprite
 function snowcap(c) {
   const g = c.getContext('2d'), d = g.getImageData(0, 0, c.width, c.height), a = d.data;
@@ -143,13 +138,26 @@ function lanternArt() {
   b(5, 39, 16, 5, c); b(5, 39, 16, 1, h); b(9, 26, 8, 13, c); b(9, 26, 2, 13, h); b(15, 26, 2, 13, d); b(5, 23, 16, 4, c); b(5, 23, 16, 1, h); b(7, 14, 12, 9, d); b(9, 15, 8, 7, '#ffe08a'); b(12, 15, 1, 7, d);
   for (let i = 0; i < 6; i++) b(9 - i * 1.4 | 0, 8 + i, 9 + i * 2.8 | 0, 1, i < 2 ? h : i === 5 ? d : c); b(1, 12, 3, 2, c); b(22, 12, 3, 2, c); pill(g, 10, 3, 6, 6, 2, c); b(11, 3, 2, 2, h); return finish(g, .04, .1);
 }
+// The temple gate: two tiled roofs with a gable in front, a guard room on each side and a great red lantern between them
+const JADE = ['#4f8488', '#86b8b4', '#2c5058', '#d8a850'];
 function templeArt() {
-  const g = sheet(196, 146), b = (...a) => box(g, ...a), red = '#c8383c';
-  for (const x of [20, 52, 134, 166]) { b(x, 64, 11, 76, red); b(x, 64, 3, 76, '#ec6a56'); b(x + 8, 64, 3, 76, '#7a2036'); b(x - 3, 134, 17, 9, '#4a4458'); b(x - 3, 134, 17, 2, '#7a7490'); }
-  b(14, 56, 168, 18, red); b(14, 56, 168, 2, '#ec6a56'); b(14, 70, 168, 4, '#7a2036'); for (let x = 18; x < 180; x += 8) b(x, 60, 4, 6, '#f0c060');
-  curlRoof(g, 98, 26, 52, 94, 28, SLATE); b(58, 16, 80, 11, '#f2e2c0'); for (let x = 58; x < 140; x += 13) b(x, 15, 4, 12, red); curlRoof(g, 98, 6, 40, 62, 12, SLATE); for (const x of [58, 134]) b(x, 1, 5, 6, '#e0b050');
-  b(82, 70, 32, 6, '#2a2434'); for (let y = -27; y <= 27; y++) { const l = Math.round(25 * Math.sqrt(1 - (y / 29) ** 2)); b(98 - l, 99 + y, l * 2, 1, (y + 27) % 7 === 0 ? '#a82830' : '#e0383a'); b(98 - l, 99 + y, 4, 1, '#f47a5a'); b(98 + l - 6, 99 + y, 6, 1, '#b42c36'); } b(82, 124, 32, 6, '#2a2434');
-  b(94, 88, 8, 24, '#2a2434'); b(90, 94, 16, 3, '#2a2434'); b(90, 103, 16, 3, '#2a2434');
+  const g = sheet(200, 172), b = (...a) => box(g, ...a), red = '#cc4038', hi = '#f0745a', lo = '#7e2430', wall = '#d8d0c4';
+  b(18, 160, 164, 8, '#7c7890'); b(18, 160, 164, 2, '#aca8bc'); b(76, 160, 48, 8, '#948fa6');
+  for (const x of [22, 136]) { // the rooms at the sides
+    b(x, 96, 42, 64, wall); b(x, 96, 42, 6, dk(wall, .3)); b(x, 134, 42, 26, dk(wall, .12)); b(x + 11, 110, 20, 14, '#33283f'); for (let i = 0; i < 5; i++) b(x + 13 + i * 4, 110, 2, 14, '#8a8494'); b(x + 9, 108, 24, 2, lo); b(x + 9, 124, 24, 2, lo);
+    b(x, 134, 42, 4, red); b(x, 134, 42, 1, hi); b(x, 146, 42, 3, red); for (let i = 4; i < 42; i += 6) b(x + i, 138, 2, 22, red); for (const [p, q] of [[4, 114], [34, 128], [8, 130]]) b(x + p, q, 3, 1, dk(wall, .3));
+  }
+  for (const x of [18, 62, 130, 174]) { b(x, 92, 8, 72, red); b(x, 92, 2, 72, hi); b(x + 6, 92, 2, 72, lo); b(x - 1, 158, 10, 8, '#4a4458'); }
+  b(14, 90, 172, 9, red); b(14, 90, 172, 2, hi); b(14, 97, 172, 2, lo); for (let x = 18; x < 182; x += 10) b(x, 93, 4, 3, '#f0c060');
+  curlRoof(g, 100, 60, 58, 96, 28, JADE);
+  b(50, 40, 100, 22, wall); b(50, 40, 100, 5, dk(wall, .3)); for (const x of [50, 74, 120, 144]) { b(x, 40, 6, 22, red); b(x, 40, 2, 22, hi); } b(84, 47, 32, 9, '#33283f'); for (let i = 0; i < 7; i++) b(86 + i * 4, 47, 2, 9, '#8a8494'); b(46, 57, 108, 4, red); b(46, 57, 108, 1, hi);
+  curlRoof(g, 100, 16, 38, 72, 25, JADE);
+  // the gable, filled with red lattice
+  for (let y = 0; y < 22; y++) { const w = y * 1.25 | 0; b(100 - w, 14 + y, w * 2 + 1, 1, '#a8343a'); if (y > 5) for (let x = -w + 2; x < w - 1; x++) if (y % 5 === 0 || (x + 60) % 6 === 0) b(100 + x, 14 + y, 1, 1, '#e8c890'); }
+  for (let y = 0; y < 25; y++) for (const d of [-1, 1]) { const x = Math.round(100 + d * y * 1.28); b(x - 3, 9 + y, 7, 5, JADE[y % 4 === 3 ? 2 : 0]); b(x - 3, 9 + y, 7, 1, JADE[1]); b(x - 1, 14 + y, 3, 1, JADE[3]); }
+  b(98, 2, 5, 11, JADE[2]); b(99, 2, 2, 11, JADE[1]); b(96, 5, 9, 2, JADE[1]);
+  for (const x of [10, 184]) { b(x + 2, 86, 2, 5, '#33283f'); b(x, 91, 7, 9, '#ffe08a'); b(x, 91, 7, 1, '#7a4a38'); b(x, 99, 7, 2, '#7a4a38'); b(x + 3, 92, 1, 7, '#c88a4a'); }
+  b(86, 98, 28, 5, '#2a2434'); for (let y = -22; y <= 22; y++) { const l = Math.round(22 * Math.sqrt(1 - (y / 24) ** 2)); b(100 - l, 125 + y, l * 2, 1, (y + 22) % 6 === 0 ? '#a82830' : '#e0383a'); b(100 - l, 125 + y, 3, 1, '#f47a5a'); b(100 + l - 5, 125 + y, 5, 1, '#b42c36'); } b(86, 146, 28, 5, '#2a2434'); b(96, 115, 8, 20, '#2a2434'); b(92, 120, 16, 3, '#2a2434'); b(92, 128, 16, 3, '#2a2434');
   return finish(g, .03, .1);
 }
 function stallArt(a, goods) {
@@ -159,18 +167,43 @@ function stallArt(a, goods) {
   for (let i = 0; i < 5; i++) { oval(g, 14 + i * 11, 34, 4, 4, goods[i % goods.length]); b(13 + i * 11, 31, 2, 1, '#ffffff'); }
   return finish(g, .06);
 }
-function towerArt(w, h, col, word, neon) {
-  const g = sheet(w + 4, h + 4), b = (...q) => box(g, ...q);
-  b(2, 2, w, h, col); b(2, 2, w, 4, lt(col, .3)); b(w - 4, 2, 6, h, dk(col, .2));
-  for (let y = 24; y < h - 24; y += 13) for (let x = 8; x < w - 8; x += 12) b(x, y, 8, 8, (x * 7 + y * 3) % 5 ? '#a8d8f0' : '#ffe890');
-  b(6, 8, w - 12, 12, '#1c1438'); sign(g, word, w / 2 + 2, 11, neon); b(w / 2 - 8, h - 18, 18, 20, '#3a3048');
-  return finish(g, .05);
+// An apartment block over a karaoke place: balconies up the sunny side, long windows, and clutter on the roof
+function flatsArt(dusk) {
+  const g = sheet(80, 162), b = (...a) => box(g, ...a), N = ['#46548c', '#343f70', '#252c54'], cream = '#e4dcc8', glass = ['#4a7cd0', '#7cb4ec', '#a8d8f8'];
+  // the roof: a water tank, an aerial and air conditioners
+  b(50, 8, 18, 13, '#8a94a8'); b(50, 8, 18, 3, '#c4ccd8'); b(64, 8, 4, 13, '#5f6a80'); b(52, 21, 2, 5, '#33283f'); b(64, 21, 2, 5, '#33283f'); b(38, 4, 1, 21, '#33283f'); b(34, 7, 9, 1, '#33283f'); b(35, 11, 7, 1, '#33283f'); b(24, 18, 10, 7, '#c4ccd8'); oval(g, 29, 21, 2, 2, '#5f6a80');
+  b(18, 24, 58, 134, N[1]); b(18, 24, 14, 134, N[0]); b(70, 24, 6, 134, N[2]); b(16, 22, 62, 4, N[2]); b(16, 22, 62, 1, '#8a9cd0');
+  for (let r = 0; r < 4; r++) {
+    const y = 34 + r * 24; b(35, y, 34, 13, N[2]); for (let i = 0; i < 4; i++) { const lit = dusk ? hash(i, r) > .35 : hash(i, r + 5) > .86, c = lit ? '#ffd878' : glass[hash(i, r) * 2 | 0]; b(36 + i * 8, y + 1, 7, 11, c); if (!lit) { b(36 + i * 8, y + 1, 3, 4, glass[2]); b(39 + i * 8, y + 5, 2, 3, glass[1]); } else b(36 + i * 8, y + 9, 7, 3, '#e8a848'); } b(34, y + 13, 36, 2, '#5c6ca4');
+    // a balcony with washing out
+    b(20, y - 2, 9, 15, '#1c2244'); b(21, y - 1, 7, 13, lt(glass[0], .1)); b(6, y + 12, 26, 3, cream); b(6, y + 14, 26, 1, dk(cream, .4)); b(6, y + 4, 26, 1, cream); for (let x = 6; x < 32; x += 4) b(x, y + 4, 1, 8, cream); b(31, y + 4, 1, 8, cream); if (r !== 1) { b(9, y - 1, 5, 6, ['#e86a6a', '', '#f2c84a', '#7cc4a0'][r]); b(15, y - 1, 4, 5, '#ffffff'); } else { b(9, y - 1, 7, 6, '#4f9a5a'); b(11, y - 3, 3, 3, '#7cc46a'); }
+  }
+  for (const [x, y] of [[20, 52], [40, 53], [58, 77], [38, 101], [22, 100], [62, 125]]) { b(x, y, 5, 1, N[2]); b(x + 3, y + 2, 5, 1, N[2]); }
+  // the karaoke place downstairs
+  b(18, 130, 58, 28, '#5a3a4c'); b(14, 126, 64, 13, OUT); b(15, 127, 62, 11, '#241844'); b(15, 127, 62, 1, '#ff8ac0'); b(15, 137, 62, 1, '#6fe0f0'); sign(g, 'KARAOKE', 46, 129, '#ff9ad0', '#c02a7a'); b(24, 142, 14, 16, '#1c1428'); b(25, 143, 12, 15, '#8a4a8c'); b(31, 143, 1, 15, '#1c1428'); b(35, 149, 1, 3, '#ffe45a'); b(44, 143, 27, 11, '#1c1428'); b(45, 144, 25, 9, '#ffd878'); for (const [x, c] of [[49, '#e0486a'], [58, '#3f78c8'], [65, '#3f9a5a']]) { b(x, 147, 3, 6, c); b(x, 145, 3, 2, '#5a3a4c'); } b(18, 156, 58, 2, '#3a2438');
+  return finish(g, .03, .08);
 }
-function ramenArt() {
-  const g = sheet(100, 76), b = (...q) => box(g, ...q);
-  b(6, 22, 88, 52, '#8a5a3a'); b(6, 22, 88, 3, '#b07c50'); b(2, 8, 96, 16, '#3a3048'); sign(g, 'RAMEN', 50, 12, '#ffe45a');
-  b(16, 36, 68, 36, '#2a1c28'); b(16, 62, 68, 10, '#c89a66'); for (let i = 0; i < 4; i++) { b(16 + i * 17, 34, 16, 14, '#c8383c'); b(23 + i * 17, 38, 2, 6, '#fff4dc'); }
-  oval(g, 34, 61, 8, 4, '#f2f0e8'); b(30, 57, 8, 2, '#f2c14a'); oval(g, 66, 61, 8, 4, '#f2f0e8'); b(62, 57, 8, 2, '#f2c14a'); return finish(g, .06);
+// A wooden noodle shop with rooms upstairs, a painted board, curtains over the door and red lanterns
+function ramenArt(S) {
+  const g = sheet(108, 124), b = (...a) => box(g, ...a), W = ['#a86c48', '#7a4838', '#4e2c30'], P = '#f0cc94', roof = (y, x0, x1, h, slant) => { for (let j = 0; j < h; j++) for (let x = Math.round(x0 - j * slant); x < x1 + j * slant; x++) { const row = j % 6, c = (x + 60 + (Math.floor(j / 6) & 1) * 3) % 6; b(x, y + j, 1, 1, row === 5 ? '#23263c' : c === 5 ? '#2e3350' : row === 0 && c < 4 ? '#7c86a8' : hash(Math.floor((x + 60) / 6), Math.floor((y + j) / 6)) > .93 ? '#6fa0b4' : '#465072'); } b(Math.round(x0 - h * slant), y + h, Math.round(x1 - x0 + h * slant * 2), 2, '#23263c'); };
+  b(14, 40, 80, 80, P); b(8, 118, 92, 4, '#6c6880'); b(8, 118, 92, 1, '#9c98ac');
+  // upstairs: paper windows behind a railing
+  b(14, 34, 80, 26, W[1]); for (let i = 0; i < 4; i++) { b(17 + i * 19, 37, 17, 17, '#fff0c4'); for (const k of [4, 8, 12]) b(17 + i * 19 + k, 37, 1, 17, W[0]); b(17 + i * 19, 45, 17, 1, W[0]); } b(10, 50, 88, 2, W[0]); b(10, 58, 88, 3, W[0]); b(10, 58, 88, 1, lt(W[0], .3)); for (let x = 11; x < 98; x += 5) b(x, 50, 2, 9, W[0]);
+  roof(10, 16, 92, 24, .42); b(14, 6, 80, 5, '#23263c'); b(14, 6, 80, 1, '#7c86a8'); b(10, 4, 6, 8, '#2e3350'); b(92, 4, 6, 8, '#2e3350');
+  roof(62, 12, 96, 13, .5);
+  // the board: a bowl of noodles and the name
+  b(24, 46, 60, 21, W[2]); b(25, 47, 58, 19, W[0]); b(27, 49, 54, 15, '#fff4dc'); sign(g, 'RAMEN', 62, 53, '#c8383c'); b(31, 56, 12, 2, '#c8383c'); b(32, 58, 10, 2, '#c8383c'); b(34, 60, 6, 1, '#c8383c'); b(33, 54, 8, 2, '#f2c14a'); b(38, 50, 1, 5, W[2]); b(41, 50, 1, 5, W[2]);
+  // downstairs: posts, an open counter and a sliding door
+  b(14, 77, 80, 41, P); b(14, 104, 80, 14, W[1]); for (let x = 16; x < 94; x += 4) b(x, 105, 1, 13, W[2]); b(18, 82, 44, 23, '#2e1c2c'); b(18, 82, 44, 6, '#5a3038'); for (const [x, c] of [[23, '#e0b050'], [31, '#8ac0a0'], [39, '#e0b050'], [47, '#d86a5a'], [54, '#8ac0a0']]) b(x, 90, 4, 5, c); b(18, 95, 44, 1, W[0]); b(16, 102, 48, 4, '#d09a62'); b(16, 102, 48, 1, '#f4cc94');
+  for (const x of [28, 50]) { b(x - 6, 97, 13, 3, '#f8f4ec'); b(x - 5, 100, 11, 2, '#c8383c'); b(x - 4, 95, 9, 2, '#f2c14a'); b(x + 1, 95, 3, 2, '#5fae6c'); }
+  b(67, 80, 23, 38, W[2]); b(69, 82, 19, 36, '#2e1c2c'); b(79, 82, 9, 36, '#b87850'); for (let y = 84; y < 106; y += 6) b(80, y, 7, 5, '#ffe4a4'); b(69, 82, 19, 1, W[0]);
+  for (let i = 0; i < 4; i++) { b(18 + i * 11, 79, 10, 11, '#c8383c'); b(18 + i * 11, 79, 10, 1, '#f0745a'); b(22 + i * 11, 83, 2, 4, '#fff4dc'); } for (let i = 0; i < 2; i++) { b(69 + i * 10, 80, 9, 12, '#2f4a8a'); b(73 + i * 10, 84, 2, 5, '#fff4dc'); }
+  for (const x of [13, 63, 91]) { b(x, 76, 4, 43, W[1]); b(x, 76, 1, 43, lt(W[0], .2)); }
+  for (const x of [5, 96]) { b(x + 3, 77, 1, 4, OUT); pill(g, x, 81, 8, 12, 2, '#e0383a'); b(x + 1, 82, 1, 9, '#ff8a6a'); b(x + 2, 80, 4, 1, OUT); b(x + 2, 93, 4, 1, OUT); for (const y of [84, 87, 90]) b(x, y, 8, 1, '#a82830'); }
+  b(95, 108, 9, 10, '#a85a3c'); b(95, 108, 9, 2, '#d08a5c'); oval(g, 99, 102, 6, 6, '#3f8a4a'); oval(g, 97, 100, 3, 3, '#7cc46a');
+  // blossom, leaves or snow spilling over the roof
+  const T = S.leaf[0]; for (const [x, y, r] of [[84, 14, 9], [93, 22, 8], [76, 8, 6], [92, 64, 7], [99, 70, 5]]) for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) if ((i * i + j * j * 1.5) / r / r < .55 + hash(i + x, j + y) * .5) b(x + i, y + j, 1, 1, T[Math.max(0, Math.min(4, Math.round(1.6 + (i + j * 1.5) / r + (hash(i + 9, j + x) - .5) * 1.8)))]);
+  return finish(g, .03, .08);
 }
 function vendingArt() {
   const g = sheet(52, 68), b = (...q) => box(g, ...q);
@@ -187,7 +220,7 @@ function busStopArt() {
 function japanPlace() {
   const r = { id: 'japan', name: 'Japan', w: JW, h: JH, exit: null, props: [], smoke: [], windows: [], steam: [], things: [], folk: [] };
   r.solid = [[0, 0, JW, 122], [376, 116, 58, 14], [470, 120, 180, 44], [505, 292, 28, 12], [587, 292, 28, 12],
-    [96, 372, 58, 16], [210, 372, 58, 16], [46, 452, 68, 20], [248, 452, 68, 20], [408, 366, 96, 24], [588, 366, 52, 24], [644, 366, 66, 24], [336, 268, 48, 10],
+    [96, 372, 58, 16], [210, 372, 58, 16], [46, 452, 68, 20], [248, 452, 68, 20], [408, 366, 96, 24], [588, 366, 52, 24], [640, 366, 72, 24], [336, 268, 48, 10],
     ...JTREES.map(([x, y, w]) => [x - w * .05, y - 8, w * .1, 5]), ...JLAMPS.map(([x, y]) => [x - 6, y - 5, 12, 4])];
   r.mw = JW >> 1; r.mh = JH >> 1; r.walls = new Uint8Array(r.mw * r.mh);
   for (let j = 0; j < r.mh; j++) for (let i = 0; i < r.mw; i++) r.walls[j * r.mw + i] = i < 6 || i >= r.mw - 6 || j >= r.mh - 5 ? 1 : 0;
@@ -198,7 +231,7 @@ function japanPlace() {
     { id: 'hut', x: 406, y: 128, h: 46, label: 'Knock on the hut', hit: [372, 74, 440, 132], spot: { x: 404, y: 142 } },
     { id: 'shrine', x: 560, y: 166, h: 80, label: 'Draw a fortune', hit: [474, 30, 646, 170], spot: { x: 560, y: 186 } },
     { id: 'souvenir', x: 282, y: 472, h: 62, label: 'Buy a souvenir', hit: [246, 410, 318, 476], spot: { x: 282, y: 492 } },
-    { id: 'ramen', x: 456, y: 390, h: 72, label: 'Order ramen', hit: [406, 318, 506, 392], spot: { x: 456, y: 408 } },
+    { id: 'ramen', x: 456, y: 390, h: 72, label: 'Order ramen', hit: [404, 272, 510, 392], spot: { x: 456, y: 408 } },
     { id: 'vending', x: 614, y: 390, h: 66, label: 'Get a drink', hit: [588, 324, 640, 392], spot: { x: 614, y: 408 } },
     { id: 'busstop', x: 360, y: 278, h: 62, label: 'Fly home', hit: [332, 214, 388, 282], spot: { x: 360, y: 298 } });
   r.folk.push({ id: 'yuki', name: 'Yuki', extra: 1, x: 206, y: 222, h: 37 }, { id: 'kenji', name: 'Kenji', extra: 1, x: 172, y: 488, h: 37 }, { id: 'sora', name: 'Sora', extra: 1, x: 562, y: 466, h: 31 });
@@ -254,14 +287,14 @@ function shoreRock(seed) { const g = sheet(24, 18); oval(g, 12, 11, 9, 6, '#6c74
 
 // [x, foot, width, height] of each big tree, and the stone lanterns
 const JTREES = [[66, 350, 132, 120], [290, 334, 104, 96], [440, 326, 128, 118], [454, 110, 66, 60], [676, 184, 92, 84], [668, 300, 116, 106], [22, 262, 84, 78]];
-const JLAMPS = [[484, 194], [636, 194], [244, 208], [500, 332], [620, 332]];
+const JLAMPS = [[484, 194], [636, 194], [244, 208]];
 
 function paintJapan(place, id) {
   tripSeason = id; const S = SEASONS[id], g = sheet(JW, JH), b = (...a) => box(g, ...a);
   // the sky, the mountain and the far hills
   jSky(g, JW, 180, S); [[80, 92, 120, 1], [206, 60, 70, 2], [470, 86, 120, 3], [640, 118, 150, 4], [560, 44, 64, 5], [30, 142, 90, 6]].forEach(([x, y, w, k]) => cloud(g, x, y, w, k, S.cloud));
-  hills(g, JW, 182, [[24, 40, 60], [122, 56, 46], [462, 50, 46], [578, 88, 76], [716, 50, 60]], S.hills[0], S.sky[1], 3); hills(g, JW, 182, [[72, 78, 84], [-10, 50, 60], [508, 72, 74], [664, 82, 70]], S.hills[1], S.sky[1], 5);
-  fuji(g, 300, 180, 196, 156, S); grove(g, JW, 178, 17, 11, S.firs[0], 21); grove(g, JW, 183, 14, 13, S.firs[1], 27);
+  hills(g, JW, 182, [[118, 42, 110], [470, 40, 90], [610, 58, 130]], S.hills[0], 3); hills(g, JW, 182, [[20, 50, 120], [540, 34, 100], [720, 52, 130]], S.hills[1], 5);
+  fuji(g, 300, 180, 196, 156, S); shoreBush(g, JW, 183, 20, S.shrub, 21);
   g.save(); g.translate(0, JY);
   // grass in soft patches, with tufts
   b(0, 86, JW, 440, S.grass); for (let y = 86; y < JH - JY; y += 2) for (let x = 0; x < JW; x += 4) { const v = haze(x * .024, y * .05, 11) + (hash(x, y) - .5) * .16; if (v > .62) b(x, y, 4, 2, mix(S.grass, S.blade, .55)); else if (v < .3) b(x, y, 4, 2, lt(S.grass, .16)); }
@@ -294,7 +327,7 @@ function paintJapan(place, id) {
   put(pierArt(), PIER[0] + 14, PIER[1] + 38, 0, { z: -400 }); put(rowboat(), 222, 176, 0, { z: -300 }); put(lakeHut(), 406, 130, 1); for (const [x, y] of [[166, 197], [190, 202], [384, 192]]) put(shoreRock(x), x, y, 1, { z: -300 });
   put(shrineArt(), 560, 170, 1, { z: -4 }); put(toriiArt(), 560, 306, 1);
   put(templeArt(), 182, 390, 1); put(stallArt('#d8434a', ['#f2bd3e', '#e0583e']), 80, 474, 1); put(stallArt('#3f78c8', ['#e0383a', '#fffaf0', '#c8a24a']), 282, 474, 1);
-  put(ramenArt(), 456, 390, 1); put(vendingArt(), 614, 390, 1); put(towerArt(62, 98, '#7a6a98', 'KARAOKE', '#ff8ac0'), 677, 390, 1); put(busStopArt(), 360, 280, 1);
+  put(ramenArt(S), 456, 391, 1); put(vendingArt(), 614, 390, 1); put(flatsArt(id === 'summer'), 673, 391, 1); put(busStopArt(), 360, 280, 1);
   JLAMPS.forEach(([x, y]) => put(lanternArt(), x, y, 1)); JTREES.forEach(([x, y, w, h], i) => put(sakura(w, h, i + 3, S, i), x, y));
   return place;
 }
@@ -315,7 +348,7 @@ function japanAir(g, cx, cy, vw, vh, t) {
 const fujiViews = {};
 function fujiBackdrop(g) { g.drawImage(fujiViews[tripSeason] ||= fujiView(SEASONS[tripSeason]), 0, 0); }
 function fujiView(S) {
-  const g = sheet(240, 190), W = S.water; jSky(g, 240, 130, S); cloud(g, 52, 74, 80, 2, S.cloud); cloud(g, 196, 62, 90, 4, S.cloud); hills(g, 240, 131, [[58, 44, 50], [196, 46, 48], [8, 34, 40]], S.hills[0], S.sky[1], 3); hills(g, 240, 131, [[30, 34, 40], [226, 38, 44]], S.hills[1], S.sky[1], 5); fuji(g, 124, 130, 112, 90, S); cloud(g, 40, 118, 70, 8, S.cloud); grove(g, 240, 128, 12, 9, S.firs[0], 21); grove(g, 240, 131, 9, 10, S.firs[1], 27);
+  const g = sheet(240, 190), W = S.water; jSky(g, 240, 130, S); cloud(g, 52, 74, 80, 2, S.cloud); cloud(g, 196, 62, 90, 4, S.cloud); hills(g, 240, 131, [[60, 30, 60], [190, 34, 60]], S.hills[0], 3); hills(g, 240, 131, [[10, 34, 70], [236, 36, 70]], S.hills[1], 5); fuji(g, 124, 130, 112, 90, S); cloud(g, 40, 118, 70, 8, S.cloud); shoreBush(g, 240, 131, 14, S.shrub, 21);
   for (let y = 130; y < 154; y++) for (let x = 0; x < 240; x += 2) { const v = (y - 130) / 24 * 1.5 + (haze(x * .05, y * .32, 5) - .5) * 1.1; box(g, x, y, 2, 1, v < .45 ? W[0] : v < 1.05 ? W[1] : mix(W[1], W[2], .55)); } for (let i = 0; i < 34; i++) box(g, 124 + (hash(i, 81) + hash(i, 84) - 1) * 70 | 0, 132 + hash(i, 82) * 19 | 0, 4 + i % 9, 1, W[3]);
   box(g, 0, 153, 240, 37, S.grass); for (let i = 0; i < 110; i++) { const x = hash(i, 83) * 238 | 0, h = i < 60 ? 4 : 2; box(g, x, i < 60 ? 154 - h + i % 3 : 158 + hash(i, 84) * 28 | 0, 1, h, i % 3 ? S.blade : lt(S.grass, .3)); }
   g.drawImage(sakura(150, 138, 4, S, 0), -78, 26); g.drawImage(sakura(140, 128, 3, S, 1), 170, 36); for (let i = 0; i < 26; i++) box(g, hash(i, 86) * 236 | 0, 40 + hash(i, 87) * 146 | 0, 2, 1 + (i & 1), S.bits[i & 1]);
