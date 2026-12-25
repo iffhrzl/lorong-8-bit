@@ -41,7 +41,7 @@ function clockFace(g, cx, cy, r) {
 }
 function clockTowerArt() {
   const g = sheet(76, 232), b = (...a) => box(g, ...a), C = '#d9a55c', D = '#8a5c38', R = '#5a6078', gold = '#f6cc58', cx = 38;
-  b(12, 216, 52, 12, '#a8a2ae'); b(12, 216, 52, 2, '#d4d0d8');
+  b(12, 214, 52, 14, C); b(12, 214, 52, 2, lt(C, .45)); b(12, 214, 3, 14, lt(C, .35)); b(59, 214, 5, 14, dk(C, .26)); b(12, 219, 52, 1, D); for (const x of [21, 32, 43]) { b(x, 220, 9, 8, lt(C, .3)); b(x + 1, 221, 7, 7, '#4a3a40'); }
   // the tall shaft: ribs with long windows between them, and a carved band every so often
   b(17, 116, 42, 102, C); for (const [x, w] of [[17, 5], [54, 5], [29, 3], [44, 3]]) { b(x, 116, w, 102, lt(C, .16)); b(x, 116, 1, 102, lt(C, .5)); b(x + w - 1, 116, 1, 102, dk(C, .3)); } b(55, 116, 4, 102, dk(C, .16));
   for (const x of [23, 34, 38, 48]) { for (const [y, h] of [[124, 24], [156, 24], [188, 22]]) { b(x, y, 4, h, dk(C, .3)); b(x + 1, y + 1, 2, h - 1, '#4a6080'); b(x + 1, y + 1, 1, h - 1, '#7c9cb8'); b(x + 1, y - 1, 2, 1, dk(C, .3)); } }
@@ -140,12 +140,12 @@ function teaRoomArt() {
 const GOLD = '#d9a55c';
 function pinnacle(g, x, y, h, c = GOLD) { box(g, x, y + 5, 4, h - 5, c); box(g, x, y + 5, 1, h - 5, lt(c, .45)); box(g, x + 3, y + 5, 1, h - 5, dk(c, .3)); box(g, x - 1, y + 7, 6, 2, lt(c, .3)); box(g, x + 1, y + 1, 2, 4, c); box(g, x + 1, y - 2, 1, 3, '#f6cc58'); }
 function palaceArt() {
-  const W = 316, g = sheet(W, 196), b = (...a) => box(g, ...a), C = GOLD, D = '#8a5c38', R = '#5a6078', foot = 192;
+  const W = 342, g = sheet(W, 196), b = (...a) => box(g, ...a), C = GOLD, D = '#8a5c38', R = '#5a6078', foot = 192;
   const wins = (x, y, n, step, h) => { for (let i = 0; i < n; i++) { const X = x + i * step; b(X - 1, y - 2, 9, h + 3, lt(C, .4)); b(X, y - 1, 7, h + 1, dk(C, .4)); b(X, y, 3, h, '#4a6080'); b(X + 4, y, 3, h, '#4a6080'); b(X, y, 1, h, '#7c9cb8'); b(X + 4, y, 1, h, '#7c9cb8'); b(X, y + (h * .45 | 0), 7, 1, lt(C, .2)); } };
   // the long roof, then the wall under it
   longRoof(g, 40, 84, W - 42, 38, R, { seed: 7, at: .34 }); for (let x = 60; x < W - 10; x += 34) { b(x, 100, 9, 11, OUT); b(x + 1, 101, 7, 9, '#8fb4cc'); b(x + 1, 98, 7, 3, lt(R, .3)); b(x + 4, 101, 1, 9, '#eef6fa'); }
   b(40, 120, W - 42, foot - 120, C); b(40, 120, W - 42, 5, dk(C, .36)); for (const y of [124, 146, 168]) { b(40, y, W - 42, 3, D); b(40, y, W - 42, 1, lt(C, .45)); for (let x = 42; x < W - 4; x += 4) b(x, y + 2, 2, 1, '#f6cc58'); }
-  wins(50, 129, 22, 12, 14); wins(50, 151, 22, 12, 14); for (let i = 0; i < 22; i++) { const X = 48 + i * 12; b(X, 174, 10, foot - 174, lt(C, .3)); for (let j = 0; j < 16; j++) { const w = j < 4 ? j + 1 : 4; b(X + 5 - w, 176 + j, w * 2, 1, '#4a3a40'); } }
+  wins(50, 129, 24, 12, 14); wins(50, 151, 24, 12, 14); for (let i = 0; i < 24; i++) { const X = 48 + i * 12; b(X, 174, 10, foot - 174, lt(C, .3)); for (let j = 0; j < 16; j++) { const w = j < 4 ? j + 1 : 4; b(X + 5 - w, 176 + j, w * 2, 1, '#4a3a40'); } }
   for (let x = 46; x < W - 4; x += 24) { b(x, 120, 3, foot - 120, lt(C, .12)); b(x, 120, 1, foot - 120, lt(C, .45)); pinnacle(g, x, 106, 20); }
   // two square towers in the middle
   for (const x of [150, 212]) { b(x, 72, 32, foot - 72, C); b(x, 72, 3, foot - 72, lt(C, .4)); b(x + 27, 72, 5, foot - 72, dk(C, .26)); hipRoof(g, x + 3, 60, 26, 16, R, { ridge: 10, at: .4, seed: x, taper: 2 }); b(x - 1, 74, 34, 4, D); b(x - 1, 74, 34, 1, lt(C, .45)); teeth(g, x + 1, 70, 30, lt(C, .2), 5); wins(x + 6, 84, 2, 12, 18); wins(x + 6, 110, 2, 12, 18); wins(x + 6, 136, 2, 12, 22); for (const y of [104, 130, 162]) { b(x - 1, y, 34, 3, D); b(x - 1, y, 34, 1, lt(C, .4)); } b(x + 9, 168, 14, foot - 168, lt(C, .35)); b(x + 11, 172, 10, foot - 172, '#4a3a40'); for (const s of [-2, 30]) { b(x + s, 66, 4, foot - 66, lt(C, .1)); b(x + s, 66, 1, foot - 66, lt(C, .45)); pinnacle(g, x + s, 50, 22); } }
@@ -170,6 +170,15 @@ const cityPics = {};
 function cityArt(kind) { return cityPics[kind] ||= (() => { const g = sheet(90, 140), [w, h] = CITY[kind]((x, y, a, c, k) => box(g, Math.round(x), Math.round(y), Math.max(1, Math.round(a)), Math.round(c), k)), s = sheet(w, h); s.drawImage(g.canvas, 0, 0); return s.canvas; })(); }
 // Little squares of light for a far-off tower at night
 const cityGlow = (kind, w, h, seed) => { const g = cityArt(kind).getContext('2d'), out = []; for (let y = 14; y < h - 26; y += 6) for (let x = 4; x < w - 5; x += 5) if (hash(x + seed, y) > .52 && g.getImageData(x, y, 1, 1).data[3] && g.getImageData(x + 3, y, 1, 1).data[3]) out.push([x, y, 3, 2]); return out; };
+// A line of small far-off roofs, a little hazy, that fills the space between the tall towers and the streets in front
+function roofRowArt(seed, w) {
+  const g = sheet(w, 36), b = (...a) => box(g, ...a), far = c => mix(c, '#a4b4c8', .3);
+  for (let x = 0, k = 0; x < w; k++) {
+    const W = Math.min(w - x, 24 + hash(k, seed) * 20 | 0), top = 6 + hash(k, seed + 1) * 7 | 0, c = far(['#b8785c', '#d8bc94', '#a8685c', '#c8a888', '#bcb4b4'][hash(k, seed + 2) * 5 | 0]), r = far(['#6a6e88', '#7a6a74', '#5f7a80', '#8a6a68'][hash(k, seed + 3) * 4 | 0]);
+    b(x, top, W, 36, OUT); for (let j = 0; j < 12; j++) b(x + 1, top + 1 + j, W - 1, 1, j < 4 ? lt(r, .16) : j === 4 ? lt(r, .4) : j % 4 === 3 ? dk(r, .2) : r); b(x + 1, top + 13, W - 1, 36, c); b(x + 1, top + 13, W - 1, 2, dk(c, .35)); for (let y = top + 17; y < 36; y += 8) for (let q = 4; q < W - 5; q += 7) b(x + q, y, 3, 5, '#5a7492');
+    const chim = x + 4 + hash(k, seed + 4) * (W - 12) | 0; b(chim, top - 5, 6, 10, OUT); b(chim + 1, top - 4, 4, 9, dk(c, .1)); b(chim, top - 5, 6, 2, '#dcd4cc'); x += W;
+  } return g.canvas;
+}
 // Rooftops seen over the houses in front
 function blockArt(seed, w = 74) {
   const g = sheet(w + 4, 74), b = (...a) => box(g, ...a), c = ['#b8785c', '#d8bc94', '#a8685c', '#c8a888'][seed % 4]; hipRoof(g, 2, 8, w, 34, ['#6a6e88', '#7a6a74', '#5f7a80'][seed % 3], { ridge: w * .6, at: .36, seed, taper: 4 }); for (const x of [12, w - 22]) { b(x, 2, 9, 16, OUT); bricks(g, x + 1, 5, 7, 12, dk(c, .1), seed); b(x - 1, 3, 11, 3, '#e8dcc8'); }
@@ -351,14 +360,15 @@ function paintUK(place) {
     dusk(d) { const p = sheet(UW, UH); ukSea(p, PINK_WATER); p.globalCompositeOperation = 'destination-out'; p.fillRect(660, DECK[0] - 8, 210, DECK[1] - DECK[0] + 46); d.globalAlpha = .78; d.drawImage(p.canvas, 0, 0); d.globalAlpha = 1; } });
   place.clouds = [[90, 96, 120, 1], [250, 52, 70, 2], [430, 92, 130, 3], [640, 70, 110, 4], [1110, 58, 100, 5], [-50, 60, 100, 6], [540, 34, 60, 7], [940, 92, 110, 8]].map(([x, y, w, k]) => ({ x, y, w, pace: 3 + (k % 3) * 1.4, pics: {}, k }));
   // far away: green hills, then the rooftops of London on one side and purple Scottish hills on the other
-  hills(g, UW, 172, [[120, 26, 150], [430, 22, 130], [860, 30, 120]], S.hills[0], 3); hills(g, UW, 176, [[990, 62, 110], [1150, 78, 120]], '#a49cc4', 5); hills(g, UW, 180, [[920, 30, 90], [1070, 44, 100]], '#8a94a8', 7);
+  hills(g, UW, 172, [[880, 30, 100]], S.hills[0], 3); hills(g, UW, 176, [[990, 62, 110], [1150, 78, 120]], '#a49cc4', 5); hills(g, UW, 180, [[920, 30, 90], [1070, 44, 100]], '#8a94a8', 7);
   for (let x = 0; x < 880; x += 0) { const n = hash(x, 77), w = 14 + n * 20 | 0, h = (12 + hash(x, 78) * 34) * (x > 780 ? .6 : 1) | 0; b(x, 176 - h, w, h + 30, n > .5 ? '#a4b4c8' : '#94a6be'); if (n > .8) b(x + (w >> 1), 176 - h - 8, 2, 8, '#94a6be'); for (let k = 4; k < h; k += 6) for (let i = 3; i < w - 3; i += 5) b(x + i, 176 - h + k, 2, 2, '#c4d2e0'); x += w + 1; }
   // grass everywhere, in soft patches
   b(0, 176, UW, UH - 176, S.grass); for (let y = 176; y < UH; y += 2) for (let x = 0; x < UW; x += 4) { const v = haze(x * .024, y * .05, 11) + (hash(x, y) - .5) * .16; if (v > .62) b(x, y, 4, 2, mix(S.grass, S.blade, .6)); else if (v < .3) b(x, y, 4, 2, lt(S.grass, .16)); }
   for (let i = 0; i < 800; i++) { const x = hash(i, 31) * UW | 0, y = 184 + hash(i, 32) * (UH - 190) | 0; b(x, y, 1, 3, S.blade); b(x + 2, y - 1, 1, 4, S.blade); }
   shoreBush(g, UW, 190, 16, ['#6cae64', '#3f7a50'], 21); for (let x = 870; x < UW; x += 2) { const h = 4 + haze(x * .06, 4, 9) * 8 | 0; b(x, 184 - h, 2, h, x % 6 < 2 ? '#a07ab4' : '#7c9a78'); }
   for (let i = 0; i < 260; i++) { const x = 868 + hash(i, 61) * 314 | 0, y = 196 + hash(i, 62) * 124 | 0; if (!inLoch(x, y, 5)) { b(x, y, 3, 2, ['#b084c4', '#9468ac', '#c8a0d4'][i % 3]); b(x + 1, y + 2, 1, 1, '#5a8a4c'); } }
-  // the city side is paved
+  // the city side is paved, right up to the river
+  for (let y = 172; y < 330; y++) { const L = Math.round(riverMid(y) - (y < 176 ? 12 : riverHalf(y))) - 6; b(0, y, L, 1, y % 9 === 8 ? '#a8a0ac' : '#b8b0b8'); }
   const flags = (x, y, w, h, c) => { b(x, y, w, h, c); for (let j = 0, r = 0; j < h; j += 12, r++) { b(x, y + j, w, 1, dk(c, .12)); for (let i = (r & 1) * 9; i < w; i += 18) { b(x + i, y + j, 1, Math.min(12, h - j), dk(c, .12)); if (hash(i + x, j + y) > .7) b(x + i + 1, y + j + 1, Math.min(17, w - i - 1), Math.min(11, h - j - 1), dk(c, .04)); } } };
   flags(0, 306, 700, 24, '#cfc8cc'); flags(0, 372, 700, 34, '#cfc8cc'); flags(258, 406, 442, UH - 406, '#d6cdc4'); flags(14, 566, 250, 94, '#dccfc0');
   // a round garden with the fountain in the middle of the square
@@ -393,11 +403,12 @@ function paintUK(place) {
   const panes = (n, W = 62) => Array.from({ length: n }, (_, i) => [3 + i * W, i]);
   // the tall city behind everything, then the rooftops of the streets in between
   for (const [k, x, y] of [['slab', 20, 196], ['curve', 92, 196], ['slant', 268, 194], ['slab', 306, 192], ['egg', 356, 194], ['dome', 420, 196], ['curve', 484, 192], ['slant', 540, 188], ['slab', 578, 192], ['spire', 682, 194]]) { const c = cityArt(k); put(c, x, y, { z: -40, glow: k === 'dome' ? [[24, 40, 36, 9], [8, 66, 70, 26]] : cityGlow(k, c.width, c.height, x) }); }
-  for (const [x, y, k, w] of [[50, 212, 0, 74], [130, 206, 1, 80], [208, 214, 2, 74], [286, 230, 3, 78], [282, 276, 0, 60], [676, 236, 1, 50], [676, 290, 2, 50]]) put(blockArt(k, w), x, y, { glow: [[10, 49, w - 16, 21]] });
-  put(terraceArt(4), 134, 314, { glow: panes(4).flatMap(([x, i]) => [[x + 24, 36, 12, 10], ...[8, 25, 42].filter(w => (i * 3 + w) % 4).map(w => [x + w, 72, 11, 15]), [x + 8, 101, 21, 15]]), halo: panes(4).map(([x]) => [x + 18, 108]) });
+  for (const [y, k] of [[198, 3], [210, 8], [222, 15]]) { const wide = 740 - (y - 198) * .8 | 0; put(roofRowArt(k, wide), wide / 2, y, { z: -20, glow: Array.from({ length: 40 }, (_, i) => [4 + hash(i, k) * (wide - 12) | 0, 22 + hash(i, k + 1) * 8 | 0, 5, 4]) }); }
+  for (const [x, y, k, w] of [[-14, 210, 3, 60], [50, 212, 0, 74], [130, 206, 1, 80], [208, 214, 2, 74], [286, 230, 3, 78], [282, 276, 0, 60], [348, 218, 1, 66], [424, 224, 2, 82], [504, 218, 0, 72], [572, 226, 3, 62], [277, 314, 3, 40], [682, 236, 1, 60], [684, 272, 3, 62], [682, 312, 2, 58]]) put(blockArt(k, w), x, y, { glow: [[10, 49, w - 16, 21]] });
+  put(terraceArt(5), 104, 314, { glow: panes(5).flatMap(([x, i]) => [[x + 24, 36, 12, 10], ...[8, 25, 42].filter(w => (i * 3 + w) % 4).map(w => [x + w, 72, 11, 15]), [x + 8, 101, 21, 15]]), halo: panes(5).map(([x]) => [x + 18, 108]) });
   // the palace and its clock tower. At night both are lit from below, like the real ones
-  put(palaceArt(), 446, 316, { glow: [[48, 128, 266, 17], [48, 150, 266, 17], [48, 172, 266, 20], [150, 80, 32, 40], [212, 80, 32, 40], [10, 48, 30, 30], [10, 82, 30, 30], [10, 116, 30, 34]], halo: [[25, 176], [76, 184], [124, 184], [196, 184], [262, 184], [298, 184]] });
-  put(clockTowerArt(), 630, 314, { glow: [[20, 74, 36, 36], [14, 52, 48, 14], [15, 180, 46, 34]], halo: [[38, 92], [28, 204], [48, 204]] }); put(towerBridgeArt(), 765, 330, { z: -2, glow: [66, 170].flatMap(X => [[X + 12, 66, 24, 14], [X + 12, 96, 24, 14]]), halo: [66, 170].flatMap(X => [[X + 24, 74], [X + 24, 104]]) }); put(bridgeRailArt(), 765, 380, { z: 2 });
+  put(palaceArt(), 459, 316, { glow: [[48, 128, 276, 17], [48, 150, 276, 17], [48, 172, 276, 20], [150, 80, 32, 40], [212, 80, 32, 40], [10, 48, 30, 30], [10, 82, 30, 30], [10, 116, 30, 34]], halo: [[25, 176], [76, 184], [124, 184], [196, 184], [262, 184], [298, 184]] });
+  put(clockTowerArt(), 630, 316, { z: 1, glow: [[20, 74, 36, 36], [14, 52, 48, 14], [15, 180, 46, 34]], halo: [[38, 92], [28, 204], [48, 204]] }); put(towerBridgeArt(), 765, 330, { z: -2, glow: [66, 170].flatMap(X => [[X + 12, 66, 24, 14], [X + 12, 96, 24, 14]]), halo: [66, 170].flatMap(X => [[X + 24, 74], [X + 24, 104]]) }); put(bridgeRailArt(), 765, 380, { z: 2 });
   put(museumArt(), 140, 572, { glow: [...[4, 162].flatMap(x => [110, 142].flatMap(y => [0, 1, 2, 3].map(i => [x + 10 + i * 17, y - 1, 6, 21]))), [110, 126, 24, 46], [98, 91, 47, 15]], halo: [[122, 150], [40, 150], [204, 150]] }); put(flip(dinoArt()), 236, 652, {});
   put(phoneBoxArt(), 588, 442, { glow: [[7, 13, 20, 42]], halo: [[17, 36]] }); put(giftCartArt(), 537, 468, { glow: [[6, 36, 60, 12]], halo: [[36, 44]] }); put(coachStopArt(), 60, 394, { glow: [[2, 22, 60, 13]], halo: [[32, 32]] }); put(teaRoomArt(), 400, 706, { glow: [[13, 83, 28, 21], [70, 83, 28, 21], [51, 82, 10, 14], [9, 63, 94, 10]], halo: [[27, 94], [84, 94]] });
   put([0, 1, 2, 3].map(fountain), 425, 562, { fps: 6 }); place.eye = put([0, 1, 2, 3, 4, 5, 6, 7].map(eyeArt), 632, 650, { fps: 1.6, glow: [[0, 0, 176, 178], [71, 181, 34, 12]], halo: [[88, 88], [88, 10], [10, 88], [166, 88], [33, 33], [143, 33], [33, 143], [143, 143]] });
