@@ -1699,10 +1699,10 @@ function sprite(img, x, y, flip) {
 function shadow(x, y, w) { x = Math.round(x); y = Math.round(y); g.fillStyle = '#2a1c4844'; g.fillRect(x - w / 2 + 2, y - 2, w - 4, 1); g.fillRect(x - w / 2, y - 1, w, 2); g.fillRect(x - w / 2 + 2, y + 1, w - 4, 1); }
 
 // Trees lean a little in the wind: the top moves, the trunk stays put
-function drawTree(p, x, y) {
+function drawTree(p, x, y, img = p.img) {
   const w = p.img.width, h = p.img.height, t = calm ? 0 : Math.sin(clock * (raining ? 1.9 : 1.2) + p.x * .05 + p.y * .03) * (raining ? 1.5 : 1);
   const cut = [0, h * .2 | 0, h * .42 | 0, h * .66 | 0, h];
-  for (let i = 0; i < 4; i++) g.drawImage(p.img, 0, cut[i], w, cut[i + 1] - cut[i], x + Math.round(t * [1.4, 1, .5, 0][i]), y + cut[i], w, cut[i + 1] - cut[i]);
+  for (let i = 0; i < 4; i++) g.drawImage(img, 0, cut[i], w, cut[i + 1] - cut[i], x + Math.round(t * [1.4, 1, .5, 0][i]), y + cut[i], w, cut[i + 1] - cut[i]);
 }
 
 function catPose(set, until, c, cx, cy) { const up = clock < until, f = calm ? 0 : Math.floor(clock * (up ? 3 : .9)) & 1, im = set[up ? (loved && loved.c === c && clock - loved.at < 4.5 ? 4 : 2) + f : f]; sprite(im, c.x - 16 - cx, c.y + 3 - im.height - cy, !up && me.x < c.x); }
@@ -1927,7 +1927,8 @@ function mooring(p, x, y, b, cy) {
 function drawOutside(p, cx, cy, du, ni) {
   const img = p.frames ? p.frames[calm ? 0 : Math.floor(clock * p.fps) % p.frames.length] : p.img, x = Math.round(p.x - p.img.width / 2) - cx, top = Math.round(p.y) - p.img.height + 2 - cy, flip = !!p.flip;
   const b = calm ? 0 : p.bob ? Math.round(Math.sin(clock * 1.3 + p.bob) * 2) : p.hops && p.moving ? -(Math.floor(clock * 7) & 1) : 0, y = top + b; if (p.tied) mooring(p, x, top, b, cy);
-  sprite(img, x, y, flip); for (const [hour, a] of [['dusk', du], ['night', ni]]) if (a > 0) { g.globalAlpha = a; sprite(hourPic(p, img, hour), x, y, flip); } g.globalAlpha = 1;
+  const show = im => p.sway ? drawTree(p, x, y, im) : sprite(im, x, y, flip);   // trees move in the wind, like at home
+  show(img); for (const [hour, a] of [['dusk', du], ['night', ni]]) if (a > 0) { g.globalAlpha = a; show(hourPic(p, img, hour)); } g.globalAlpha = 1;
   if (p.wake) { const X = Math.round(p.x) - cx, Y = Math.round(p.y) - cy; box(g, X - 10, Y - 1, 20, 1, '#d8f4f488'); if (p.moving) box(g, X + (p.flip ? 9 : -17), Y - 3, 8, 1, '#d8f4f488'); }
 }
 function drawRoom(cx, cy) {
@@ -2468,7 +2469,7 @@ const ABROAD = {
     const [name, words] = SOUVENIRS[i]; if (!trip.keepsakes.includes(name)) trip.keepsakes.push(name); await say(name, words, 'Arigatou'); stamp('temple');
   },
   stall: () => ABROAD.souvenir(),
-  async gate() { await say('Temple gate', 'A red lantern, taller than you, hangs between the two guard rooms. You stand right under it and look up.', 'Wow'); stamp('temple'); },
+  async gate() { await say('Temple gate', 'A red lantern, taller than you, hangs between the two guard rooms. The big black letters say Kaminarimon. That means Thunder Gate.', 'Wow'); stamp('temple'); },
   async torii() { await say('Torii path', 'You walk under the big red gate. On the other side, even the wind sounds quieter.', 'Keep walking'); stamp('torii'); },
   async crossing() { await say('City crossing', 'The light turns green. Everybody walks at once, from every side, and nobody bumps into anybody.', 'Go, go, go!'); stamp('city'); },
   async ramen() {

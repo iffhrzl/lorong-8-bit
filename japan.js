@@ -210,6 +210,18 @@ function lanternArt() {
   b(5, 39, 16, 5, c); b(5, 39, 16, 1, h); b(9, 26, 8, 13, c); b(9, 26, 2, 13, h); b(15, 26, 2, 13, d); b(5, 23, 16, 4, c); b(5, 23, 16, 1, h); b(7, 14, 12, 9, d); b(9, 15, 8, 7, '#ffe08a'); b(12, 15, 1, 7, d);
   for (let i = 0; i < 6; i++) b(9 - i * 1.4 | 0, 8 + i, 9 + i * 2.8 | 0, 1, i < 2 ? h : i === 5 ? d : c); b(1, 12, 3, 2, c); b(22, 12, 3, 2, c); pill(g, 10, 3, 6, 6, 2, c); b(11, 3, 2, 2, h); return finish(g, .04, .1);
 }
+// Words that are painted, not typed: every # is one dot of the brush
+const KANJI = {
+  kaminari: ['..###################..', '..###################..', '.........#####.........', '#######################', '#######################', '##........###........##', '##.######.###.######.##', '...######.###.######...', '..........###..........', '...######.###.######...', '...######.###.######...', '.......................', '..###################..', '..###################..', '..###.....###.....###..', '..###################..', '..###.....###.....###..', '..###################..', '..###################..'],
+  mon: ['##########...##########', '##########...##########', '###....###...###....###', '##########...##########', '###....###...###....###', '##########...##########', '##########...##########', '###.................###', '###.................###', '###.................###', '###.................###', '###.................###', '###.................###', '###..............######', '###...............####.', '###................##..'],
+  yama: ['....#....', '....#....', '#...#...#', '#...#...#', '#...#...#', '#...#...#', '#...#...#', '#########'],
+  ryu: ['..#...#....', '#####.####.', '.#.#..#....', '#####.####.', '......#....', '####..####.', '#..#..#....', '####..####.', '#..#..#####'],
+  kin: ['....#....', '...#.#...', '..#...#..', '.#.###.#.', '#...#...#', '.#######.', '.#..#..#.', '..#.#.#..', '#########'],
+};
+function brush(g, rows, x, y, col, rim) {
+  const dots = rows.flatMap((r, j) => [...r].flatMap((c, i) => c === '#' ? [[x + i, y + j]] : []));
+  if (rim) for (const [i, j] of dots) box(g, i - 1, j - 1, 3, 3, rim); for (const [i, j] of dots) box(g, i, j, 1, 1, col);
+}
 // The temple gate: two tiled roofs with a gable in front, a guard room on each side and a great red lantern between them
 function templeArt() {
   const g = sheet(200, 176), b = (...a) => box(g, ...a), red = '#cc4038', hi = '#f0745a', lo = '#7e2430', wall = '#d8d0c4';
@@ -226,7 +238,11 @@ function templeArt() {
   // the gable leans out of the near slope, filled with red lattice
   for (let i = 0; i < 20; i++) { b(100 - i, 36 + i, i * 2 + 1, 1, '#a8343a'); if (i > 4) for (let x = -i + 2; x < i - 1; x++) if (i % 5 === 0 || (x + 60) % 6 === 0) b(100 + x, 36 + i, 1, 1, '#e8c890'); } gableRoof(g, 100, 18, 48, 18, 22, JADE, { seed: 9, trim: '#d8a850' });
   for (const x of [8, 185]) { b(x + 3, 90, 1, 5, OUT); b(x, 95, 7, 9, '#ffe08a'); b(x, 95, 7, 1, '#7a4a38'); b(x, 103, 7, 2, '#7a4a38'); b(x + 3, 96, 1, 7, '#c88a4a'); }
-  b(86, 102, 28, 5, '#2a2434'); for (let y = -20; y <= 20; y++) { const l = Math.round(21 * Math.sqrt(1 - (y / 22) ** 2)); b(100 - l, 127 + y, l * 2, 1, (y + 20) % 6 === 0 ? '#a82830' : '#e0383a'); b(100 - l, 127 + y, 3, 1, '#f47a5a'); b(100 + l - 5, 127 + y, 5, 1, '#b42c36'); } b(86, 146, 28, 5, '#2a2434'); b(96, 117, 8, 20, '#2a2434'); b(92, 122, 16, 3, '#2a2434'); b(92, 130, 16, 3, '#2a2434');
+  // the great lantern: paper ribs, a black and gold cap at both ends, and its name down the front. It says Kaminarimon, the Thunder Gate
+  b(84, 107, 32, 5, '#2a2434'); b(84, 109, 32, 1, '#d8a83a'); for (let y = -22; y <= 22; y++) { const l = Math.round(26 * Math.sqrt(1 - (y / 25) ** 2)); for (let x = -l; x < l; x++) { const u = x / l, c = u < -.78 ? '#f47a5a' : u < -.3 ? '#ec4a40' : u < .55 ? '#e0383a' : u < .82 ? '#c42e36' : '#a2262e'; b(100 + x, 133 + y, 1, 1, (y + 22) % 5 === 4 ? dk(c, .2) : c); } }
+  b(82, 154, 36, 7, '#2a2434'); b(82, 155, 36, 2, '#f2c14a'); b(84, 158, 32, 1, '#b8842c'); for (let x = 86; x < 114; x += 5) b(x, 157, 3, 2, '#d8a83a'); brush(g, KANJI.kaminari, 89, 114, '#1e1a28', '#fbf4e8'); brush(g, KANJI.mon, 89, 135, '#1e1a28', '#fbf4e8');
+  // the green name board above it, with gold letters
+  b(79, 92, 42, 15, OUT); b(80, 93, 40, 13, '#e0ae3c'); b(80, 93, 40, 1, '#ffe08a'); b(82, 95, 36, 9, '#1f5a44'); b(81, 94, 38, 11, '#1f5a44'); brush(g, KANJI.yama, 84, 96, '#ffd65a'); brush(g, KANJI.ryu, 95, 95, '#ffd65a'); brush(g, KANJI.kin, 108, 95, '#ffd65a');
   return finish(g, .03, .1);
 }
 // A stall from above: a striped cloth roof over a counter with things laid out on it
@@ -404,10 +420,10 @@ function paintJapan(place, id) {
   const glints = [0, 1, 2, 3].map(f => lakeGlints(S, f)); put(glints[0], lx + lw / 2, ly + lh - 2, 0, { frames: glints, fps: 2, z: -500 });
   put(pierArt(), PIER[0] + 14, PIER[1] + 38, 0, { z: -400 }); put(rowboat(), 222, 176, 0, { z: -300, bob: 1.7 }); put(lakeHut(), 406, 130, 0, { glow: [[16, 49, 13, 10], [53, 49, 13, 10]], halo: [[22, 54], [59, 54]] }); for (const [x, y] of [[166, 197], [190, 202], [384, 192]]) put(shoreRock(x), x, y, 1, { z: -300 });
   put(shrineArt(), 560, 170, 0, { z: -4, glow: [39, 62, 111, 134].map(x => [x + 1, 101, 13, 16]), halo: [[58, 110], [128, 110]] }); put(toriiArt(), 560, 306, 0);
-  put(templeArt(), 182, 390, 0, { glow: [[8, 95, 7, 10], [185, 95, 7, 10], [79, 107, 42, 41]], halo: [[11, 100], [188, 100], [100, 127]] }); put(stallArt('#d8434a', ['#f2bd3e', '#e0583e']), 80, 474, 0, goods); put(stallArt('#3f78c8', ['#e0383a', '#fffaf0', '#c8a24a']), 282, 474, 0, goods);
+  put(templeArt(), 182, 390, 0, { glow: [[8, 95, 7, 10], [185, 95, 7, 10], [75, 111, 51, 44]], halo: [[11, 100], [188, 100], [100, 133]] }); put(stallArt('#d8434a', ['#f2bd3e', '#e0583e']), 80, 474, 0, goods); put(stallArt('#3f78c8', ['#e0383a', '#fffaf0', '#c8a24a']), 282, 474, 0, goods);
   put(ramenArt(S), 456, 391, 0, { glow: [...row(4, 19, 59, 17, 9, 19), [28, 73, 56, 14], [20, 100, 44, 13], [82, 103, 7, 17], [6, 100, 8, 12], [98, 100, 8, 12]], halo: [[10, 106], [102, 106], [42, 108]] }); put(vendingArt(), 614, 390, 1, { glow: [[5, 6, 17, 41], [30, 6, 17, 41]], halo: [[14, 36], [38, 36]] });
   const flats = flatsArt(false); put(flats, 673, 391, 0, { lit: flatsArt(true), glow: [...[0, 1, 2].flatMap(r => [0, 1, 2, 3].filter(i => hash(i, r) > .35).map(i => [37 + i * 9 - (i >> 1), 68 + r * 23, 7, 11])), [14, 136, 68, 11], [47, 150, 26, 9]], halo: [[30, 142], [64, 142]] }); put(busStopArt(), 360, 280, 0, { glow: [[2, 25, 56, 13]], halo: [[30, 32]] });
-  JLAMPS.forEach(([x, y]) => put(lanternArt(), x, y, 1, { glow: [[9, 15, 8, 7]], halo: [[13, 19]] })); JTREES.forEach(([x, y, w, h], i) => put(sakura(w, h, i + 3, S, i), x, y));
+  JLAMPS.forEach(([x, y]) => put(lanternArt(), x, y, 1, { glow: [[9, 15, 8, 7]], halo: [[13, 19]] })); JTREES.forEach(([x, y, w, h], i) => put(sakura(w, h, i + 3, S, i), x, y, 0, { sway: 1 }));
   return place;
 }
 // Sunset and night. Each picture is painted once, the first time it is needed, and then faded in over the daytime one.
