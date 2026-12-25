@@ -2515,7 +2515,7 @@ const EYE_SECS = 24, EYE_SAYS = [[0, 'Going up', 'The doors close and the ground
 function eyeStart() { zoom.start = clock; zoom.said = -1; hotspots([]); acts([['Go round again', () => { zoom.start = clock; zoom.said = -1; }], ['Step back', leaveZoom, 0, 1]]); $('acts').lastChild.focus({ preventScroll: true }); }
 function drawEye() {
   const q = calm ? .5 : Math.min(1, (clock - (zoom.start ?? clock)) / EYE_SECS), at = EYE_SAYS.findLastIndex(s => q >= s[0]); if (at !== zoom.said) { zoom.said = at; tell(EYE_SAYS[at][1], EYE_SAYS[at][2]); }
-  const pet = petArt(saved.look); drawPod(zg, (1 - Math.cos(q * Math.PI * 2)) / 2, art.people.you('u', 0), pet && pet.sit[calm ? 0 : Math.floor(clock * 1.4) & 1], calm ? 0 : clock);
+  const pet = petArt(saved.look); drawPod(zg, (1 - Math.cos(q * Math.PI * 2)) / 2, art.people.you('u', 0), pet && pet.back[calm ? 0 : Math.floor(clock * 1.4) & 1], calm ? 0 : clock);
 }
 // Afternoon tea: pick what goes on each plate, then enjoy it
 function teaStart() {
