@@ -1339,12 +1339,12 @@ function closeUp(t) {
     // the camera moves in on the spot first, then the close-up opens
     const k = scale / dpr, x = ((t.hit ? (t.hit[0] + t.hit[2]) / 2 : t.x) - cam.x) * k, y = ((t.hit ? (t.hit[1] + t.hit[3]) / 2 : t.y - 20) - cam.y) * k;
     canvas.style.transformOrigin = `${x}px ${y}px`; canvas.classList.add('near');
-    setTimeout(() => { if (!zoom) return; $('zoom').hidden = false; showBag(); fitZoom(); if (first) { if (zoom.plates.length) { eating('Faiz kept everything for you.'); zoom.plates.forEach((p, i) => p.eaten > 2 && nextDish(zoom, i)); } else tableStart(); } else if (t.id === 'stems') { bunch ||= { stems: [], paper: -1, ribbon: -1 }; cart = null; showGoal(); showBag(); makeBunch(); } else if (t.id === 'cook') cooking(); else if (t.id === 'postcard') postcardStart(); else if (t.id === 'museum') museumStart(); else if (t.id === 'tea') teaStart(); else if (t.id === 'eye') eyeStart(); else if (t.id === 'tv') tvStart(); else if (t.id === 'booth') boothStart(t.theme); else if (CABINETS[t.id]) machine(t.id); else if (t.id === 'decor') { cake ||= { sponge: 0, icing: 0, drip: 0, tops: [] }; if (cart) { cart.items = cart.items.filter(i => !i.cake); if (!cart.items.length) cart = null; } showGoal(); showBag(); decorate(); } else shelfStart(); }, calm ? 0 : 620);
+    setTimeout(() => { if (!zoom) return; $('zoom').hidden = false; showBag(); fitZoom(); if (first) { if (zoom.plates.length) { eating('Faiz kept everything for you.'); zoom.plates.forEach((p, i) => p.eaten > 2 && nextDish(zoom, i)); } else tableStart(); } else if (t.id === 'stems') { bunch ||= { stems: [], paper: -1, ribbon: -1 }; cart = null; showGoal(); showBag(); makeBunch(); } else if (t.id === 'cook') cooking(); else if (t.id === 'postcard') postcardStart(); else if (t.id === 'museum') museumStart(); else if (t.id === 'tea') teaStart(); else if (t.id === 'eye') eyeStart(); else if (t.id === 'maze') mazeStart(); else if (t.id === 'symbols') signsStart(); else if (t.id === 'sail') sailStart(); else if (t.id === 'tv') tvStart(); else if (t.id === 'booth') boothStart(t.theme); else if (CABINETS[t.id]) machine(t.id); else if (t.id === 'decor') { cake ||= { sponge: 0, icing: 0, drip: 0, tops: [] }; if (cart) { cart.items = cart.items.filter(i => !i.cake); if (!cart.items.length) cart = null; } showGoal(); showBag(); decorate(); } else shelfStart(); }, calm ? 0 : 620);
   });
 }
 function leaveZoom() {
   const z = zoom; if (!z) return;
-  if (arc) endPlay(); if (zoom.id === 'booth') boothLeave(); if (zoom.id === 'table') meal = { plates: zoom.plates, queue: zoom.queue, last: zoom.last }; zoom = null; openBox = null; sipping = 0; $('zoom').hidden = true; canvas.classList.remove('near');
+  if (arc) endPlay(); if (zoom.id === 'maze') { screenOn(false); $('pad').style.display = ''; } if (zoom.id === 'booth') boothLeave(); if (zoom.id === 'table') meal = { plates: zoom.plates, queue: zoom.queue, last: zoom.last }; zoom = null; openBox = null; sipping = 0; $('zoom').hidden = true; canvas.classList.remove('near');
   if (me.seat) { me.seat = null; Object.assign(me, me.back, { dir: 'd', flip: false }); }
   mode = 'walk'; canvas.focus(); showBag(); z.done(); checkMissions();
 }
@@ -1650,6 +1650,9 @@ function drawZoom() {
   if (zoom.id === 'booth') return drawBooth();
   if (zoom.id === 'postcard') { zg.imageSmoothingEnabled = false; return void zg.drawImage(postcard.small, 0, 0); }
   if (zoom.id === 'eye') return void drawEye();
+  if (zoom.id === 'maze') return void drawMazeNow();
+  if (zoom.id === 'symbols') return void drawSignsNow();
+  if (zoom.id === 'sail') return void drawSailNow();
   if (zoom.id === 'decor') return drawDecor();
   if (zoom.id === 'cook') return drawCook(zg, pan, clock, calm);
   if (!zoom.Z) {
@@ -2453,10 +2456,14 @@ function land(place, x, y) {
 }
 function fly(words, then) { mode = 'door'; held.clear(); path = []; $('prompt').hidden = true; flight(words, then); }
 async function checkIn() {
-  const where = await ask('Kak Farah', 'Selamat datang! Where are we flying today? Egypt is coming soon.', [...Object.values(LANDS).map(L => ({ name: L.name })), { name: 'Not today' }]), id = Object.keys(LANDS)[where];
+  const where = await ask('Kak Farah', 'Selamat datang! Where are we flying today?', [...Object.values(LANDS).map(L => ({ name: L.name })), { name: 'Not today' }]), id = Object.keys(LANDS)[where];
   if (id === 'uk') {
     await say('Kak Farah', 'One boarding pass to the United Kingdom. Gate 9. Take an umbrella. And sunglasses. And a jacket.', 'Board the plane');
     return void setTimeout(() => fly('Flying to the United Kingdom...', () => { paintUK(rooms.uk); land(rooms.uk, ...UK_LAND); news('Welcome to the United Kingdom!'); }), 0);
+  }
+  if (id === 'egypt') {
+    await say('Kak Farah', 'One boarding pass to Egypt. Gate 10. Bring water, a hat, and be nice to the camels.', 'Board the plane');
+    return void setTimeout(() => fly('Flying to Egypt...', () => { paintEgypt(rooms.egypt); land(rooms.egypt, ...EG_LAND); news('Welcome to Egypt!'); }), 0);
   }
   if (!id) return say('Kak Farah', 'No problem. The planes are not going anywhere. Well, they are, but there is always another.', 'Bye bye');
   const ids = Object.keys(SEASONS), i = await ask('Kak Farah', 'Lovely. Which season would you like to land in?', ids.map(k => ({ name: SEASONS[k].name, note: SEASONS[k].note })));
@@ -2465,17 +2472,17 @@ async function checkIn() {
   setTimeout(() => fly(`Flying to Japan for ${SEASONS[ids[i]].name.toLowerCase()}...`, () => { paintJapan(rooms.japan, ids[i]); land(rooms.japan, 310, 222 + JY); news(`Welcome to Japan! ${SEASONS[ids[i]].name} it is.`); }), 0);
 }
 function postcardStart() {
-  const c = sheet(ZW, ZH), look = saved.look, uk = here === rooms.uk, sight = uk ? 'London' : 'Mount Fuji';
-  paintPhoto(c, uk ? londonBackdrop : BACKDROPS.findIndex(r => r.name === 'Japan'), [{ spot: 1, pose: 'peace', mug: '', look: LOOKS.you, cat: petArt(look), name: '', key: 'you' }]);
+  const c = sheet(ZW, ZH), look = saved.look, uk = here === rooms.uk, eg = here === rooms.egypt, sight = eg ? 'Egypt' : uk ? 'London' : 'Mount Fuji';
+  paintPhoto(c, eg ? egyptBackdrop : uk ? londonBackdrop : BACKDROPS.findIndex(r => r.name === 'Japan'), [{ spot: 1, pose: 'peace', mug: '', look: LOOKS.you, cat: petArt(look), name: '', key: 'you' }]);
   let frame = 0; const show = kept => {
     postcard = printPhoto(c.canvas, frame); tell(kept ? 'Saved!' : sight, kept || 'Peace sign, smile, click. A postcard to bring home.');
     acts([kept ? ['Open album', albumFromZoom] : ['Save to album', () => show(keepPhoto(postcard, sight))], ['Frame: ' + FRAMES[frame].name, () => { frame = (frame + 1) % FRAMES.length; show(); }], ['Step back', leaveZoom, 0, 1]], 3);
   };
-  play('shutter'); hotspots([]); show(); stamp(uk ? 'clock' : 'fuji');
+  play('shutter'); hotspots([]); show(); if (!eg) stamp(uk ? 'clock' : 'fuji');   // the sphinx gives you a photo, not a stamp
 }
 // What you can do at each spot away from home
 const ABROAD = {
-  departures: () => say('Departures', 'JAPAN, GATE 8, ON TIME. UNITED KINGDOM, GATE 9, DELAYED BY DRIZZLE. EGYPT, COMING SOON.', 'Okay'),
+  departures: () => say('Departures', 'JAPAN, GATE 8, ON TIME. UNITED KINGDOM, GATE 9, DELAYED BY DRIZZLE. EGYPT, GATE 10, VERY SUNNY.', 'Okay'),
   fuji: t => closeUp({ ...t, id: 'postcard' }),
   async shrine() {
     await say('Shrine', 'You toss in a coin, bow twice, clap twice and shake the box. A stick falls out.', 'Read it');
@@ -2499,7 +2506,7 @@ const ABROAD = {
   },
   hut: () => say('Little hut', anyOf(['You knock. Nobody home. A note on the door says "gone fishing", with a drawing of a very small fish.', 'You knock. Something inside says "nyaa". It sounds busy.', 'Through the window you see a kotatsu, a bowl of oranges and one sleeping sock.']), 'Come back later'),
   async busstop() {
-    if (await ask(here === rooms.uk ? 'Airport coach' : 'Airport bus', 'Time to fly home to the lorong?', [{ name: 'Fly home' }, { name: 'Stay a while' }])) return;
+    if (await ask(here === rooms.uk ? 'Airport coach' : here === rooms.egypt ? 'Airport minibus' : 'Airport bus', 'Time to fly home to the lorong?', [{ name: 'Fly home' }, { name: 'Stay a while' }])) return;
     setTimeout(() => fly('Flying home to Malaysia...', () => land(rooms.airport, rooms.airport.exit.x, rooms.airport.h - 46)), 0);
   },
 };
@@ -2527,9 +2534,92 @@ Object.assign(ABROAD, {
     await say('The lake', seen ? 'There it is again! It seems to remember you.' : 'Something big comes up, blinks at you, and looks just as surprised as you are.', 'Wave hello'); rooms.uk.rise = clock + 1.6; await say('The lake', 'It does a small, polite nod and goes back down. Nobody at home is going to believe this.', 'I saw it!'); stamp('castle');
   },
 });
+// Egypt
+Object.assign(ABROAD, {
+  minibus: () => ABROAD.busstop(), pyramid: t => closeUp({ ...t, id: 'maze' }), sphinx: t => closeUp({ ...t, id: 'postcard' }), temple: t => closeUp({ ...t, id: 'symbols' }), felucca: t => closeUp({ ...t, id: 'sail' }),
+  camel: () => say('Mumtaz the camel', anyOf(['He looks at you from a long way up, still chewing. You have been judged.', 'You say hello. He says "Mbrrrrgh". You feel this went well.', 'He sniffs your bag, finds no snacks, and is no longer interested in you.']), 'Bye, Mumtaz'),
+  spices: () => say('Spice stall', anyOf(['Cumin, paprika, turmeric, dried hibiscus. You sneeze three times and buy nothing. The uncle is delighted anyway.', 'You close your eyes and breathe in. For one second it smells exactly like Nek Som\'s kitchen.', 'The cones of spice are perfectly smooth. Nobody will tell you how they do it.']), 'Smells so good'),
+  cloth: () => say('Scarf stall', anyOf(['So many scarves. You touch one. It is now somehow around your neck.', 'Soft cotton, every colour. The lady says all of them suit you, and she has not looked up yet.']), 'So pretty'),
+  async koshari() {
+    const i = await ask('Food stall', 'Hungry? Everything is halal and very filling.', [{ name: 'Koshari' }, { name: 'Falafel sandwich' }, { name: 'Iced hibiscus tea' }]);
+    await say('Food stall', ['Rice, pasta, lentils, chickpeas, tomato sauce and fried onions, all in one bowl. It should not work. It works.', 'Crunchy outside, green inside, wrapped in warm bread. The first bite goes down your shirt.', 'Deep red, sour, sweet and very cold. Your tongue will be pink until tomorrow.'][i], 'Shukran');
+  },
+  // Bargaining. Every trick works once, and how well it works depends on what you tried before.
+  async souk() {
+    const i = await ask('Uncle Samir', 'Ahlan wa sahlan! Welcome, welcome! Something special, only for you?', EG_GIFTS.map(([name]) => ({ name }))), [name, words, first] = EG_GIFTS[i], thing = name.toLowerCase(), round = n => Math.round(n / 5) * 5, done = [];
+    let price = first, text = `The ${thing}? You have very good eyes. For you, my friend, ${first} pounds.`;
+    const tricks = [
+      ['Offer half', () => { price *= done.length ? .8 : .88; return done.length ? 'Half! You are a professional. I am a poor man. Fine, a little less.' : 'He puts a hand on his heart. "Half? My grandfather would cry!" But he does come down a bit.'; }],
+      ['Ask about his family', () => { price *= .78; return 'His daughter just started university. He shows you eleven photos. You are practically cousins now, and cousins pay less.'; }],
+      ['Walk away slowly', () => { price *= done.length ? .68 : .92; return done.length ? 'You take four slow steps. "Wait, wait, WAIT!" He runs after you with a better price.' : 'You walk away. He lets you. Then he coughs, quite loudly, and says a slightly smaller number.'; }],
+    ];
+    while (done.length < 3) {
+      const left = tricks.filter(t => !done.includes(t)), k = await ask('Uncle Samir', text, [...left.map(([name]) => ({ name })), { name: `Pay ${round(price)} pounds` }]); if (k === left.length) break;
+      const said = left[k][1](); done.push(left[k]); text = `${said} "${round(price)} pounds."`; play('pick');
+    }
+    if (done.length === 3) await say('Uncle Samir', `${text} He shakes your hand. "Last price. Final. You are very dangerous."`, `Pay ${round(price)} pounds`);
+    if (!trip.keepsakes.includes(name)) trip.keepsakes.push(name); play('done'); const off = Math.round((1 - round(price) / first) * 100);
+    await say(name, `${words} ${off ? `You paid ${round(price)} pounds instead of ${first}. ${off > 55 ? 'Nek Som would be so proud.' : 'Not bad at all!'}` : `You paid the full ${first} pounds. Uncle Samir will talk about you for years.`}`, 'Shukran'); stamp('souk');
+  },
+});
 for (const [id, L] of Object.entries(LANDS)) for (const f of rooms[id].folk) f.run = async () => { await say(f.name, L.chats[f.id][f.said++ % L.chats[f.id].length], 'Bye bye'); };
 folk.find(f => f.id === 'tom').run = async function () { const all = rooms.uk.found?.size === 3; await say('Tom', all ? 'All three! You found them! They are pretending they were never lost. Thank you, my friend.' : UK_CHATS.tom[this.said++ % UK_CHATS.tom.length], 'Bye bye'); };
 folk.find(f => f.id === 'farah').run = checkIn;
+// Inside the pyramid. Keys, the arrow buttons, or a finger held on the picture all move you
+let maze = null; const MAZE_KEYS = { ArrowUp: 'u', ArrowDown: 'd', ArrowLeft: 'l', ArrowRight: 'r', KeyW: 'u', KeyS: 'd', KeyA: 'l', KeyD: 'r' };
+const inMaze = () => zoom?.id === 'maze' && maze && !maze.won, mazeStop = () => { if (maze) { maze.keys = {}; maze.aim = null; } };
+function mazeStart() {
+  maze = makeMaze(); hotspots([]); if (thumbs.matches) news('Find the treasure room');   // the arrows take the place of the words on a phone tell('Inside the pyramid', `Find the treasure room. ${thumbs.matches ? 'Hold the arrows, or hold a finger on the picture' : 'Walk with the arrow keys, or hold the mouse'} where you want to go.`);
+  acts([['Show me the way', () => { maze.hint = clock + 5; play('pick'); $('stage').focus({ preventScroll: true }); }], ['Step back', leaveZoom, 0, 1]]);
+  for (const b of $('pad').querySelectorAll('button')) b.hidden = b.dataset.p === 'a'; $('pad').style.display = ''; $('pad').style.justifyContent = 'center'; screenOn(true); fitZoom(); $('stage').focus({ preventScroll: true });
+}
+function drawMazeNow() {
+  const now = performance.now() / 1000, dt = Math.min(.05, now - (maze.last ?? now)); maze.last = now; const got = walkMaze(maze, dt); if (got === 'lamp') play('switch', 1);
+  if (got === 'found') { screenOn(false); play('win'); tell('The treasure room!', `A golden cat, sitting very straight. ${petArt(saved.look) ? 'Your own cat looks at it, then at you, and expects one too.' : 'It looks exactly like Oyen.'}`); acts([['Try another maze', mazeStart], ['Step back', leaveZoom, 0, 1]]); $('acts').lastChild.focus({ preventScroll: true }); stamp('pyramid'); }
+  drawMaze(zg, maze, art.people.you(maze.dir, maze.moving ? 1 + Math.floor(maze.step * 2) % STEPS : 0), null, calm ? 0 : clock);
+}
+addEventListener('keydown', e => { const k = MAZE_KEYS[e.code]; if (!k || !inMaze() || e.ctrlKey || e.metaKey || e.altKey) return; e.preventDefault(); e.stopPropagation(); maze.keys[k] = 1; }, true);
+addEventListener('keyup', e => { const k = MAZE_KEYS[e.code]; if (k && maze) delete maze.keys[k]; }); addEventListener('blur', mazeStop);
+for (const b of $('pad').querySelectorAll('button')) { b.addEventListener('pointerdown', e => { if (!inMaze()) return; e.preventDefault(); b.setPointerCapture(e.pointerId); b.classList.add('down'); maze.keys[b.dataset.p] = 1; }); for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(t, () => { if (maze) delete maze.keys[b.dataset.p]; }); }
+{ const at = e => { const r = $('stage').getBoundingClientRect(), cx = Math.max(0, Math.min(MAZE_W * MAZE_T - ZW, maze.x - 120)), cy = Math.max(0, Math.min(MAZE_H * MAZE_T - ZH, maze.y - 104)), x = (e.clientX - r.left) / r.width * ZW - (maze.x - cx), y = (e.clientY - r.top) / r.height * ZH - (maze.y - 10 - cy); maze.aim = Math.hypot(x, y) > 9 ? [x, y] : null; };
+  $('stage').addEventListener('pointerdown', e => { if (!inMaze()) return; e.preventDefault(); $('stage').setPointerCapture(e.pointerId); maze.finger = e.pointerId; at(e); }); $('stage').addEventListener('pointermove', e => { if (inMaze() && maze.finger === e.pointerId) at(e); });
+  for (const t of ['pointerup', 'pointercancel']) $('stage').addEventListener(t, () => { if (maze) { maze.aim = null; maze.finger = null; } }); }
+// The temple wall: turn two stones at a time and find the pairs
+let signs = null;
+function signsStart() {
+  signs = { cards: dealSigns(), open: [], tries: 0 }; signsShow(); tell('The temple wall', 'Twelve stones, six pairs. Turn over two at a time and find the ones that match.'); $('hot').children[0].focus({ preventScroll: true });
+}
+function signsShow() {
+  const at = [...$('hot').children].indexOf(document.activeElement); hotspots(signs.cards.map((c, i) => { const [x, y] = slabAt(i); return { name: `Stone ${i + 1}, ${c.done || c.up ? SIGNS_EG[c.id][0] + (c.done ? ', matched' : '') : 'face down'}`, x: x + 1, y: y + 1, w: 40, h: 40, run: () => turnSign(i) }; }));
+  const all = signs.cards.every(c => c.done); acts([...all ? [['Play again', signsStart]] : [], ['Step back', leaveZoom, 0, 1]]); if (at >= 0) $('hot').children[at].focus({ preventScroll: true });
+}
+function turnSign(i) {
+  const S = signs, c = S.cards[i]; if (S.open.length > 1) { for (const o of S.open) o.up = 0; S.open = []; } if (c.up || c.done) return signsShow();
+  c.up = 1; S.open.push(c); play('pick'); const [name, means] = SIGNS_EG[c.id];
+  if (S.open.length < 2) tell(name, `It means ${means}. Now find the other one.`);
+  else {
+    S.tries++; const [a, b] = S.open;
+    if (a.id === b.id) { a.done = b.done = 1; S.open = []; play('done'); const left = S.cards.filter(c => !c.done).length / 2; if (left) tell(`A pair! ${name}`, `It means ${means}. ${left} ${left > 1 ? 'pairs' : 'pair'} to go.`); else { play('win'); tell('All six pairs!', `Something behind the wall goes clunk, and a little light comes on. You did it in ${S.tries} tries.`); stamp('symbols'); } }
+    else { tell(name, `Not a match. ${name} means ${means}.`); S.shut = clock + 1.3; }
+  }
+  signsShow();
+}
+function drawSignsNow() {
+  const S = signs; if (S.open.length > 1 && clock > S.shut) { for (const o of S.open) o.up = 0; S.open = []; signsShow(); } const now = performance.now() / 1000, dt = Math.min(.05, now - (S.last ?? now)); S.last = now;
+  for (const c of S.cards) { const to = c.up || c.done ? 1 : 0; c.turn = calm ? to : c.turn < to ? Math.min(to, c.turn + dt * 5) : Math.max(to, c.turn - dt * 5); } drawSigns(zg, S.cards, zoom.hot, calm ? 0 : clock);
+}
+// Sailing. Things on the bank can be tapped as they go past. Without motion, the boat hops from one to the next instead
+let ride = null;
+function sailStart() { ride = { far: 0, seen: new Set(), near: '', over: 0, stop: 0 }; hotspots([]); tell('On the Nile', 'Hassan pulls the rope, the sail fills, and off you go. Tap the things you see on the river bank.'); sailActs(); $('acts').lastChild.focus({ preventScroll: true }); if (calm) sailHop(); }
+function sailActs() { acts([...ride.over ? [['Sail again', sailStart]] : calm ? [['Sail on', sailHop]] : [], ['Step back', leaveZoom, 0, 1]]); }
+function sailHop() { const s = NILE_SEE[ride.stop++]; if (!s) return sailEnd(); ride.far = Math.max(0, Math.min(1, (s.x - 100) / RIDE)); if (ride.stop > 1) sailActs(); }
+function sailLook(s) { ride.seen.add(s.id); play('pick'); tell(s.name, s.text); }
+function sailEnd() { ride.over = 1; ride.far = 1; play('done'); tell('Back at the landing', `Hassan turns the boat and the wind brings you home. ${ride.seen.size === NILE_SEE.length ? 'You spotted all four things on the bank!' : `You spotted ${ride.seen.size} of ${NILE_SEE.length} things on the bank.`}`); stamp('nile'); sailActs(); $('acts').lastChild.focus({ preventScroll: true }); }
+function drawSailNow() {
+  const now = performance.now() / 1000, dt = Math.min(.05, now - (ride.last ?? now)); ride.last = now; if (!calm && !ride.over && (ride.far += dt / RIDE_SECS) >= 1) sailEnd(); const X = Math.round(Math.min(1, ride.far) * RIDE), on = s => s.x - X > -s.w * .4 && s.x - X < 240 - s.w * .6, list = ride.over ? [] : NILE_SEE.filter(on), key = list.map(s => s.id).join();
+  if (key !== ride.near) { const had = $('hot').contains(document.activeElement); ride.near = key; hotspots(list.map(s => ({ name: s.name, x: s.x - X, y: 112 - s.up - s.h, w: s.w, h: s.h, run: () => sailLook(s) }))); if (had) ($('hot').firstChild || $('acts').lastChild).focus({ preventScroll: true }); }
+  [...$('hot').children].forEach((el, i) => { el.style.left = (list[i].x - X - 3) / ZW * 100 + '%'; }); const pet = petArt(saved.look); drawRide(zg, Math.min(1, ride.far), calm ? 0 : clock, art.people.you('d', 0), art.people.hassan('d', 0), pet && pet.sit[0]);
+}
 ZOOMS.postcard = { back() {} };
 // The museum: look at all three things for the stamp
 function museumStart() {

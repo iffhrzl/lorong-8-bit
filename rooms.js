@@ -470,7 +470,7 @@ function makeRooms() {
     // a big window onto the runway, and the departures board
     b(22, 12, 176, 40, OUT); b(24, 14, 172, 36, '#9fd4f4'); b(24, 40, 172, 10, '#8a8a9a'); for (let x = 30; x < 190; x += 22) b(x, 45, 12, 1, '#f4f2f8');
     pill(g, 70, 26, 62, 13, 6, '#f8fafc'); b(74, 34, 52, 2, '#d8434a'); b(72, 17, 9, 11, '#d8434a'); b(94, 36, 18, 8, '#c4ccd8'); for (let i = 0; i < 6; i++) b(90 + i * 6, 29, 3, 3, '#4a7ec0'); for (const x of [68, 112]) b(x, 14, 1, 36, '#ffffff66');
-    b(292, 10, 126, 44, OUT); b(294, 12, 122, 40, '#1c1438'); sign(g, 'DEPARTURES', 355, 14, '#ffe45a'); sign(g, 'JAPAN  GATE 8', 355, 24, '#8ff0a0'); sign(g, 'UK     GATE 9', 355, 33, '#8ff0a0'); sign(g, 'EGYPT    SOON', 355, 42, '#a8a0c8');
+    b(292, 10, 126, 44, OUT); b(294, 12, 122, 40, '#1c1438'); sign(g, 'DEPARTURES', 355, 14, '#ffe45a'); sign(g, 'JAPAN  GATE 8', 355, 24, '#8ff0a0'); sign(g, 'UK     GATE 9', 355, 33, '#8ff0a0'); sign(g, 'EGYPT  GATE 10', 355, 42, '#8ff0a0');
     pill(g, 206, 16, 78, 18, 4, '#2f4a7a'); sign(g, 'CHECK-IN', 245, 22, '#ffffff');
     const desk = sheet(108, 40), d = (...a) => box(desk, ...a); d(2, 8, 104, 30, '#3f6ab8'); d(2, 8, 104, 5, '#f4f2f8'); d(16, 1, 18, 10, '#33283f'); d(18, 3, 14, 6, '#8fe0f8'); sign(desk, 'TICKETS', 66, 20, '#ffffff'); r.put(finish(desk, .06), 245, 120, { solid: [54, 24] });
     const seat = sheet(84, 34), s = (...a) => box(seat, ...a); for (let i = 0; i < 4; i++) { s(2 + i * 20, 4, 18, 16, '#d8584a'); s(2 + i * 20, 20, 18, 7, '#b83c34'); s(9 + i * 20, 27, 3, 6, '#4a4458'); } for (const x of [70, 356]) r.put(finish(seat, .06), x, 220, { solid: [42, 12] });
@@ -479,7 +479,7 @@ function makeRooms() {
     r.folk.push({ id: 'farah', name: 'Kak Farah', extra: 1, x: 245, y: 94, h: 40, spot: { x: 245, y: 140 } });
     r.things.push({ id: 'departures', x: 355, y: 70, h: 50, label: 'Read the departures board', hit: [292, 10, 418, 56], spot: { x: 355, y: 100 } });
   });
-  return { kopi, buku, rumah, atas, runcit, bunga, kek, arked, arkedatas, airport, japan: japanPlace(), uk: ukPlace() };
+  return { kopi, buku, rumah, atas, runcit, bunga, kek, arked, arkedatas, airport, japan: japanPlace(), uk: ukPlace(), egypt: egyptPlace() };
 }
 
 // Where each front door is out in the town, and which room is behind it
@@ -496,10 +496,10 @@ const DOORS = [
 
 // Buildings with more than one floor, from the ground up, and the building that each other room belongs to
 const FLOORS = { rumah: ['rumah', 'atas'], arked: ['arked', 'arkedatas'] };
-const doorFor = room => ({ atas: 'rumah', arkedatas: 'arked', japan: 'airport', uk: 'airport', away: 'airport' })[room] || room;
+const doorFor = room => ({ atas: 'rumah', arkedatas: 'arked', japan: 'airport', uk: 'airport', egypt: 'airport', away: 'airport' })[room] || room;
 // What you can do in each room, for the map
 const ABOUT = {
   kopi: ['Order kopi and kuih from Uncle', 'Sit down with your drink', 'Open the chiller'], buku: ['Pick a book and read it', 'Pat Comel the cat'], runcit: ['Take a basket and do your shopping', 'Pay Mak Cik at the counter'],
   bunga: ['Make your own bouquet', 'Look at the flower fridge'], kek: ['Buy cakes and donuts', 'Decorate a cake'], rumah: ['Watch TV with Nek Som', 'Cook in the kitchen'], atas: ['Change your clothes', 'Take a nap to change the time of day', 'Look at the sea'],
-  arked: ['Four arcade games, for one or two players', 'Hoki Angin and the claw machine', 'Get tokens from Abang Amir'], arkedatas: ['Five photo booths', 'New games, coming soon'], airport: ['Check in with Kak Farah and fly to Japan or the United Kingdom'],
+  arked: ['Four arcade games, for one or two players', 'Hoki Angin and the claw machine', 'Get tokens from Abang Amir'], arkedatas: ['Five photo booths', 'New games, coming soon'], airport: ['Check in with Kak Farah and fly to Japan, the United Kingdom or Egypt'],
 };
