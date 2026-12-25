@@ -353,7 +353,7 @@ const JLAMPS = [[484, 194], [636, 194], [244, 208]];
 function paintJapan(place, id) {
   tripSeason = id; const S = SEASONS[id], g = sheet(JW, JH), b = (...a) => box(g, ...a);
   // the mountain and the far hills. The sky behind them stays see-through: it changes with the time of day, and the clouds drift across it
-  place.sky = {}; place.land = {}; place.clouds = [[80, 92, 120, 1], [206, 56, 70, 2], [470, 80, 120, 3], [650, 112, 150, 4], [570, 40, 64, 5], [-40, 128, 90, 6]].map(([x, y, w, k]) => ({ x, y, w, pace: 2.4 + (k % 3) * 1.3, pics: {}, k }));
+  Object.assign(place, { sky: {}, land: {}, S, high: 182, sun: [118, 104], moon: [560, 50], dusk: pinkLake }); place.clouds = [[80, 92, 120, 1], [206, 56, 70, 2], [470, 80, 120, 3], [650, 112, 150, 4], [570, 40, 64, 5], [-40, 128, 90, 6]].map(([x, y, w, k]) => ({ x, y, w, pace: 2.4 + (k % 3) * 1.3, pics: {}, k }));
   hills(g, JW, 182, [[118, 42, 110], [470, 40, 90], [610, 58, 130]], S.hills[0], 3); hills(g, JW, 182, [[20, 50, 120], [540, 34, 100], [720, 52, 130]], S.hills[1], 5);
   fuji(g, 300, 180, 262, 156, S); shoreBush(g, JW, 183, 20, S.shrub, 21);
   g.save(); g.translate(0, JY);
@@ -395,6 +395,7 @@ function paintJapan(place, id) {
   return place;
 }
 // Sunset and night. Each picture is painted once, the first time it is needed, and then faded in over the daytime one.
+const PINK_WATER = ['#7a5c9c', '#b87ca4', '#f4a898', '#ffe4b4'];
 const HOURS = {
   dusk: { sky: ['#54489c', '#ffb47c'], cloud: ['#ffe2c0', '#fca48c', '#b06c9c'], tint: ['#f4b0c4', '#ffccac'], glow: .5 },
   night: { sky: ['#10163e', '#45589c'], cloud: ['#7480b4', '#56639c', '#3a4880'], tint: ['#5c64ac', '#5a5aa0'], glow: 1 },
@@ -418,18 +419,19 @@ function skyPic(S, hour, w, h, sun) {
 }
 // The land after hours. At sunset the lake picks up the pink of the sky, as long as it isn't under the bank.
 function hourLand(place, hour) {
-  const img = shade(place.floor, hour, null, [], 24), g = img.getContext('2d'); if (hour !== 'dusk') return img;
-  const [lx, ly, lw, lh] = LAKE, S = SEASONS[tripSeason], pink = lakeWater({ ...S, water: ['#7a5c9c', '#b87ca4', '#f4a898', '#ffe4b4'] }, tripSeason, LAKE, 300 - lx).canvas;
+  const img = shade(place.floor, hour, null, [], 24); if (hour === 'dusk') place.dusk?.(img.getContext('2d')); return img;
+}
+function pinkLake(g) {
+  const [lx, ly, lw, lh] = LAKE, pink = lakeWater({ ...SEASONS[tripSeason], water: PINK_WATER }, tripSeason, LAKE, 300 - lx).canvas;
   const clear = (x, y) => { for (let k = 0; k < 11 && y - k > 1; k++) if (!isWater(x, ly + y - k)) return false; return true; };
   g.globalAlpha = .86; for (let y = 2; y < lh; y++) for (let x = lx, from = -1; x <= lx + lw; x++) { const wet = isWater(x, ly + y) && clear(x, y); if (wet && from < 0) from = x; else if (!wet && from >= 0) { g.drawImage(pink, from - lx, y, x - from, 1, from, ly + y + JY, x - from, 1); from = -1; } }
-  g.globalAlpha = 1; return img;
+  g.globalAlpha = 1;
 }
-// Everything behind the people: sky, drifting clouds, then the mountain and the ground. du and ni say how far into sunset and night it is.
-function japanBack(g, place, cx, cy, du, ni, t) {
-  const S = SEASONS[tripSeason], hours = [['day', 1], ['dusk', du], ['night', ni]].filter(h => h[1] > 0); g.save(); g.beginPath(); g.rect(-cx, -cy, JW, JH); g.clip();
-  for (const [hour, a] of hours) { g.globalAlpha = a; g.drawImage(place.sky[hour] ||= skyPic(S, hour, JW, 182, hour === 'dusk' ? [118, 104] : [560, 50]), -cx, -cy); }
+function outdoors(g, place, cx, cy, du, ni, t) {
+  const { S, w: W, h: H, high: SH } = place, hours = [['day', 1], ['dusk', du], ['night', ni]].filter(h => h[1] > 0); g.save(); g.beginPath(); g.rect(-cx, -cy, W, H); g.clip();
+  for (const [hour, a] of hours) { g.globalAlpha = a; g.drawImage(place.sky[hour] ||= skyPic(S, hour, W, SH, hour === 'dusk' ? place.sun : place.moon), -cx, -cy); }
   for (const c of place.clouds) {
-    const wide = c.w * 1.5 | 0, high = c.w * .6 | 0, x = Math.round((c.x + wide / 2 + t * c.pace) % (JW + wide) - wide);
+    const wide = c.w * 1.5 | 0, high = c.w * .6 | 0, x = Math.round((c.x + wide / 2 + t * c.pace) % (W + wide) - wide);
     for (const [hour, a] of hours) { g.globalAlpha = a; c.pics[hour] ||= (() => { const s = sheet(wide, high + 8); cloud(s, wide >> 1, high, c.w, c.k, (HOURS[hour] || S).cloud); return s.canvas; })(); g.drawImage(c.pics[hour], x - cx, c.y - high - cy); }
   }
   for (const [hour, a] of hours) { g.globalAlpha = a; g.drawImage(hour === 'day' ? place.floor : place.land[hour] ||= hourLand(place, hour), -cx, -cy); }
@@ -479,3 +481,18 @@ function flight(words, then) {
   };
   const timer = setInterval(paint, 40); paint(); veil.onclick = () => { if (performance.now() - start > 500) land(); };
 }
+
+/* ---------- Places you can fly to ---------- */
+
+// Everything the passport, the map and the missions need to know about each country. More are added in files of their own.
+// signs: the red signs on its map, as [sign, x, y, where it walks you, how to say it]. stops: where to go for each stamp.
+const LANDS = {
+  japan: {
+    name: 'Japan', short: 'Japan', marks: LANDMARKS, inks: STAMP_INK, art: stampArt, keepsakes: SOUVENIRS, hint: 'Look for the stalls by the temple gate.', home: 'busstop', gaze: 520, k: .77,
+    signs: [['MT FUJI', 300, 82, 'fuji', 'Mount Fuji'], ['HUT', 406, 168, 'hut', 'the hut'], ['TORII', 560, 300, 'shrine', 'the torii path and its shrine'], ['TEMPLE', 182, 400, 'souvenir', 'the temple gate and its stalls'],
+      ['RAMEN', 456, 420, 'ramen', 'the ramen shop'], ['DRINKS', 612, 470, 'vending', 'the vending machines'], ['AIRPORT', 356, 322, 'busstop', 'the bus stop, to fly home']],
+    labels: [['LAKE', 150, 226], ['CITY', 554, 552]], stops: { fuji: 'fuji', torii: 'shrine', temple: 'souvenir', city: 'ramen' }, chats: JCHATS,
+    look: () => tripSeason, wet: (x, y) => isWater(x, y - JY), rainy: () => tripSeason === 'summer', falls: () => ({ spring: 'Falling petals', autumn: 'Falling leaves', winter: 'Snow' })[tripSeason] || 'Rain',
+    air(g, cx, cy, vw, vh, t, { raining, late }) { if (!raining) { if (t && late) japanNight(g, cx, cy, t); } else if (tripSeason !== 'summer') japanAir(g, cx, cy, vw, vh, t || 9); },
+  },
+};

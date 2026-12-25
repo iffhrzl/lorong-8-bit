@@ -526,7 +526,7 @@ function frames(look) { const kept = {}; return (dir, f) => kept[dir + f] ||= pe
 function makeArt() {
   const people = {}, brolly = {}, wingCache = {}, two = fn => [fn(0), fn(1)];
   for (const who in LOOKS) people[who] = frames(LOOKS[who]);
-  for (const [who, c] of [['you', '#f6bc3a'], ['pakmat', '#4a5f98'], ['ahma', '#ee7f9c'], ['devi', '#3f9a92'], ['mei', '#b48ae0'], ['lina', '#e8705a'], ['yuki', '#f4b0c4'], ['kenji', '#4a6a9c'], ['sora', '#ffd75a']]) brolly[who] = [umbrella(c, 0), umbrella(c, 1)];
+  for (const [who, c] of [['you', '#f6bc3a'], ['pakmat', '#4a5f98'], ['ahma', '#ee7f9c'], ['devi', '#3f9a92'], ['mei', '#b48ae0'], ['lina', '#e8705a'], ['yuki', '#f4b0c4'], ['kenji', '#4a6a9c'], ['sora', '#ffd75a'], ['arthur', '#3a4a6a'], ['tom', '#5a8a5a'], ['isla', '#c8434a']]) brolly[who] = [umbrella(c, 0), umbrella(c, 1)];
   return {
     people, brolly, seat: Object.fromEntries(['you', 'lim', 'muthu', 'hana', 'sofea', 'razak'].map(w => [w, [seated(LOOKS[w], 0), seated(LOOKS[w], 1)]])), water: Array.from({ length: 12 }, (_, f) => waterTile(f)), cat: [0, 1, 2, 3, 4, 5].map(f => cat(f)), comel: [0, 1, 2, 3, 4, 5].map(f => cat(f, '#b4b0c0', '#8a859c')),
     hen: two(f => chicken(f)), chick: two(f => chicken(f, 1)), duck: two(duck), crab: two(crab), gull: [gull(0), gull(1), gull(2), gull(3)],

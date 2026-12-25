@@ -49,7 +49,7 @@ function poserPic(key, look, pose, mug) { const id = [key, pose, mug, JSON.strin
 
 // people: [{ spot, pose, mug, look (ready to draw), cat (its pictures, or null), name }]
 function paintPhoto(g, room, people, names) {
-  g.imageSmoothingEnabled = false; BACKDROPS[room].paint(g);
+  g.imageSmoothingEnabled = false; (typeof room === 'function' ? room : BACKDROPS[room].paint)(g);
   for (const q of [...people].sort((a, b) => PLACES8[b.spot][1] === PLACES8[a.spot][1] ? 0 : PLACES8[a.spot][1] - PLACES8[b.spot][1])) {
     const [x, y] = PLACES8[q.spot], up = q.pose === 'jump' ? 14 : 0, im = poserPic(q.key, q.look, q.pose, q.mug);
     oval(g, x, y - 6, up ? 16 : 22, 4, '#1c102844'); g.drawImage(im, x - PW, y - 84 - up, PW * 2, PH * 2);
