@@ -347,8 +347,8 @@ body:has(#zoom:not([hidden])) :is(#ask, #news), body:has(#talk:not([hidden])) :i
 #peek .panel { width: min(560px, 100%); max-height: 100%; display: flex; flex-direction: column; }
 #peek .bar { flex: none; margin-bottom: 12px; }
 #peek-body { overflow: auto; min-height: 0; scrollbar-color: #a5683c transparent; }
-#floors { display: flex; gap: 8px; margin: 12px 0 8px; } #floors[hidden] { display: none; } #floors button { flex: 1; --up: var(--cream); --in: var(--cream-down); color: var(--ink); min-height: 44px; }
-#floors button[aria-pressed=true] { --up: var(--green); --in: var(--green-down); color: #12362a; }
+#floors, #pages { display: flex; gap: 8px; margin: 12px 0 8px; } #floors[hidden] { display: none; } #pages { margin: 4px 0 12px; } #floors button, #pages button { flex: 1; --up: var(--cream); --in: var(--cream-down); color: var(--ink); min-height: 44px; }
+:is(#floors, #pages) button[aria-pressed=true] { --up: var(--green); --in: var(--green-down); color: #12362a; }
 #peek-room { position: relative; border: 3px solid var(--ink); background: #1c1428; overflow: hidden; } #peek-pic { display: block; width: 100%; }
 #peek-pins span { position: absolute; transform: translate(-50%, -100%); padding: 0 6px; border: 2px solid #fff; color: #fff; font-size: 18px; line-height: 1.15; white-space: nowrap; }
 #peek-pins span::after { content: ""; position: absolute; left: 50%; top: 100%; margin: 2px 0 0 -5px; border: 5px solid transparent; border-top-color: #fff; border-bottom: 0; }

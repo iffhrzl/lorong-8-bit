@@ -6,6 +6,8 @@ A pixel art walk around a Malaysian neighbourhood by the sea, seen from above. D
 
 Take the teksi on Lorong 8 to the airport, check in with Kak Farah, choose spring, summer, autumn or winter, and fly. Japan has Mount Fuji (take a postcard photo), a torii path and shrine (draw a fortune), a temple gate with stalls (buy a souvenir) and a city crossing (ramen and vending machines). Each gets a stamp in your passport, and your cat comes along. The map shows Japan while you are there, and tapping a red sign on it walks you to that place. The rain switch changes with the season there: petals in spring, real rain in summer, leaves in autumn and snow in winter. With it off, summer has fireworks at sunset and at night. The time of day changes Japan too: a pink lake at sunset, then stars, a moon and lit windows at night.
 
+Or fly to the United Kingdom, where the weather changes by itself from sun to drizzle to fog. Watch the red buses go over Tower Bridge, take a postcard photo at the clock tower beside the palace (its hands show the real time in London), ride the London Eye, look around the museum, find three lost sheep in the stone circle, and keep an eye on the lake below the castle. There is afternoon tea, a gift cart, and a phone box for calling uncle.
+
 ## Missions
 
 1. **One kopi, please.** Do uncle's shopping, fetch a fish and earn your kopi.
@@ -16,6 +18,7 @@ Take the teksi on Lorong 8 to the airport, check in with Kak Farah, choose sprin
 6. **Say cheese.** Take a photo in one of the booths upstairs in the arcade and show it to Nek Som.
 7. **Hello, neighbour!** Say hello to 19 people. Everybody counts, customers in the shops too. Tap Neighbours at the top to see who is left, where they are, and to be taken to them.
 8. **Stamps of Japan.** Fly to Japan and collect a passport stamp at each of the four landmarks. Like the two before it, you can do this at any time.
+9. **Stamps of the UK.** The same in the United Kingdom, with its own page in your passport.
 
 The first five tell the story in order; the last two can be done at any time. A badge beside the goal counts them and opens a card explaining each one, and each one you finish gets a splash.
 
@@ -96,7 +99,8 @@ All the art is original and drawn in code, so the game loads no images. The musi
 - `orders.js` has everything people ask for: the random lists, Kak Melur's cards (`CARDS`) and the errands (`ERRANDS`).
 - `pet.js` draws your cat.
 - `splash.js` draws the "mission complete" splash. The list of missions is `missionList` in `game.js`, and `HOW` explains each one.
-- `japan.js` has the Japan map and its art, the colours of each season (`SEASONS`), the flight and the souvenirs.
+- `japan.js` has the Japan map and its art, the colours of each season (`SEASONS`), the flight and the souvenirs. `LANDS` at the end lists what the passport, the map and the missions need to know about each country.
+- `uk.js` has the United Kingdom: its map and art, the buses, the weather, the stamps and the close-ups.
 - `album.js` keeps your photos in this browser and downloads the ones you pick.
 - `booth.js` has the photo booth: the backdrops (`BACKDROPS`), frames (`FRAMES`), poses and the drawing of the photo.
 - `arked.js` has Kapten Kapcai, Susun Kuih and Capit Sayang, all the machines (`CABINETS`, with uncle's scores), the plushies (`PLUSH`) and the furniture.

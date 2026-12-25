@@ -56,27 +56,27 @@ function showMissions() {
 }
 // Who you have met and who is left, opened from the badge. Take me there walks you to them.
 const laneOf = room => { const d = DOORS.find(d => d.room === doorFor(room)); return placeName(d.x, d.y + 9); };
-const foundAt = p => !p.room ? p.id === 'pakdin' ? 'At the end of the jetty' : p.pace ? `Out walking, near ${placeName(p.x, p.y)}` : placeName(p.x, p.y) : p.room === 'japan' ? 'In Japan. Fly from the airport' : p.room === 'airport' ? 'At the airport. Take the teksi on Lorong 8' : p.room === 'arked' ? 'Arked Lorong 8' : p.room === 'arkedatas' ? 'Upstairs at Arked Lorong 8' : `${p.room === 'rumah' || p.room === 'atas' ? 'The big house' : rooms[p.room].name}, ${laneOf(p.room)}`;
+const foundAt = p => !p.room ? p.id === 'pakdin' ? 'At the end of the jetty' : p.pace ? `Out walking, near ${placeName(p.x, p.y)}` : placeName(p.x, p.y) : LANDS[p.room] ? `In ${LANDS[p.room].name}. Fly from the airport` : p.room === 'airport' ? 'At the airport. Take the teksi on Lorong 8' : p.room === 'arked' ? 'Arked Lorong 8' : p.room === 'arkedatas' ? 'Upstairs at Arked Lorong 8' : `${p.room === 'rumah' || p.room === 'atas' ? 'The big house' : rooms[p.room].name}, ${laneOf(p.room)}`;
 function showNeighbours() {
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.append(text); return e; }, left = crew.filter(p => !met.has(p.id)), done = crew.filter(p => met.has(p.id));
-  // whoever is here comes first, and Japan last
-  const far = p => (p.room || 'town') === here.id ? 0 : p.room === 'japan' ? 3 : p.room === 'airport' ? 2 : 1; left.sort((a, b) => far(a) - far(b) || foundAt(a).localeCompare(foundAt(b)));
+  // whoever is here comes first, and other countries last
+  const far = p => (p.room || 'town') === here.id ? 0 : LANDS[p.room] ? 3 : p.room === 'airport' ? 2 : 1; left.sort((a, b) => far(a) - far(b) || foundAt(a).localeCompare(foundAt(b)));
   const row = (p, ok) => {
     const li = el('li', ok ? 'got' : ''), c = document.createElement('canvas'), words = el('div'), name = p.id === 'cat' ? 'Oyen the cat' : nameOf(p.id); c.width = 54; c.height = 46; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(faceFor(p.id, 0), 8, 0, 108, 92, 0, 0, 54, 46); c.setAttribute('aria-hidden', 'true');
     words.append(el('h4', '', name), el('p', '', foundAt(p))); li.append(c, words);
-    if (ok) li.append(el('small', '', 'Met')); else if (here === rooms.japan ? p.room === 'japan' : p.room !== 'japan') { const b = el('button', '', 'Go'); b.setAttribute('aria-label', `Walk to ${name}`); b.onclick = () => { closePanel(); seek = p; }; li.append(b); } return li;
+    if (ok) li.append(el('small', '', 'Met')); else if (abroad() ? p.room === here.id : !LANDS[p.room]) { const b = el('button', '', 'Go'); b.setAttribute('aria-label', `Walk to ${name}`); b.onclick = () => { closePanel(); seek = p; }; li.append(b); } return li;
   };
   $('folks-count').textContent = met.size >= ENOUGH ? `Mission done! You have met ${met.size} of all ${crew.length}.` : `${met.size} met. ${ENOUGH - met.size} more to finish the mission, and anyone counts.`;
   $('folks-list').replaceChildren(...left.length ? [el('li', 'head', `Not met yet (${left.length})`), ...left.map(p => row(p))] : [], ...done.length ? [el('li', 'head', `Met (${done.length})`), ...done.map(p => row(p, 1))] : []);
   openPanel('folks'); $('folks-list').scrollTop = 0;
 }
-// Five missions tell the story, in order. Three more can be done at any time.
+// Five missions tell the story, in order. The rest can be done at any time.
 let side = {}, cheered = new Set();   // side: your booth photo, and whether Nek Som has seen it
 function missionList() {
   return [...MISSIONS.map(([last, name], i) => ({ name, how: HOW[i], done: stage > last, locked: i > 0 && stage <= MISSIONS[i - 1][0] })),
     { name: 'Say cheese', how: 'Take a photo in one of the photo booths upstairs at Arked Lorong 8, then show it to Nek Som in her house on Lorong 6.', note: side.snapped ? 'Photo taken. Now show Nek Som.' : '', done: !!side.cheese },
     { name: 'Hello, neighbour!', how: `Say hello to ${ENOUGH} people. Everybody counts: neighbours, shopkeepers and customers. Tap Neighbours at the top to see who is left and where they are.`, note: `${met.size} of ${ENOUGH} met`, done: met.size >= ENOUGH },
-    { name: 'Stamps of Japan', how: 'Take the teksi on Lorong 8 to the airport and fly with Kak Farah. Collect a passport stamp at each of the four landmarks.', note: `${trip.stamps.length} of ${LANDMARKS.length} stamps`, done: trip.stamps.length === LANDMARKS.length }];
+    ...Object.values(LANDS).map(L => ({ name: `Stamps of ${L.the || L.name}`, how: `Take the teksi on Lorong 8 to the airport and fly to ${L.the || L.name} with Kak Farah. Collect a passport stamp at each of the four landmarks.`, note: `${stamped(L)} of ${L.marks.length} stamps`, done: stamped(L) === L.marks.length }))];
 }
 // the badge by the goal, and a splash for anything newly finished
 function checkMissions() {
@@ -804,10 +804,16 @@ label('mapper', 'map', 'Map'); label('settings', 'gear', 'Settings'); label('hel
 label('restyle', 'look', 'Change your look'); label('to-look', 'look', 'Change your look'); label('to-help', 'help', 'How to play'); label('to-album', 'album', 'Photo album'); label('shuffle', 'dice', 'Surprise me'); label('to-redo', 'redo', 'Start over');
 for (const im of document.querySelectorAll('img[data-icon]')) im.src = icon(im.dataset.icon);
 for (const [name, pic] of Object.entries({ ...uiArt(), cross: icon('close') })) document.documentElement.style.setProperty('--' + ({ gold: 'gold-art', red: 'red-art' }[name] || name), `url(${pic})`);
-// What the rain switch brings where you are. Japan has its own weather: only its summer gets real rain.
-const FALLS = { spring: 'Falling petals', autumn: 'Falling leaves', winter: 'Snow' };
-const falls = () => here === rooms.japan && FALLS[tripSeason] || 'Rain';
-const rainsHere = () => here === TOWN || here === rooms.japan && tripSeason === 'summer';
+// The country you are visiting, if you are in one
+const abroad = () => LANDS[here.id], stamped = L => L.marks.filter(([id]) => trip.stamps.includes(id)).length;
+// What the rain switch brings where you are. Other countries have their own weather.
+const falls = () => abroad()?.falls() || 'Rain';
+const rainsHere = () => here === TOWN || !!abroad()?.rainy();
+// Say so the first time the weather turns on each visit to the United Kingdom
+function skyNews() {
+  const [kind] = raining ? ukNow() : ['sun'], R = rooms.uk; if (kind === R.since || mode !== 'walk') return;
+  if (R.since && UK_NEWS[kind] && !R.told.has(kind)) { R.told.add(kind); news(UK_NEWS[kind]); } R.since = kind;
+}
 function toggleRain() {
   raining = !raining;
   switches(); shareWorld();
@@ -923,7 +929,7 @@ function drawLook(dt) {
 let scroll = null, inked, walkTo = null;
 const MAP_SIGNS = { KOPI: 'kopi', BUKU: 'buku', RUNCIT: 'runcit', BUNGA: 'bunga', KEK: 'kek', ARKED: 'arked', 'NEK SOM': 'rumah', TEKSI: 'airport' };
 function openMap() {
-  if (here === rooms.japan) return openJapanMap();
+  if (abroad()) return openLandMap();
   const k = 1 / 3;
   if (!inked) {
     const mini = sheet(WORLD_W * k, WORLD_H * k); mini.imageSmoothingEnabled = true; mini.scale(k, k);
@@ -938,24 +944,22 @@ function openMap() {
   unrollMap({ k, map: inked, labels }, goal, you);
 }
 // Away from home, the scroll shows where you are instead. A red sign here walks you there, as there is nothing to look inside.
-const JAPAN_SIGNS = [['MT FUJI', 300, 82, 'fuji', 'Mount Fuji'], ['HUT', 406, 168, 'hut', 'the hut'], ['TORII', 560, 300, 'shrine', 'the torii path and its shrine'], ['TEMPLE', 182, 400, 'souvenir', 'the temple gate and its stalls'],
-  ['RAMEN', 456, 420, 'ramen', 'the ramen shop'], ['DRINKS', 612, 470, 'vending', 'the vending machines'], ['AIRPORT', 356, 322, 'busstop', 'the bus stop, to fly home']];
-const STAMP_STOPS = { fuji: 'fuji', torii: 'shrine', temple: 'souvenir', city: 'ramen' }, inkedJapan = {}, inJapan = id => stops.find(s => s.room === 'japan' && s.id === id);
-function openJapanMap() {
-  const k = .77, R = rooms.japan;
-  const map = inkedJapan[tripSeason] ||= (() => {
-    const mini = sheet(R.w * k | 0, R.h * k | 0); mini.imageSmoothingEnabled = true; mini.scale(k, k); japanBack(mini, R, 0, 0, 0, 0, 0);
-    [...R.props].sort((a, b) => a.y + (a.z || 0) - b.y - (b.z || 0)).forEach(p => mini.drawImage(p.img, p.x - p.img.width / 2, p.y - p.img.height + 2)); return inkMap(mini.canvas);
+const inkedLands = {}, inLand = id => stops.find(s => s.room === here.id && s.id === id);
+function openLandMap() {
+  const L = abroad(), R = here, k = L.k;
+  const map = inkedLands[R.id + L.look()] ||= (() => {
+    const mini = sheet(R.w * k | 0, R.h * k | 0); mini.imageSmoothingEnabled = true; mini.scale(k, k); outdoors(mini, R, 0, 0, 0, 0, 0);
+    [...R.props].filter(p => !p.roams).sort((a, b) => a.y + (a.z || 0) - b.y - (b.z || 0)).forEach(p => mini.drawImage(p.img, p.x - p.img.width / 2, p.y - p.img.height + 2)); return inkMap(mini.canvas);
   })();
-  const labels = [['LAKE', 150, 226], ['CITY', 554, 552]].map(([t, x, y]) => [t, x * k, y * k]); for (const [t, x, y, id] of JAPAN_SIGNS) labels.push([t, x * k, y * k, 1, id]); spreadLabels(labels);
-  const next = LANDMARKS.find(([id]) => !trip.stamps.includes(id));
-  unrollMap({ k, map, labels, japan: true }, inJapan(next ? STAMP_STOPS[next[0]] : 'busstop').spot, me);
+  const labels = L.labels.map(([t, x, y]) => [t, x * k, y * k]); for (const [t, x, y, id] of L.signs) labels.push([t, x * k, y * k, 1, id]); spreadLabels(labels);
+  const next = L.marks.find(([id]) => !trip.stamps.includes(id));
+  unrollMap({ k, map, labels, land: L }, inLand(next ? L.stops[next[0]] : L.home).spot, me);
 }
 function unrollMap(S, goal, you) {
   play('paper', 1); mode = 'map'; path = []; held.clear(); near = null; $('prompt').hidden = true; clearBubbles(); const k = S.k;
   scroll = { t: 0, dir: 1, ...S, pins: [...goal ? [[goal.x * k, goal.y * k, '#f2a92a', 1]] : [], [you.x * k, you.y * k, '#d9343c']], pan: { x: 0, y: 0 }, you: { x: you.x * k, y: you.y * k } };
-  $('maphint').textContent = S.japan ? 'Tap a red sign to walk there' : 'Tap a red sign to look inside'; $('signs').setAttribute('aria-label', S.japan ? 'Walk to' : 'Look inside');
-  $('parchment').setAttribute('aria-label', `Map of ${S.japan ? 'the place you are visiting in Japan' : 'the neighbourhood'} on an old paper scroll. The red pin is you, the yellow pin is where to go next, and your friends have pins with their names.`);
+  $('maphint').textContent = S.land ? 'Tap a red sign to walk there' : 'Tap a red sign to look inside'; $('signs').setAttribute('aria-label', S.land ? 'Walk to' : 'Look inside');
+  $('parchment').setAttribute('aria-label', `Map of ${S.land ? `the place you are visiting in ${S.land.the || S.land.name}` : 'the neighbourhood'} on an old paper scroll. The red pin is you, the yellow pin is where to go next, and your friends have pins with their names.`);
   $('scroll').hidden = false; mapWho = ''; makeSigns(); mapFriends(); fitMap(); $('unroll').focus({ preventScroll: true });
 }
 // Signs that would sit on top of each other are nudged apart, sideways
@@ -971,8 +975,8 @@ let mapWho = '';
 function mapFriends() {
   const list = [...friends.values()].sort((a, b) => a.pal - b.pal).map((f, i) => {
     const room = doorFor(f.room), at = room === 'town' ? f : DOORS.find(d => d.room === room) || f, where = f.room === 'town' ? placeName(f.x, f.y) : f.room === 'away' ? 'away on a trip' : rooms[f.room]?.name || 'Lorong 8';
-    // in Japan, only friends who are there too get a pin
-    const on = !scroll.japan || f.room === 'japan', p = scroll.japan ? f : at; return { f, name: f.name, where, on, x: p.x * scroll.k, y: p.y * scroll.k, col: PIN_COLS[i % PIN_COLS.length] };
+    // in another country, only friends who are there too get a pin
+    const on = !scroll.land || f.room === here.id, p = scroll.land ? f : at; return { f, name: f.name, where, on, x: p.x * scroll.k, y: p.y * scroll.k, col: PIN_COLS[i % PIN_COLS.length] };
   });
   scroll.pals = list; for (const l of scroll.labels) if (l[3]) l[5] = list.filter(p => p.f.room !== 'town' && doorFor(p.f.room) === l[4]).length;
   const key = list.map(p => p.f.id + p.name + p.where + p.col + p.on).join();
@@ -1012,12 +1016,12 @@ for (const t of ['pointerup', 'pointercancel']) $('parchment').addEventListener(
 $('unroll').onclick = closeMap;
 $('scroll').addEventListener('pointerdown', e => { if (e.target === $('scroll')) closeMap(); });
 
-function useSign(id) { if (!scroll.japan) return openPeek(id); walkTo = inJapan(id); closeMap(); }
+function useSign(id) { if (!scroll.land) return openPeek(id); walkTo = inLand(id); closeMap(); }
 // Every building you can enter has a red sign. Tap the sign or the building itself.
 function signAt(e) {
   if (scroll.t < .9) return null; const r = $('parchment').getBoundingClientRect(), S = scroll, x = e.clientX - r.left - 34 + S.pan.x, y = e.clientY - r.top - ROLL - 14 + S.pan.y;
   const sign = S.labels.find(([t, a, b, shop]) => shop && Math.abs(x - a) < labelWide(t) / 2 + 3 && Math.abs(y - b) < 16); if (sign) return sign[4];
-  if (S.japan) { const X = x / S.k, Y = y / S.k; return stops.find(s => s.room === 'japan' && s.id !== 'fuji' && X > s.hit[0] && Y > s.hit[1] && X < s.hit[2] && Y < s.hit[3])?.id || null; }
+  if (S.land) { const X = x / S.k, Y = y / S.k; return stops.find(s => s.room === here.id && s.id !== 'fuji' && S.land.signs.some(l => l[3] === s.id) && X > s.hit[0] && Y > s.hit[1] && X < s.hit[2] && Y < s.hit[3])?.id || null; }
   return DOORS.find(d => { const taxi = d.room === 'airport'; return Math.abs(x * 3 - d.x) < (taxi ? 40 : 58) && y * 3 < d.y + 8 && y * 3 > d.y - (taxi ? 44 : 130); })?.room || null;
 }
 // The same signs as real buttons, for keyboards and screen readers
@@ -1025,7 +1029,7 @@ function makeSigns() {
   $('signs').replaceChildren(...scroll.labels.filter(l => l[3]).map(l => { const b = document.createElement('button'); b.onclick = () => useSign(l[4]); b.onfocus = () => { if (scroll) panMap(l[1] - (scroll.w - 52) / 2, l[2] - (scroll.h - 28) / 2); }; l[6] = b; return b; }));
 }
 function placeSigns() {
-  const S = scroll; for (const l of S.labels) if (l[6]) { const w = labelWide(l[0]), text = S.japan ? `Walk to ${JAPAN_SIGNS.find(j => j[3] === l[4])[4]}` : `Look inside ${rooms[l[4]].name}${l[5] ? `, ${l[5]} ${l[5] > 1 ? 'friends' : 'friend'} here` : ''}`; Object.assign(l[6].style, { left: 34 - S.pan.x + l[1] - w / 2 + 'px', top: ROLL + 14 - S.pan.y + l[2] - 10 + 'px', width: w + 'px', height: '21px' }); if (l[6].getAttribute('aria-label') !== text) l[6].setAttribute('aria-label', text); }
+  const S = scroll; for (const l of S.labels) if (l[6]) { const w = labelWide(l[0]), text = S.land ? `Walk to ${S.land.signs.find(j => j[3] === l[4])[4]}` : `Look inside ${rooms[l[4]].name}${l[5] ? `, ${l[5]} ${l[5] > 1 ? 'friends' : 'friend'} here` : ''}`; Object.assign(l[6].style, { left: 34 - S.pan.x + l[1] - w / 2 + 'px', top: ROLL + 14 - S.pan.y + l[2] - 10 + 'px', width: w + 'px', height: '21px' }); if (l[6].getAttribute('aria-label') !== text) l[6].setAttribute('aria-label', text); }
 }
 
 /* ---------- Looking inside a building from the map ---------- */
@@ -1035,7 +1039,7 @@ function openPeek(room) {
   const floors = FLOORS[room] || [room], busiest = floors.find(r => here.id === r) || floors.find(r => [...friends.values()].some(f => f.room === r)) || room;
   peek = { room, floors, was: document.activeElement, next: 0, seen: '' }; play('pick'); $('peek').hidden = false; $('peek-title').textContent = rooms[room].name;
   $('floors').hidden = floors.length < 2; $('floors').replaceChildren(...floors.map((r, i) => { const b = document.createElement('button'); b.onclick = () => { play('switch', 1); peekFloor(r); }; b.dataset.r = r; b.dataset.t = i ? 'Upstairs' : 'Ground floor'; return b; }));
-  $('peek-go').hidden = here === rooms.japan || doorFor(here.id) === room; peekFloor(busiest); $('unpeek').focus({ preventScroll: true });
+  $('peek-go').hidden = doorFor(here.id) === room; peekFloor(busiest); $('unpeek').focus({ preventScroll: true });
 }
 function peekFloor(r) {
   peek.at = r; peek.next = 0; peek.seen = ''; const R = rooms[r]; R.lazy?.(); R.lazy = null; $('peek-pic').width = R.w; $('peek-pic').height = R.h; $('peek-pic').setAttribute('aria-label', `Inside ${R.name}`);
@@ -1059,8 +1063,8 @@ function peekTick() {
   who2.forEach((p, i) => { const s = pins.children[i]; s.textContent = p.name; Object.assign(s.style, { left: Math.max(8, Math.min(92, p.x / R.w * 100)) + '%', top: Math.max(10, p.y / R.h * 100) + '%', background: p.col }); });
   for (const b of $('floors').children) { const n = pals.filter(f => f.room === b.dataset.r).length, t = b.dataset.t + (n ? ` (${n})` : ''); if (b.textContent !== t) b.textContent = t; }
   // in words too. Someone who flew off is counted at the airport
-  const gone = peek.room === 'airport' ? pals.filter(f => f.room === 'japan') : [], names = [...mine ? ['You'] : [], ...inside.map(f => f.name)], folks = R.folk.map(p => p.name), key = [names, folks, gone.map(f => f.name)].join('|');
-  if (key !== peek.seen) { peek.seen = key; const el = $('peek-who'); el.replaceChildren(); if (names.length) { const b = document.createElement('b'); b.textContent = `${listNames(names)} ${names.length > 1 || mine ? 'are' : 'is'} here. `; el.append(b); } if (gone.length) el.append(`${listNames(gone.map(f => f.name))} ${gone.length > 1 ? 'are' : 'is'} in Japan. `); el.append(folks.length ? `Neighbours here: ${folks.join(', ')}.` : 'No neighbours here right now.'); }
+  const gone = peek.room === 'airport' ? pals.filter(f => LANDS[f.room]) : [], names = [...mine ? ['You'] : [], ...inside.map(f => f.name)], folks = R.folk.map(p => p.name), key = [names, folks, gone.map(f => f.name + f.room)].join('|');
+  if (key !== peek.seen) { peek.seen = key; const el = $('peek-who'); el.replaceChildren(); if (names.length) { const b = document.createElement('b'); b.textContent = `${listNames(names)} ${names.length > 1 || mine ? 'are' : 'is'} here. `; el.append(b); } for (const [id, L] of Object.entries(LANDS)) { const there = gone.filter(f => f.room === id); if (there.length) el.append(`${listNames(there.map(f => f.name))} ${there.length > 1 ? 'are' : 'is'} in ${L.the || L.name}. `); } el.append(folks.length ? `Neighbours here: ${folks.join(', ')}.` : 'No neighbours here right now.'); }
 }
 $('unpeek').onclick = closePeek;
 $('peek').addEventListener('pointerdown', e => { if (e.target === $('peek')) closePeek(); });
@@ -1070,7 +1074,7 @@ function onward() {
   if (seek) {
     const p = seek, room = p.room || 'town', B = doorFor(room);
     if (here.id === room) { seek = null; goalPerson = p; if (p.pace) p.busy = Math.max(p.busy, clock + 9); path = route(beside(p)); return; }
-    if (here === rooms.japan) return void (seek = null);
+    if (abroad()) return void (seek = null);
     if (cart?.items.length) { seek = null; return news('Pay for your things first, then we can go'); }
     // up or down the stairs in the same building, or along the street to the right door
     const d = here === TOWN ? stops.find(s => s.room === 'town' && s.leads === B) : doorFor(here.id) === B ? stops.find(s => s.room === here.id && s.stairs) : null;
@@ -1078,7 +1082,7 @@ function onward() {
     goalPerson = d; path = route(beside(d)); return;
   }
   if (here === TOWN) { const d = stops.find(s => s.room === 'town' && s.leads === walkTo); walkTo = null; path = route(beside(d)); return; }
-  if (here === rooms.japan) { const p = walkTo; walkTo = null; if (p.spot) path = route(p.spot); return; }
+  if (abroad()) { const p = walkTo; walkTo = null; if (p.spot) path = route(p.spot); return; }
   if (cart?.items.length) return void (walkTo = null);
   goThrough(stops.find(s => s.room === here.id && s.leads === 'town') || stops.find(s => s.room === here.id && s.leads));
 }
@@ -1277,10 +1281,10 @@ function nextStop() {
   if (stage === 17 && here === rooms.arked && tokens) return stops.find(s => s.id === 'kapcai');
   if (here === rooms.rumah && (stage === 8 || stage === 9)) { const id = stage === 9 ? 'stove' : TALAM.find(([n]) => !kit.some(k => k.name === n))?.[1]; if (id) return stops.find(s => s.room === 'rumah' && s.id === id); }
   if (cart?.items.length) return who(TILLS[here.id].id);   // the counter first, if you owe money
-  if (here === rooms.airport && trip.stamps.length < LANDMARKS.length) return who('farah');
+  if (here === rooms.airport && Object.values(LANDS).some(L => stamped(L) < L.marks.length)) return who('farah');
   const p = target(); if (!p) return null;
   const room = p.room || 'town'; if (room === here.id) return p;
-  if (here === rooms.japan) return null;
+  if (abroad()) return null;
   return stops.find(s => s.room === here.id && s.leads === (here === TOWN ? room : 'town')) || stops.find(s => s.room === here.id && s.leads);
 }
 
@@ -1338,7 +1342,7 @@ function closeUp(t) {
     // the camera moves in on the spot first, then the close-up opens
     const k = scale / dpr, x = ((t.hit ? (t.hit[0] + t.hit[2]) / 2 : t.x) - cam.x) * k, y = ((t.hit ? (t.hit[1] + t.hit[3]) / 2 : t.y - 20) - cam.y) * k;
     canvas.style.transformOrigin = `${x}px ${y}px`; canvas.classList.add('near');
-    setTimeout(() => { if (!zoom) return; $('zoom').hidden = false; showBag(); fitZoom(); if (first) tableStart(); else if (t.id === 'stems') { bunch ||= { stems: [], paper: -1, ribbon: -1 }; cart = null; showGoal(); showBag(); makeBunch(); } else if (t.id === 'cook') cooking(); else if (t.id === 'postcard') postcardStart(); else if (t.id === 'tv') tvStart(); else if (t.id === 'booth') boothStart(t.theme); else if (CABINETS[t.id]) machine(t.id); else if (t.id === 'decor') { cake ||= { sponge: 0, icing: 0, drip: 0, tops: [] }; if (cart) { cart.items = cart.items.filter(i => !i.cake); if (!cart.items.length) cart = null; } showGoal(); showBag(); decorate(); } else shelfStart(); }, calm ? 0 : 620);
+    setTimeout(() => { if (!zoom) return; $('zoom').hidden = false; showBag(); fitZoom(); if (first) tableStart(); else if (t.id === 'stems') { bunch ||= { stems: [], paper: -1, ribbon: -1 }; cart = null; showGoal(); showBag(); makeBunch(); } else if (t.id === 'cook') cooking(); else if (t.id === 'postcard') postcardStart(); else if (t.id === 'museum') museumStart(); else if (t.id === 'tea') teaStart(); else if (t.id === 'eye') eyeStart(); else if (t.id === 'tv') tvStart(); else if (t.id === 'booth') boothStart(t.theme); else if (CABINETS[t.id]) machine(t.id); else if (t.id === 'decor') { cake ||= { sponge: 0, icing: 0, drip: 0, tops: [] }; if (cart) { cart.items = cart.items.filter(i => !i.cake); if (!cart.items.length) cart = null; } showGoal(); showBag(); decorate(); } else shelfStart(); }, calm ? 0 : 620);
   });
 }
 function leaveZoom() {
@@ -1634,6 +1638,7 @@ function drawZoom() {
   if (zoom.id === 'tv') return drawTv();
   if (zoom.id === 'booth') return drawBooth();
   if (zoom.id === 'postcard') { zg.imageSmoothingEnabled = false; return void zg.drawImage(postcard.small, 0, 0); }
+  if (zoom.id === 'eye') return void drawEye();
   if (zoom.id === 'decor') return drawDecor();
   if (zoom.id === 'cook') return drawCook(zg, pan, clock, calm);
   if (!zoom.Z) {
@@ -1676,7 +1681,7 @@ function aim(ease) {
   const talking = mode === 'talk', bag = !$('bag').hidden && $('bag').getBoundingClientRect(), wide = innerWidth >= 900;
   // the basket panel takes a piece of the screen, so you are never behind it
   const VW = bag && wide ? vw - (innerWidth - bag.left + 12) * dpr / scale : vw, VH = bag && !wide ? vh - (innerHeight - bag.top + 8) * dpr / scale : vh;
-  const mid = talking ? Math.min(VH / 2, ($('talk').offsetTop - (innerWidth < 620 ? 120 : 20)) * dpr / scale - 34) : here === rooms.japan ? VH / 2 + Math.max(0, Math.min(110, (520 - me.y) * .52)) : here !== TOWN && innerWidth <= 620 ? Math.min(VH * .7, (VH + $('hud').getBoundingClientRect().bottom * dpr / scale) / 2) : VH / 2;   // in Japan you look up at the mountain
+  const mid = talking ? Math.min(VH / 2, ($('talk').offsetTop - (innerWidth < 620 ? 120 : 20)) * dpr / scale - 34) : abroad() ? VH / 2 + Math.max(0, Math.min(110, (abroad().gaze - me.y) * .52)) : here !== TOWN && innerWidth <= 620 ? Math.min(VH * .7, (VH + $('hud').getBoundingClientRect().bottom * dpr / scale) / 2) : VH / 2;   // abroad you look up at the view
   // a place smaller than the screen sits in the middle of it
   const x = here.w < VW ? (here.w - VW) / 2 : Math.max(0, Math.min(here.w - VW, me.x - VW / 2));
   const top = here === TOWN ? 0 : -Math.max(0, $('hud').getBoundingClientRect().bottom + 10) * dpr / scale, foot = here.h + (talking ? 170 : here === TOWN ? 0 : 34) - VH;
@@ -1922,11 +1927,11 @@ function drawOutside(p, cx, cy, du, ni) {
 }
 function drawRoom(cx, cy) {
   g = view; g.globalAlpha = 1; box(g, 0, 0, vw, vh, '#1c1428');
-  const jp = here === rooms.japan; if (jp) japanBack(g, here, cx, cy, glowing, dark, calm ? 0 : clock); else g.drawImage(here.floor, -cx, -cy);
+  const jp = abroad(); if (jp) outdoors(g, here, cx, cy, glowing, dark, calm ? 0 : clock); else g.drawImage(here.floor, -cx, -cy);
   if (dark > 0) for (const [x, y, w, h] of here.windows) { g.globalAlpha = dark * .82; box(g, x - cx, y - cy, w, h, '#1c2a60'); g.globalAlpha = dark; for (const [a, b] of [[.2, .2], [.7, .3], [.45, .15]]) box(g, Math.round(x + w * a) - cx, Math.round(y + h * b) - cy, 1, 1, '#fff6dc'); g.globalAlpha = 1; }
   if (glowing > 0) for (const [x, y, w, h] of here.windows) { g.globalAlpha = glowing * .8; for (let j = 0; j < h; j += 2) box(g, x - cx, y + j - cy, w, 2, mix('#8a5a9c', '#ffb45a', Math.min(1, j / h * 1.2))); g.globalAlpha = glowing; oval(g, Math.round(x + w * .68) - cx, Math.round(y + h * .66) - cy, 5, 5, '#fff0b0'); g.globalAlpha = 1; }
   if (raining && !calm) for (const [x, y, w, h] of here.windows) for (let i = 0; i < 9; i++) box(g, x + (i * 17 + 5) % w - cx, y + Math.floor((clock * 60 + i * 13) % (h - 4)) - cy, 1, 4, '#ffffffaa');
-  // out in Japan, people take on the colour of the evening. Each one is painted on the spare layer first, so what stands in front still covers them
+  // out in another country, people take on the colour of the evening. Each one is painted on the spare layer first, so what stands in front still covers them
   const eve = (p, go) => !jp || !(dark > 0 || glowing > 0) ? go : () => { const x = Math.round(p.x) - cx - 80, y = Math.round(p.y) - cy - 100; g = cast; g.clearRect(x, y, 160, 130); go(); g.globalCompositeOperation = 'source-atop'; for (const [a, c] of [[glowing * .24, '#ff8a5c'], [dark * .5, '#1c1c5c']]) if (a > 0) { g.globalAlpha = a; box(g, x, y, 160, 130, c); } g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g = view; g.save(); g.beginPath(); g.rect(x, y, 160, 130); g.clip(); g.drawImage(cast.canvas, 0, 0); g.restore(); };
   const items = here.props.map(p => ({ y: p.y + (p.z || 0), go: () => jp ? drawOutside(p, cx, cy, glowing, dark) : p.box && p.box === openBox ? (sprite(p.img, p.x - p.img.width / 2 - cx, p.y - p.img.height + 2 - cy), drawOpenBox(p, cx, cy)) : (sprite(p.frames ? p.frames[calm ? 0 : Math.floor(clock * p.fps) % p.frames.length] : p.img, p.x - p.img.width / 2 - cx, p.y - p.img.height + 2 - cy), p.screen && drawSet(p, cx, cy)) }));
   for (const p of here.folk) items.push(p.sit ? { y: p.z, go: () => drawSitting(p, art.seat[p.id], p.sit > 0, cx, cy) } : { y: p.y, go: eve(p, () => { if (mode === 'talk' && talkingTo === p || Math.hypot(me.x - p.x, me.y - p.y) < 46) face(p, me); else if (!p.path) { p.dir = p.look ? 'r' : p.up ? 'u' : 'd'; p.flip = p.look === 'l'; } drawPerson(p, p.x - cx, p.y - cy, 0); if (p.tray) { const y = Math.round(p.y - cy) - 18, x = Math.round(p.x - cx) + (p.flip ? -12 : 12); oval(g, x, y, 9, 3, '#8a93a0'); oval(g, x, y - 1, 8, 2, '#dfe5ec'); cup(g, x - 6, y - 5); cup(g, x + 1, y - 5, '#c08a5a'); } }) });
@@ -1934,7 +1939,8 @@ function drawRoom(cx, cy) {
   for (const t of here.things) if (t.cat) items.push({ y: t.z || t.y, go: () => { shadow(t.x - cx, t.y - cy, 24); catPose(art.comel, comelAwake, t, cx, cy); } });
   items.push(me.seat ? { y: me.seat.z, go: () => drawSitting(me.seat, art.seat.you, true, cx, cy, sipping) } : { y: me.climb ? 999 : me.y, go: eve(me, () => drawPerson(me, me.x - cx, me.y - cy, 0)) });
   items.push(...petItems(cx, cy).map(i => ({ y: i.y, go: eve(i.at, i.go) })));
-  items.sort((a, b) => a.y - b.y).forEach(i => i.go());
+  if (jp) { g.save(); g.beginPath(); g.rect(-cx, -cy, here.w, here.h); g.clip(); }   // a bus on its way out goes past the edge, not over it
+  items.sort((a, b) => a.y - b.y).forEach(i => i.go()); if (jp) g.restore();
   puffs(here.smoke, cx, cy); wisps(here.steam, cx, cy);
   if (jp && (dark > 0 || glowing > 0)) { // light spilling from lanterns, windows and signs
     g.globalCompositeOperation = 'screen'; g.globalAlpha = Math.max(dark * .5, glowing * .3);
@@ -1943,7 +1949,7 @@ function drawRoom(cx, cy) {
   }
   if (glowing > 0 && !jp) { g.globalCompositeOperation = 'multiply'; g.globalAlpha = glowing * .42; box(g, 0, 0, vw, vh, '#ffc29a'); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; }
   if (here === rooms.arkedatas) boothSigns(cx, cy);
-  if (here === rooms.japan) { if (!raining) { if (!calm && (night || dusk)) japanNight(g, cx, cy, clock); } else if (rainsHere()) drawRain(cx, cy); else japanAir(g, cx, cy, vw, vh, calm ? 9 : clock); }
+  if (jp) { if (raining && rainsHere()) drawRain(cx, cy); jp.air(g, cx, cy, vw, vh, calm ? 0 : clock, { raining, late: night || dusk, dark }); }
   drawHearts(cx, cy); tapMark(cx, cy); drawMarker(); drawFade(cx, cy);
 }
 // Everyone lifts their cup now and then, each at their own time
@@ -1981,7 +1987,7 @@ function drawRain(cx, cy) {
   // splashes on the ground and rings on the water
   for (let i = 0; i < 70; i++) {
     const q = (calm ? .3 : clock * 1.5) + i * .37, n = Math.floor(q), p = q - n, x = wrap(i * 83 + n * 47 - cx, vw) | 0, y = wrap(i * 59 + n * 31 - cy, vh) | 0, wx = x + cx, wy = y + cy;
-    const wet = here === rooms.japan ? isWater(wx, wy - JY) : (wy > shoreY(wx) + 8 && !onJetty(wx, wy, -4)) || inPond(wx, wy, -5);
+    const wet = abroad() ? abroad().wet(wx, wy) : (wy > shoreY(wx) + 8 && !onJetty(wx, wy, -4)) || inPond(wx, wy, -5);
     if (!wet && blocked(wx, wy)) continue;
     const w = 1 + Math.floor(p * (wet ? 7 : 4)); g.globalAlpha = (1 - p) * .9; g.fillStyle = '#ffffff';
     if (wet) { g.fillRect(x - w, y, 2, 1); g.fillRect(x + w - 1, y, 2, 1); g.fillRect(x - w / 2 | 0, y - 1 - (w >> 2), w, 1); g.fillRect(x - w / 2 | 0, y + 1 + (w >> 2), w, 1); }
@@ -2017,7 +2023,7 @@ function frame(now) {
   requestAnimationFrame(frame);
   const dt = Math.min(.05, (now - last) / 1000 || 0);
   last = now; clock += dt;
-  brolly = calm ? +raining : Math.max(0, Math.min(1, brolly + (raining ? dt : -dt) * 5));
+  brolly = calm ? +(raining && rainsHere()) : Math.max(0, Math.min(1, brolly + (raining && rainsHere() ? dt : -dt) * 5));
   dark = calm ? +night : Math.max(0, Math.min(1, dark + (night ? dt : -dt) * 1.6)); glowing = calm ? +dusk : Math.max(0, Math.min(1, glowing + (dusk ? dt : -dt) * 1.3));
   if (mode === 'walk') { walk(dt); findNear(); } else if (mode === 'talk') settle(dt);
   if (me.climb) { const c = me.climb, d = Math.hypot(c.x - me.x, c.y - me.y); if (d > 1) step(me, c.x - me.x, c.y - me.y, Math.min(d, 96 * dt), () => false); }
@@ -2035,12 +2041,13 @@ function frame(now) {
       for (let i = 0; i < n; i++) { const f = { ...at, col, x: at.x + way * i * K.size * 1.3 + rnd(-4, 4) | 0, y: at.y + (i % 3) * K.size * .6 | 0, at: clock + i * .16 + Math.random() * .1 }; if (open(f)) leaps.push(f); }
     }
   }
+  abroad()?.move?.(here, dt, clock, [me, ...palsHere()], calm); if (here === rooms.uk) skyNews();
   aim(calm ? 1 : Math.min(1, dt * 9));
   if (arc) stepArcade(dt);
   palsFrame(dt); petStep(dt);
   draw(); drawZoom(); placeLabels(); tellOn(); rollMap(dt); drawLook(dt); bagAt = Math.min(1, bagAt + dt * 2.1); showBag();
   const tread = me.moving ? Math.floor(me.walked / 18.4) : -1; if (tread >= 0 && tread !== treadWas) play('step', raining && rainsHere()); treadWas = tread;
-  mixSound({ rain: raining && (here !== rooms.japan || rainsHere()), night, dusk, inside: !rainsHere(), sea: Math.max(0, Math.min(1, (me.y - 880) / 220)) });
+  mixSound({ rain: raining && (!abroad() || rainsHere()), night, dusk, inside: !rainsHere(), sea: Math.max(0, Math.min(1, (me.y - 880) / 220)) });
 }
 
 /* ---------- Friends ---------- */
@@ -2050,7 +2057,7 @@ const friends = new Map(); let myId = 0, board = null, posted = 0, postedKey = '
 const wire = new Line(() => ({ name: saved.name || 'Friend', look: saved.look, p: spotNow() }), hearLine, lineChanged);
 const spotNow = () => [here.id, Math.round(me.x), Math.round(me.y), 'dur'.indexOf(me.dir), me.flip ? 1 : 0, busyNow()];
 // What you are busy with: 0 nothing, 1 talking or looking at something, 2 and up the arcade machines
-const busyNow = () => here === rooms.japan || here === rooms.airport ? AWAY : arc ? 2 + MACHINES.indexOf(arc.id) : zoom?.id === 'booth' ? 8 : mode === 'walk' || mode === 'door' ? 0 : 1, MACHINES = ['kapcai', 'kuih', 'capit', 'tarik', 'lompat', 'hoki'], BUSY = ['', '', ...MACHINES.map(id => CABINETS[id].name), 'Photo Booth', ''];
+const busyNow = () => abroad() || here === rooms.airport ? AWAY : arc ? 2 + MACHINES.indexOf(arc.id) : zoom?.id === 'booth' ? 8 : mode === 'walk' || mode === 'door' ? 0 : 1, MACHINES = ['kapcai', 'kuih', 'capit', 'tarik', 'lompat', 'hoki'], BUSY = ['', '', ...MACHINES.map(id => CABINETS[id].name), 'Photo Booth', ''];
 const palsHere = () => [...friends.values()].filter(f => f.room === here.id);
 
 function hearLine(m) {
@@ -2181,7 +2188,7 @@ function showPals() {
   if (wire.state === 'in') {
     const copy = button('Copy link', async () => { try { await navigator.clipboard.writeText(link()); copy.textContent = 'Copied!'; } catch { getSelection().selectAllChildren(url); copy.textContent = 'Press Ctrl+C'; } setTimeout(() => copy.textContent = 'Copy link', 2500); }), url = el('p', 'sr', link()), share = navigator.share && thumbs.matches ? [button('Share', () => navigator.share({ title: 'Lorong 8-Bit', text: 'Jom lepak at my lorong!', url: link() }).catch(() => {}), 'gold')] : [];
     parts.push(el('p', '', 'Send the link to your friends, or tell them the code. Up to eight people can be here together.'), el('p', 'bigcode', wire.code), el('div', 'centre', copy, ...share), url, name);
-    parts.push(el('h3', '', 'Here now')); const who2 = [[saved.name || 'You', 'you', 'that\'s you'], ...[...friends.values()].map(f => [f.name, f.id, BUSY[f.busy] ? 'playing ' + BUSY[f.busy] : f.room === 'town' ? 'outside' : f.room === 'away' ? 'away on a trip' : f.room === 'japan' ? 'in Japan' : rooms[f.room]?.name || ''])];
+    parts.push(el('h3', '', 'Here now')); const who2 = [[saved.name || 'You', 'you', 'that\'s you'], ...[...friends.values()].map(f => [f.name, f.id, BUSY[f.busy] ? 'playing ' + BUSY[f.busy] : f.room === 'town' ? 'outside' : f.room === 'away' ? 'away on a trip' : LANDS[f.room] ? `in ${LANDS[f.room].the || LANDS[f.room].name}` : rooms[f.room]?.name || ''])];
     parts.push(el('ul', 'people', ...who2.map(([n, id, note]) => { const c = sheet(54, 46); c.drawImage(faceFor(id, 0), 8, 0, 108, 92, 0, 0, 54, 46); return el('li', '', c.canvas, el('span', '', n), el('small', '', note)); })));
     for (const g2 of MACHINES) if (board?.[g2]?.length) parts.push(el('h3', '', CABINETS[g2].name), el('ul', 'people', ...board[g2].map((s, i) => el('li', '', el('small', '', String(i + 1)), el('span', '', s.name), String(s.n)))));
     parts.push(el('div', 'centre', button('Leave this lorong', () => { wire.leave(); keepSeat(); showPals(); news('You are on your own lorong again.'); }, 'quiet')));
@@ -2353,7 +2360,7 @@ function drawAlbum(note) {
     const li = document.createElement('li'), b = document.createElement('button'), im = new Image(); im.src = p.pic; im.alt = ''; b.append(im, p.name); b.setAttribute('aria-pressed', chosen.has(p.id)); b.setAttribute('aria-label', `Photo ${i + 1}, ${p.name}`);
     b.onclick = () => { if (!chosen.delete(p.id)) chosen.add(p.id); drawAlbum(); $('photos').children[i].firstChild.focus({ preventScroll: true }); }; li.append(b); return li;
   }));
-  $('album-note').textContent = note || (some ? n ? `${n} of ${album.length} chosen.` : 'Tap the photos you want, then download them.' : 'No photos yet. Take one in the photo booths upstairs at Arked Lorong 8, or by the lake in Japan.');
+  $('album-note').textContent = note || (some ? n ? `${n} of ${album.length} chosen.` : 'Tap the photos you want, then download them.' : 'No photos yet. Take one in the photo booths upstairs at Arked Lorong 8, or on a trip abroad.');
   $('album').querySelector('.row').hidden = !some; $('album-get').disabled = $('album-drop').disabled = !n; $('album-get').textContent = n ? `Download ${n}` : 'Download'; $('album-drop').textContent = 'Delete'; $('album-all').textContent = n === album.length ? 'Choose none' : 'Choose all';
 }
 $('to-album').onclick = showAlbum;
@@ -2381,28 +2388,35 @@ function drawBooth() {
   else { const left = Math.ceil(B.snap - clock); if (left < B.beep) { B.beep = left; play('token'); } oval(zg, 120, 30, 18, 18, '#1c1428cc'); zg.save(); zg.translate(120, 30); zg.scale(3, 3); sign(zg, String(left), 0, -3, '#ffe45a'); zg.restore(); }
 }
 
-/* ---------- Japan ---------- */
+/* ---------- Trips abroad ---------- */
 
-// trip is your passport: landmarks stamped and keepsakes bought. AWAY tells friends you are on a trip.
-let trip = { stamps: [], keepsakes: [] }, postcard = null; const AWAY = 9;
+// trip is your passport: landmarks stamped and keepsakes bought, in every country. AWAY tells friends you are on a trip.
+let trip = { stamps: [], keepsakes: [] }, postcard = null, page = 'japan'; const AWAY = 9;
 function stamp(id) {
   if (!trip.stamps.includes(id)) {
-    trip.stamps.push(id); play('done'); const name = LANDMARKS.find(l => l[0] === id)[1];
-    if (trip.stamps.length < LANDMARKS.length) news(`Passport stamp: ${name} (${trip.stamps.length}/${LANDMARKS.length})`);
+    trip.stamps.push(id); play('done'); const L = Object.values(LANDS).find(L => L.marks.some(l => l[0] === id)), n = stamped(L);
+    if (n < L.marks.length) news(`Passport stamp: ${L.marks.find(l => l[0] === id)[1]} (${n}/${L.marks.length})`);
   }
-  showGoal(); if (!zoom) checkMissions(); saveGame();   // with the postcard open, the splash waits until you step back
+  showGoal(); if (!zoom) checkMissions(); saveGame();   // with a close-up open, the splash waits until you step back
 }
 function showStamps() {
   // what to do on the trip goes beside the place name, so your story goal never changes
-  const left = LANDMARKS.filter(([id]) => !trip.stamps.includes(id)).map(l => l[1]), away = here === rooms.japan || here === rooms.airport;
-  $('side').hidden = !away; $('side').textContent = here === rooms.airport ? 'Talk to Kak Farah to fly' : left.length ? `Next stamp: ${left[0]}` : 'All four stamps! Fly home when you like';
-  const b = $('stamps'); b.hidden = !away; b.textContent = `Passport ${trip.stamps.length}/${LANDMARKS.length}`;
+  const L = abroad(), left = L && L.marks.find(([id]) => !trip.stamps.includes(id)), away = L || here === rooms.airport, all = L ? [L] : Object.values(LANDS);
+  $('side').hidden = !away; $('side').textContent = !L ? 'Talk to Kak Farah to fly' : left ? `Next stamp: ${left[1]}` : 'All four stamps! Fly home when you like';
+  const b = $('stamps'), sum = f => all.reduce((n, l) => n + f(l), 0); b.hidden = !away; b.textContent = `Passport ${sum(stamped)}/${sum(l => l.marks.length)}`;
 }
+// One page of the passport for each country
+function showPage(id) {
+  page = id; const L = LANDS[id], mine = L.keepsakes.map(k => k[0]).filter(k => trip.keepsakes.includes(k));
+  for (const b of $('pages').children) b.setAttribute('aria-pressed', b.dataset.land === id);
+  $('stamp-list').setAttribute('aria-label', `Stamps from ${L.the || L.name}`);
+  $('stamp-list').replaceChildren(...L.marks.map(([id, name]) => { const li = document.createElement('li'), c = document.createElement('canvas'); c.width = c.height = 72; c.getContext('2d').drawImage(L.art(id), 0, 0); li.append(c, name); li.style.setProperty('--ink-col', L.inks[id]); if (trip.stamps.includes(id)) li.className = 'got'; li.setAttribute('aria-label', `${name}: ${li.className ? 'stamped' : 'not yet'}`); return li; }));
+  $('keepsakes').textContent = mine.length ? `Souvenirs: ${mine.join(', ')}` : `No souvenirs yet. ${L.hint}`;
+}
+$('pages').replaceChildren(...Object.entries(LANDS).map(([id, L]) => { const b = document.createElement('button'); b.dataset.land = id; b.textContent = L.name; b.onclick = () => showPage(id); return b; }));
 $('stamps').onclick = () => {
   if (mode !== 'walk') return;
-  $('stamp-list').replaceChildren(...LANDMARKS.map(([id, name]) => { const li = document.createElement('li'), c = document.createElement('canvas'); c.width = c.height = 72; c.getContext('2d').drawImage(stampArt(id), 0, 0); li.append(c, name); li.style.setProperty('--ink-col', STAMP_INK[id]); if (trip.stamps.includes(id)) li.className = 'got'; li.setAttribute('aria-label', `${name}: ${li.className ? 'stamped' : 'not yet'}`); return li; }));
-  $('keepsakes').textContent = trip.keepsakes.length ? `Souvenirs: ${trip.keepsakes.join(', ')}` : 'No souvenirs yet. Look for the stalls by the temple gate.';
-  openPanel('passport');
+  showPage(abroad() ? here.id : page); openPanel('passport');
 };
 // Jump somewhere far: a flight, then you are standing there
 function land(place, x, y) {
@@ -2413,25 +2427,29 @@ function land(place, x, y) {
 }
 function fly(words, then) { mode = 'door'; held.clear(); path = []; $('prompt').hidden = true; flight(words, then); }
 async function checkIn() {
-  const where = await ask('Kak Farah', 'Selamat datang! Where are we flying today? Korea is coming soon.', [{ name: 'Japan' }, { name: 'Not today' }]);
-  if (where) return say('Kak Farah', 'No problem. The planes are not going anywhere. Well, they are, but there is always another.', 'Bye bye');
+  const where = await ask('Kak Farah', 'Selamat datang! Where are we flying today? Egypt is coming soon.', [...Object.values(LANDS).map(L => ({ name: L.name })), { name: 'Not today' }]), id = Object.keys(LANDS)[where];
+  if (id === 'uk') {
+    await say('Kak Farah', 'One boarding pass to the United Kingdom. Gate 9. Take an umbrella. And sunglasses. And a jacket.', 'Board the plane');
+    return void setTimeout(() => fly('Flying to the United Kingdom...', () => { paintUK(rooms.uk); land(rooms.uk, ...UK_LAND); news('Welcome to the United Kingdom!'); }), 0);
+  }
+  if (!id) return say('Kak Farah', 'No problem. The planes are not going anywhere. Well, they are, but there is always another.', 'Bye bye');
   const ids = Object.keys(SEASONS), i = await ask('Kak Farah', 'Lovely. Which season would you like to land in?', ids.map(k => ({ name: SEASONS[k].name, note: SEASONS[k].note })));
   await say('Kak Farah', `One boarding pass to Japan, ${SEASONS[ids[i]].name.toLowerCase()}. Gate 8. Have a good flight!`, 'Board the plane');
   // once the talking is over
   setTimeout(() => fly(`Flying to Japan for ${SEASONS[ids[i]].name.toLowerCase()}...`, () => { paintJapan(rooms.japan, ids[i]); land(rooms.japan, 310, 222 + JY); news(`Welcome to Japan! ${SEASONS[ids[i]].name} it is.`); }), 0);
 }
 function postcardStart() {
-  const c = sheet(ZW, ZH), look = saved.look;
-  paintPhoto(c, BACKDROPS.findIndex(r => r.name === 'Japan'), [{ spot: 1, pose: 'peace', mug: '', look: LOOKS.you, cat: petArt(look), name: '', key: 'you' }]);
+  const c = sheet(ZW, ZH), look = saved.look, uk = here === rooms.uk, sight = uk ? 'London' : 'Mount Fuji';
+  paintPhoto(c, uk ? londonBackdrop : BACKDROPS.findIndex(r => r.name === 'Japan'), [{ spot: 1, pose: 'peace', mug: '', look: LOOKS.you, cat: petArt(look), name: '', key: 'you' }]);
   let frame = 0; const show = kept => {
-    postcard = printPhoto(c.canvas, frame); tell(kept ? 'Saved!' : 'Mount Fuji', kept || 'Peace sign, smile, click. A postcard to bring home.');
-    acts([kept ? ['Open album', albumFromZoom] : ['Save to album', () => show(keepPhoto(postcard, 'Mount Fuji'))], ['Frame: ' + FRAMES[frame].name, () => { frame = (frame + 1) % FRAMES.length; show(); }], ['Step back', leaveZoom, 0, 1]], 3);
+    postcard = printPhoto(c.canvas, frame); tell(kept ? 'Saved!' : sight, kept || 'Peace sign, smile, click. A postcard to bring home.');
+    acts([kept ? ['Open album', albumFromZoom] : ['Save to album', () => show(keepPhoto(postcard, sight))], ['Frame: ' + FRAMES[frame].name, () => { frame = (frame + 1) % FRAMES.length; show(); }], ['Step back', leaveZoom, 0, 1]], 3);
   };
-  play('shutter'); hotspots([]); show(); stamp('fuji');
+  play('shutter'); hotspots([]); show(); stamp(uk ? 'clock' : 'fuji');
 }
 // What you can do at each spot away from home
 const ABROAD = {
-  departures: () => say('Departures', 'JAPAN, GATE 8, ON TIME. KOREA, COMING SOON.', 'Okay'),
+  departures: () => say('Departures', 'JAPAN, GATE 8, ON TIME. UNITED KINGDOM, GATE 9, DELAYED BY DRIZZLE. EGYPT, COMING SOON.', 'Okay'),
   fuji: t => closeUp({ ...t, id: 'postcard' }),
   async shrine() {
     await say('Shrine', 'You toss in a coin, bow twice, clap twice and shake the box. A stick falls out.', 'Read it');
@@ -2451,19 +2469,66 @@ const ABROAD = {
   },
   hut: () => say('Little hut', anyOf(['You knock. Nobody home. A note on the door says "gone fishing", with a drawing of a very small fish.', 'You knock. Something inside says "nyaa". It sounds busy.', 'Through the window you see a kotatsu, a bowl of oranges and one sleeping sock.']), 'Come back later'),
   async busstop() {
-    if (await ask('Airport bus', 'Time to fly home to the lorong?', [{ name: 'Fly home' }, { name: 'Stay a while' }])) return;
+    if (await ask(here === rooms.uk ? 'Airport coach' : 'Airport bus', 'Time to fly home to the lorong?', [{ name: 'Fly home' }, { name: 'Stay a while' }])) return;
     setTimeout(() => fly('Flying home to Malaysia...', () => land(rooms.airport, rooms.airport.exit.x, rooms.airport.h - 46)), 0);
   },
 };
-for (const f of rooms.japan.folk) f.run = async () => { await say(f.name, JCHATS[f.id][f.said++ % JCHATS[f.id].length], 'Bye bye'); };
+// The United Kingdom
+Object.assign(ABROAD, {
+  coach: () => ABROAD.busstop(), clock: t => closeUp({ ...t, id: 'postcard' }), museum: t => closeUp(t), tea: t => closeUp(t),
+  eye: t => closeUp(t),
+  dino: () => say('Skeleton', anyOf(['A very long neck, a very long tail, and not much in between.', 'Somebody has put a tiny knitted hat on its toe.']), 'Rawr'),
+  async phone() {
+    await say('Phone box', 'You put in a coin. It rings, and rings, and then somebody shouts "HELLO" from very far away.', 'Hello, Uncle!');
+    await say('Uncle', anyOf(['You are calling from UK? Wah! What time is it there? Have you eaten?', 'I cannot hear you, the fan is too loud! Bring back some tea! No, kopi is better! Bring nothing!', 'Is it cold? Wear socks! Mak Cik says wear two socks!']), 'Bye, Uncle');
+  },
+  async gifts() {
+    const i = await ask('Gift cart', 'Hello, love! Something to take home?', UK_GIFTS.map(([name]) => ({ name }))), [name, words] = UK_GIFTS[i];
+    if (!trip.keepsakes.includes(name)) trip.keepsakes.push(name); saveGame(); await say(name, words, 'Thank you');
+  },
+  stones() { const n = rooms.uk.found?.size || 0; return say('Stone circle', `Built a very long time ago. Nobody is sure why. ${n === 3 ? 'All three missing sheep have been found.' : `Three of Tom's sheep are hiding behind the stones. You have found ${n} of 3.`}`, 'Okay'); },
+  async sheep(t) {
+    const R = rooms.uk, been = R.found.has(t.n); R.found.add(t.n); const p = R.sheep[t.n]; p.still = 0; if (!been) { p.y = t.spot.y - 4; p.x = t.spot.x + (t.n === 2 ? -22 : 22); } play('pick');
+    await say('Sheep', been ? 'Baa.' : ['Baa? Baa!', 'Baaaa. It thought this was a very good hiding place.', 'Baa. It blinks at you, still chewing.'][t.n], R.found.size < 3 ? `Found ${R.found.size} of 3` : 'That is all three!');
+    if (R.found.size === 3) stamp('stones');
+  },
+  async loch() {
+    const seen = trip.stamps.includes('castle'); await say('The lake', 'Dark water, a grey castle, and not a ripple anywhere. You look a little longer.', 'Keep looking'); rooms.uk.rise = clock + 7; play('drop');
+    await say('The lake', seen ? 'There it is again! It seems to remember you.' : 'Something big comes up, blinks at you, and looks just as surprised as you are.', 'Wave hello'); await say('The lake', 'It does a small, polite nod and goes back down. Nobody at home is going to believe this.', 'I saw it!'); stamp('castle');
+  },
+});
+for (const [id, L] of Object.entries(LANDS)) for (const f of rooms[id].folk) f.run = async () => { await say(f.name, L.chats[f.id][f.said++ % L.chats[f.id].length], 'Bye bye'); };
+folk.find(f => f.id === 'tom').run = async function () { const all = rooms.uk.found?.size === 3; await say('Tom', all ? 'All three! You found them! They are pretending they were never lost. Thank you, my friend.' : UK_CHATS.tom[this.said++ % UK_CHATS.tom.length], 'Bye bye'); };
 folk.find(f => f.id === 'farah').run = checkIn;
 ZOOMS.postcard = { back() {} };
+// The museum: look at all three things for the stamp
+function museumStart() {
+  const seen = new Set(), look = (e, i) => { seen.add(i); tell(e.name, e.text); play('pick'); acts([[seen.size < EXHIBITS.length ? 'Step back' : 'What a lovely museum', leaveZoom, 0, 1]]); if (seen.size === EXHIBITS.length) stamp('museum'); };
+  hotspots(EXHIBITS.map((e, i) => ({ ...e, run: () => look(e, i) }))); tell('The museum', 'Three things to see in the big hall. Tap one to look closer.'); acts([['Step back', leaveZoom, 0, 1]]); $('hot').children[0].focus({ preventScroll: true });
+}
+// One slow turn on the London Eye: up, a look around at the top, and down again
+const EYE_SECS = 24, EYE_SAYS = [[0, 'Going up', 'The doors close and the ground slips away, very slowly.'], [.24, 'Higher and higher', 'The red buses look like toys from here.'], [.4, 'At the top', 'The river, the bridge, the palace, and a castle that really should not be this close.'], [.66, 'Coming down', 'Already? You look for the lorong on the horizon, just in case.'], [1, 'Back on the ground', 'Your legs feel a little funny. Again?']];
+function eyeStart() { zoom.start = clock; zoom.said = -1; hotspots([]); acts([['Go round again', () => { zoom.start = clock; zoom.said = -1; }], ['Step back', leaveZoom, 0, 1]]); $('acts').lastChild.focus({ preventScroll: true }); }
+function drawEye() {
+  const q = calm ? .5 : Math.min(1, (clock - (zoom.start ?? clock)) / EYE_SECS), at = EYE_SAYS.findLastIndex(s => q >= s[0]); if (at !== zoom.said) { zoom.said = at; tell(EYE_SAYS[at][1], EYE_SAYS[at][2]); }
+  const pet = petArt(saved.look); drawPod(zg, (1 - Math.cos(q * Math.PI * 2)) / 2, art.people.you('u', 0), pet && pet.sit[calm ? 0 : Math.floor(clock * 1.4) & 1], calm ? 0 : clock);
+}
+// Afternoon tea: pick what goes on each plate, then enjoy it
+function teaStart() {
+  const show = at => {
+    zoomBacks.tea = null; hotspots([]); tell('Afternoon tea', TEA_PLATES.map(([, list], i) => list[teaPick[i]][0]).join(', ') + '.');
+    acts([...TEA_PLATES.map(([name, list], i) => [`${name}: ${list[teaPick[i]][0]}`, () => { teaPick[i] = (teaPick[i] + 1) % list.length; play('pick'); show(i); }]), ['Enjoy it', enjoy], ['Step back', leaveZoom, 0, 1]], 3);
+    if (at >= 0) $('acts').children[at].focus({ preventScroll: true });
+  };
+  const enjoy = () => { play('done'); tell('Delicious', anyOf(['Jam first, then cream. Or cream first, then jam. The next table is still arguing about it.', 'You lift your little finger. Nobody told you to. It just happened.', 'You finish the bottom plate and work your way up, like the lady at the counter told you.'])); acts([['Have another', () => show(0)], ['Step back', leaveZoom, 0, 1]]); $('acts').firstChild.focus({ preventScroll: true }); };
+  show(0);
+}
 
 /* ---------- Saving ---------- */
 
 // Your progress is kept in this browser. Things in your basket and half-finished games are not.
 function saveGame() {
-  if (!keeping) return; const inside = here === rooms.atas ? 'rumah' : here === rooms.arkedatas ? 'arked' : here === rooms.japan ? 'airport' : here.id;
+  if (!keeping) return; const inside = here === rooms.atas ? 'rumah' : here === rooms.arkedatas ? 'arked' : abroad() ? 'airport' : here.id;
   remember({ game: { v: 1, stage, drink: DRINKS.indexOf(drink), met: [...met], given: [...given], kit: kit.map(k => k.name), gift, feast, onAir, tokens, greeted, want, errand, errandsDone, side, trip, at: [inside, Math.round(me.x), Math.round(me.y)] } });
 }
 function carryOn(d) {
@@ -2478,7 +2543,7 @@ function carryOn(d) {
   const [place, x, y] = d.at || [];
   if (rooms[place]?.exit) { here = rooms[place]; cameIn = stops.find(s => s.room === 'town' && s.leads === place); Object.assign(me, { x: here.exit.x, y: here.h - 46, dir: 'u' }); } else if (place === 'town' && !blocked(x, y)) Object.assign(me, { x, y });
   side = { snapped: !!d.side?.snapped, cheese: !!d.side?.cheese };
-  const list = (v, ok) => Array.isArray(v) ? [...new Set(v)].filter(ok) : []; trip = { stamps: list(d.trip?.stamps, s => LANDMARKS.some(l => l[0] === s)), keepsakes: list(d.trip?.keepsakes, k => SOUVENIRS.some(s => s[0] === k)) };
+  const list = (v, ok) => Array.isArray(v) ? [...new Set(v)].filter(ok) : []; trip = { stamps: list(d.trip?.stamps, s => Object.values(LANDS).some(L => L.marks.some(l => l[0] === s))), keepsakes: list(d.trip?.keepsakes, k => Object.values(LANDS).some(L => L.keepsakes.some(s => s[0] === k))) };
   // whatever was finished before needs no splash now
   cheered = new Set(missionList().filter(m => m.done).map(m => m.name));
   gather(); setStage(stage); showCard('help'); $('card-title').textContent = 'Welcome back!'; $('go').textContent = 'Carry on'; aim(1);
