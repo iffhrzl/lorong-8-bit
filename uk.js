@@ -60,34 +60,61 @@ function clockTowerArt() {
 }
 
 // Tower Bridge: two gothic towers with green-blue roofs, two high walkways, and blue chains down to the banks
-// more is how much longer its middle is than the short one on the postcard
-function towerBridgeArt(more = 0) {
-  const g = sheet(284 + more, 172), b = (...a) => box(g, ...a), S = '#cfc4b4', B = '#5a9ccc', T = '#3f98a0', gold = '#f2c14a', foot = 168;
-  const chain = (x0, y0, x1, y1, sag) => { const n = Math.abs(x1 - x0); for (let i = 0; i <= n; i++) { const t = i / n, x = x0 + (x1 > x0 ? i : -i), y = Math.round(y0 + (y1 - y0) * t + Math.sin(t * Math.PI) * sag), d = 5 + Math.round(Math.sin(t * Math.PI) * 5); b(x, y, 1, d, dk(B, .14)); b(x, y, 1, 2, lt(B, .3)); b(x, y + d - 1, 1, 2, dk(B, .3)); if (i % 6 < 2) b(x, y + 2, 1, d - 2, '#eef6fa'); if (i % 9 === 4) b(x, y + d, 1, Math.max(0, foot - 6 - y - d), dk(B, .1)); } };
-  chain(70, 70, 8, 142, 16); chain(213 + more, 70, 275 + more, 142, 16);
-  // the walkways, high above the road
-  const span = 64 + more, c = 142 + (more >> 1); b(110, 60, span, 18, B); b(110, 60, span, 3, lt(B, .45)); b(110, 76, span, 3, dk(B, .3)); for (let x = 112; x < 100 + span; x += 10) { for (let k = 0; k < 9; k++) { b(x + k, 65 + k, 1, 2, '#eef6fa'); b(x + 8 - k, 65 + k, 1, 2, '#eef6fa'); } }
-  if (more) for (let x = 120; x < 104 + span; x += 20) { b(x, 56, 2, 4, '#eef2f6'); b(x, 55, 2, 1, gold); } b(c - 6, 54, 12, 8, gold); b(c - 3, 51, 6, 4, gold); b(c - 3, 57, 6, 5, '#c8343c');
-  for (const X of [66, 170 + more]) {
-    shaft(g, X + 4, 40, 40, foot - 40, S, X); b(X + 36, 40, 8, foot - 40, dk(S, .18));
-    // the round corner turrets
-    for (const s of [0, 40]) { shaft(g, X + s, 34, 9, foot - 34, lt(S, s ? 0 : .14), X + s); for (const y of [58, 88, 118]) { b(X + s - 1, y, 11, 3, lt(S, .4)); b(X + s - 1, y + 2, 11, 1, dk(S, .3)); } }
-    // windows on each floor, taller in the middle
-    for (const [y, h] of [[64, 16], [94, 16]]) { for (const x of [13, 31]) slit(g, X + x, y + 4, 4, h - 6); b(X + 19, y - 1, 11, h + 1, lt(S, .45)); slit(g, X + 20, y, 4, h - 1); slit(g, X + 25, y, 4, h - 1); }
-    for (const y of [58, 88, 118]) { b(X + 9, y, 31, 3, '#d8b06a'); b(X + 9, y + 2, 31, 1, dk(S, .32)); }
-    // the arch the road goes through
-    for (let j = 0; j < 42; j++) { const w = j < 12 ? Math.round(13 * Math.sqrt(1 - ((12 - j) / 12) ** 2)) : 13; b(X + 24.5 - w - 2 | 0, 126 + j, w * 2 + 5, 1, lt(S, .4)); } for (let j = 0; j < 40; j++) { const w = j < 11 ? Math.round(11 * Math.sqrt(1 - ((11 - j) / 11) ** 2)) : 11; b(X + 24.5 - w | 0, 128 + j, w * 2 + 1, 1, j < 20 ? '#3a3248' : '#4a4058'); }
-    // the steep roof with a gable in front, a gold crown on top, and a small spire on every corner
-    b(X + 4, 36, 41, 5, lt(S, .35)); teeth(g, X + 9, 33, 32, lt(S, .25), 5); for (let j = 0; j < 25; j++) { const w = 7 + j * .36; for (let i = Math.round(-w); i <= w; i++) { const u = i / w; b(X + 24 + i, 10 + j, 1, 1, u < -.4 ? lt(T, .3) : u < .4 ? j % 5 === 4 ? dk(T, .14) : T : dk(T, .3)); } } b(X + 17, 9, 15, 2, lt(T, .5));
-    for (let j = 0; j < 12; j++) b(X + 24 - (j * .6 | 0), 22 + j, (j * .6 | 0) * 2 + 1, 1, lt(S, .4)); slit(g, X + 23, 29, 3, 7); for (const x of [18, 24, 30]) b(X + x, 4, 1, 5, gold); b(X + 18, 7, 13, 2, gold); b(X + 23, 2, 3, 3, gold);
-    for (const s of [4, 44]) { spire(g, X + s, 17, 5, 17, lt(S, .5), 0); b(X + s, 13, 1, 5, gold); }
+// more is how much longer its middle is than the short one on the postcard, bare leaves the flags off their poles so they can wave on their own.
+// The drawing is 284 + more wide. The towers stand at 90 and 194 + more, and the road is at the bottom edge.
+const TB = { S: '#cdbda2', P: '#f4ead6', B: '#4f94cc', R: '#4e7288', G: '#f2c14a', W: '#eef6fb' };
+const towerLights = more => [90, 194 + more].flatMap(c => [[c - 9, 77, 18, 14], [c - 6, 103, 12, 17], [c - 15, 107, 6, 9], [c + 9, 107, 6, 9], [c - 16, 133, 32, 13]]);
+const towerHalos = more => [90, 194 + more].flatMap(c => [[c, 84], [c, 112], [c, 140], [c, 176]]);
+function towerBridgeArt(more = 0, bare = 0) {
+  const g = sheet(284 + more, 200), b = (...a) => box(g, ...a), { S, P, B, R, G, W } = TB, foot = 196, T = [90, 194 + more];
+  // a side chain is a truss: two blue rails that hang apart, white bracing between them, and thin rods down to the road
+  const chain = (x0, y0, x1, y1, sag) => { const n = Math.abs(x1 - x0), at = i => { const t = i / n; return [Math.round(y0 + (y1 - y0) * t + Math.sin(t * Math.PI) * sag), 6 + Math.round(Math.sin(t * Math.PI) * 9)]; };
+    for (let i = 0; i <= n; i++) { const x = x0 + (x1 > x0 ? i : -i), [y, d] = at(i); if (i % 10 === 5) b(x, y + d, 1, Math.max(0, foot - 4 - y - d), '#a4c4dc'); const z = i % 14, k = (z < 7 ? z : 14 - z) / 7; b(x, y + 2 + Math.round(k * (d - 4)), 1, 2, W); if (z === 0) b(x, y, 1, d, W); b(x, y, 1, 3, B); b(x, y, 1, 1, lt(B, .5)); b(x, y + d - 1, 1, 3, dk(B, .12)); b(x, y + d - 1, 1, 1, lt(B, .25)); } };
+  chain(64, 104, 8, 170, 10); chain(220 + more, 104, 276 + more, 170, 10);
+  // the two walkways high above the road. The far one shows as a thin line below the near one
+  const x0 = 112, x1 = 172 + more, span = x1 - x0, mid = 142 + (more >> 1);
+  b(x0, 104, span, 4, dk(B, .42)); for (let x = x0; x < x1; x += 6) b(x, 105, 3, 1, '#a8c4d8');
+  b(x0, 82, span, 20, '#bcd8ea'); for (let x = x0; x < x1; x += 8) for (let k = 0; k < 8; k++) { b(x + k, 86 + k * 1.3 | 0, 1, 2, '#6a9cc4'); b(x + 7 - k, 86 + k * 1.3 | 0, 1, 2, W); }
+  b(x0, 82, span, 3, B); b(x0, 81, span, 1, lt(B, .55)); b(x0, 85, span, 1, dk(B, .35)); b(x0, 97, span, 3, B); b(x0, 97, span, 1, lt(B, .5)); b(x0, 100, span, 3, '#7c8494'); for (let x = x0; x < x1; x += 5) b(x, 100, 2, 3, '#5c6474');
+  const panel = x => { b(x - 5, 80, 10, 21, dk(P, .22)); b(x - 4, 80, 8, 20, P); b(x - 3, 84, 6, 11, B); b(x - 2, 85, 4, 9, '#cfe4f2'); b(x - 1, 87, 2, 5, '#d8433f'); b(x - 5, 79, 10, 2, lt(P, .5)); };
+  const at = more ? [mid - 62, mid - 31, mid + 31, mid + 62] : [mid - 20, mid + 20]; at.forEach(panel);
+  // the coat of arms in the middle, with a gold crown on it
+  b(mid - 10, 77, 20, 25, dk(P, .3)); b(mid - 9, 77, 18, 24, P); b(mid - 10, 75, 3, 26, B); b(mid + 7, 75, 3, 26, B); b(mid - 10, 73, 3, 2, W); b(mid + 7, 73, 3, 2, W); for (let k = 0; k < 6; k++) b(mid - 1 - k, 71 + k, k * 2 + 2, 1, P); b(mid - 5, 82, 10, 9, '#d8433f'); b(mid - 5, 82, 5, 5, '#2f4a8a'); b(mid, 87, 5, 4, '#2f4a8a'); for (let k = 0; k < 4; k++) b(mid - 4 + k, 91 + k, 8 - k * 2, 1, k & 1 ? '#d8433f' : '#c03a38'); b(mid - 1, 82, 1, 12, G); b(mid - 4, 78, 8, 2, G); for (const x of [-4, -1, 2]) b(mid + x, 76, 2, 2, G); b(mid - 1, 67, 1, 5, G); b(mid - 2, 68, 3, 1, G);
+  // two flagpoles
+  (more ? [mid - 46, mid + 46] : []).forEach((x, k) => { b(x, 56, 1, 25, '#e8e4ee'); b(x - 1, 55, 2, 2, G); if (!bare) { g.save(); g.translate(x + 1, 58); (k ? georgeFlag : h => unionFlag(h, 0, 0))(g); g.restore(); } });
+  for (const c of T) {
+    // the roof: steep slates, seen a little from above, up to a gold crown
+    for (let y = 20; y < 64; y++) { const w = 5 + (y - 20) * .36; for (let x = Math.round(-w); x <= w; x++) { const u = x / w, q = u < -.45 ? lt(R, .24) : u > .5 ? dk(R, .28) : R; b(c + x, y, 1, 1, y % 4 === 3 ? dk(q, .16) : (x + (y >> 2 & 1) * 3 + 60) % 6 === 0 ? dk(q, .1) : q); } }
+    b(c - 6, 18, 12, 3, dk(R, .3)); b(c - 7, 16, 14, 2, G); for (const x of [-7, -4, -1, 2, 5]) b(c + x, 13, 2, 3, G); b(c - 1, 5, 1, 9, G); b(c - 3, 7, 5, 1, G); b(c - 2, 10, 3, 2, lt(G, .4));
+    // the body, brick by brick, with the side in shade
+    shaft(g, c - 20, 62, 40, foot - 62, S, c); b(c + 14, 62, 6, foot - 62, '#2a1c4824');
+    // parapet, then a pale gable that stands in front of the roof
+    b(c - 20, 62, 40, 4, P); b(c - 20, 65, 40, 1, dk(S, .35)); teeth(g, c - 19, 59, 38, P, 5);
+    for (let y = 36; y < 72; y++) { const w = y < 52 ? 1 + (y - 36) * .5 : 9; b(Math.round(c - w), y, Math.round(w * 2), 1, P); b(Math.round(c - w), y, 1, 1, '#fffaf0'); b(Math.round(c + w) - 1, y, 1, 1, dk(P, .24)); } b(c - 1, 31, 1, 6, G); b(c - 2, 33, 3, 1, G); oval(g, c, 48, 2, 2, dk(P, .2)); b(c - 1, 47, 2, 2, '#4a6a8c'); for (const x of [-6, 1]) { slit(g, c + x, 55, 5, 9); b(c + x + 2, 55, 1, 9, '#c4d4e0'); }
+    // three floors. A window has a pale stone frame, panes, and a little point on top
+    const pane = (x, y, w, h, bars) => { b(c + x - 2, y - 2, w + 4, h + 4, P); b(c + x - 2, y + h + 1, w + 4, 1, dk(P, .28)); b(c + x, y, w, h, '#33456a'); b(c + x, y, w, 2, '#5a7ca4'); for (let k = 1; k < bars; k++) b(c + x + Math.round(w * k / bars), y, 1, h, '#d8dce4'); b(c + x, y + (h * .5 | 0), w, 1, '#d8dce4'); };
+    pane(-9, 77, 17, 13, 4); for (const x of [-18, 12]) pane(x, 79, 4, 9, 1); b(c - 12, 92, 23, 3, P); b(c - 10, 95, 19, 1, dk(P, .3)); for (let x = -9; x < 9; x += 4) b(c + x, 95, 2, 3, dk(P, .16));
+    for (let k = 0; k < 7; k++) { const w = Math.round(Math.sqrt(49 - (7 - k) ** 2) * 1.12); b(c - w - 1, 99 + k, w * 2 + 1, 1, P); } b(c - 9, 105, 17, 17, P); for (let k = 0; k < 6; k++) { const w = Math.round(Math.sqrt(36 - (6 - k) ** 2)); b(c - w, 101 + k, w * 2 - 1, 1, k < 3 ? '#5a7ca4' : '#33456a'); } b(c - 6, 107, 11, 13, '#33456a'); for (const x of [-3, 1]) b(c + x, 102, 1, 18, '#d8dce4'); b(c - 6, 109, 11, 1, '#d8dce4'); b(c - 1, 95, 1, 4, P); for (const x of [-15, 9]) { pane(x, 107, 5, 9, 2); b(c + x + 2, 102, 1, 3, P); b(c + x + 1, 104, 3, 1, P); }
+    pane(-16, 133, 7, 12, 2); pane(-5, 131, 9, 14, 3); pane(8, 133, 7, 12, 2); b(c - 1, 125, 1, 4, P); b(c - 2, 127, 3, 1, P);
+    for (const y of [73, 98, 124, 150]) { if (y === 98) for (const x of [-20, 11]) b(c + x, y, 9, 2, P); else { b(c - 20, y, 40, 2, P); b(c - 20, y + 2, 40, 1, dk(S, .34)); } } for (let x = -19; x < 19; x += 4) { b(c + x, 153, 2, 3, P); b(c + x, 156, 1, 1, dk(S, .3)); }
+    // the arch the road goes through, with ribs inside it
+    for (const [r, col] of [[14, P], [12, dk(P, .34)], [11, '#2e2a40']]) for (let y = 0; y < 34 + (r - 11); y++) { const w = y < r ? Math.round(r * Math.sqrt(1 - ((r - y) / r) ** 2)) : r; b(c - w, 162 - (r - 11) + y, w * 2, 1, col); } for (const r of [8, 5]) for (let y = 0; y < 22 + r; y++) { const w = y < r ? Math.round(r * Math.sqrt(1 - ((r - y) / r) ** 2)) : r; b(c - w, 166 + (8 - r) + y, 1, 1, '#4c4660'); b(c + w - 1, 166 + (8 - r) + y, 1, 1, '#4c4660'); }
+    // eight-sided turrets on the corners: three faces each, rings of pale stone, narrow windows and a stone point with a gold cross
+    for (const [x, tone] of [[-27, 0], [17, .1]]) {
+      for (let y = 50; y < foot; y++) { const seam = y % 6 === 5; for (const [dx, w, q] of [[0, 3, lt(S, .3)], [3, 4, S], [7, 3, dk(S, .28)]]) b(c + x + dx, y, w, 1, dk(seam ? dk(q, .14) : q, tone)); }
+      for (const y of [50, 73, 98, 124, 150, 176]) { b(c + x - 1, y, 12, 2, P); b(c + x + 7, y, 4, 2, dk(P, .24)); b(c + x - 1, y + 2, 12, 1, dk(S, .36)); } for (let k = 0; k < 4; k++) for (const dx of [1, 4, 7]) b(c + x + dx, 53 + k, 2, 1, k < 2 ? P : dk(P, .16)); for (const y of [60, 84, 110, 136, 162]) { b(c + x + 4, y, 2, 7, '#33456a'); b(c + x + 4, y - 1, 2, 1, P); }
+      for (let y = 26; y < 50; y++) { const w = 1 + (y - 26) * .21; for (let q = Math.round(-w); q <= w; q++) b(c + x + 5 + q, y, 1, 1, dk(y % 5 === 4 ? '#8a8078' : q < -w * .3 ? '#c4b8a8' : q > w * .4 ? '#8c8078' : '#a89c90', tone)); } b(c + x - 1, 48, 12, 2, dk(P, .1)); b(c + x + 4, 17, 1, 9, G); b(c + x + 3, 19, 3, 1, G); b(c + x + 4, 24, 2, 2, G);
+    }
   }
   // the small gatehouses where the chains come down
-  for (const X of [0, 262 + more]) { shaft(g, X + 2, 142, 18, foot - 142, S, X); b(X + 1, 140, 20, 4, lt(S, .4)); teeth(g, X + 2, 136, 18, lt(S, .3), 6); slit(g, X + 9, 150, 4, 8); }
-  return finish(g, .04, .1);
+  for (const X of [0, 262 + more]) { shaft(g, X + 2, 172, 18, foot - 172, S, X); b(X + 14, 172, 6, foot - 172, '#2a1c4824'); for (let y = 158; y < 170; y++) { const w = 2 + (y - 158) * .7; b(Math.round(X + 11 - w), y, Math.round(w), 1, y % 4 === 1 ? R : lt(R, .22)); b(X + 11, y, Math.round(w), 1, y % 4 === 1 ? dk(R, .3) : dk(R, .16)); } b(X + 1, 169, 20, 4, P); b(X + 1, 172, 20, 1, dk(S, .3)); b(X + 10, 151, 1, 7, G); b(X + 9, 153, 3, 1, G); for (const x of [5, 13]) { b(X + x - 1, 177, 5, 10, P); b(X + x, 178, 3, 8, '#33456a'); } }
+  return finish(g, .03, .09);
 }
 // The front railing of the bridge, which stands in front of anyone crossing
-function bridgeRailArt(W = 168) { const g = sheet(W, 16), B = '#5a9ccc', b = (...a) => box(g, ...a); b(1, 3, W - 2, 11, dk(B, .12)); b(1, 2, W - 2, 2, lt(B, .5)); b(1, 12, W - 2, 2, dk(B, .32)); for (let x = 3; x < W - 4; x += 9) { for (let k = 0; k < 6; k++) { b(x + k, 5 + k, 1, 1, '#eef6fa'); b(x + 5 - k, 5 + k, 1, 1, '#eef6fa'); } } for (let x = 0; x < W; x += 27) { b(x, 1, 3, 14, '#eef2f6'); b(x + 2, 1, 1, 14, '#b4c0cc'); } return finish(g, .04, .1); }
+function bridgeRailArt(W = 168) {
+  const g = sheet(W, 18), { B } = TB, b = (...a) => box(g, ...a); b(1, 4, W - 2, 12, dk(B, .16)); b(1, 3, W - 2, 2, lt(B, .5)); b(1, 13, W - 2, 3, dk(B, .34)); b(1, 13, W - 2, 1, lt(B, .2));
+  for (let x = 4; x < W - 6; x += 9) { for (let k = 0; k < 7; k++) { b(x + k, 5 + k, 1, 1, '#eef6fa'); b(x + 6 - k, 5 + k, 1, 1, '#eef6fa'); } b(x + 3, 8, 1, 1, '#d8433f'); } for (let x = 0; x < W; x += 27) { b(x, 1, 4, 16, '#eef2f6'); b(x + 3, 1, 1, 16, '#b4c0cc'); b(x, 0, 4, 1, TB.G); b(x + 1, 7, 2, 4, '#d8433f'); } return finish(g, .04, .1);
+}
 
 // A row of brick houses: slate roofs from above, chimneys, white windows and bright front doors
 function terraceArt(n = 4) {
@@ -361,6 +388,7 @@ function wavingFlag(w, h, pic) {
   });
 }
 const redFlag = g => { for (let i = 0; i < 20; i++) { const h = 11 - (i * .28 | 0); box(g, i, (11 - h) >> 1, 1, h, '#c8343c'); box(g, i, 5, 1, 1, '#f2c14a'); } box(g, 0, 0, 1, 11, '#f2c14a'); };
+const georgeFlag = g => { box(g, 0, 0, 21, 13, '#fbf8f4'); box(g, 9, 0, 3, 13, '#d8332f'); box(g, 0, 5, 21, 3, '#d8332f'); };
 const saltire = g => { box(g, 0, 0, 22, 13, '#2f62b0'); for (let i = 0; i < 22; i++) { const y = i * 11 / 21 | 0; box(g, i, y, 1, 2, '#ffffff'); box(g, i, 11 - y, 1, 2, '#ffffff'); } };
 // Whoever lives in the loch: only a head, a neck and two humps. up is how far out of the water it is.
 // Where each part goes into the water: middle, half its width, and how deep the curve of its foot is. f is the frame of the rings, which spread out in ovals and fade.
@@ -388,6 +416,44 @@ function monsterArt(up, f = 0) {
   for (let x = 0; x < W; x++) { const y = foot(x); if (wet(x, y - 1)) { box(h, x, y - 1, 1, 1, '#9cd4dc'); box(h, x, y, 1, (x + f) % 7 < 5 ? 2 : 1, '#f2fcfe'); } }
   return h.canvas;
 }
+// The winged archer: one foot down, leaning into the shot, with cloth flying behind
+function archerArt() {
+  const g = sheet(60, 50), b = (x, y, w, h, c) => box(g, Math.round(x), Math.round(y), w, h, c), A = '#e0e8e2', B = '#a8b8b0', C = '#75877f', D = '#4d5c58';
+  const limb = (pts, w0, w1, col, lit) => { const all = []; for (let k = 0; k < pts.length - 1; k++) for (let i = 0; i <= 24; i++) all.push([0, 1].map(q => pts[k][q] + (pts[k + 1][q] - pts[k][q]) * i / 24)); all.forEach(([x, y], i) => { const w = Math.round(w0 + (w1 - w0) * i / all.length); b(x - w / 2, y - w / 2, w, w, col); if (lit) b(x - w / 2, y - w / 2, 1, 1, lit); }); };
+  // a wing: feathers side by side from the shoulder out to the tip, each a little longer than the last
+  const wing = (edge, n, tip, tones) => { const at = t => { const k = Math.min(edge.length - 2, Math.floor(t * (edge.length - 1))), u = t * (edge.length - 1) - k; return [0, 1].map(q => edge[k][q] + (edge[k + 1][q] - edge[k][q]) * u); }; for (let i = 0; i < n; i++) { const t = i / (n - 1), [x, y] = at(t), [dx, dy] = tip(t); limb([[x, y], [x + dx, y + dy]], 3, 1, tones[i % 2], tones[2]); } for (let i = 0; i <= 40; i++) { const [x, y] = at(i / 40); b(x - 1, y - 1, 3, 2, tones[2]); } };
+  wing([[31, 19], [39, 10], [54, 8]], 9, t => [1 + t * 3, 8 - t * 4], [C, D, B]);
+  wing([[29, 20], [22, 12], [16, 2]], 10, t => [-7 - Math.sin(t * 3) * 4, 5 - t * 4], [B, C, A]);
+  // legs, the back one lifted
+  limb([[28, 31], [21, 34], [13, 31]], 4, 2, C, B); b(10, 30, 4, 2, C); limb([[28, 31], [28, 39], [26, 46]], 4, 3, B, A); b(24, 46, 6, 2, C);
+  // the bow and its string, then the body, the arms and the head
+  for (let i = -11; i <= 11; i++) { b(50 - i * i * .055, 20 + i, 2, 1, '#e0c070'); } for (let i = -10; i <= 10; i++) b(43 + (i === 0 ? -1 : 0), 20 + i, 1, 1, '#d8dcd4');
+  limb([[31, 21], [25, 23], [31, 25]], 3, 2, C, B); for (let y = 19; y < 32; y++) { const x = 32.5 - (y - 19) * .34, w = y < 24 ? 7 : y < 28 ? 6 : 7; b(x - w / 2, y, w, 1, B); b(x - w / 2, y, 2, 1, A); b(x + w / 2 - 2, y, 2, 1, C); }
+  limb([[34, 21], [41, 23], [48, 20]], 3, 2, B, A); b(48, 19, 3, 3, B);
+  for (let k = 0; k < 6; k++) { const y = 28 + k; b(23.5 + k * .3, y, 9, 1, k % 2 ? A : '#c4d0c8'); } limb([[25, 30], [18, 28], [11, 34]], 4, 2, A, '#f4f8f4'); limb([[25, 32], [19, 32], [14, 38]], 3, 1, '#c4d0c8', A);
+  oval(g, 36, 15, 3, 3, B); b(33, 13, 3, 4, A); b(33, 11, 6, 2, D); b(32, 12, 3, 3, D); b(38, 14, 1, 1, OUT); b(39, 16, 1, 1, B);
+  return finish(g, .02, .06);
+}
+// The Shaftesbury fountain from Piccadilly Circus: stone steps, a bronze basin, an eight-sided tank, and the winged archer on one foot at the very top. Four frames of falling water.
+function piccadillyArt(f) {
+  const g = sheet(112, 158), b = (...a) => box(g, ...a), c = 56, Z = '#4c5c54', L = '#8ea894', M = '#66786c', D = '#2e3a3a';
+  // eight-sided shapes: the front face, one on each side, and the edge of the far rim
+  const oct = (y, half, h, taper, tones = [L, M, D]) => { for (let j = 0; j < h; j++) { const w = half + taper * j / h, face = w * .5; for (let x = Math.round(-w); x < w; x++) b(c + x, y + j + Math.round((Math.abs(x) < face ? 0 : -(Math.abs(x) - face) * .22)), 1, 1, x < -face ? tones[0] : x < face ? tones[1] : tones[2]); } };
+  g.save(); g.translate(0, 12);
+  // three steps
+  for (const [y, rx, ry] of [[131, 53, 12], [126, 47, 10.5], [121, 41, 9]]) { for (let k = 4; k >= 0; k--) for (let j = -ry | 0; j <= ry; j++) { const w = rx * Math.sqrt(1 - (j / ry) ** 2); b(Math.round(c - w), Math.round(y + j) + k, Math.round(w * 2), 1, k ? '#a49ca4' : '#d8d0d2'); } for (let k = 0; k < 9; k++) { const a = .3 + k * .32; b(Math.round(c + Math.cos(a) * rx * .97), Math.round(y + Math.sin(a) * ry * .97) + 1, 1, 3, '#8a828e'); } }
+  // the low basin with water in it
+  oval(g, c, 116, 33, 9, D); oval(g, c, 114, 33, 9, L); oval(g, c, 114, 30, 7, '#3c8cac'); for (let i = 0; i < 12; i++) { const a = i / 12 * 6.28 + f * .4, r = 18 + hash(i, f) * 9; b(Math.round(c + Math.cos(a) * r), Math.round(114 + Math.sin(a) * r * .22), 3, 1, i & 1 ? '#bfeaf4' : '#7cc4dc'); } for (let k = 0; k < 7; k++) { const a = .1 + k * .49; b(Math.round(c + Math.cos(a) * 32) - 1, Math.round(116 + Math.sin(a) * 8) - 3, 3, 8, M); b(Math.round(c + Math.cos(a) * 32) - 1, Math.round(116 + Math.sin(a) * 8) - 3, 1, 8, L); }
+  // curling fish and shells hold up the tank
+  for (let i = 0; i < 13; i++) { const x = -21 + i * 3.5, r = 4 - Math.abs(x) * .05; oval(g, Math.round(c + x), Math.round(107 - Math.abs(x) * .12) + (i & 1 ? 2 : -1), Math.round(r), Math.round(r), i & 1 ? Z : M); b(Math.round(c + x) - 2, Math.round(105 - Math.abs(x) * .12) + (i & 1 ? 2 : -1), 2, 1, L); }
+  // the tank: a rim, panels on every face, and a foot
+  oct(82, 27, 20, -3); oct(80, 30, 4, 0, ['#b4ccb8', L, M]); oct(84, 28, 1, 0, [D, D, D]); oct(99, 26, 3, 1, [L, M, Z]); for (const [x, w, dy] of [[-11, 22, 0], [-25, 9, -2], [16, 9, -2]]) { b(c + x, 87 + dy, w, 9, D); b(c + x + 1, 88 + dy, w - 2, 7, x < -20 ? M : Z); b(c + x + 1, 88 + dy, w - 2, 1, L); b(c + x + (w >> 1) - 1, 90 + dy, 3, 3, L); }
+  // thin streams fall from the tank into the basin
+  for (const x of [-26, -13, 0, 13, 26]) for (let j = 0; j < 20; j++) { const y = 93 + j + (Math.abs(x) < 20 ? 4 : 0); if ((j + f * 2) % 8 < 6) b(c + x + Math.round(Math.sign(x) * j * .16), y, j > 14 ? 2 : 1, 1, (j + f) % 3 ? '#d8f2f8' : '#ffffff'); if (j === 19) { b(c + x + Math.sign(x) * 3 - 2 - (f & 1), y, 2, 1, '#ffffff'); b(c + x + Math.sign(x) * 3 + 2 + (f & 1), y, 2, 1, '#ffffff'); } }
+  // a stepped cone, a wide bowl, and a curled stem
+  oct(66, 9, 14, 9, [L, M, Z]); for (const y of [69, 73, 77]) oct(y, 10 + (y - 66) * .66, 1, 0, ['#b4ccb8', L, M]); oval(g, c, 63, 8, 3, M); oval(g, c, 59, 14, 4, Z); oval(g, c, 57, 14, 3, L); oval(g, c, 57, 11, 2, '#5aa8c0'); b(c - 13, 60, 6, 1, L); b(c - 3, 48, 6, 9, M); b(c - 3, 48, 2, 9, L); b(c - 5, 54, 10, 3, Z); b(c - 4, 46, 8, 2, L); oval(g, c + 1, 43, 4, 3, M); b(c - 2, 42, 3, 1, L); b(c - 4, 39, 8, 2, Z); b(c - 4, 38, 8, 1, L);
+  g.restore(); const base = finish(g, .05, .1), h = base.getContext('2d'); h.drawImage(archerArt(), c - 27, 4); return base;
+}
 function giftCartArt() {
   const g = sheet(72, 72), b = (...q) => box(g, ...q); for (const x of [8, 61]) b(x, 24, 3, 40, '#6a4a34'); slab(g, 5, 42, 62, 11, 14, '#2f4a8a', '#d8a870'); for (let i = 0; i < 5; i++) { const x = 9 + i * 12; if (i % 3 === 0) { b(x, 40, 9, 7, '#d8332f'); b(x + 1, 41, 7, 2, '#a8dcec'); } else if (i % 3 === 1) { oval(g, x + 4, 42, 4, 4, '#c4e6f2'); b(x + 1, 46, 7, 2, '#8a5a34'); b(x + 3, 41, 2, 3, '#ffffff'); } else { b(x, 40, 8, 8, '#4f9a7a'); b(x, 40, 8, 2, '#f2c14a'); } }
   for (let i = 0; i < 8; i++) for (let y = 0; y < 28; y++) { const c = ['#d8332f', '#fffaf0', '#2f4a8a', '#fffaf0'][i % 4]; b(4 + i * 8, 4 + y, 8, 1, y < 9 ? lt(c, .22) : y < 11 ? lt(c, .6) : y > 23 ? dk(c, .22) : c); } b(4, 32, 64, 1, '#3a2438'); for (let i = 0; i < 8; i++) b(5 + i * 8, 33, 6, 3, ['#a82820', '#d8d0c4', '#203468', '#d8d0c4'][i % 4]); for (const x of [16, 56]) { oval(g, x, 64, 6, 6, '#4a3040'); oval(g, x, 64, 3, 3, '#c89a5a'); }
@@ -413,7 +479,7 @@ const SHEEP = [[1130, 552, 1, [1152, 584]], [1204, 562, 1, [1234, 584]], [1070, 
 function ukPlace() {
   const r = { id: 'uk', name: 'United Kingdom', w: UW, h: UH, exit: null, props: [], smoke: [], windows: [], steam: [], things: [], folk: [] };
   r.mw = UW >> 1; r.mh = UH >> 1; r.walls = new Uint8Array(r.mw * r.mh);
-  const near = [[0, 0, 704, 316], [22, 520, 236, 50], [160, 638, 152, 14], [348, 664, 104, 42], [574, 432, 28, 10], [506, 454, 62, 14], [30, 384, 60, 10], [570, 634, 124, 14], [388, 528, 74, 32], [1062, 456, 28, 10],
+  const near = [[0, 0, 704, 316], [22, 520, 236, 50], [160, 638, 152, 14], [348, 664, 104, 42], [574, 432, 28, 10], [506, 454, 62, 14], [30, 384, 60, 10], [570, 634, 124, 14], [370, 536, 110, 26], [1062, 456, 28, 10],
     [1072, 190, 248, 44], [1094, 424, 180, 8], [1098, 708, 170, 8], ...UK_TREES.map(([x, y, w]) => [x - w * .05, y - 8, w * .1, 5]), ...UK_PINES.map(([x, y]) => [x - 5, y - 7, 10, 4]), ...UK_LAMPS.map(([x, y]) => [x - 4, y - 5, 8, 4]),
     ...RING_STONES.map(([, w], i) => { const [x, y] = ringAt(i); return [x - w / 2 + 2, y - 8, w - 4, 6]; }), ...INNER.map(([x, y, w]) => [x - w / 2 + 2, y - 8, w - 4, 6])];
   for (let j = 0; j < r.mh; j++) for (let i = 0; i < r.mw; i++) {
@@ -486,7 +552,10 @@ function paintUK(place) {
   for (const x of [226, 440, 1070]) for (let i = 0; i < 5; i++) b(x + i * 9 - 4, r0 + 1, 5, r1 - r0 - 2, '#f4f2f8');
   // under the bridge: its front edge, its shadow on the water, and two great stone feet
   b(684, r1 + 3, 292, 10, '#4f88b4'); b(684, r1 + 3, 292, 2, '#a4d0e8'); for (let x = 686; x < 976; x += 8) b(x, r1 + 6, 4, 5, '#8cc0dc'); b(684, r1 + 13, 292, 9, '#1c284866'); b(684, r0 - 6, 292, 4, '#4f88b4');
-  for (const x of [713, 947]) { for (let j = 0; j < 30; j++) { const w = 21 + j * .28 - (j > 25 ? (j - 25) * 1.4 : 0); for (let i = -w | 0; i < w; i++) b(x + i, r1 + 4 + j, 1, 1, j < 3 ? '#f0e8dc' : (j % 5 === 4 || (i + 60 + (j / 5 & 1) * 5) % 10 === 0) ? '#a89c94' : i < -w * .5 ? '#e4dace' : i > w * .4 ? '#b0a49c' : '#cfc4b8'); } b(x - 27, r1 + 32, 54, 2, '#dcf2f466'); }
+  // a flat blue arch holds up the middle, deepest next to the piers
+  for (let x = 740; x < 920; x++) { const u = Math.abs(x - 830) / 90, d = Math.round(u ** 2.4 * 17); b(x, r1 + 13 + d, 1, 3, '#3f78a8'); b(x, r1 + 13 + d, 1, 1, '#a4d0e8'); if (x % 9 === 2 && d > 2) b(x, r1 + 13, 1, d, '#5a94bc'); }
+  // two great stone piers, with a rounded front that splits the water
+  for (const x of [713, 947]) { for (let j = 0; j < 42; j++) { const low = j > 36 ? (j - 36) ** 2 * .5 : 0, w = (j < 4 ? 30 : 28 + j * .1) - low; for (let i = -w | 0; i < w; i++) { const u = i / w, row = j / 5 | 0, seam = j % 5 === 4 || (i + 60 + (row & 1) * 5) % 10 === 0, nose = j > 14 && Math.abs(i) < 5 + Math.sqrt(j - 14) * 3.6, c = u < -.55 ? '#dccdb4' : u > .5 ? '#a08f7c' : nose ? (i < 0 ? '#d8c8ae' : '#b8a790') : '#c8b89e'; b(x + i, r1 + 4 + j, 1, 1, j < 3 ? (j ? '#e4d8c2' : '#fbf2e0') : j === 3 ? '#8c7c70' : seam ? dk(c, .16) : c); } } for (let i = -20; i < 20; i += 10) b(x + i + 4, r1 + 10, 3, 4, '#5a4e58'); b(x - 30, r1 + 44, 60, 2, '#dcf2f488'); b(x - 24, r1 + 47, 48, 1, '#dcf2f455'); }
   // country paths: from the road to the stones, and along the lake
   const track = (pts, wide) => { for (let k = 0; k < pts.length - 1; k++) { const [x0, y0] = pts[k], [x1, y1] = pts[k + 1], n = Math.hypot(x1 - x0, y1 - y0) / 2 | 0; for (let i = 0; i <= n; i++) { const t = i / n, x = x0 + (x1 - x0) * t, y = y0 + (y1 - y0) * t, w = wide + haze(i * .2, k, 4) * 6; for (let q = -w; q < w; q += 2) b(Math.round(x + q), Math.round(y + (hash(q, i) - .5) * 3), 2, 5, hash(q + i, k) > .9 ? dk(S.path, .14) : S.path); } } };
   b(990, 306, UW - 990, 21, S.path); for (let i = 0; i < 120; i++) b(992 + hash(i, 53) * 324 | 0, 308 + hash(i, 54) * 16 | 0, 3, 1, dk(S.path, .13)); b(990, 378, UW - 990, 20, S.path); for (let i = 0; i < 120; i++) b(992 + hash(i, 55) * 324 | 0, 380 + hash(i, 56) * 15 | 0, 3, 1, dk(S.path, .13));
@@ -511,10 +580,10 @@ function paintUK(place) {
   // flags fly on their own, so they can wave. x and y are where each one meets its pole
   const fly = (art, x, y, foot) => put(art, x + art[0].width / 2 - 2, y + art[0].height - 7, { fps: 9, z: foot + .5 - (y + art[0].height - 7) });
   fly(wavingFlag(21, 13, g => unionFlag(g, 0, 0)), 313, 124, 316);
-  put(clockTowerArt(), 630, 316, { z: 1, glow: [[20, 74, 36, 36], [14, 52, 48, 14], [15, 180, 46, 34]], halo: [[38, 92], [28, 204], [48, 204]] }); put(towerBridgeArt(WIDER), 830, 330, { z: -2, glow: [66, 170 + WIDER].flatMap(X => [[X + 12, 66, 24, 14], [X + 12, 96, 24, 14]]), halo: [66, 170 + WIDER].flatMap(X => [[X + 24, 74], [X + 24, 104]]) }); put(bridgeRailArt(298), 830, 380, { z: 2 });
+  put(clockTowerArt(), 630, 316, { z: 1, glow: [[20, 74, 36, 36], [14, 52, 48, 14], [15, 180, 46, 34]], halo: [[38, 92], [28, 204], [48, 204]] }); put(towerBridgeArt(WIDER, 1), 830, 330, { z: -2, glow: towerLights(WIDER), halo: towerHalos(WIDER) }); fly(wavingFlag(21, 13, g => unionFlag(g, 0, 0)), 785, 190, 330); fly(wavingFlag(21, 13, georgeFlag), 877, 190, 330); put(bridgeRailArt(298), 830, 380, { z: 2 });
   put(museumArt(), 140, 572, { glow: [...[4, 162].flatMap(x => [110, 142].flatMap(y => [0, 1, 2, 3].map(i => [x + 10 + i * 17, y - 1, 6, 21]))), [110, 126, 24, 46], [98, 91, 47, 15]], halo: [[122, 150], [40, 150], [204, 150]] }); put(flip(dinoArt()), 236, 652, {});
   put(phoneBoxArt(), 588, 442, { glow: [[7, 13, 20, 42]], halo: [[17, 36]] }); put(giftCartArt(), 537, 468, { glow: [[6, 36, 60, 12]], halo: [[36, 44]] }); put(coachStopArt(), 60, 394, { glow: [[2, 22, 60, 13]], halo: [[32, 32]] }); put(teaRoomArt(), 400, 706, { glow: [[13, 83, 28, 21], [70, 83, 28, 21], [51, 82, 10, 14], [9, 63, 94, 10]], halo: [[27, 94], [84, 94]] });
-  put([0, 1, 2, 3].map(fountain), 425, 562, { fps: 6 }); place.eye = put([0, 1, 2, 3, 4, 5, 6, 7].map(eyeArt), 632, 650, { fps: 1.6, glow: [[0, 0, 176, 178], [71, 181, 34, 12]], halo: [[88, 88], [88, 10], [10, 88], [166, 88], [33, 33], [143, 33], [33, 143], [143, 143]] });
+  put([0, 1, 2, 3].map(piccadillyArt), 425, 566, { fps: 6 }); place.eye = put([0, 1, 2, 3, 4, 5, 6, 7].map(eyeArt), 632, 650, { fps: 1.6, glow: [[0, 0, 176, 178], [71, 181, 34, 12]], halo: [[88, 88], [88, 10], [10, 88], [166, 88], [33, 33], [143, 33], [33, 143], [143, 143]] });
   put(castleArt(1), 1190, 238, { glow: [...[52, 74].flatMap(y => [98, 118, 138].map(x => [x, y - 1, 7, 13])), ...[83, 157].flatMap(x => [[x, 40, 3, 8], [x, 64, 3, 8]]), ...[50, 66, 176, 192].map(x => [x, 134, 3, 9]), ...[82, 156].flatMap(x => [[x, 122, 3, 9], [x, 146, 3, 9]]), [20, 134, 3, 9], [220, 134, 3, 9]], halo: [[122, 68], [60, 140], [184, 140], [122, 150]] });
   const red = wavingFlag(20, 11, redFlag); fly(wavingFlag(22, 13, saltire), 1191, 45, 238);
   [[85, 82], [159, 82], [22, 92], [222, 92]].forEach(([x, y], i) => fly([...red.slice(i * 3 % 8), ...red.slice(0, i * 3 % 8)], 1068 + x + 2, 44 + y - 17, 238));
@@ -669,7 +738,7 @@ function londonView(hour) {
   const pic = (img, x, foot, glow = []) => { g.drawImage(img, x, foot - img.height + 2); if (hour) lamps.push(...glow.map(([a, c, w, h]) => [x + a, foot - img.height + 2 + c, w, h])); }, lamps = [];
   pic(cityArt('dome'), 92, 128); pic(cityArt('egg'), 184, 126); pic(cityArt('slab'), 214, 126);
   // both stand across the water, so the wall in front hides their feet
-  pic(towerBridgeArt(), 62, 180, [66, 170].flatMap(X => [[X + 12, 66, 24, 14], [X + 12, 96, 24, 14]])); for (let y = 138; y < 150; y++) for (let x = 0; x < 240; x += 2) ukWater(g, x, y, S.water, y + 200); pic(clockTowerArt(), -2, 234, [[20, 74, 36, 36]]);
+  pic(towerBridgeArt(), 62, 180, towerLights(0)); for (let y = 138; y < 150; y++) for (let x = 0; x < 240; x += 2) ukWater(g, x, y, S.water, y + 200); pic(clockTowerArt(), -2, 234, [[20, 74, 36, 36]]);
   b(0, 148, 240, 42, '#cfc8cc'); b(0, 145, 240, 4, '#ece8ee'); b(0, 149, 240, 2, '#a49ca8'); for (let y = 152; y < 190; y += 12) { b(0, y, 240, 1, '#b0a8b4'); for (let x = (y / 12 & 1) * 10; x < 240; x += 20) b(x, y, 1, 12, '#b0a8b4'); }
   pic(busArt(-1, 0), 150, 164, [[13, 18, 78, 11], [27, 37, 51, 10]]); pic(phoneBoxArt(), 4, 180, [[7, 13, 20, 42]]);
   const lit = hour && shade(g.canvas, hour, null, lamps); back.drawImage(lit || g.canvas, 0, 0); return back.canvas;
@@ -686,7 +755,7 @@ const eyeView = hour => eyeViews[hour] ||= (() => {
   const pic = (im, x, foot, k = 1, glow = []) => { g.imageSmoothingEnabled = k < 1; g.drawImage(im, 0, 0, im.width, im.height, x, Math.round(foot - im.height * k), Math.round(im.width * k), Math.round(im.height * k)); g.imageSmoothingEnabled = false; for (const [p, q, w, h] of glow) lamps.push([x + p * k | 0, foot - im.height * k + q * k | 0, Math.ceil(w * k), Math.ceil(h * k)]); };
   for (const [k, x, y, z] of [['slab', 6, 214, .7], ['egg', 36, 212, .7], ['curve', 62, 216, .7], ['spire', 104, 214, .75], ['slant', 88, 216, .6], ['dome', 14, 238, .6]]) pic(cityArt(k), x, y, z, k === 'dome' ? [] : cityGlow(k, cityArt(k).width, cityArt(k).height, x)); pic(castleArt(), 188, 226, .24); pic(pineArt(1, 60), 176, 232, .4); pic(pineArt(2, 60), 184, 236, .4);
   for (let r = 0; r < 4; r++) for (let i = 0; i < 4; i++) { const y = 250 + r * 14, x = -20 + i * 32 + (r & 1) * 14; if (x + 34 < mid(y) - half(y)) pic(blockArt(r * 3 + i, 60), x, y, .5, [[10, 49, 44, 21]]); }
-  pic(towerBridgeArt(), mid(262) - 71 | 0, 268, .5, [[78, 66, 24, 46], [182, 66, 24, 46]]); for (let y = 266; y < 274; y++) b(mid(262) - 70 | 0, y, 140, 1, y < 268 ? '#5f5c72' : '#4f88b4'); pic(busArt(1, 0), 118, 269, .2); pic(busArt(-1, 0), 156, 270, .2);
+  pic(towerBridgeArt(), mid(262) - 71 | 0, 268, .5, [[81, 77, 18, 69], [185, 77, 18, 69]]); for (let y = 266; y < 274; y++) b(mid(262) - 70 | 0, y, 140, 1, y < 268 ? '#5f5c72' : '#4f88b4'); pic(busArt(1, 0), 118, 269, .2); pic(busArt(-1, 0), 156, 270, .2);
   pic(palaceArt(), -62, 350, .5, [[48, 128, 266, 60], [10, 48, 30, 102], [150, 80, 94, 40]]); pic(clockTowerArt(), 94, 352, .5, [[20, 74, 36, 36], [14, 52, 48, 14]]);
   for (const [x, y, k] of [[214, 300, 0], [232, 330, 1], [206, 352, 0], [226, 386, 1], [2, 384, 0], [44, 396, 1], [84, 390, 0], [16, 414, 1]]) if (Math.abs(x - mid(y)) > half(y) + 6) pic(sakura(92, 84, k + 5, S, k), x - 18, y, .5); g.drawImage(speedboatArt(-1, .5), mid(330) - 10 | 0, 316); g.drawImage(speedboatArt(1, .6), mid(384) + 8 | 0, 362);
   back.drawImage(hour ? shade(g.canvas, hour, null, lamps, 200) : g.canvas, 0, 0); return back.canvas;
