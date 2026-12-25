@@ -2,7 +2,7 @@
 // and Tower Bridge between them. Like Japan, nothing here is drawn until you fly there.
 
 const UK = {
-  grass: '#74b25a', blade: '#5f9c4c', path: '#dccba0', stone: '#b8b4bc', sky: ['#5a9cdc', '#d8eef6'], cloud: ['#ffffff', '#eef4fa', '#bcd0e4'],
+  grass: '#74b25a', blade: '#5f9c4c', path: '#dccba0', stone: '#b8b4bc', sky: ['#5a9cdc', '#d8eef6'], cloud: ['#ffffff', '#d6ecf8', '#9ccdea'],
   water: ['#3c6e92', '#5088a6', '#80b4c4', '#dcf2f4'], hills: ['#9ac4ac', '#74a888'], shrub: ['#7cbc6c', '#3f8450'], bits: ['#ffffff', '#ffe27a'], under: '#5c9a48', bloom: '',
   leaf: [['#b4dc78', '#7cc05c', '#549c50', '#38784a', '#285648'], ['#a0d08c', '#64ac68', '#44885a', '#2f6850', '#224a44']],
 };
@@ -139,7 +139,7 @@ function teaRoomArt() {
 // from above, two square towers in the middle and a great one with a flag at the far end
 const GOLD = '#d9a55c';
 function pinnacle(g, x, y, h, c = GOLD) { box(g, x, y + 5, 4, h - 5, c); box(g, x, y + 5, 1, h - 5, lt(c, .45)); box(g, x + 3, y + 5, 1, h - 5, dk(c, .3)); box(g, x - 1, y + 7, 6, 2, lt(c, .3)); box(g, x + 1, y + 1, 2, 4, c); box(g, x + 1, y - 2, 1, 3, '#f6cc58'); }
-function palaceArt() {
+function palaceArt(bare) {
   const W = 342, g = sheet(W, 196), b = (...a) => box(g, ...a), C = GOLD, D = '#8a5c38', R = '#5a6078', foot = 192;
   const wins = (x, y, n, step, h) => { for (let i = 0; i < n; i++) { const X = x + i * step; b(X - 1, y - 2, 9, h + 3, lt(C, .4)); b(X, y - 1, 7, h + 1, dk(C, .4)); b(X, y, 3, h, '#4a6080'); b(X + 4, y, 3, h, '#4a6080'); b(X, y, 1, h, '#7c9cb8'); b(X + 4, y, 1, h, '#7c9cb8'); b(X, y + (h * .45 | 0), 7, 1, lt(C, .2)); } };
   // the long roof, then the wall under it
@@ -152,7 +152,7 @@ function palaceArt() {
   // the great tower
   b(4, 40, 42, foot - 40, C); b(4, 40, 4, foot - 40, lt(C, .4)); b(39, 40, 7, foot - 40, dk(C, .26)); hipRoof(g, 9, 27, 32, 17, R, { ridge: 14, at: .4, seed: 9, taper: 2 }); teeth(g, 5, 38, 40, lt(C, .2), 5); for (const y of [44, 78, 112, 150]) { b(3, y, 44, 3, D); b(3, y, 44, 1, lt(C, .45)); for (let x = 5; x < 45; x += 4) b(x, y + 2, 2, 1, '#f6cc58'); } wins(12, 51, 2, 18, 24); wins(12, 85, 2, 18, 24); wins(12, 120, 2, 18, 26); b(13, 156, 24, foot - 156, lt(C, .35)); for (let j = 0; j < 34; j++) { const w = j < 8 ? Math.round(9 * Math.sqrt(1 - ((8 - j) / 8) ** 2)) : 9; b(25 - w, 159 + j, w * 2, 1, '#4a3a40'); }
   for (const x of [1, 43]) { b(x, 34, 5, foot - 34, lt(C, .1)); b(x, 34, 1, foot - 34, lt(C, .5)); b(x + 4, 34, 1, foot - 34, dk(C, .3)); spire(g, x + 2, 20, 4, 14, lt(C, .1), 0); b(x + 2, 16, 1, 4, '#f6cc58'); }
-  b(24, 1, 1, 28, '#e8e4ee'); unionFlag(g, 25, 2);
+  b(24, 1, 1, 28, '#e8e4ee'); if (!bare) unionFlag(g, 25, 2);
   return finish(g, .03, .1);
 }
 function unionFlag(g, x, y) { const b = (a, c, w, h, k) => box(g, x + a, y + c, w, h, k); b(0, 0, 21, 13, '#2a3f7a'); for (let i = 0; i < 21; i++) { const k = i * 12 / 20 | 0; b(i, k, 2, 1, '#ffffff'); b(i, 12 - k, 2, 1, '#ffffff'); b(i, Math.min(12, k + 1), 1, 1, '#d8332f'); b(i, 11 - k, 1, 1, '#d8332f'); } b(8, 0, 5, 13, '#ffffff'); b(0, 4, 21, 5, '#ffffff'); b(9, 0, 3, 13, '#d8332f'); b(0, 5, 21, 3, '#d8332f'); }
@@ -225,7 +225,7 @@ function dinoArt() {
 
 // A grey castle on its rock. Round towers with tooth-edged tops stand at the corners and by the gate, joined by walls with a
 // walkway along the top, and a square keep rises behind them with pointed blue roofs
-function castleArt() {
+function castleArt(bare) {
   const W = 244, g = sheet(W, 196), b = (...a) => box(g, ...a), S = '#a9a6b0', PL = '#8a5a48', R = '#4f6290', RED = '#c8343c';
   for (let x = 3; x < W - 3; x++) { const h = 30 + haze(x * .08, 3, 71) * 15 - Math.max(0, Math.abs(x - W / 2) - 100) * 1.5; if (h > 0) { b(x, 194 - h, 1, h, '#857c90'); for (let k = 5; k < h; k++) { const n = haze(x * .16 + k * .08, k * .16, 13); if (n > .62) b(x, 194 - h + k, 1, 1, '#a29aa8'); else if (n < .3) b(x, 194 - h + k, 1, 1, '#655c72'); } b(x, 194 - h, 1, 5, x % 5 < 3 ? '#7cb45c' : '#5f9a4c'); if (x % 9 < 2) b(x, 194 - h + 5, 1, 3, '#5f9a4c'); } }
   // blocks of stone with the light coming from the left. round makes the wall curve away at the sides
@@ -236,12 +236,12 @@ function castleArt() {
     wall(x, y + 20, w, h - 20, 1); const X = x - 4, Q = w + 8, c = X + Q / 2; b(X, y + 12, Q, 10, dk(S, .1)); for (let i = 0; i < Q; i++) { const u = i / Q; b(X + i, y + 10, 1, 11, u < .2 ? lt(S, .24) : u < .6 ? lt(S, .04) : u < .85 ? dk(S, .16) : dk(S, .3)); } b(X, y + 15, Q, 2, '#c8a05a'); b(X, y + 17, Q, 1, '#7a5a3a'); for (let i = 2; i < Q - 2; i += 6) { b(X + i, y + 21, 3, 4, dk(S, .1)); b(X + i + 3, y + 21, 3, 3, '#3f384e'); }
     oval(g, c, y + 8, Q / 2 | 0, 7, dk(S, .2)); oval(g, c, y + 8, (Q / 2 | 0) - 3, 5, PL); for (let i = 4; i < Q - 4; i += 4) b(X + i, y + 5, 1, 7, dk(PL, .28)); oval(g, c, y + 4, (Q / 2 | 0) - 4, 1, dk(PL, .4));
     for (let k = 0; k < 14; k++) { const a = k / 14 * Math.PI * 2 + .2, tx = c + Math.cos(a) * (Q / 2 - 2), ty = y + 8 + Math.sin(a) * 6; if (Math.sin(a) < 0) { b(Math.round(tx) - 2, Math.round(ty) - 4, 4, 5, dk(S, .06)); b(Math.round(tx) - 2, Math.round(ty) - 4, 4, 1, lt(S, .4)); } } for (let i = 0; i < Q; i += 7) { const u = (i + 2) / Q * 2 - 1, d = Math.round(Math.sqrt(Math.max(0, 1 - u * u)) * 4); b(X + i, y + 6 + d, 5, 7, u < 0 ? lt(S, .14) : dk(S, .12)); b(X + i, y + 6 + d, 5, 2, lt(S, .45)); }
-    if (flag) { b(c, y - 18, 2, 24, '#8a6a44'); b(c, y - 19, 2, 2, '#f2c14a'); for (let i = 0; i < 17; i++) b(c + 2 + i, y - 17 + Math.round(Math.sin(i * .5) * 1.2), 1, 9 - (i * .4 | 0), i % 6 < 3 ? RED : dk(RED, .16)); }
+    if (flag) { b(c, y - 18, 2, 24, '#8a6a44'); b(c, y - 19, 2, 2, '#f2c14a'); if (!bare) for (let i = 0; i < 17; i++) b(c + 2 + i, y - 17 + Math.round(Math.sin(i * .5) * 1.2), 1, 9 - (i * .4 | 0), i % 6 < 3 ? RED : dk(RED, .16)); }
   };
   // the keep at the back, with a turret at each corner
   wall(86, 40, 72, 100, 0, .04); b(84, 34, 76, 9, dk(S, .1)); b(84, 34, 76, 2, lt(S, .4)); b(84, 41, 76, 2, '#c8a05a'); hipRoof(g, 90, 14, 64, 24, R, { ridge: 34, at: .4, seed: 3, taper: 4 }); teeth(g, 85, 30, 74, lt(S, .18), 7); for (const y of [52, 74]) for (const x of [98, 118, 138]) { b(x - 2, y - 3, 11, 17, lt(S, .3)); b(x, y, 3, 12, '#ffd98a'); b(x + 4, y, 3, 12, '#ffd98a'); b(x + 1, y - 1, 1, 1, '#ffd98a'); b(x + 5, y - 1, 1, 1, '#ffd98a'); }
   for (const x of [78, 152]) { wall(x, 26, 14, 114, 1); b(x - 2, 24, 18, 4, lt(S, .24)); b(x - 2, 27, 18, 1, '#c8a05a'); spire(g, x + 7, 4, 10, 20, R, 0); b(x + 7, 0, 1, 5, '#f2c14a'); b(x + 5, 40, 3, 8, '#ffd98a'); b(x + 5, 64, 3, 8, '#ffd98a'); }
-  b(121, 0, 2, 16, '#8a6a44'); b(123, 1, 19, 11, '#2f62b0'); for (let i = 0; i < 11; i++) { b(123 + i * 1.7 | 0, 1 + i, 2, 1, '#ffffff'); b(140 - i * 1.7 | 0, 1 + i, 2, 1, '#ffffff'); }
+  b(121, 0, 2, 16, '#8a6a44'); if (!bare) b(123, 1, 19, 11, '#2f62b0'); if (!bare) for (let i = 0; i < 11; i++) { b(123 + i * 1.7 | 0, 1 + i, 2, 1, '#ffffff'); b(140 - i * 1.7 | 0, 1 + i, 2, 1, '#ffffff'); }
   // two slimmer towers behind the wall
   tower(46, 62, 20, 80); tower(178, 62, 20, 80);
   // the front wall. You can see the planks of the walkway between its two edges
@@ -293,15 +293,75 @@ function taxiArt(way, f) {
   q(4, 34, 54, 4, '#2a1c4866'); q(12, 4, 30, 14, K); q(13, 4, 28, 6, H); q(14, 3, 26, 1, H); q(4, 17, 54, 17, K); q(4, 17, 54, 2, H); q(43, 15, 14, 3, K); q(16, 11, 10, 8, '#6f9ab8'); q(28, 11, 11, 8, '#8fc3d8'); q(17, 11, 3, 2, '#dff2f8'); q(21, 1, 11, 4, '#ffb03a'); q(55, 22, 3, 4, '#ffe9a0'); q(4, 23, 2, 3, '#ff7a6a'); q(27, 19, 1, 13, '#23283c'); q(22, 24, 3, 1, '#c4ccd8');
   for (const x of [15, 47]) { const c = way > 0 ? x : 62 - x; oval(g, c, 33, 5, 5, '#1c1828'); oval(g, c, 33, 3, 3, '#a4a8b8'); b(Math.round(c - .5 + Math.cos(f * .8) * 2), Math.round(32.5 + Math.sin(f * .8) * 2), 1, 1, '#ffffff'); } return finish(g, .08, .14);
 }
-function swanArt(f) { const g = sheet(28, 24), b = (...a) => box(g, ...a), W = '#ffffff'; oval(g, 11, 15, 9, 5, W); oval(g, 9, 13, 6, 3, '#e4eaf4'); b(3, 11, 4, 3, W); for (let i = 0; i < 10; i++) b(19 + Math.round(Math.sin(i / 9 * 3) * 2), 5 + i, 3, 1, W); pill(g, 18, 3, 6, 4, 1, W); b(23, 5, 3, 2, '#f08a3a'); b(21, 4, 1, 1, OUT); b(3 + f * 2, 20, 18, 1, '#dcf2f4'); return finish(g, .04, .12); }
+// A swan, side on: a tall curved neck, folded wing with its feathers in rows, and a tail that points up. Four frames, so the head nods and the rings on the water spread.
+const SWAN = ['#ffffff', '#e4eef8', '#c0d4e8', '#94aeca'];
+function swanArt(f) {
+  const g = sheet(60, 48), b = (...a) => box(g, ...a), [W, A, B, C] = SWAN, nod = [0, 0, 1, 1][f], wag = [0, 1, 1, 0][f];
+  // the tail, pointing up, then the body sitting low in the water
+  for (let i = 0; i < 18; i++) { const y = 18 + wag + Math.round(i * .42), n = 3 + Math.round(i * .95); b(3 + i, y, 1, n, W); b(3 + i, y + (n * .55 | 0), 1, n - (n * .55 | 0), A); b(3 + i, y + n - 2, 1, 2, B); if (i > 3) { b(3 + i, y + (n * .36 | 0), 1, 1, i % 6 < 4 ? B : W); b(3 + i, y + (n * .68 | 0), 1, 1, i % 7 < 5 ? C : A); } }
+  for (let x = 10; x < 48; x++) { const u = (x - 10) / 37, top = Math.round(38 - 13 * Math.sin(Math.min(1, u * .9 + .14) * Math.PI) ** .55), low = Math.round(39 + 2.4 * Math.sin(u * Math.PI) ** .5); for (let y = top; y < low; y++) { const v = (y - 24) / 17; b(x, y, 1, 1, v > .88 ? C : v > .72 ? B : v > .5 ? A : W); } }
+  // the neck, one smooth curve from the breast up to the head
+  const P = [[43, 36], [51, 27], [36, 20], [42, 8]], at = t => [0, 1].map(k => (1 - t) ** 3 * P[0][k] + 3 * (1 - t) ** 2 * t * P[1][k] + 3 * (1 - t) * t * t * P[2][k] + t ** 3 * P[3][k]);
+  for (let i = 0; i <= 70; i++) { const t = i / 70, [x, y] = at(t), w = 10 - Math.min(1, t * 1.9) * 5, X = Math.round(x - w / 2), Y = Math.round(y + nod * t), n = Math.round(w); b(X, Y, n, 2, W); b(X, Y, Math.max(1, Math.round(w * .28)), 2, t < .4 ? C : B); b(X + Math.round(w * .28), Y, 1, 2, t < .4 ? B : A); b(X + n - 1, Y, 1, 2, A); }
+  // head, black mask and orange beak
+  const h = nod; oval(g, 44, 8 + h, 4, 3, W); b(40, 9 + h, 3, 2, B); b(43, 11 + h, 4, 1, A); b(42, 5 + h, 3, 1, W); b(46, 6 + h, 3, 3, '#241c38'); b(45, 7 + h, 2, 1, '#241c38'); b(47, 9 + h, 2, 1, '#241c38');
+  b(49, 7 + h, 2, 3, '#f58a3a'); b(51, 8 + h, 2, 3, '#f07a2c'); b(53, 10 + h, 2, 2, '#d8601c'); b(49, 7 + h, 2, 1, '#ffb464'); b(51, 8 + h, 2, 1, '#ffb464'); b(50, 9 + h, 1, 1, '#8a3c1c');
+  // the folded wing arches up over the back. Rows of feathers, the long ones reaching past the body
+  for (let x = 12; x < 40; x++) { const u = (x - 12) / 27, top = Math.round(28 - 11 * Math.sin((u * .86 + .1) * Math.PI) ** .7 + (u < .2 ? (.2 - u) * 14 : 0)), low = Math.round(36 - 4 * (1 - u) ** 2 - (u > .86 ? (u - .86) * 30 : 0)); for (let y = top; y < low; y++) { const v = (y - top) / (low - top); b(x, y, 1, 1, v < .5 ? W : v < .8 ? A : B); } b(x, low, 1, 1, C); }
+  for (const [r, y0, n, step, c] of [[0, 22, 4, 6, B], [1, 26, 4, 7, C], [2, 30, 4, 7, C]]) for (let k = 0; k < n; k++) { const x = 33 + r - k * step, y = y0 + (k * k * .25 | 0) - (k === 0 ? 0 : 1); for (let i = 0; i < step; i++) { const d = Math.round(Math.sin(i / (step - 1) * Math.PI) * 1.6); if (x - i > 11) b(x - i, y + d, 1, 1, c); } if (x - step > 11) b(x - step + 1, y - 1, 1, 1, c); }
+  finish(g, 0, .08, .82);
+  return onWater(g, 28, 40, 26, f);
+}
+// Rings on the water and a soft broken reflection. cx and y are where the bird sits, w how wide it is.
+function onWater(g, cx, y, w, f) {
+  const c = g.canvas; g.clearRect(0, y, c.width, c.height - y);
+  for (let k = 0; k < 4; k++) { const n = w * (1.5 - k * .3) | 0, x = cx - (n >> 1) + ((k + f) & 1); g.fillStyle = k ? '#ffffff40' : '#ffffff8c'; for (let i = 0; i < n; i += 7) g.fillRect(x + i, y + k + (k > 1 ? 1 : 0), 5 - (k > 2 ? 2 : 0), 1); }
+  const r = w * .62 + f * 2 | 0; g.fillStyle = ['#e4f6fcd0', '#e4f6fcb0', '#e4f6fc88', '#e4f6fc50'][f]; for (const s of [-1, 1]) for (let i = 0; i < 4; i++) g.fillRect(cx + s * (r - i * i * .8) - 1 | 0, y - 2 + i * 2, 2 + i, 1);
+  return c;
+}
+// Her cygnet: a round ball of grey fluff with a dark beak
+function cygnetArt(f) {
+  const g = sheet(28, 24), b = (...a) => box(g, ...a), nod = f >> 1, W = '#f6f3ee', A = '#dedce2', B = '#b8bacb', C = '#9296b0';
+  b(3, 10 + (f & 1), 3, 4, A); b(4, 9 + (f & 1), 2, 2, W); oval(g, 11, 14, 8, 5, A); oval(g, 10, 13, 6, 3, W); b(5, 17, 13, 2, B); b(7, 18, 9, 1, C); for (const [x, y] of [[6, 14], [9, 15], [12, 14], [8, 12]]) b(x, y, 3, 1, B);
+  pill(g, 15, 6 + nod, 5, 9 - nod, 1, W); b(15, 8 + nod, 1, 6, A); oval(g, 18, 6 + nod, 4, 3, W); b(15, 7 + nod, 2, 2, A); b(19, 5 + nod, 1, 2, OUT); b(22, 6 + nod, 3, 2, '#4a4660'); b(22, 6 + nod, 2, 1, '#6c6884');
+  finish(g, 0, .08, .78); return onWater(g, 11, 18, 14, f);
+}
+// A flag in the wind. pic draws it flat, w by h; every column then rides up and down on a wave that runs away from the pole.
+function wavingFlag(w, h, pic) {
+  const flat = sheet(w, h); pic(flat);
+  return Array.from({ length: 8 }, (_, f) => {
+    const g = sheet(w + 4, h + 10);
+    for (let i = 0; i < w; i++) { const far = Math.min(1, i / w * 1.5 + .12), a = i * 6.283 / 15 - f / 8 * 6.283, y = 5 + Math.round(Math.sin(a) * 2 * far), tilt = Math.cos(a) * far; g.drawImage(flat.canvas, i, 0, 1, h, 2 + i, y, 1, h); if (Math.abs(tilt) > .35) { g.globalCompositeOperation = 'source-atop'; g.globalAlpha = Math.abs(tilt) * .26; box(g, 2 + i, y, 1, h, tilt > 0 ? '#2a1c48' : '#fff6e0'); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; } }
+    return finish(g, .04, .1);
+  });
+}
+const redFlag = g => { for (let i = 0; i < 20; i++) { const h = 11 - (i * .28 | 0); box(g, i, (11 - h) >> 1, 1, h, '#c8343c'); box(g, i, 5, 1, 1, '#f2c14a'); } box(g, 0, 0, 1, 11, '#f2c14a'); };
+const saltire = g => { box(g, 0, 0, 22, 13, '#2f62b0'); for (let i = 0; i < 22; i++) { const y = i * 11 / 21 | 0; box(g, i, y, 1, 2, '#ffffff'); box(g, i, 11 - y, 1, 2, '#ffffff'); } };
 // Whoever lives in the loch: only a head, a neck and two humps. up is how far out of the water it is.
-function monsterArt(up) {
-  if (up < .06) return sheet(96, 58).canvas;
-  const g = sheet(96, 58), C = '#5fae8c', b = (...a) => box(g, ...a), d = Math.round((1 - up) * 46);
-  g.save(); g.beginPath(); g.rect(0, 0, 96, 50); g.clip(); for (const [x, r] of [[54, 15], [80, 11]]) { oval(g, x, 52 + d, r, r + 2, C); oval(g, x - 3, 48 + d, r - 7, r - 7, lt(C, .3)); for (let i = -1; i < 2; i++) b(x + i * 6 - 1, 52 - r - 3 + d + Math.abs(i) * 3, 3, 4, '#f2c14a'); }
-  for (let i = 0; i < 40; i++) { const x = 21 + Math.round(Math.sin(i / 13) * 5), w = 8 + (i > 28 ? (i - 28) / 3 | 0 : 0); b(x, 12 + i + d, w, 1, C); b(x, 12 + i + d, 2, 1, lt(C, .35)); b(x + w - 2, 12 + i + d, 2, 1, dk(C, .25)); if (i % 7 < 3) b(x + 3, 12 + i + d, 3, 1, '#c8e8b0'); }
-  pill(g, 8, 3 + d, 22, 13, 4, C); pill(g, 9, 4 + d, 14, 4, 2, lt(C, .3)); b(6, 9 + d, 8, 6, C); b(16, 6 + d, 4, 5, '#ffffff'); b(16, 7 + d, 2, 3, OUT); b(7, 10 + d, 1, 1, OUT); b(8, 13 + d, 9, 1, OUT); b(16, 12 + d, 1, 1, OUT); b(24, d, 2, 4, '#f2c14a'); b(28, 1 + d, 2, 4, '#f2c14a'); b(19, 11 + d, 3, 2, '#f49ab0'); g.restore();
-  const h = sheet(96, 58); h.drawImage(finish(g, .05, .14), 0, 0); for (const [x, w] of [[14, 24], [38, 34], [68, 24]]) { box(h, x, 49, w, 2, '#dcf2f4'); box(h, x + 4, 52, w - 8, 1, '#a8d4dc'); } return h.canvas;
+// Where each part goes into the water: middle, half its width, and how deep the curve of its foot is. f is the frame of the rings, which spread out in ovals and fade.
+const LOW = 72, PARTS = [[42, 9, 4], [77, 19, 7], [109, 12, 5]], RINGS = [[42, 9, 4], [91, 32, 8]];
+function monsterArt(up, f = 0) {
+  const W = 148, H = 96; if (up < .06) return sheet(W, H).canvas;
+  const g = sheet(W, H), b = (...a) => box(g, ...a), d = Math.round((1 - up) * 70), C = '#58b48c', L = '#8ad8a8', K = '#3a8a74', T = '#f6e2a8';
+  // two humps and the tip of a tail, round and lit from the left
+  const hump = (cx, r, h) => { for (let y = 0; y < h + 8; y++) { const w = Math.round(r * Math.sqrt(1 - Math.max(0, 1 - y / h) ** 2)); for (let x = -w; x < w; x++) { const v = x / r * .7 + y / h * .5; b(cx + x, LOW - h + y + d, 1, 1, v < -.12 ? L : v < .62 ? C : K); } } for (const [x, y, w] of [[-.1, .2, 5], [.32, .34, 4], [-.38, .5, 4], [.12, .6, 5]]) { b(cx + x * r | 0, LOW - h + (y * h | 0) + d, w, 2, K); b((cx + x * r | 0) + 1, LOW - h + (y * h | 0) + d - 1, w - 2, 1, K); } };
+  hump(77, 19, 24); hump(109, 12, 14); for (let i = 0; i < 16; i++) { const w = 2 + (i >> 2); b(130 + Math.round(Math.sin(i / 6) * -4), LOW - 11 + i + d, w, 1, C); b(130 + Math.round(Math.sin(i / 6) * -4), LOW - 11 + i + d, 1, 1, L); }
+  // the neck: one long curve, pale at the throat, spotted at the back
+  const P = [[43, 80], [54, 52], [31, 40], [34, 14]];
+  for (let i = 0; i <= 120; i++) { const t = i / 120, [x, y] = [0, 1].map(k => (1 - t) ** 3 * P[0][k] + 3 * (1 - t) ** 2 * t * P[1][k] + 3 * (1 - t) * t * t * P[2][k] + t ** 3 * P[3][k]), w = Math.round(18 - Math.min(1, t * 1.25) * 7), X = Math.round(x - w / 2), Y = Math.round(y) + d; b(X, Y, w, 1, C); b(X, Y, Math.round(w * .34), 1, (Math.round(y) % 5) ? T : '#dcbc84'); b(X + Math.round(w * .34), Y, 2, 1, L); b(X + w - 3, Y, 3, 1, K); }
+  for (const [x, y, w] of [[43, 60, 4], [45, 51, 3], [40, 44, 4], [36, 34, 3], [36, 25, 3]]) { b(x, y + d, w, 3, K); b(x + 1, y - 1 + d, w - 2, 1, K); }
+  // a round, sleepy, friendly head
+  oval(g, 32, 13 + d, 10, 8, C); oval(g, 20, 17 + d, 10, 6, C); oval(g, 30, 9 + d, 7, 4, L); oval(g, 18, 14 + d, 6, 3, L); oval(g, 20, 21 + d, 8, 2, T); b(26, 20 + d, 5, 3, T);
+  for (const x of [30, 37]) { b(x, 2 + d, 3, 5, K); b(x, 1 + d, 3, 2, '#f2c14a'); } b(12, 14 + d, 2, 1, OUT); for (let i = 0; i < 13; i++) b(12 + i, 19 + d - (i > 9 ? i - 9 : 0), 1, 1, '#2a4a48');
+  b(26, 9 + d, 5, 6, '#ffffff'); b(26, 10 + d, 3, 4, OUT); b(26, 10 + d, 1, 1, '#ffffff'); b(26, 8 + d, 5, 1, K); b(27, 16 + d, 4, 2, '#f49ab0'); b(38, 13 + d, 3, 2, K); b(35, 17 + d, 3, 2, K);
+  const foot = x => LOW + Math.max(0, ...PARTS.map(([cx, r, k]) => Math.abs(x - cx) < r + 2 ? k * Math.sqrt(1 - ((x - cx) / (r + 2)) ** 2) : 0)) | 0;
+  finish(g, .05, .12); for (let x = 0; x < W; x++) g.clearRect(x, foot(x), 1, H);
+  // rings first, so the body stands inside them, then a line of foam where it meets the water
+  const h = sheet(W, H), body = g.getImageData(0, 0, W, H).data, wet = (x, y) => body[(y * W + x) * 4 + 3] > 0, near = RINGS.filter(([cx, r]) => { for (let x = cx - r; x <= cx + r; x++) if (wet(x, foot(x) - 1)) return true; });
+  for (const [cx, r, k] of near) for (let n = 0; n < 3; n++) { const out = (n + f / 6) / 3, rx = r + 3 + out * 12, ry = k + 2 + out * 7, m = Math.ceil(rx * 6); h.globalAlpha = (1 - out) ** .7 * .9; for (let i = 0; i < m; i++) { const a = i / m * 6.283; if (hash(i / m * 26 | 0, n * 7 + cx) > .06 + out * .22) box(h, Math.round(cx + Math.cos(a) * rx), Math.round(LOW + 1 + Math.sin(a) * ry), 1, 1, '#e4f8fc'); } }
+  h.globalAlpha = 1; h.drawImage(g.canvas, 0, 0);
+  for (let x = 0; x < W; x++) { const y = foot(x); if (wet(x, y - 1)) { box(h, x, y - 1, 1, 1, '#9cd4dc'); box(h, x, y, 1, (x + f) % 7 < 5 ? 2 : 1, '#f2fcfe'); } }
+  return h.canvas;
 }
 function giftCartArt() {
   const g = sheet(72, 72), b = (...q) => box(g, ...q); for (const x of [8, 61]) b(x, 24, 3, 40, '#6a4a34'); slab(g, 5, 42, 62, 11, 14, '#2f4a8a', '#d8a870'); for (let i = 0; i < 5; i++) { const x = 9 + i * 12; if (i % 3 === 0) { b(x, 40, 9, 7, '#d8332f'); b(x + 1, 41, 7, 2, '#a8dcec'); } else if (i % 3 === 1) { oval(g, x + 4, 42, 4, 4, '#c4e6f2'); b(x + 1, 46, 7, 2, '#8a5a34'); b(x + 3, 41, 2, 3, '#ffffff'); } else { b(x, 40, 8, 8, '#4f9a7a'); b(x, 40, 8, 2, '#f2c14a'); } }
@@ -353,12 +413,28 @@ function ukPlace() {
 }
 // Water with soft ripples, a little darker under the banks
 function ukWater(g, x, y, W, q = y) { const v = haze(x * .05, q * .3, 5) + (haze(x * .02, q * .06, 8) - .5) * .8; box(g, x, y, 2, 1, v < .36 ? W[0] : v < .72 ? mix(W[0], W[1], .7) : v < .86 ? W[1] : mix(W[1], W[2], .5)); }
-function ukSea(g, W) { for (let y = 176; y < UH; y++) for (let x = 670; x < UW; x += 2) if (inRiver(x, y) || inLoch(x, y)) ukWater(g, x, y, W); }
+// The river and the lake are holes in the land, and the moving water shows through them
+const UK_POOLS = [[664, 176, 200, UH - 176], [LOCH[0] - LOCH[2] - 2, LOCH[1] - LOCH[3] - 6, LOCH[2] * 2 + 4, LOCH[3] * 2 + 12]];
+function ukSea(g) { for (const [X, Y, w, h] of UK_POOLS) for (let y = Y; y < Y + h; y++) for (let x = X; x < X + w; x += 2) if (inRiver(x, y) || inLoch(x, y)) g.clearRect(x, y, 2, 1); }
+const ukFlock = Array.from({ length: 5 }, (_, i) => ({ x: i * 270, y: 270 + i * 197 % 470, v: 34 + i * 6 }));   // gulls passing overhead
+const ukFish = [[752, 452, 0], [772, 560, 1], [748, 690, 2]].map(([x, y, k], i) => ({ x, y, k, v: 11 + i * 3, pals: Array.from({ length: 5 }, (_, n) => [hash(n, i + 60) * 44 - 22 | 0, hash(n, i + 70) * 26 - 13 | 0, n * 1.7]) }));
+let fishPics = null, gullPics = null;
+function ukSwim(g, cx, cy, t) {
+  fishPics ||= [['#5f8fc0', '#a9d4ea', 12], ['#f0a03a', '#fff0c0', 11], ['#a0b8c8', '#e4eef4', 13]].map(([a, b, n]) => [fish(0, a, b, n), fish(1, a, b, n)]);
+  g.globalAlpha = .8;
+  for (const s of ukFish) for (const [dx, dy, q] of s.pals) { const x = Math.round(s.x + dx + Math.sin(t * .8 + q) * 5) - cx, y = Math.round(s.y + dy + Math.sin(t * 1.1 + q) * 4) - cy, im = fishPics[s.k][Math.floor(t * 5 + q) & 1]; g.save(); g.translate(x, y); if (s.v < 0) g.scale(-1, 1); g.drawImage(im, -9, -5); g.restore(); }
+  g.globalAlpha = 1;
+}
+function ukGulls(g, cx, cy, t) {
+  gullPics ||= [gull(0), gull(1), gull(2)];
+  for (const b of ukFlock) { const x = Math.round(b.x) - cx, y = Math.round(b.y) - cy; box(g, x - 8, y + 20, 14, 2, '#16335a33'); g.drawImage(gullPics[Math.floor(t * 6 + b.v) % 4 % 3], x - 14, y - 40); }
+}
+// A short wooden landing for the rowing boat
+function landingArt() { const g = sheet(58, 34), b = (...a) => box(g, ...a); for (const x of [6, 46]) { b(x, 8, 6, 23, '#7a5238'); b(x, 8, 2, 23, '#a87850'); } b(2, 6, 54, 14, '#b98a62'); for (let x = 2; x < 56; x += 7) { b(x, 6, 1, 14, '#7a5238'); b(x + 1, 6, 6, 2, '#dcb088'); } b(2, 18, 54, 4, '#8a5f42'); b(2, 21, 54, 1, '#5f3f34'); for (const x of [5, 45]) { b(x, 1, 8, 9, '#8a5f42'); b(x, 1, 8, 2, '#dcb088'); b(x, 1, 2, 9, '#b98a62'); } return finish(g, .04, .12); }
 function paintUK(place) {
   const S = UK, g = sheet(UW, UH), b = (...a) => box(g, ...a);
-  Object.assign(place, { sky: {}, land: {}, S, high: 184, sun: [840, 100], moon: [420, 40], since: '', told: new Set(), found: new Set(), rise: 0,
-    dusk(d) { const p = sheet(UW, UH); ukSea(p, PINK_WATER); p.globalCompositeOperation = 'destination-out'; p.fillRect(660, DECK[0] - 8, 210, DECK[1] - DECK[0] + 46); d.globalAlpha = .78; d.drawImage(p.canvas, 0, 0); d.globalAlpha = 1; } });
-  place.clouds = [[90, 96, 120, 1], [250, 52, 70, 2], [430, 92, 130, 3], [640, 70, 110, 4], [1110, 58, 100, 5], [-50, 60, 100, 6], [540, 34, 60, 7], [940, 92, 110, 8]].map(([x, y, w, k]) => ({ x, y, w, pace: 3 + (k % 3) * 1.4, pics: {}, k }));
+  Object.assign(place, { sky: {}, land: {}, S, high: 184, sun: [840, 100], moon: [420, 40], since: '', told: new Set(), found: new Set(), rise: 0, pools: UK_POOLS, swim: ukSwim });
+  place.clouds = [[330, 40, 150, 9, 'streak'], [820, 46, 130, 11, 'wisp'], [600, 62, 120, 6, 'flock'], [60, 58, 110, 12, 'wisp'], [1060, 40, 110, 10, 'flock'], [120, 100, 130, 1], [270, 74, 90, 2, 'torn'], [440, 100, 150, 3, 'bank'], [700, 92, 120, 4], [880, 104, 130, 8, 'torn'], [1130, 88, 120, 5, 'bank']].map(([x, y, w, k, kind]) => ({ x, y, w, kind, pace: ({ streak: 1.6, wisp: 1.8, flock: 2.4 })[kind] || 3.4 + (k % 3) * 1.2, pics: {}, k }));
   // far away: green hills, then the rooftops of London on one side and purple Scottish hills on the other
   hills(g, UW, 172, [[880, 30, 100]], S.hills[0], 3); hills(g, UW, 176, [[990, 62, 110], [1150, 78, 120]], '#a49cc4', 5); hills(g, UW, 180, [[920, 30, 90], [1070, 44, 100]], '#8a94a8', 7);
   for (let x = 0; x < 880; x += 0) { const n = hash(x, 77), w = 14 + n * 20 | 0, h = (12 + hash(x, 78) * 34) * (x > 780 ? .6 : 1) | 0; b(x, 176 - h, w, h + 30, n > .5 ? '#a4b4c8' : '#94a6be'); if (n > .8) b(x + (w >> 1), 176 - h - 8, 2, 8, '#94a6be'); for (let k = 4; k < h; k += 6) for (let i = 3; i < w - 3; i += 5) b(x + i, 176 - h + k, 2, 2, '#c4d2e0'); x += w + 1; }
@@ -376,7 +452,7 @@ function paintUK(place) {
   // flower beds in front of the museum
   for (const x of [28, 90]) { pill(g, x, 606, 48, 16, 3, '#a8a0a8'); b(x + 2, 608, 44, 11, '#4f8a48'); for (let i = 0; i < 26; i++) b(x + 3 + hash(i, x) * 41 | 0, 609 + hash(i, x + 1) * 8 | 0, 2, 2, ['#f08aa0', '#ffe27a', '#ffffff', '#e0503f'][i % 4]); }
   // the river and the lake, with grassy or stone banks
-  ukSea(g, S.water);
+  ukSea(g);
   for (let y = 178; y < UH; y++) { const m = riverMid(y), h = riverHalf(y), L = Math.round(m - h), Rr = Math.round(m + h); if (y > DECK[0] - 6 && y < DECK[1] + 6) continue; b(L - 7, y, 7, 1, '#ece4dc'); b(L - 7, y, 1, 1, '#a49ca8'); b(L - 1, y, 1, 1, '#8c8494'); b(L, y, 6, 1, y % 5 === 4 ? '#6a6274' : '#8a8292'); b(L + 6, y, 3, 1, dk(S.water[0], .25)); if (y % 14 < 2) b(L - 6, y, 5, 1, '#c4bcc0'); b(Rr - 3, y, 3, 1, dk(S.water[0], .2)); b(Rr, y, 3, 1, '#b08a5c'); b(Rr + 3, y, 2, 1, S.blade); if (hash(y, 91) > .7) { b(Rr - 1, y - 5, 1, 7, '#5a8a48'); b(Rr + 1, y - 7, 1, 8, '#7cac58'); } }
   for (let x = 900; x < 1182; x++) for (let y = 216; y < 316; y++) { if (inLoch(x, y) && !inLoch(x, y - 1)) { for (let k = 0; k < 6; k++) b(x, y + k, 1, 1, k < 2 ? lt(S.grass, .2) : k > 4 ? '#6a5240' : x % 6 === 1 ? '#c49a68' : '#a07a50'); b(x, y + 6, 1, 2, dk(S.water[0], .25)); } else if (!inLoch(x, y) && inLoch(x, y - 1)) { b(x, y - 1, 1, 1, S.water[2]); b(x, y, 1, 4, '#dcc898'); b(x, y + 4, 1, 1, '#b8a474'); if (hash(x, 37) > .66) b(x, y - 5, 1, 8, hash(x, 38) > .5 ? '#7cac58' : '#5a8a48'); } }
   for (const [x, y, r] of [[736, 184, 10], [750, 182, 9], [764, 183, 8], [730, 190, 8]]) { oval(g, x, y, r, r - 2, '#3f7a50'); oval(g, x - 2, y - 2, r - 3, r - 4, '#6cae64'); }
@@ -398,7 +474,7 @@ function paintUK(place) {
   // dry stone walls and daisies
   for (const [x, y, w] of [[964, 432, 180], [968, 716, 170]]) for (let i = 0; i < w; i += 7) { const h = 9 + hash(i, y) * 3 | 0; b(x + i, y - h, 7, h, OUT); b(x + i, y - h, 6, h - 1, ['#b4aeb4', '#a49ea8', '#c4bec0'][i / 7 % 3 | 0]); b(x + i, y - h, 6, 2, '#dcd8dc'); b(x + i, y - (h >> 1), 6, 1, '#7c7684'); b(x + i, y, 7, 2, '#2a1c4830'); }
   for (let i = 0; i < 170; i++) { const x = 862 + hash(i, 51) * 320 | 0, y = 410 + hash(i, 52) * 340 | 0; if (Math.hypot((x - rx) / 160, (y - ry) / 108) > 1) { b(x, y, 3, 2, i % 3 ? '#ffffff' : '#ffe27a'); b(x + 1, y, 1, 1, '#f2c14a'); } } for (let i = 0; i < 40; i++) { const x = 16 + hash(i, 57) * 236 | 0, y = 672 + hash(i, 58) * 78 | 0; b(x, y, 3, 2, i % 3 ? '#ffffff' : '#ffe27a'); }
-  ukSunny = Date.now() / 1000 + 25; place.floor = g.canvas; place.props = [];
+  const birds = []; ukSunny = Date.now() / 1000 + 25; place.floor = g.canvas; place.props = [];
   const put = (img, x, y, o) => { const p = { img: Array.isArray(img) ? img[0] : img, frames: Array.isArray(img) ? img : 0, fps: 3, x, y, ...o }; place.props.push(p); return p; };
   const panes = (n, W = 62) => Array.from({ length: n }, (_, i) => [3 + i * W, i]);
   // the tall city behind everything, then the rooftops of the streets in between
@@ -407,33 +483,45 @@ function paintUK(place) {
   for (const [x, y, k, w] of [[-14, 210, 3, 60], [50, 212, 0, 74], [130, 206, 1, 80], [208, 214, 2, 74], [286, 230, 3, 78], [282, 276, 0, 60], [348, 218, 1, 66], [424, 224, 2, 82], [504, 218, 0, 72], [572, 226, 3, 62], [277, 314, 3, 40], [682, 236, 1, 60], [684, 272, 3, 62], [682, 312, 2, 58]]) put(blockArt(k, w), x, y, { glow: [[10, 49, w - 16, 21]] });
   put(terraceArt(5), 104, 314, { glow: panes(5).flatMap(([x, i]) => [[x + 24, 36, 12, 10], ...[8, 25, 42].filter(w => (i * 3 + w) % 4).map(w => [x + w, 72, 11, 15]), [x + 8, 101, 21, 15]]), halo: panes(5).map(([x]) => [x + 18, 108]) });
   // the palace and its clock tower. At night both are lit from below, like the real ones
-  put(palaceArt(), 459, 316, { glow: [[48, 128, 276, 17], [48, 150, 276, 17], [48, 172, 276, 20], [150, 80, 32, 40], [212, 80, 32, 40], [10, 48, 30, 30], [10, 82, 30, 30], [10, 116, 30, 34]], halo: [[25, 176], [76, 184], [124, 184], [196, 184], [262, 184], [298, 184]] });
+  put(palaceArt(1), 459, 316, { glow: [[48, 128, 276, 17], [48, 150, 276, 17], [48, 172, 276, 20], [150, 80, 32, 40], [212, 80, 32, 40], [10, 48, 30, 30], [10, 82, 30, 30], [10, 116, 30, 34]], halo: [[25, 176], [76, 184], [124, 184], [196, 184], [262, 184], [298, 184]] });
+  // flags fly on their own, so they can wave. x and y are where each one meets its pole
+  const fly = (art, x, y, foot) => put(art, x + art[0].width / 2 - 2, y + art[0].height - 7, { fps: 9, z: foot + .5 - (y + art[0].height - 7) });
+  fly(wavingFlag(21, 13, g => unionFlag(g, 0, 0)), 313, 124, 316);
   put(clockTowerArt(), 630, 316, { z: 1, glow: [[20, 74, 36, 36], [14, 52, 48, 14], [15, 180, 46, 34]], halo: [[38, 92], [28, 204], [48, 204]] }); put(towerBridgeArt(), 765, 330, { z: -2, glow: [66, 170].flatMap(X => [[X + 12, 66, 24, 14], [X + 12, 96, 24, 14]]), halo: [66, 170].flatMap(X => [[X + 24, 74], [X + 24, 104]]) }); put(bridgeRailArt(), 765, 380, { z: 2 });
   put(museumArt(), 140, 572, { glow: [...[4, 162].flatMap(x => [110, 142].flatMap(y => [0, 1, 2, 3].map(i => [x + 10 + i * 17, y - 1, 6, 21]))), [110, 126, 24, 46], [98, 91, 47, 15]], halo: [[122, 150], [40, 150], [204, 150]] }); put(flip(dinoArt()), 236, 652, {});
   put(phoneBoxArt(), 588, 442, { glow: [[7, 13, 20, 42]], halo: [[17, 36]] }); put(giftCartArt(), 537, 468, { glow: [[6, 36, 60, 12]], halo: [[36, 44]] }); put(coachStopArt(), 60, 394, { glow: [[2, 22, 60, 13]], halo: [[32, 32]] }); put(teaRoomArt(), 400, 706, { glow: [[13, 83, 28, 21], [70, 83, 28, 21], [51, 82, 10, 14], [9, 63, 94, 10]], halo: [[27, 94], [84, 94]] });
   put([0, 1, 2, 3].map(fountain), 425, 562, { fps: 6 }); place.eye = put([0, 1, 2, 3, 4, 5, 6, 7].map(eyeArt), 632, 650, { fps: 1.6, glow: [[0, 0, 176, 178], [71, 181, 34, 12]], halo: [[88, 88], [88, 10], [10, 88], [166, 88], [33, 33], [143, 33], [33, 143], [143, 143]] });
-  put(castleArt(), 1060, 238, { glow: [...[52, 74].flatMap(y => [98, 118, 138].map(x => [x, y - 1, 7, 13])), ...[83, 157].flatMap(x => [[x, 40, 3, 8], [x, 64, 3, 8]]), ...[50, 66, 176, 192].map(x => [x, 134, 3, 9]), ...[82, 156].flatMap(x => [[x, 122, 3, 9], [x, 146, 3, 9]]), [20, 134, 3, 9], [220, 134, 3, 9]], halo: [[122, 68], [60, 140], [184, 140], [122, 150]] });
+  put(castleArt(1), 1060, 238, { glow: [...[52, 74].flatMap(y => [98, 118, 138].map(x => [x, y - 1, 7, 13])), ...[83, 157].flatMap(x => [[x, 40, 3, 8], [x, 64, 3, 8]]), ...[50, 66, 176, 192].map(x => [x, 134, 3, 9]), ...[82, 156].flatMap(x => [[x, 122, 3, 9], [x, 146, 3, 9]]), [20, 134, 3, 9], [220, 134, 3, 9]], halo: [[122, 68], [60, 140], [184, 140], [122, 150]] });
+  const red = wavingFlag(20, 11, redFlag); fly(wavingFlag(22, 13, saltire), 1061, 45, 238);
+  [[85, 82], [159, 82], [22, 92], [222, 92]].forEach(([x, y], i) => fly([...red.slice(i * 3 % 8), ...red.slice(0, i * 3 % 8)], 938 + x + 2, 44 + y - 17, 238));
   UK_LAMPS.forEach(([x, y]) => put(lampPostArt(), x, y, { glow: [[9, 6, 9, 12]], halo: [[13, 12]] })); UK_TREES.forEach(([x, y, w, h, k], i) => put(sakura(w, h, i + 5, S, k), x, y)); UK_PINES.forEach(([x, y, h], i) => put(pineArt(i, h), x, y));
   // the ring of stones, with a curved line of slabs along the top of the ones that still stand together
   const stand = (x, y, w, h, k, lean) => put(stoneArt(w, h, k, lean), x, y), cap = (x0, y0, h0, x1, y1, h1, k) => { const c = capArt(x1 - x0, (y1 - h1) - (y0 - h0), k), W2 = c.img.width, foot = Math.max(y0, y1) + 1, top = y0 - h0 - 8; put(c.img, x0 - c.ox + W2 / 2, top - c.oy + c.img.height - 2 + 0, { z: foot - (top - c.oy + c.img.height - 2) }); };
   RING_STONES.forEach(([, w, h], i) => { const [x, y] = ringAt(i); stand(x, y, w, h, i * 5 + 3, i % 3 - 1); }); CAPS.forEach(([p, q], i) => { const [x0, y0] = ringAt(p), [x1, y1] = ringAt(q); cap(x0, y0, RING_STONES[p][2], x1, y1, RING_STONES[q][2], 70 + i * 3); });
   INNER.forEach(([x, y, w, h, l], i) => stand(x, y, w, h, i * 7 + 40, l)); cap(984, 566, 50, 1014, 566, 50, 91); cap(1050, 562, 52, 1080, 562, 52, 97);
-  put(boardArt(), 946, 468, {}); put(postbox(), 246, 396, {}); for (const [x, y] of [[336, 548], [510, 610], [978, 398], [330, 716]]) put(bench(), x, y, {}); for (const [x, y] of [[478, 484], [494, 492], [330, 500], [486, 640], [540, 700]]) put([gull(3), gull(3), gull(3)], x, y, {}); [[28, 700, 1], [120, 690, 3], [246, 726, 5], [862, 640, 2], [1080, 744, 4], [866, 560, 6], [300, 404, 2], [500, 744, 3], [300, 744, 1]].forEach(([x, y, k]) => put(bush(['#5fa85a', '#4f9a62', '#74b25a'][k % 3], k, ['#f08aa0', '#ffffff', '#e8a0d0'][k % 3]), x, y, {})); put(tiedBoat('#c8433a'), 822, 606, { z: -300 });
+  put(boardArt(), 946, 468, {}); put(postbox(), 246, 396, {}); for (const [x, y] of [[336, 548], [510, 610], [978, 398], [330, 716]]) put(bench(), x, y, {}); for (const [x, y] of [[478, 484], [494, 492], [330, 500], [486, 640], [540, 700]]) birds.push(put(gull(3), x, y, { roams: 1, hops: 1, hx: x, hy: y, tx: x, ty: y, r: 26, v: 16, rest: hash(x, y) * 3, turn: hash(y, x) * 5, ok: (a, c) => !place.walls[(c >> 1) * place.mw + (a >> 1)] })); [[28, 700, 1], [120, 690, 3], [246, 726, 5], [862, 640, 2], [1080, 744, 4], [866, 560, 6], [300, 404, 2], [500, 744, 3], [300, 744, 1]].forEach(([x, y, k]) => put(bush(['#5fa85a', '#4f9a62', '#74b25a'][k % 3], k, ['#f08aa0', '#ffffff', '#e8a0d0'][k % 3]), x, y, {})); put(landingArt(), 816, 508, { z: -340 }); put(tiedBoat('#c8433a'), 806, 606, { z: -300, bob: 2.4, tied: 504 });
   // sheep hide with only a bit of wool showing, until you find them
   place.sheep = SHEEP.map(([x, y, way], i) => put([sheepArt(0, way), sheepArt(1, way)], x, y - 6, { roams: 1, still: 1, n: i }));
   for (const [x, y, k] of [[956, 740, 1], [874, 600, 1], [1130, 700, -1], [1030, 416, 1]]) put([sheepArt(0, k), sheepArt(1, k)], x, y, { fps: 1 + (x % 3) * .4 });
   // things that move: buses and a taxi on the road, swans on the river, and somebody in the lake
   const wheels = (art, way) => [0, 1, 2, 3].map(f => art(way, f)), glow = way => [[way > 0 ? 9 : 13, 18, 78, 11], [way > 0 ? 22 : 27, 37, 51, 10]];
   place.traffic = [put(wheels(busArt, 1), 380, 350, { roams: 1, way: 1, long: 50, pace: 58, glow: glow(1), halo: [[94, 48]] }), put(wheels(busArt, -1), 900, 371, { roams: 1, way: -1, long: 50, pace: 52, glow: glow(-1), halo: [[6, 48]] }), put(wheels(taxiArt, 1), -260, 350, { roams: 1, way: 1, long: 30, pace: 58, glow: [[16, 11, 24, 8], [55, 22, 3, 4]], halo: [[57, 24]] })];
-  place.swans = [[746, 470], [770, 640]].map(([x, y], i) => put([swanArt(0), swanArt(1)], x, y, { roams: 1, z: -200, home: [x, y], k: i })); place.nessie = put(monsterArt(0), 1040, 288, { roams: 1, z: -60, up: 0 });
+  place.birds = [...birds, ...[[740, 462], [742, 672]].map(([x, y], i) => put([0, 1, 2, 3].map(swanArt), x, y, { roams: 1, z: -200, fps: 2.4, wake: 1, hx: x, hy: y, tx: x, ty: y, r: 56, v: 12, rest: i, flip: i === 1, ok: (a, c) => Math.abs(a - riverMid(c)) < riverHalf(c) - 36 && c > DECK[1] + 66 && !(a > 748 && c > 480 && c < 640) }))];
+  // the swan further down the river has a cygnet, who stays close behind her
+  place.mother = place.birds[place.birds.length - 1]; place.cygnet = put([0, 1, 2, 3].map(cygnetArt), 780, 676, { roams: 1, z: -200, fps: 3.2, flip: true }); place.nessie = put(monsterArt(0), 1046, 298, { roams: 1, z: -58, up: 0 });   // in front of the castle, behind anybody on the path
   return place;
 }
 // Every frame while you are there. people is everybody a bus should stop for.
 const nessies = [];
 function ukMove(place, dt, t, people, calm2) {
-  for (const p of place.swans) { const q = t * .16 + p.k * 2, y = p.home[1] + Math.sin(q * 1.3) * 34; p.y = Math.round(y); p.x = Math.round(riverMid(y) + Math.sin(q) * 30 - 14); }
-  const n = place.nessie; n.up = Math.max(0, Math.min(1, n.up + (place.rise > t ? dt : -dt) * (calm2 ? 99 : 1.5))); const k = Math.round(n.up * 12); n.img = nessies[k] ||= monsterArt(k / 12);
+  const n = place.nessie; n.up = Math.max(0, Math.min(1, n.up + (place.rise > t ? dt : -dt) * (calm2 ? 99 : 1.5))); const k = Math.round(n.up * 12), f = calm2 ? 0 : Math.floor(t * 5) % 6; n.img = nessies[k * 6 + f] ||= monsterArt(k / 12, f);
   if (calm2) return;
+  for (const p of place.birds) { const was = p.moving; amble(p, dt); if (p.hops && !p.moving && (was || (p.turn -= dt) < 0)) { if (!was) p.flip = !p.flip; p.turn = 3 + Math.random() * 4; } }
+  // the cygnet keeps to its mother's tail, and paddles faster when she gets ahead
+  const m = place.mother, c = place.cygnet, gx = m.x + (m.flip ? 38 : -38) - c.x, gy = m.y + 4 - c.y, far = Math.hypot(gx, gy); c.moving = far > (c.moving ? 1.5 : 7);
+  if (c.moving) { const go = Math.min(far, (far > 24 ? 21 : 13) * dt); c.x += gx / far * go; c.y += gy / far * go; if (Math.abs(gx) > 2) c.flip = gx < 0; } else c.flip = m.flip;
+  for (const b of ukFlock) { b.x += b.v * dt; if (b.x > UW + 60) { b.x = -60; b.y = 260 + Math.random() * 480; } }
+  for (const s of ukFish) { s.x += s.v * dt; const off = s.x - riverMid(s.y); if (Math.abs(off) > riverHalf(s.y) - 48) s.v = -Math.sign(off) * Math.abs(s.v); }
   for (const c of place.traffic) {
     const nose = c.x + c.way * c.long, stop = people.some(p => Math.abs(p.y - c.y + 2) < 13 && (p.x - nose) * c.way > -c.long * 2 && (p.x - nose) * c.way < 34) || place.traffic.some(o => o !== c && o.way === c.way && (o.x - c.x) * c.way > 0 && (o.x - c.x) * c.way < o.long + c.long + 16);
     c.now = Math.max(0, Math.min(c.pace, (c.now ?? c.pace) + (stop ? -190 : 60) * dt)); c.run = (c.run || 0) + c.now * dt; c.fps = c.now > 2 ? 9 : 0; c.x += c.way * c.now * dt; if (c.way > 0 ? c.x > UW + 90 : c.x < -90) c.x = c.way > 0 ? -90 - hash(t | 0, 3) * 160 : UW + 90 + hash(t | 0, 4) * 160;
@@ -449,7 +537,8 @@ const UK_WEATHER = [['sun', 34], ['rain', 28], ['fog', 26]], UK_ROUND = UK_WEATH
 function ukNow() { if (ukSkies) return [ukSkies, 1]; const now = Date.now() / 1000, since = now - ukSunny; if (since < 0) return ['sun', 1]; let s = now % UK_ROUND; for (const [kind, secs] of UK_WEATHER) { if (s < secs) return [kind, Math.min(1, s / 4, (secs - s) / 4, since / 4)]; s -= secs; } return ['sun', 1]; }
 const UK_NEWS = { rain: 'Oh. Here comes the drizzle', fog: 'And now it\'s foggy', sun: 'The sun is out! Quick, enjoy it' };
 function ukAir(g, cx, cy, vw, vh, t, { raining, dark }) {
-  if (!raining) return; const [kind, k] = ukNow(); if (kind === 'sun') return; g.save(); g.beginPath(); g.rect(-cx, -cy, UW, UH); g.clip();
+  g.save(); g.beginPath(); g.rect(-cx, 0, UW, vh); g.clip(); ukGulls(g, cx, cy, t); g.restore();
+  if (!raining) return; const [kind, k] = ukNow(); if (kind === 'sun') return; g.save(); g.beginPath(); g.rect(-cx, 0, UW, vh); g.clip();
   if (kind === 'rain') { g.globalCompositeOperation = 'multiply'; g.globalAlpha = k * .3; box(g, 0, 0, vw, vh, '#8a9cb8'); g.restore(); return; }
   const c = dark > .5 ? '#8a98c4' : '#f0f4f8'; g.globalAlpha = k * (dark > .5 ? .2 : .3); box(g, 0, 0, vw, vh, c);
   for (let i = 0; i < 15; i++) { const w = 120 + hash(i, 71) * 160 | 0, h = 16 + hash(i, 72) * 22 | 0, span = UW + w * 2, x = Math.round(((hash(i, 73) * span + t * (7 + i % 4 * 4)) % span) - w - cx), y = Math.round(90 + i * 45 + Math.sin(t * .3 + i) * 6 - cy); if (x > vw || x + w < 0 || y > vh || y + h < 0) continue; g.globalAlpha = k * (.16 + hash(i, 74) * .16); for (const [q, r, up] of [[.5, .5, 0], [.3, .26, .5], [.66, .22, .4]]) oval(g, x + (w * q | 0), y - (h * up | 0), w * r | 0, h >> 1, c); }
