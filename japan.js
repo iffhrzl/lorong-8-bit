@@ -24,6 +24,55 @@ const JW = 720, JY = 96, JH = 520 + JY, LAKE = [12, 86, 436, 112], PIER = [268, 
 // Soft random shapes, the same every time
 function haze(x, y, s = 0) { const i = Math.floor(x), j = Math.floor(y), f = x - i, h = y - j, u = f * f * (3 - 2 * f), v = h * h * (3 - 2 * h), a = hash(i + s * 57, j), b = hash(i + 1 + s * 57, j), c = hash(i + s * 57, j + 1), d = hash(i + 1 + s * 57, j + 1); return (a + (b - a) * u) * (1 - v) + (c + (d - c) * u) * v; }
 
+// Passport stamps: one colour of ink each, with the paper showing through. cut() takes ink away again.
+const STAMP_INK = { fuji: '#d0342c', torii: '#2c5aa8', temple: '#e07818', city: '#2f8a4e' };
+const stampPics = {};
+const stampArt = id => stampPics[id] ||= (() => {
+  const g = sheet(72, 72), ink = STAMP_INK[id], b = (x, y, w, h) => box(g, x, y, w, h, ink), cut = (x, y, w, h) => g.clearRect(x, y, w, h), disc = (cx, cy, r, f) => { for (let y = Math.ceil(-r); y <= r; y++) { const l = Math.round(Math.sqrt(r * r - y * y)); f(cx - l, cy + y, l * 2, 1); } };
+  const card = (x, y, w, h, r, f) => { for (let j = 0; j < h; j++) { const k = Math.min(j, h - 1 - j), i = k < r ? Math.round(r - Math.sqrt(r * r - (r - k - .5) ** 2)) : 0; f(x + i, y + j, w - i * 2, 1); } };
+  // the name in its own ink on a cut-out strip
+  const word = (t, y) => { cut(36 - t.length * 3 - 3, y - 2, t.length * 6 + 5, 11); sign(g, t, 36, y, ink); };
+  ({
+    // round: the mountain, the rising sun and the lake
+    fuji() {
+      disc(36, 36, 35, b); disc(36, 36, 33, cut); disc(36, 36, 31, b); disc(36, 36, 30, cut);
+      disc(50, 20, 7, b);
+      for (let y = 0; y < 30; y++) { const w = Math.round(3 + y * .55 + y * y * .012); b(35 - w, 17 + y, w * 2, 1); } for (let y = 0; y < 13; y++) { const w = Math.round(1.6 + y * .52); for (let x = -w; x < w; x++) if (y < 7 + Math.abs(((x + 40) % 6) - 3) * 2) cut(35 + x, 18 + y, 1, 1); }
+      for (const [x, y] of [[24, 37], [30, 34], [38, 36], [44, 39], [34, 41], [20, 42], [49, 43]]) cut(x, y, 1, 4);
+      for (const [x, y, w] of [[8, 25, 12], [11, 28, 13], [54, 32, 10], [50, 35, 11]]) b(x, y, w, 1);
+      for (let r = 0; r < 2; r++) for (let x = 8; x < 64; x++) { const y = 49 + r * 4 + Math.round(Math.sin(x * .7 + r * 2) * 1); if ((x - 36) ** 2 + (y - 36) ** 2 < 860) b(x, y, 1, 2); } word('FUJI', 58);
+    },
+    // a rounded square: the gate, the path and falling petals
+    torii() {
+      card(1, 1, 70, 70, 9, b); card(3, 3, 66, 66, 8, cut); card(5, 5, 62, 62, 6, b); card(6, 6, 60, 60, 6, cut);
+      for (let i = -26; i <= 26; i++) { const u = Math.abs(i) / 26, y = 15 - Math.round(u ** 2.4 * 5); b(36 + i, y, 1, 4); if (u < .93) b(36 + i, y + 5, 1, 3); }
+      b(14, 28, 44, 4); for (const s of [-1, 1]) for (let y = 22; y < 54; y++) b(Math.round(36 + s * (15 + (y - 22) * .07)) - 3, y, 6, 1); for (const x of [16, 50]) b(x - 1, 50, 9, 4); b(33, 22, 6, 7); cut(35, 23, 2, 4);
+      for (let y = 0; y < 14; y++) { const w = 4 + y * .55 | 0; if (y % 4 !== 3) b(36 - w, 40 + y, w * 2, 1); if (y % 4 !== 3) cut(36 + (y >> 2 & 1 ? 2 : -3), 40 + y, 1, 1); }
+      for (const [x, y] of [[10, 34], [60, 22], [62, 38], [9, 46], [25, 36], [45, 35]]) { b(x, y, 2, 1); b(x + 1, y + 1, 2, 1); } word('TORII', 57);
+    },
+    // a square with cut corners: the temple gate and its lantern
+    temple() {
+      const oct = (o, f) => { const c = 12 - o * .6; for (let y = o; y < 72 - o; y++) { const k = Math.min(y - o, 71 - o - y), i = Math.max(0, Math.round(c - k)); f(o + i, y, 72 - o * 2 - i * 2, 1); } };
+      oct(1, b); oct(3, cut); oct(5, b); oct(6, cut);
+      const roof = (y, top, wide, h) => { for (let j = 0; j < h; j++) { const t = j / (h - 1), w = Math.round(top + (wide - top) * t ** 1.5); b(36 - w, y + j, w * 2, 1); } b(36 - wide - 2, y + h - 2, 3, 1); b(36 + wide - 1, y + h - 2, 3, 1); for (let x = -wide + 3; x < wide - 2; x += 4) cut(36 + x, y + 3, 1, h - 5); };
+      b(35, 7, 2, 4); roof(10, 9, 19, 8); b(20, 19, 32, 5); for (let x = 23; x < 50; x += 5) cut(x, 20, 3, 3); roof(25, 17, 27, 9);
+      for (const x of [13, 25, 43, 55]) b(x, 35, 4, 19); b(12, 35, 48, 2); for (const x of [18, 48]) for (let i = 0; i < 6; i += 2) b(x + i, 40, 1, 14); disc(36, 44, 6, b); for (const y of [40, 43, 46]) cut(31, y, 10, 1); b(33, 37, 6, 1); b(33, 50, 6, 2); b(10, 54, 52, 2); word('TEMPLE', 58);
+    },
+    // a soft tall badge: towers at night over the crossing
+    city() {
+      card(4, 1, 64, 70, 22, b); card(6, 3, 60, 66, 20, cut); card(8, 5, 56, 62, 18, b); disc(51, 16, 4, cut); disc(49, 15, 3, b);
+      for (const [x, y] of [[20, 14], [14, 24], [57, 26], [44, 10]]) cut(x, y, 1, 1);
+      for (const [x, y, w, h] of [[12, 30, 9, 26], [22, 22, 10, 34], [42, 26, 8, 30], [51, 34, 9, 22]]) { cut(x, y, w, h); for (let r = y + 2; r < y + h - 2; r += 4) for (let c = x + 1; c < x + w - 1; c += 3) b(c, r, 2, 2); }
+      // the tall tower
+      cut(36, 8, 1, 12); cut(35, 14, 3, 6); cut(33, 20, 7, 3); for (let y = 0; y < 33; y++) { const w = 2 + (y * .09 | 0); cut(36 - w, 23 + y, 1, 1); cut(36 + w, 23 + y, 1, 1); if (y % 5 === 0) cut(36 - w, 23 + y, w * 2, 1); }
+      word('CITY', 58);
+    },
+  })[id]();
+  // tiny gaps, like a stamp that was a little dry
+  for (let y = 0; y < 72; y++) for (let x = 0; x < 72; x++) if (haze(x * .14, y * .14, 40) > .72 && hash(x + 7, y + STAMP_INK[id].charCodeAt(2)) > .74) cut(x, y, 1, 1);
+  return g.canvas;
+})();
+
 // Mount Fuji: ridges run down from the crater, lit from one side, with snow lying longest in the gullies.
 function fuji(g, cx, base, half, high, S) {
   const F = S.fuji, tip = Math.max(3, half * .03);
@@ -287,15 +336,13 @@ function pierArt() {
 }
 function rowboat() { const g = sheet(46, 20), b = (...a) => box(g, ...a); for (let i = 0; i < 40; i++) { const u = Math.abs(i - 20) / 20, y = 6 - Math.round(u ** 3 * 4), h = 9 - Math.round(u ** 2 * 5); b(3 + i, y, 1, h, '#a8563c'); b(3 + i, y, 1, 2, '#e89a5c'); b(3 + i, y + h - 2, 1, 2, '#6a2c34'); } b(10, 7, 26, 3, '#5a3038'); b(16, 6, 3, 4, '#d8a060'); b(27, 6, 3, 4, '#d8a060'); return finish(g, .03, .1); }
 function lakeHut() {
-  // a tiled roof seen from above, both slopes, over the end wall with its pointed gable
-  const g = sheet(78, 70), b = (...a) => box(g, ...a), W = '#e8d2a8', T = '#7a4a38', C = '#c84a40';
-  b(8, 40, 62, 25, W); b(8, 40, 17, 25, dk(W, .16)); for (let y = 45; y < 64; y += 5) { b(8, y, 17, 1, dk(W, .3)); b(26, y, 44, 1, dk(W, .12)); } for (let y = 0; y < 23; y++) { const w = Math.round(y * .42); b(16 - w, 18 + y, w * 2 + 1, 1, dk(W, .16)); }
-  for (const x of [7, 24, 68]) { b(x, 39, 3, 26, T); b(x, 39, 1, 26, lt(T, .3)); } b(6, 63, 66, 3, '#8a8494'); b(6, 63, 66, 1, '#b4b0bc');
-  for (let y = 0; y < 12; y++) for (let x = 17 + (11 - y) * .55 | 0; x < 66 + (11 - y) * .3; x++) b(x, 4 + y, 1, 1, snowy(roofPixel(lt(C, .2), 0, (12 - y) * 1.4, x, 5), x, y));
-  for (let y = 0; y < 27; y++) { const x0 = 16 + Math.round(y * .4); for (let x = x0; x < 67 + y * .16; x++) b(x, 16 + y, 1, 1, snowy(roofPixel(C, 0, y, x - x0, 3), x, y + 16)); b(15 - Math.round(y * .45), 16 + y, 3, 2, '#6a3440'); b(15 + Math.round(y * .4), 16 + y, 3, 2, '#e89a6c'); }
-  b(15, 13, 53, 4, '#6a3440'); b(15, 13, 53, 2, '#e8806a'); b(27, 43, 45, 2, '#5a2c38'); b(27, 45, 43, 4, dk(W, .3));
-  b(13, 47, 7, 11, T); b(14, 48, 5, 9, '#ffe08a'); b(16, 48, 1, 9, T); b(33, 47, 11, 17, T); b(34, 48, 9, 16, '#a8643c'); b(38, 48, 1, 16, T); b(41, 56, 1, 2, '#ffd23e'); b(51, 48, 13, 10, T); b(52, 49, 11, 8, '#ffe08a'); b(57, 49, 1, 8, T); b(50, 58, 15, 2, lt(T, .3)); slab(g, 52, 3, 8, 5, 8, '#8a7a84', '#c4b8bc'); b(54, 4, 4, 3, '#33283f');
-  return finish(g, .04, .1);
+  // seen like the other houses: the front wall straight on, and the whole tiled roof from above
+  const g = sheet(82, 74), b = (...a) => box(g, ...a), W = '#ecd8b0', T = '#7a4a38';
+  b(9, 38, 64, 30, W); b(9, 38, 64, 8, dk(W, .34)); for (let y = 50; y < 66; y += 5) b(9, y, 64, 1, dk(W, .12)); for (const x of [8, 71]) { b(x, 38, 3, 30, T); b(x, 38, 1, 30, lt(T, .3)); } b(6, 66, 70, 4, '#8a8494'); b(6, 66, 70, 1, '#b8b4c2');
+  for (const x of [15, 52]) { b(x, 48, 15, 12, T); b(x + 1, 49, 13, 10, '#ffe08a'); b(x + 7, 49, 1, 10, T); b(x + 1, 53, 13, 1, T); b(x - 1, 60, 17, 2, lt(T, .3)); b(x + 1, 58, 3, 2, '#5fae6c'); b(x + 6, 58, 3, 2, '#e86a8a'); b(x + 11, 58, 3, 2, '#5fae6c'); }
+  b(35, 47, 12, 19, T); b(36, 48, 10, 18, '#a8643c'); b(37, 50, 8, 5, '#c07c4c'); b(37, 57, 8, 7, '#c07c4c'); b(44, 56, 1, 2, '#ffd23e'); b(33, 66, 16, 3, '#b4b0bc');
+  eaveRoof(g, 41, 5, 78, 38, '#c84a40', { ridge: 44, at: .36, curl: 1, taper: 6, rim: '#8a4a38', seed: 3 });
+  slab(g, 53, 2, 9, 6, 9, '#8a7a84', '#c4b8bc'); b(55, 3, 5, 4, '#33283f'); return finish(g, .04, .1);
 }
 function shoreRock(seed) { const g = sheet(24, 18); oval(g, 12, 11, 9, 6, '#6c7488'); oval(g, 11, 9, 8, 5, '#8c94a4'); oval(g, 9, 7, 5, 3, '#b4bcc4'); box(g, 12 + seed % 3, 11, 4, 1, '#5a6278'); return finish(g, .05, .14); }
 

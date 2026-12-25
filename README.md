@@ -15,6 +15,7 @@ Take the teksi on Lorong 8 to the airport, check in with Kak Farah, choose sprin
 5. **Beat uncle's high score.** Uncle missed the tea because of an arcade machine. Beat him at his own game.
 6. **Say cheese.** Take a photo in one of the booths upstairs in the arcade and show it to Nek Som.
 7. **Hello, neighbour!** Say hello to 19 people. Everybody counts, customers in the shops too. Tap Neighbours at the top to see who is left, where they are, and to be taken to them.
+8. **Stamps of Japan.** Fly to Japan and collect a passport stamp at each of the four landmarks. Like the two before it, you can do this at any time.
 
 The first five tell the story in order; the last two can be done at any time. A badge beside the goal counts them and opens a card explaining each one, and each one you finish gets a splash.
 

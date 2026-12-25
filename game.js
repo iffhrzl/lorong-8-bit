@@ -70,12 +70,13 @@ function showNeighbours() {
   $('folks-list').replaceChildren(...left.length ? [el('li', 'head', `Not met yet (${left.length})`), ...left.map(p => row(p))] : [], ...done.length ? [el('li', 'head', `Met (${done.length})`), ...done.map(p => row(p, 1))] : []);
   openPanel('folks'); $('folks-list').scrollTop = 0;
 }
-// Five missions tell the story, in order. Two more can be done at any time.
+// Five missions tell the story, in order. Three more can be done at any time.
 let side = {}, cheered = new Set();   // side: your booth photo, and whether Nek Som has seen it
 function missionList() {
   return [...MISSIONS.map(([last, name], i) => ({ name, how: HOW[i], done: stage > last, locked: i > 0 && stage <= MISSIONS[i - 1][0] })),
     { name: 'Say cheese', how: 'Take a photo in one of the photo booths upstairs at Arked Lorong 8, then show it to Nek Som in her house on Lorong 6.', note: side.snapped ? 'Photo taken. Now show Nek Som.' : '', done: !!side.cheese },
-    { name: 'Hello, neighbour!', how: `Say hello to ${ENOUGH} people. Everybody counts: neighbours, shopkeepers and customers. Tap Neighbours at the top to see who is left and where they are.`, note: `${met.size} of ${ENOUGH} met`, done: met.size >= ENOUGH }];
+    { name: 'Hello, neighbour!', how: `Say hello to ${ENOUGH} people. Everybody counts: neighbours, shopkeepers and customers. Tap Neighbours at the top to see who is left and where they are.`, note: `${met.size} of ${ENOUGH} met`, done: met.size >= ENOUGH },
+    { name: 'Stamps of Japan', how: 'Take the teksi on Lorong 8 to the airport and fly with Kak Farah. Collect a passport stamp at each of the four landmarks.', note: `${trip.stamps.length} of ${LANDMARKS.length} stamps`, done: trip.stamps.length === LANDMARKS.length }];
 }
 // the badge by the goal, and a splash for anything newly finished
 function checkMissions() {
@@ -538,8 +539,6 @@ function showGoal() {
   if (needFlowers() && here === rooms.bunga) text = cart ? 'Pay Kak Melur at the counter' : 'Make a bouquet at the flower wall';
   if (needCake() && here === rooms.kek) text = cart?.items.some(i => i.cake) ? 'Pay Abang Zul at the counter' : 'Decorate a cake at the table';
   if (stage === 8) text += `, ${kit.length} of ${TALAM.length} so far`;
-  if (here === rooms.airport) text = 'Talk to Kak Farah at the check-in counter to fly';
-  if (here === rooms.japan) text = trip.stamps.length < LANDMARKS.length ? `Explore Japan: ${trip.stamps.length} of ${LANDMARKS.length} passport stamps` : 'All four stamps! Fly home from the bus stop when you like';
   showStamps();
   if (stage === 12) text += ': ' + undelivered().map(id => `${nameOf(id)} (${whereIs(id).replace('in ', '')})`).join(', ');
   if (stage === 17 && here === rooms.arked && !tokens) text = 'Get more tokens from Abang Amir';
@@ -1254,6 +1253,7 @@ function nextStop() {
   if (stage === 17 && here === rooms.arked && tokens) return stops.find(s => s.id === 'kapcai');
   if (here === rooms.rumah && (stage === 8 || stage === 9)) { const id = stage === 9 ? 'stove' : TALAM.find(([n]) => !kit.some(k => k.name === n))?.[1]; if (id) return stops.find(s => s.room === 'rumah' && s.id === id); }
   if (cart?.items.length) return who(TILLS[here.id].id);   // the counter first, if you owe money
+  if (here === rooms.airport && trip.stamps.length < LANDMARKS.length) return who('farah');
   const p = target(); if (!p) return null;
   const room = p.room || 'town'; if (room === here.id) return p;
   if (here === rooms.japan) return null;
@@ -1321,7 +1321,7 @@ function leaveZoom() {
   const z = zoom; if (!z) return;
   if (arc) endPlay(); if (zoom.id === 'booth') boothLeave(); zoom = null; openBox = null; sipping = 0; $('zoom').hidden = true; canvas.classList.remove('near');
   if (me.seat) { me.seat = null; Object.assign(me, me.back, { dir: 'd', flip: false }); }
-  mode = 'walk'; canvas.focus(); showBag(); z.done();
+  mode = 'walk'; canvas.focus(); showBag(); z.done(); checkMissions();
 }
 function fitZoom() {
   if (!zoom) return;
@@ -2354,16 +2354,19 @@ let trip = { stamps: [], keepsakes: [] }, postcard = null; const AWAY = 9;
 function stamp(id) {
   if (!trip.stamps.includes(id)) {
     trip.stamps.push(id); play('done'); const name = LANDMARKS.find(l => l[0] === id)[1];
-    news(trip.stamps.length === LANDMARKS.length ? 'Passport full! You saw all of it.' : `Passport stamp: ${name} (${trip.stamps.length}/${LANDMARKS.length})`);
+    if (trip.stamps.length < LANDMARKS.length) news(`Passport stamp: ${name} (${trip.stamps.length}/${LANDMARKS.length})`);
   }
-  showGoal(); saveGame();
+  showGoal(); if (!zoom) checkMissions(); saveGame();   // with the postcard open, the splash waits until you step back
 }
 function showStamps() {
-  const b = $('stamps'); b.hidden = here !== rooms.japan && here !== rooms.airport; b.textContent = `Passport ${trip.stamps.length}/${LANDMARKS.length}`;
+  // what to do on the trip goes beside the place name, so your story goal never changes
+  const left = LANDMARKS.filter(([id]) => !trip.stamps.includes(id)).map(l => l[1]), away = here === rooms.japan || here === rooms.airport;
+  $('side').hidden = !away; $('side').textContent = here === rooms.airport ? 'Talk to Kak Farah to fly' : left.length ? `Next stamp: ${left[0]}` : 'All four stamps! Fly home when you like';
+  const b = $('stamps'); b.hidden = !away; b.textContent = `Passport ${trip.stamps.length}/${LANDMARKS.length}`;
 }
 $('stamps').onclick = () => {
   if (mode !== 'walk') return;
-  $('stamp-list').replaceChildren(...LANDMARKS.map(([id, name]) => { const li = document.createElement('li'); li.textContent = name; if (trip.stamps.includes(id)) li.className = 'got'; li.setAttribute('aria-label', `${name}: ${li.className ? 'stamped' : 'not yet'}`); return li; }));
+  $('stamp-list').replaceChildren(...LANDMARKS.map(([id, name]) => { const li = document.createElement('li'), c = document.createElement('canvas'); c.width = c.height = 72; c.getContext('2d').drawImage(stampArt(id), 0, 0); li.append(c, name); li.style.setProperty('--ink-col', STAMP_INK[id]); if (trip.stamps.includes(id)) li.className = 'got'; li.setAttribute('aria-label', `${name}: ${li.className ? 'stamped' : 'not yet'}`); return li; }));
   $('keepsakes').textContent = trip.keepsakes.length ? `Souvenirs: ${trip.keepsakes.join(', ')}` : 'No souvenirs yet. Look for the stalls by the temple gate.';
   openPanel('passport');
 };
