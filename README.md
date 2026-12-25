@@ -10,7 +10,7 @@ Take the teksi on Lorong 8 to the airport, check in with Kak Farah, choose sprin
 
 Or fly to the United Kingdom, where the weather changes by itself from sun to drizzle to fog. Watch the red buses go over Tower Bridge, take a postcard photo at the clock tower beside the palace (its hands show the real time in London), ride the London Eye, look around the museum, find three lost sheep in the stone circle, and keep an eye on the lake below the castle. There is afternoon tea, a gift cart, and a phone box for calling uncle.
 
-Or fly to Egypt, where the Nile bends round a temple, a market and three pyramids. Find the treasure room in a maze by torchlight (a new maze every time), match the symbols on the temple wall, sail in a felucca and spot what lives on the river bank, and bargain with Uncle Samir for a souvenir. You can take a photo with the sphinx, eat koshari, and be judged by a camel called Mumtaz. Behind the temple is a city full of masjids and flats, there is a museum on a square with a garden and a fountain, and there is a desert camp among the rocks where Salem pours very tall tea.
+Or fly to Egypt, where the Nile bends round a temple, a market and three pyramids. Find the treasure room in a maze by torchlight (a new maze every time), match the symbols on the temple wall, sail in a felucca and spot what lives on the river bank, and bargain with Uncle Samir for a souvenir. You can take a photo with the sphinx, eat koshari, and be judged by a camel called Mumtaz. Behind the temple is a city full of masjids and flats, there is a museum (go in and meet the black cat) on a square with a garden and a fountain, and there is a desert camp among the rocks where Salem pours very tall tea.
 
 ## Missions
 
