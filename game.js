@@ -1335,16 +1335,16 @@ function closeUp(t) {
     path = []; near = null; $('prompt').hidden = true; clearBubbles(); mode = 'zoom';
     if (Z && Z.cold) openBox = t.id;
     if (first) { standAt = null; me.seat = t.seat; me.back = { x: t.spot.x, y: t.spot.y }; }
-    zoom = { id: t.id, Z, done, picked: null, plates: [], hot: -1, was: document.activeElement };
+    zoom = { id: t.id, Z, done, picked: null, plates: [], queue: [], hot: -1, was: document.activeElement }; if (first && meal && cart?.items.some(i => i.plate)) Object.assign(zoom, meal);
     // the camera moves in on the spot first, then the close-up opens
     const k = scale / dpr, x = ((t.hit ? (t.hit[0] + t.hit[2]) / 2 : t.x) - cam.x) * k, y = ((t.hit ? (t.hit[1] + t.hit[3]) / 2 : t.y - 20) - cam.y) * k;
     canvas.style.transformOrigin = `${x}px ${y}px`; canvas.classList.add('near');
-    setTimeout(() => { if (!zoom) return; $('zoom').hidden = false; showBag(); fitZoom(); if (first) tableStart(); else if (t.id === 'stems') { bunch ||= { stems: [], paper: -1, ribbon: -1 }; cart = null; showGoal(); showBag(); makeBunch(); } else if (t.id === 'cook') cooking(); else if (t.id === 'postcard') postcardStart(); else if (t.id === 'museum') museumStart(); else if (t.id === 'tea') teaStart(); else if (t.id === 'eye') eyeStart(); else if (t.id === 'tv') tvStart(); else if (t.id === 'booth') boothStart(t.theme); else if (CABINETS[t.id]) machine(t.id); else if (t.id === 'decor') { cake ||= { sponge: 0, icing: 0, drip: 0, tops: [] }; if (cart) { cart.items = cart.items.filter(i => !i.cake); if (!cart.items.length) cart = null; } showGoal(); showBag(); decorate(); } else shelfStart(); }, calm ? 0 : 620);
+    setTimeout(() => { if (!zoom) return; $('zoom').hidden = false; showBag(); fitZoom(); if (first) { if (zoom.plates.length) { eating('Faiz kept everything for you.'); zoom.plates.forEach((p, i) => p.eaten > 2 && nextDish(zoom, i)); } else tableStart(); } else if (t.id === 'stems') { bunch ||= { stems: [], paper: -1, ribbon: -1 }; cart = null; showGoal(); showBag(); makeBunch(); } else if (t.id === 'cook') cooking(); else if (t.id === 'postcard') postcardStart(); else if (t.id === 'museum') museumStart(); else if (t.id === 'tea') teaStart(); else if (t.id === 'eye') eyeStart(); else if (t.id === 'tv') tvStart(); else if (t.id === 'booth') boothStart(t.theme); else if (CABINETS[t.id]) machine(t.id); else if (t.id === 'decor') { cake ||= { sponge: 0, icing: 0, drip: 0, tops: [] }; if (cart) { cart.items = cart.items.filter(i => !i.cake); if (!cart.items.length) cart = null; } showGoal(); showBag(); decorate(); } else shelfStart(); }, calm ? 0 : 620);
   });
 }
 function leaveZoom() {
   const z = zoom; if (!z) return;
-  if (arc) endPlay(); if (zoom.id === 'booth') boothLeave(); zoom = null; openBox = null; sipping = 0; $('zoom').hidden = true; canvas.classList.remove('near');
+  if (arc) endPlay(); if (zoom.id === 'booth') boothLeave(); if (zoom.id === 'table') meal = { plates: zoom.plates, queue: zoom.queue, last: zoom.last }; zoom = null; openBox = null; sipping = 0; $('zoom').hidden = true; canvas.classList.remove('near');
   if (me.seat) { me.seat = null; Object.assign(me, me.back, { dir: 'd', flip: false }); }
   mode = 'walk'; canvas.focus(); showBag(); z.done(); checkMissions();
 }
@@ -1586,36 +1586,50 @@ function lift() {
 
 // Sitting down in Kedai Kopi
 const TOOLS = { mee: 0, nasi: 1, telur: 1, laksa: 1, cendol: 1 };   // what you eat it with, if not your hands
-const PLACES = [[78, 112], [2, 84], [152, 98]];
+const PLACES = [[78, 124], [0, 116], [156, 116], [78, 64], [0, 66], [156, 66]];   // the nearest places first, then the row behind
+let meal = null;   // what is left on the table if you get up before you pay
+const dishName = m => m.name.toLowerCase(), isDrink = p => p.id === 'kopi' || p.id === 'teh';
+function plateSpots(verb) { hotspots(zoom.plates.map((p, i) => ({ name: (verb ? isDrink(p) ? 'Sip your ' : 'Eat your ' : 'Your ') + p.name, x: PLACES[i][0] + 6, y: PLACES[i][1] + 10, w: 72, h: 46, run: () => bite(i) }))); }
+const waiting = () => zoom.queue.length ? ` Still in the kitchen: ${zoom.queue.map(dishName).join(', ')}.` : '';
 function tableStart() {
-  hotspots(zoom.plates.map((p, i) => ({ name: 'Your ' + p.name, x: PLACES[i][0] + 6, y: PLACES[i][1] + 8, w: 72, h: 48, run: () => bite(i) })));
-  const n = zoom.plates.length;
-  tell(n ? 'Anything else?' : 'Your table', n ? 'Faiz has his notebook ready.' : 'Faiz comes over with a notebook. "Yes, kak? What would you like?"');
+  zoom.menu = true; plateSpots(); const n = zoom.plates.length;
+  tell(n ? 'Anything else?' : 'Your table', n ? `Faiz has his notebook ready.${waiting()}` : 'Faiz comes over with a notebook. "Yes, kak? What would you like?"');
   acts([...MENU.map(m => [m.name, () => order(m), `RM${rm(m.price)}, ${m.note}`]), [n ? 'Back to my food' : 'Leave the table', n ? eating : leaveZoom, n ? 'no more for now' : 'maybe later', 1]], 1);
   $('acts').firstChild.focus({ preventScroll: true });
 }
 function order(m) {
   if (m.id === 'kopi' && stage < 5) return tell('No kopi yet', 'Faiz whispers: "Sorry, kak. No susu pekat. Uncle is waiting for somebody very kind to get some."');
-  // a finished plate gets cleared first; the table holds three
-  let i = zoom.plates.findIndex(p => p.eaten > 2); if (i < 0) i = zoom.plates.length < 3 ? zoom.plates.length : 0;
-  play('order'); const z = zoom; acts([]); hotspots([]); tell(`"Satu ${m.name.toLowerCase()}!"`, 'Faiz shouts it across the shop. Something sizzles.');
-  setTimeout(() => { if (zoom !== z) return; z.plates[i] = { ...m, eaten: 0, at: clock }; z.last = i; addToCart(m, 1); eating(); }, calm ? 300 : 1300);
+  play('order'); const z = zoom; acts([]); hotspots([]); tell(`"Satu ${dishName(m)}!"`, 'Faiz shouts it across the shop. Something sizzles.');
+  setTimeout(() => {
+    if (zoom !== z) return; addToCart(m, 1);
+    // a finished plate gets cleared first. When all six places are taken, the dish waits in the kitchen
+    let i = z.queue.length ? -1 : z.plates.findIndex(p => p.eaten > 2); if (i < 0 && z.plates.length < PLACES.length) i = z.plates.length;
+    if (i < 0) { z.queue.push(m); return eating(`"Table is full already, kak! Finish one and I bring the ${dishName(m)}."`); }
+    serveDish(z, i, m); eating();
+  }, calm ? 300 : 1300);
 }
-const isDrink = p => p.id === 'kopi' || p.id === 'teh';
+function serveDish(z, i, m) { z.plates[i] = { ...m, eaten: 0, at: clock }; z.last = i; }
+// Faiz takes an empty plate away and puts the next dish in its place
+function nextDish(z, i) {
+  setTimeout(() => {
+    if (zoom !== z || !z.queue.length || !(z.plates[i]?.eaten > 2)) return; const m = z.queue.shift(), here2 = !z.menu && z.last === i, last = z.last; serveDish(z, i, m); play('order');
+    if (here2) eating(`Faiz takes the empty plate away. "And your ${dishName(m)}, kak!"`); else { z.last = last; plateSpots(!z.menu); }
+  }, calm ? 600 : 1500);
+}
 function eating(text) {
-  const p = zoom.plates[zoom.last], left = zoom.plates.some(q => q.eaten < 3);
-  hotspots(zoom.plates.map((q, i) => ({ name: (isDrink(q) ? 'Sip your ' : 'Eat your ') + q.name, x: PLACES[i][0] + 6, y: PLACES[i][1] + 8, w: 72, h: 48, run: () => bite(i) })));
-  tell(p.name, typeof text === 'string' ? text : p.eaten ? 'Still good.' : isDrink(p) ? 'Hot! Blow on it first.' : 'Here you go, kak. Careful, it is hot.');
-  const next = p.eaten < 3 ? zoom.last : zoom.plates.findIndex(q => q.eaten < 3), list = [];
-  if (left) list.push([isDrink(zoom.plates[next]) ? 'Take a sip' : 'Take a bite', () => bite(next)]);
-  list.push(['Order something else', tableStart, 0, left], ['Leave the table', leaveZoom, 0, 1]);
+  zoom.menu = false; const p = zoom.plates[zoom.last], more = zoom.queue.length;
+  plateSpots(1);
+  tell(p.name, typeof text === 'string' ? text : p.eaten > 2 ? 'All finished.' : p.eaten ? 'Still good.' : isDrink(p) ? 'Hot! Blow on it first.' : 'Here you go, kak. Careful, it is hot.');
+  const next = p.eaten < 3 ? zoom.last : zoom.plates.findIndex(q => q.eaten < 3), list = [], q = zoom.plates[next]; zoom.next = next;
+  if (q) list.push([q === p ? isDrink(q) ? 'Take a sip' : 'Take a bite' : `${isDrink(q) ? 'Drink' : 'Eat'} the ${dishName(q)}`, () => bite(next)]);
+  list.push(['Order something else', tableStart, 0, q || more], ['Leave the table', leaveZoom, 0, 1]);
   acts(list); $('acts').firstChild.focus({ preventScroll: true });
 }
 function bite(i) {
   const p = zoom.plates[i]; zoom.last = i;
   if (p.eaten > 2) return eating('All finished. The plate is so clean, Faiz thinks it is new.');
   play(isDrink(p) ? 'sip' : 'bite'); p.eaten++; p.at = clock; if (isDrink(p)) { sipping = 1; const z = zoom; setTimeout(() => { if (zoom === z) sipping = 0; }, 900); }
-  eating(p.say[p.eaten - 1]);
+  eating(p.say[p.eaten - 1]); if (p.eaten > 2 && zoom.queue.length) nextDish(zoom, i);
 }
 $('zoom').addEventListener('keydown', e => {
   if (e.code === 'Escape') { e.preventDefault(); e.stopPropagation(); return zoom.picked ? shelfStart(1) : leaveZoom(); }
@@ -1640,10 +1654,13 @@ function drawZoom() {
   if (zoom.id === 'cook') return drawCook(zg, pan, clock, calm);
   if (!zoom.Z) {
     // the fork or spoon leaves the napkin while you use it
-    const busy = !calm && zoom.plates[zoom.last], tool = busy && busy.eaten && clock - busy.at < .6 ? TOOLS[busy.id] : undefined; for (const k of [0, 1]) if (tool !== k) zg.drawImage(fork(k), 61 + k * 17, 81);
+    const busy = !calm && zoom.plates[zoom.last], tool = busy && busy.eaten && clock - busy.at < .6 ? TOOLS[busy.id] : undefined; for (const k of [0, 1]) if (tool !== k) zg.drawImage(fork(k), 98 + k * 17, 14); cutleryTin(zg);
     // steam only while there is something hot left
-    const seq = [1, 2, 0].filter(i => zoom.plates[i]);
+    const seq = [3, 4, 5, 1, 2, 0].filter(i => zoom.plates[i]);
     for (const i of seq) { const p = zoom.plates[i], [x, y] = PLACES[i], drop = calm ? 0 : Math.max(0, 1 - (clock - p.at) * 6), key = p.id + p.eaten; if (zoom.hot === i && p.eaten < 3) oval(zg, x + 42, y + 42, 41, 17, '#f6c94e'); zg.drawImage(picks[key] || (picks[key] = dish(p.id, p.eaten)), x, y - Math.round((p.eaten ? 3 : 14) * drop)); if (p.eaten < 3 && p.id !== 'cendol') curl(x + 42, y + (isDrink(p) ? 14 : 22)); }
+    // an arrow over the dish to eat next, and a slip for what is still in the kitchen
+    if (zoom.next >= 0 && zoom.plates.length > 1 && !zoom.menu && zoom.plates[zoom.next]?.eaten < 3 && tool === undefined) { const [x, y] = PLACES[zoom.next], Y = y - 2 + (calm ? 0 : Math.round(Math.sin(clock * 4))); for (const [e, c] of [[2, OUT], [0, '#f6a928']]) for (let k = 0; k < 5; k++) box(zg, x + 42 - (5 - k) - (e >> 1), Y + k - (e >> 1), (5 - k) * 2 + e, 1 + e, c); }
+    if (zoom.queue.length) { const m = zoom.queue[0], key = m.id + 'mini', n = zoom.queue.length - 1; box(zg, 5, 5, 58, n ? 58 : 48, OUT); box(zg, 6, 6, 56, n ? 56 : 46, '#fffaf0'); box(zg, 6, 6, 56, 11, '#d8433f'); sign(zg, 'NEXT', 34, 8, '#ffffff'); zg.drawImage(picks[key] ||= halfSize(dish(m.id, 0)), 13, 19); if (n) sign(zg, `+${n} MORE`, 34, 52, '#5e4a42'); }
     if (tool !== undefined) { const [x, y] = PLACES[zoom.last], q = (clock - busy.at) / .6; zg.save(); zg.translate(x + 33, y + 24 - Math.round(Math.sin(q * Math.PI) * -10)); zg.scale(1, -1); zg.drawImage(fork(tool), 0, 0); zg.restore(); }
     return;
   }
