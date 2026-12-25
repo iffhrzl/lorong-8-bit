@@ -30,8 +30,8 @@
 <header id="hud" hidden>
   <div class="info">
     <p id="goal" role="status"></p>
-    <div class="badges"><button id="quests" aria-haspopup="dialog"></button><button id="stamps" aria-haspopup="dialog" hidden></button></div>
-    <p id="stats"><span id="place"></span><span id="met"></span><span id="coins" hidden></span></p>
+    <div class="badges"><button id="quests" aria-haspopup="dialog"></button><button id="met" aria-haspopup="dialog"></button><button id="stamps" aria-haspopup="dialog" hidden></button></div>
+    <p id="stats"><span id="place"></span><span id="coins" hidden></span></p>
   </div>
   <div class="tools">
     <button id="mapper" aria-label="Map"></button>
@@ -108,6 +108,7 @@
     <div class="skyrow"><span id="sky-title">Time of day</span><div id="skies" role="group" aria-labelledby="sky-title"><button data-sky="day"><img data-icon="day" alt="">Day</button><button data-sky="sunset"><img data-icon="sunset" alt="">Sunset</button><button data-sky="night"><img data-icon="night" alt="">Night</button></div></div>
     <div class="stack">
       <button id="to-look" class="gold"></button>
+      <button id="to-album"></button>
       <button id="to-help"></button>
       <button id="to-redo" class="quiet"></button>
     </div>
@@ -119,6 +120,23 @@
     <h2 class="bar" id="quest-title">Missions</h2><button class="x" aria-label="Close missions"></button>
     <div id="quest-head"><p id="quest-count"></p><p id="quest-stars" aria-hidden="true"></p></div>
     <ul id="missions" aria-label="Missions"></ul>
+  </div>
+</section>
+
+<section id="folks" class="veil" role="dialog" aria-labelledby="folks-title" hidden>
+  <div class="panel">
+    <h2 class="bar" id="folks-title">Neighbours</h2><button class="x" aria-label="Close neighbours"></button>
+    <p id="folks-count"></p>
+    <ul id="folks-list" aria-label="Neighbours"></ul>
+  </div>
+</section>
+
+<section id="album" class="veil" role="dialog" aria-labelledby="album-title" hidden>
+  <div class="panel">
+    <h2 class="bar" id="album-title">Photo album</h2><button class="x" aria-label="Close photo album"></button>
+    <p id="album-note" role="status"></p>
+    <ul id="photos" aria-label="Your photos"></ul>
+    <div class="row"><button id="album-get">Download</button><button id="album-all" class="quiet">Choose all</button><button id="album-drop" class="quiet">Delete</button></div>
   </div>
 </section>
 
@@ -148,6 +166,7 @@
 <section id="look" class="veil" role="dialog" aria-labelledby="look-title" hidden>
   <div class="panel">
     <h2 class="bar" id="look-title">Your look</h2><button class="x" aria-label="Close"></button>
+    <p id="look-hint" hidden>This is you today! Change anything you like, or tap Surprise me.</p>
     <div class="dress">
       <div class="mirror">
         <canvas id="mirror" width="60" height="66" role="img" aria-label="Your character in the clothes you picked"></canvas>
@@ -227,6 +246,7 @@
 <script src="sound.js"></script>
 <script src="net.js"></script>
 <script src="japan.js"></script>
+<script src="album.js"></script>
 <script src="splash.js"></script>
 <script src="game.js"></script>
 </body>
