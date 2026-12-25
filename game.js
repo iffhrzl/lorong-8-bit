@@ -1924,7 +1924,7 @@ function drawOutside(p, cx, cy, du, ni) {
   const img = p.frames ? p.frames[calm ? 0 : Math.floor(clock * p.fps) % p.frames.length] : p.img, x = Math.round(p.x - p.img.width / 2) - cx, top = Math.round(p.y) - p.img.height + 2 - cy, flip = !!p.flip;
   const b = calm ? 0 : p.bob ? Math.round(Math.sin(clock * 1.3 + p.bob) * 2) : p.hops && p.moving ? -(Math.floor(clock * 7) & 1) : 0, y = top + b; if (p.tied) mooring(p, x, top, b, cy);
   sprite(img, x, y, flip); for (const [hour, a] of [['dusk', du], ['night', ni]]) if (a > 0) { g.globalAlpha = a; sprite(hourPic(p, img, hour), x, y, flip); } g.globalAlpha = 1;
-  if (p.wake) { const X = Math.round(p.x) - cx, Y = Math.round(p.y) - cy; box(g, X - 13, Y - 1, 26, 1, '#d8f4f488'); if (p.moving) box(g, X + (p.flip ? 10 : -20), Y - 3, 10, 1, '#d8f4f488'); }
+  if (p.wake) { const X = Math.round(p.x) - cx, Y = Math.round(p.y) - cy; box(g, X - 10, Y - 1, 20, 1, '#d8f4f488'); if (p.moving) box(g, X + (p.flip ? 9 : -17), Y - 3, 8, 1, '#d8f4f488'); }
 }
 function drawRoom(cx, cy) {
   g = view; g.globalAlpha = 1; box(g, 0, 0, vw, vh, '#1c1428');
@@ -2492,7 +2492,7 @@ Object.assign(ABROAD, {
   },
   stones() { const n = rooms.uk.found?.size || 0; return say('Stone circle', `Built a very long time ago. Nobody is sure why. ${n === 3 ? 'All three missing sheep have been found.' : `Three of Tom's sheep are hiding behind the stones. You have found ${n} of 3.`}`, 'Okay'); },
   async sheep(t) {
-    const R = rooms.uk, been = R.found.has(t.n); R.found.add(t.n); const p = R.sheep[t.n]; p.still = 0; if (!been) { p.y = t.spot.y - 4; p.x = t.spot.x + (t.n === 2 ? -22 : 22); } play('pick');
+    const R = rooms.uk, been = R.found.has(t.n); R.found.add(t.n); const p = R.sheep[t.n]; if (!been) { const x = t.spot.x + (t.n === 2 ? -28 : 28), y = t.spot.y - 4; Object.assign(p, { x, y, hx: x, hy: y, tx: x, ty: y, out: 1, rest: 5 }); } play('pick');
     await say('Sheep', been ? 'Baa.' : ['Baa? Baa!', 'Baaaa. It thought this was a very good hiding place.', 'Baa. It blinks at you, still chewing.'][t.n], R.found.size < 3 ? `Found ${R.found.size} of 3` : 'That is all three!');
     if (R.found.size === 3) stamp('stones');
   },

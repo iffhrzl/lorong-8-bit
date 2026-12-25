@@ -273,10 +273,31 @@ function capArt(dx, dy, seed) {
 }
 const flip = im => { const g = sheet(im.width, im.height); g.translate(im.width, 0); g.scale(-1, 1); g.drawImage(im, 0, 0); return g.canvas; };
 const boardArt = () => { const g = sheet(40, 40), b = (...a) => box(g, ...a); b(9, 20, 3, 17, '#6a4a34'); b(28, 20, 3, 17, '#6a4a34'); b(3, 4, 34, 20, '#8a5a3c'); b(5, 6, 30, 16, '#fff4dc'); for (const [x, w] of [[9, 4], [15, 4], [23, 4], [29, 3]]) b(x, 11, w, 8, '#8a8494'); b(8, 9, 12, 3, '#a49eac'); b(22, 9, 11, 3, '#a49eac'); return finish(g, .06, .14); };
-function sheepArt(f, dir = 1) {
-  const g = sheet(34, 28), b = (...a) => box(g, ...a), W = '#fbf6ea'; for (const [x, k] of [[9, f], [13, 1 - f], [20, f], [24, 1 - f]]) b(x, 19, 2, 6 - (k ? 1 : 0), '#3a3040'); for (const [x, y, r] of [[11, 13, 6], [17, 11, 7], [22, 13, 6], [16, 16, 7]]) oval(g, x, y, r, r - 1, W); for (let i = 0; i < 12; i++) b(8 + hash(i, 3) * 17 | 0, 7 + hash(i, 4) * 12 | 0, 2, 1, '#d8d0c4'); pill(g, 24, 7, 8, 9, 2, '#4a4052'); b(23, 8, 2, 2, '#4a4052'); b(26, 5, 5, 3, W); b(29, 10, 1, 2, '#ffffff'); if (dir > 0) return finish(g, .05, .14);
-  const h = sheet(34, 28); h.translate(34, 0); h.scale(-1, 1); h.drawImage(finish(g, .05, .14), 0, 0); return h.canvas;
+// Sheep, looking right. pose is 'idle', 'walk' or 'graze', four frames each. kind 0 has a dark face and dark legs, kind 1 a pale one. small is a lamb: less wool, longer legs, bigger head.
+const FLEECE = ['#fffbf2', '#efe5de', '#d2c5cc', '#a898ac'], MUZZLES = [['#5c4650', '#78606a', '#403040'], ['#eebfa4', '#fad8c2', '#cc9684']];
+function sheepArt(pose, f, kind = 0, small = 0) {
+  const W = small ? 31 : 48, H = small ? 25 : 35, g = sheet(W, H), b = (...a) => box(g, ...a), [F, FL, FD] = MUZZLES[kind], leg = kind ? F : '#54404a', far = kind ? FD : '#3a2a36', low = H - 3;
+  const step = pose === 'walk' ? [[2, 0], [0, 1], [-2, 0], [0, 1]] : [[0, 0], [0, 0], [0, 0], [0, 0]], up = pose === 'walk' ? f & 1 : pose === 'idle' && f === 2 ? 1 : 0;
+  // four legs, the far pair darker and a little behind
+  const lw = small ? 2 : 3, ly = low - 8; for (const [x, k, c] of small ? [[8, 2, far], [17, 0, far], [5, 0, leg], [14, 2, leg]] : [[13, 2, far], [26, 0, far], [9, 0, leg], [22, 2, leg]]) { const [dx, dy] = step[(f + k) % 4]; b(x + dx, ly, lw, low - ly - dy, c); b(x + dx, ly, 1, low - ly - dy, mix(c, '#ffffff', .16)); b(x + dx, low - 2 - dy, lw, 2, '#2c2230'); }
+  // the fleece: round tufts from the bottom up, so each one shows a soft edge against the one below
+  const lumps = (list, y0, y1) => { for (const [cx, cy, r] of list.sort((a, c) => c[1] - a[1])) for (let j = Math.floor(-r); j <= r; j++) for (let i = Math.floor(-r); i <= r; i++) { const d = Math.hypot(i, j); if (d > r) continue; const Y = Math.round(cy + j), v = Math.hypot(i + r * .32, j + r * .36) / r + Math.max(0, (Y - y0) / (y1 - y0) - .5) * .9; b(Math.round(cx + i), Y, 1, 1, v < .86 ? FLEECE[0] : v < 1.12 ? FLEECE[1] : v < 1.4 ? FLEECE[2] : FLEECE[3]); } };
+  const tufts = [], [mx, my, rx, ry, r, n] = small ? [12, 12, 6, 3, 2.9, 9] : [19, 17, 11.5, 5.6, 4.6, 12]; for (let i = 0; i < n; i++) { const a = i / n * 6.283 + .3; tufts.push([mx + Math.cos(a) * rx, my + Math.sin(a) * ry - (Math.sin(a) < 0 ? up : 0), r * (.86 + hash(i, 5 + small) * .3)]); }
+  for (let i = 0; i < (small ? 3 : 8); i++) tufts.push([mx + (hash(i, 21) - .5) * rx * 1.4, my + (hash(i, 22) - .5) * ry * 1.4 - up * .5, r * .9]);
+  tufts.push(small ? [4.4, 11, 1.9] : [4.6, 14 - up, 3]); lumps(tufts, my - ry - r, my + ry + r);
+  for (const [x, y] of small ? [[9, 10], [14, 12]] : [[12, 14], [19, 12], [16, 19], [24, 16]]) { b(x, y - up, 3, 1, FLEECE[2]); b(x + 2, y + 1 - up, 1, 1, FLEECE[2]); b(x, y + 1 - up, 1, 1, FLEECE[2]); }
+  // the head turns a little towards you. It goes down to the grass to graze
+  const down = pose === 'graze', nod = down ? [0, 1, 0, 1][f] : pose === 'walk' ? f & 1 : [0, 0, 0, 1][f], hx = small ? 22 : 35, hy = (small ? (down ? 14 : 8) : down ? 21 : 11) + nod, k = small ? .7 : 1, q = v => Math.round(v * k);
+  if (!small) lumps(down ? [[29, 16, 4.4], [32, 18, 3.8]] : [[29, 14, 4.2], [30, 17, 3.8]], 6, 26); else if (down) lumps([[18, 12, 2.6]], 6, 20);
+  // soft ears that hang to the sides, a long face that narrows to the nose, and two dark eyes
+  const wag = pose === 'idle' && f === 1 ? -1 : 0, E = hy - q(2) + wag; b(hx - q(8), E, q(5), q(3), F); b(hx - q(9), E + 1, q(3), q(3), F); b(hx - q(8), E, q(4), 1, FL); b(hx - q(7), E + q(2) - (small ? 1 : 0), q(3), 1, kind ? '#f2a08e' : '#a07880'); b(hx + q(5), E, q(3), q(3), FD); b(hx + q(7), E + 1, 1, q(2), FD);
+  for (let j = -q(5), n = q(8); j <= n; j++) { const t = (j + q(5)) / (n + q(5)), w = Math.round((t < .4 ? 4.6 : 4.6 - (t - .4) * 3.6) * k), o = Math.round(t * 2.6 * k); b(hx - w + o, hy + j, w * 2, 1, t > .97 ? FD : F); b(hx - w + o, hy + j, q(2), 1, FL); b(hx + w + o - 1, hy + j, 1, 1, FD); }
+  if (kind) b(hx - q(2), hy + q(3), q(2), 1, '#f6a698'); b(hx + q(1), hy + q(6), small ? 2 : 3, 1, kind ? '#8a4a54' : '#22182a'); if (!small) b(hx + 2, hy + 7, 1, 1, kind ? '#8a4a54' : '#22182a');
+  const shut = pose === 'idle' && f === 3 || down; for (const x of [hx - q(2), hx + q(3)]) { if (shut) b(x, hy + 1, small ? 1 : 2, 1, kind ? '#4a2c38' : '#1c1424'); else { b(x, hy, small ? 1 : 2, small ? 1 : 2, '#1c1424'); if (!small || !kind) b(x, small ? hy - 1 : hy, 1, 1, '#ffffff'); } }
+  lumps(small ? [[hx - 2, hy - 3, 1.6], [hx, hy - 4, 2], [hx + 2, hy - 3, 1.5]] : [[hx - 3, hy - 4, 2.5], [hx - 1, hy - 6, 2.9], [hx + 3, hy - 5, 2.5], [hx + 1, hy - 3.6, 2]], hy - 12, hy + 2);
+  return finish(g, .03, .1);
 }
+const SHEEPS = {}, sheepSet = (kind, small = 0) => SHEEPS[[kind, small]] ||= Object.fromEntries(['idle', 'walk', 'graze'].map(p => [p, [0, 1, 2, 3].map(f => sheepArt(p, f, kind, small))]));
 // A red double-decker with its roof showing. way 1 drives right, -1 drives left.
 function busArt(way, f) {
   const g = sheet(100, 66), b = (...a) => box(g, ...a), R = '#d8332f', H = lt(R, .28), L = dk(R, .32), X = (x, w) => way > 0 ? x : 100 - x - w, q = (x, y, w, h, c) => b(X(x, w), y, w, h, c);
@@ -296,7 +317,7 @@ function taxiArt(way, f) {
 // A swan, side on: a tall curved neck, folded wing with its feathers in rows, and a tail that points up. Four frames, so the head nods and the rings on the water spread.
 const SWAN = ['#ffffff', '#e4eef8', '#c0d4e8', '#94aeca'];
 function swanArt(f) {
-  const g = sheet(60, 48), b = (...a) => box(g, ...a), [W, A, B, C] = SWAN, nod = [0, 0, 1, 1][f], wag = [0, 1, 1, 0][f];
+  const S = .62, r = v => Math.round(v * S), g = sheet(38, 32), b = (x, y, w, h, c) => box(g, r(x), r(y), Math.max(1, r(x + w) - r(x)), Math.max(1, r(y + h) - r(y)), c), [W, A, B, C] = SWAN, nod = [0, 0, 1, 1][f], wag = [0, 1, 1, 0][f];
   // the tail, pointing up, then the body sitting low in the water
   for (let i = 0; i < 18; i++) { const y = 18 + wag + Math.round(i * .42), n = 3 + Math.round(i * .95); b(3 + i, y, 1, n, W); b(3 + i, y + (n * .55 | 0), 1, n - (n * .55 | 0), A); b(3 + i, y + n - 2, 1, 2, B); if (i > 3) { b(3 + i, y + (n * .36 | 0), 1, 1, i % 6 < 4 ? B : W); b(3 + i, y + (n * .68 | 0), 1, 1, i % 7 < 5 ? C : A); } }
   for (let x = 10; x < 48; x++) { const u = (x - 10) / 37, top = Math.round(38 - 13 * Math.sin(Math.min(1, u * .9 + .14) * Math.PI) ** .55), low = Math.round(39 + 2.4 * Math.sin(u * Math.PI) ** .5); for (let y = top; y < low; y++) { const v = (y - 24) / 17; b(x, y, 1, 1, v > .88 ? C : v > .72 ? B : v > .5 ? A : W); } }
@@ -304,13 +325,13 @@ function swanArt(f) {
   const P = [[43, 36], [51, 27], [36, 20], [42, 8]], at = t => [0, 1].map(k => (1 - t) ** 3 * P[0][k] + 3 * (1 - t) ** 2 * t * P[1][k] + 3 * (1 - t) * t * t * P[2][k] + t ** 3 * P[3][k]);
   for (let i = 0; i <= 70; i++) { const t = i / 70, [x, y] = at(t), w = 10 - Math.min(1, t * 1.9) * 5, X = Math.round(x - w / 2), Y = Math.round(y + nod * t), n = Math.round(w); b(X, Y, n, 2, W); b(X, Y, Math.max(1, Math.round(w * .28)), 2, t < .4 ? C : B); b(X + Math.round(w * .28), Y, 1, 2, t < .4 ? B : A); b(X + n - 1, Y, 1, 2, A); }
   // head, black mask and orange beak
-  const h = nod; oval(g, 44, 8 + h, 4, 3, W); b(40, 9 + h, 3, 2, B); b(43, 11 + h, 4, 1, A); b(42, 5 + h, 3, 1, W); b(46, 6 + h, 3, 3, '#241c38'); b(45, 7 + h, 2, 1, '#241c38'); b(47, 9 + h, 2, 1, '#241c38');
-  b(49, 7 + h, 2, 3, '#f58a3a'); b(51, 8 + h, 2, 3, '#f07a2c'); b(53, 10 + h, 2, 2, '#d8601c'); b(49, 7 + h, 2, 1, '#ffb464'); b(51, 8 + h, 2, 1, '#ffb464'); b(50, 9 + h, 1, 1, '#8a3c1c');
+  const h = nod, c = (...a) => box(g, ...a); oval(g, 27, 5 + h, 3, 2, W); c(24, 5 + h, 1, 2, B); c(26, 7 + h, 3, 1, A); c(28, 4 + h, 2, 2, '#241c38'); c(29, 6 + h, 1, 1, '#241c38');
+  c(30, 4 + h, 2, 2, '#f58a3a'); c(32, 5 + h, 1, 2, '#f07a2c'); c(33, 6 + h, 1, 1, '#d8601c'); c(30, 4 + h, 2, 1, '#ffb464');
   // the folded wing arches up over the back. Rows of feathers, the long ones reaching past the body
   for (let x = 12; x < 40; x++) { const u = (x - 12) / 27, top = Math.round(28 - 11 * Math.sin((u * .86 + .1) * Math.PI) ** .7 + (u < .2 ? (.2 - u) * 14 : 0)), low = Math.round(36 - 4 * (1 - u) ** 2 - (u > .86 ? (u - .86) * 30 : 0)); for (let y = top; y < low; y++) { const v = (y - top) / (low - top); b(x, y, 1, 1, v < .5 ? W : v < .8 ? A : B); } b(x, low, 1, 1, C); }
-  for (const [r, y0, n, step, c] of [[0, 22, 4, 6, B], [1, 26, 4, 7, C], [2, 30, 4, 7, C]]) for (let k = 0; k < n; k++) { const x = 33 + r - k * step, y = y0 + (k * k * .25 | 0) - (k === 0 ? 0 : 1); for (let i = 0; i < step; i++) { const d = Math.round(Math.sin(i / (step - 1) * Math.PI) * 1.6); if (x - i > 11) b(x - i, y + d, 1, 1, c); } if (x - step > 11) b(x - step + 1, y - 1, 1, 1, c); }
+  for (const [x0, y, n, col] of [[20, 13, 2, B], [22, 16, 3, C], [20, 19, 3, C]]) for (let k = 0; k < n; k++) { const x = x0 - k * 5; c(x - 3, y, 3, 1, col); c(x - 4, y - 1, 1, 1, col); c(x, y - 1, 1, 1, col); }
   finish(g, 0, .08, .82);
-  return onWater(g, 28, 40, 26, f);
+  return onWater(g, 17, 25, 16, f);
 }
 // Rings on the water and a soft broken reflection. cx and y are where the bird sits, w how wide it is.
 function onWater(g, cx, y, w, f) {
@@ -321,10 +342,10 @@ function onWater(g, cx, y, w, f) {
 }
 // Her cygnet: a round ball of grey fluff with a dark beak
 function cygnetArt(f) {
-  const g = sheet(28, 24), b = (...a) => box(g, ...a), nod = f >> 1, W = '#f6f3ee', A = '#dedce2', B = '#b8bacb', C = '#9296b0';
-  b(3, 10 + (f & 1), 3, 4, A); b(4, 9 + (f & 1), 2, 2, W); oval(g, 11, 14, 8, 5, A); oval(g, 10, 13, 6, 3, W); b(5, 17, 13, 2, B); b(7, 18, 9, 1, C); for (const [x, y] of [[6, 14], [9, 15], [12, 14], [8, 12]]) b(x, y, 3, 1, B);
-  pill(g, 15, 6 + nod, 5, 9 - nod, 1, W); b(15, 8 + nod, 1, 6, A); oval(g, 18, 6 + nod, 4, 3, W); b(15, 7 + nod, 2, 2, A); b(19, 5 + nod, 1, 2, OUT); b(22, 6 + nod, 3, 2, '#4a4660'); b(22, 6 + nod, 2, 1, '#6c6884');
-  finish(g, 0, .08, .78); return onWater(g, 11, 18, 14, f);
+  const g = sheet(22, 20), b = (...a) => box(g, ...a), nod = f >> 1, W = '#f6f3ee', A = '#dedce2', B = '#b8bacb', C = '#9296b0';
+  b(2, 8 + (f & 1), 2, 3, A); b(3, 7 + (f & 1), 1, 2, W); oval(g, 8, 11, 6, 4, A); oval(g, 7, 10, 4, 2, W); b(4, 13, 10, 1, B); b(5, 14, 7, 1, C); b(5, 11, 2, 1, B); b(8, 12, 2, 1, B); b(9, 10, 2, 1, B);
+  b(11, 5 + nod, 4, 7 - nod, W); b(11, 7 + nod, 1, 4, A); oval(g, 13, 4 + nod, 3, 2, W); b(11, 5 + nod, 1, 1, A); b(14, 3 + nod, 1, 2, OUT); b(16, 4 + nod, 2, 2, '#4a4660'); b(16, 4 + nod, 1, 1, '#6c6884');
+  finish(g, 0, .08, .78); return onWater(g, 8, 14, 10, f);
 }
 // A flag in the wind. pic draws it flat, w by h; every column then rides up and down on a wave that runs away from the pole.
 function wavingFlag(w, h, pic) {
@@ -384,7 +405,7 @@ const ringAt = i => { const a = RING_STONES[i][0] / 180 * Math.PI; return [Math.
 // Two taller pairs inside, one alone, and stones that fell over long ago: [x, foot, width, height, lean]
 const INNER = [[984, 566, 20, 50, 1], [1014, 566, 20, 50, 0], [1050, 562, 20, 52, 0], [1080, 562, 20, 52, -1], [1032, 592, 13, 24, 0], [1000, 606, 24, 13, 0], [1076, 604, 26, 12, 0], [902, 560, 22, 12, 0], [1150, 620, 26, 13, 0], [1132, 646, 16, 11, 0]];
 // [x, foot, which way it faces, where you stand]
-const SHEEP = [[1000, 552, 1, [1022, 584]], [1092, 596, 1, [1104, 610]], [940, 602, -1, [968, 604]]];
+const SHEEP = [[1000, 552, 1, [1022, 584]], [1074, 562, 1, [1104, 584]], [940, 602, -1, [968, 604]]];
 function ukPlace() {
   const r = { id: 'uk', name: 'United Kingdom', w: UW, h: UH, exit: null, props: [], smoke: [], windows: [], steam: [], things: [], folk: [] };
   r.mw = UW >> 1; r.mh = UH >> 1; r.walls = new Uint8Array(r.mw * r.mh);
@@ -501,15 +522,21 @@ function paintUK(place) {
   INNER.forEach(([x, y, w, h, l], i) => stand(x, y, w, h, i * 7 + 40, l)); cap(984, 566, 50, 1014, 566, 50, 91); cap(1050, 562, 52, 1080, 562, 52, 97);
   put(boardArt(), 946, 468, {}); put(postbox(), 246, 396, {}); for (const [x, y] of [[336, 548], [510, 610], [978, 398], [330, 716]]) put(bench(), x, y, {}); for (const [x, y] of [[478, 484], [494, 492], [330, 500], [486, 640], [540, 700]]) birds.push(put(gull(3), x, y, { roams: 1, hops: 1, hx: x, hy: y, tx: x, ty: y, r: 26, v: 16, rest: hash(x, y) * 3, turn: hash(y, x) * 5, ok: (a, c) => !place.walls[(c >> 1) * place.mw + (a >> 1)] })); [[28, 700, 1], [120, 690, 3], [246, 726, 5], [862, 640, 2], [1080, 744, 4], [866, 560, 6], [300, 404, 2], [500, 744, 3], [300, 744, 1]].forEach(([x, y, k]) => put(bush(['#5fa85a', '#4f9a62', '#74b25a'][k % 3], k, ['#f08aa0', '#ffffff', '#e8a0d0'][k % 3]), x, y, {})); put(landingArt(), 816, 508, { z: -340 }); put(tiedBoat('#c8433a'), 806, 606, { z: -300, bob: 2.4, tied: 504 });
   // sheep hide with only a bit of wool showing, until you find them
-  place.sheep = SHEEP.map(([x, y, way], i) => put([sheepArt(0, way), sheepArt(1, way)], x, y - 6, { roams: 1, still: 1, n: i }));
-  for (const [x, y, k] of [[956, 740, 1], [874, 600, 1], [1130, 700, -1], [1030, 416, 1]]) put([sheepArt(0, k), sheepArt(1, k)], x, y, { fps: 1 + (x % 3) * .4 });
+  const sheep = (x, y, kind, way, r, small) => { const set = sheepSet(kind, small); return put(set.idle, x, y, { roams: 1, set, flip: way < 0, hx: x, hy: y, tx: x, ty: y, r, v: 8, rest: hash(x, y) * 6, eat: x & 1, mood: 1 + hash(y, x) * 5, fps: 1.8, ok: (a, c) => !place.walls[(c >> 1) * place.mw + (a >> 1)] && !inRiver(a, c, 30) }); };
+  place.sheep = SHEEP.map(([x, y, way], i) => Object.assign(sheep(x, y - 6, i & 1, way, 12), { n: i }));
+  place.flock = [[958, 742, 0, 1], [884, 604, 1, 1], [1128, 700, 0, -1], [1036, 418, 1, 1]].map(([x, y, kind, way]) => sheep(x, y, kind, way, 30)); place.ewe = place.flock[3]; place.lamb = sheep(1002, 421, 1, 1, 0, 1);
   // things that move: buses and a taxi on the road, swans on the river, and somebody in the lake
   const wheels = (art, way) => [0, 1, 2, 3].map(f => art(way, f)), glow = way => [[way > 0 ? 9 : 13, 18, 78, 11], [way > 0 ? 22 : 27, 37, 51, 10]];
   place.traffic = [put(wheels(busArt, 1), 380, 350, { roams: 1, way: 1, long: 50, pace: 58, glow: glow(1), halo: [[94, 48]] }), put(wheels(busArt, -1), 900, 371, { roams: 1, way: -1, long: 50, pace: 52, glow: glow(-1), halo: [[6, 48]] }), put(wheels(taxiArt, 1), -260, 350, { roams: 1, way: 1, long: 30, pace: 58, glow: [[16, 11, 24, 8], [55, 22, 3, 4]], halo: [[57, 24]] })];
-  place.birds = [...birds, ...[[740, 462], [742, 672]].map(([x, y], i) => put([0, 1, 2, 3].map(swanArt), x, y, { roams: 1, z: -200, fps: 2.4, wake: 1, hx: x, hy: y, tx: x, ty: y, r: 56, v: 12, rest: i, flip: i === 1, ok: (a, c) => Math.abs(a - riverMid(c)) < riverHalf(c) - 36 && c > DECK[1] + 66 && !(a > 748 && c > 480 && c < 640) }))];
+  place.birds = [...birds, ...[[740, 462], [742, 672]].map(([x, y], i) => put([0, 1, 2, 3].map(swanArt), x, y, { roams: 1, z: -200, fps: 2.4, wake: 1, hx: x, hy: y, tx: x, ty: y, r: 56, v: 12, rest: i, flip: i === 1, ok: (a, c) => Math.abs(a - riverMid(c)) < riverHalf(c) - 28 && c > DECK[1] + 66 && !(a > 748 && c > 480 && c < 640) }))];
   // the swan further down the river has a cygnet, who stays close behind her
   place.mother = place.birds[place.birds.length - 1]; place.cygnet = put([0, 1, 2, 3].map(cygnetArt), 780, 676, { roams: 1, z: -200, fps: 3.2, flip: true }); place.nessie = put(monsterArt(0), 1046, 298, { roams: 1, z: -58, up: 0 });   // in front of the castle, behind anybody on the path
   return place;
+}
+// A little one keeps to its mother's tail, and hurries when she gets ahead
+function tagAlong(c, m, gap, low, dt) {
+  const dx = m.x + (m.flip ? gap : -gap) - c.x, dy = m.y + low - c.y, far = Math.hypot(dx, dy); c.moving = far > (c.moving ? 1.5 : 7);
+  if (c.moving) { const go = Math.min(far, (far > 20 ? 21 : 13) * dt); c.x += dx / far * go; c.y += dy / far * go; if (Math.abs(dx) > 2) c.flip = dx < 0; } else c.flip = m.flip;
 }
 // Every frame while you are there. people is everybody a bus should stop for.
 const nessies = [];
@@ -517,9 +544,12 @@ function ukMove(place, dt, t, people, calm2) {
   const n = place.nessie; n.up = Math.max(0, Math.min(1, n.up + (place.rise > t ? dt : -dt) * (calm2 ? 99 : 1.5))); const k = Math.round(n.up * 12), f = calm2 ? 0 : Math.floor(t * 5) % 6; n.img = nessies[k * 6 + f] ||= monsterArt(k / 12, f);
   if (calm2) return;
   for (const p of place.birds) { const was = p.moving; amble(p, dt); if (p.hops && !p.moving && (was || (p.turn -= dt) < 0)) { if (!was) p.flip = !p.flip; p.turn = 3 + Math.random() * 4; } }
-  // the cygnet keeps to its mother's tail, and paddles faster when she gets ahead
-  const m = place.mother, c = place.cygnet, gx = m.x + (m.flip ? 38 : -38) - c.x, gy = m.y + 4 - c.y, far = Math.hypot(gx, gy); c.moving = far > (c.moving ? 1.5 : 7);
-  if (c.moving) { const go = Math.min(far, (far > 24 ? 21 : 13) * dt); c.x += gx / far * go; c.y += gy / far * go; if (Math.abs(gx) > 2) c.flip = gx < 0; } else c.flip = m.flip;
+  tagAlong(place.cygnet, place.mother, 27, 3, dt); tagAlong(place.lamb, place.ewe, 34, 3, dt);
+  // sheep wander a few steps, then stand about or put their heads down to eat
+  for (const p of [...place.flock, ...place.sheep.filter(p => p.out), place.lamb]) {
+    const was = p.moving; if (p !== place.lamb) { amble(p, dt); if (was && !p.moving) p.rest = 4 + Math.random() * 7; } if ((p.mood -= dt) < 0) { p.eat = !p.eat; p.mood = 3 + Math.random() * 5; }
+    const pose = p.moving ? 'walk' : p.eat ? 'graze' : 'idle'; p.frames = p.set[pose]; p.fps = pose === 'walk' ? 6 : 1.8;
+  }
   for (const b of ukFlock) { b.x += b.v * dt; if (b.x > UW + 60) { b.x = -60; b.y = 260 + Math.random() * 480; } }
   for (const s of ukFish) { s.x += s.v * dt; const off = s.x - riverMid(s.y); if (Math.abs(off) > riverHalf(s.y) - 48) s.v = -Math.sign(off) * Math.abs(s.v); }
   for (const c of place.traffic) {
