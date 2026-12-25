@@ -4,8 +4,8 @@
 
 // Draws a solid shape as pixel art. far(x, y, z) says how far a point is from its surface (x right, y up, z towards you), and
 // ink(x, y, z, light, nx, ny, nz) picks the colour. You look down on it a little, and the sun is on the left, like everywhere else in the game.
-function sculpt(W, H, foot, far, ink, edge = .62) {
-  const g = sheet(W, H), c = .866, s = .5, L = [-.56, .74, .37];
+function sculpt(W, H, foot, far, ink, edge = .62, s = .5) {
+  const g = sheet(W, H), c = Math.sqrt(1 - s * s), L = [-.56, .74, .37];
   // first a quick look with one ray for every 4 by 4 pixels: where nothing is near, all sixteen are skipped, and elsewhere they start close to the surface
   const near = [], cols = Math.ceil(W / 4); for (let j = 0; j * 4 < H; j++) for (let i = 0; i < cols; i++) { const X = i * 4 + 2 - W / 2, u = foot - j * 4 - 2; let t = 0, from = -1; for (let k = 0; k < 40 && t < 340; k++) { const y = u * c + (170 - t) * s; if (y < -10) break; const d = far(X, y, -u * s + (170 - t) * c); if (d < 7) { from = Math.max(0, t - 7); break; } t += Math.max(1.5, (d - 5) * .9); } near.push(from); }
   for (let py = 1; py < H - 1; py++) for (let px = 1; px < W - 1; px++) {
@@ -19,32 +19,38 @@ function sculpt(W, H, foot, far, ink, edge = .62) {
 const ball3 = (x, y, z, a, b, c) => { const k = Math.hypot(x / a, y / b, z / c); return k < .001 ? -Math.min(a, b, c) : (k - 1) * Math.min(a, b, c) * (k > 1 ? 1 : .9); }, brick3 = (x, y, z, a, b, c, r = 0) => { const p = Math.abs(x) - a + r, q = Math.abs(y) - b + r, w = Math.abs(z) - c + r; return Math.hypot(Math.max(p, 0), Math.max(q, 0), Math.max(w, 0)) + Math.min(Math.max(p, q, w), 0) - r; };
 const melt = (a, b, k) => { const h = Math.max(0, k - Math.abs(a - b)) / k; return Math.min(a, b) - h * h * k * .25; };   // joins two shapes softly
 const SAND_TONES = ['#fff0c4', '#f8d898', '#e9bb76', '#cf9759', '#a87046', '#7a4e3e', '#54344a'];
-// The sphinx: a long body worn into layers, two great paws in front, and a striped headcloth. Its nose has been missing for a very long time.
+// The sphinx, lying down and facing left: a big striped headcloth with a cobra on the front, a long plaited beard, a smooth lion's body and two long paws.
+const GOLD_SAND = ['#fbe0a4', '#f0c57e', '#d6a662', '#b18349', '#876034', '#5c4129', '#33262a'];
 let sphinxPic = null; const sphinxArt = () => sphinxPic ||= drawSphinx();
 function drawSphinx() {
-  const K = 1.34, turn = .9, C = Math.cos(turn), S = Math.sin(turn), HY = 81;
-  const own = (x, y, z) => { x += 4; z += 14; x /= K; y /= K; z /= K; return [x * C + z * S, y, -x * S + z * C]; };
-  const HT = .3, hc = Math.cos(HT), hs = Math.sin(HT), head = (x, z) => { x -= 14; return [x * hc + z * hs, -x * hs + z * hc]; };
+  const K = 1.3, turn = .86, C = Math.cos(turn), S = Math.sin(turn), HY = 80, own = (x, y, z) => { x = -(x + 6); z += 16; x /= K; y /= K; z /= K; return [x * C + z * S, y, -x * S + z * C]; };
+  const P = [0, 0, 0, 0, 0], HT = .3, hc = Math.cos(HT), hs = Math.sin(HT), head = (x, z) => { x -= 12; return [x * hc + z * hs, -x * hs + z * hc]; };
   const parts = (x, y, z) => {
-    const side = Math.abs(z), body = melt(brick3(x + 26, y - 18, z, 46, 17 + 2 * Math.sin(x * .06), 18, 13), ball3(x + 54, y - 15, side - 14, 25, 20, 13), 15), chest = ball3(x - 14, y - 26, z, 19, 33, 21), layers = Math.sin(y * .78 + Math.sin(x * .09 + side * .05) * 1.6) * (y > 13 ? 1.15 : 0) + (haze(x * .16 + 40, y * .3, 91) - .5) * 1.8;
-    let d = melt(melt(body, chest, 9), ball3(x - 14, y - 46, z, 13, 16, 13), 6) + layers; d = Math.min(d, brick3(x + 30, y - 4, side - 28, 17, 4.5, 5.5, 4), ball3(x + 62, y - 5, z + 24, 26, 4, 4));
-    // front legs, with toes cut into the ends
-    let paw = brick3(x - 44, y - 6.6, side - 14.5, 38, 6.8, 8.4, 5.5); if (x > 66) paw += Math.max(0, .9 - Math.abs(((side - 6) % 5.6) - 2.8 + 0) * .9) * 1.5; d = Math.min(d, paw);
-    // the head looks a little more towards you than the body does. The headcloth widens towards the shoulders, then hangs down in two flaps
-    const [p, w] = head(x, z), a = Math.abs(w), h = y - HY, wide = 18 + Math.max(0, Math.min(1, (12 - h) / 34)) * 15, cloth = Math.max(brick3(p + 3, h + 5, w * 18 / wide, 11 + Math.max(0, -h) * .1, 25, 18, 10), -(h + 27)) * .72, top = ball3(p + 1, h - 11, w, 16, 12, 18.5), flap = brick3(p - 11, h + 27, a - 18, 3, 13, 6, 2);
-    const face = melt(ball3(p - 8, h, w, 13, 18, 13.5), ball3(p - 14, h + 10, w, 7, 6.5, 8.5), 5); return [d, Math.min(cloth, top, flap), Math.min(face, ball3(p - 7, h + 1, a - 15, 2.5, 5, 3.4))];
+    // the body dips behind the shoulders and rises again at the hips. The back foot sticks out to the side
+    const side = Math.abs(z), trunk = brick3(x + 32, y - 19, z, 48, 17, 15, 13), hip = ball3(x + 64, y - 20, side - 12, 23, 23, 13), chest = brick3(x - 9, y - 29, z, 16, 29, 19, 9), arm = ball3(x - 12, y - 24, side - 18, 14, 27, 8);
+    let d = Math.min(melt(melt(trunk, chest, 6), hip, 14), arm); let foot = brick3(x + 52, y - 5.5, side - 26, 13, 5.5, 7, 4); if (x > -45) foot += Math.max(0, 1 - Math.abs(((side - 19) % 4.7) - 2.3) * 1.1) * -.5 + .3; d = Math.min(d, foot);
+    let paw = brick3(x - 46, y - 7.4, side - 16, 42, 7.4, 8.6, 6); if (x > 74) paw += Math.max(0, .8 - Math.abs(((side - 7.4) % 5.7) - 2.85)) * 1.6; d = Math.min(d, paw);
+    // the headcloth is round on top, wide over the ears, and hangs down in front in two flaps with the beard between them
+    const [p, w] = head(x, z), a = Math.abs(w), h = y - HY, k = Math.max(0, Math.min(1, (22 - h) / 52)), wide = 20 + k * 17, shell = Math.max(brick3(p + 6 + k * 5, h + 9, w * 20 / wide, 20 + k * 5, 37, 20, 19), -(h + 27 + Math.max(0, -p) * .3)) * .66, flap = brick3(p - 9 - (h + 20) * -.05, h + 30, a - 21, 6, 20, 9.5, 3) * .9, cloth = melt(shell, flap, 7);
+    const face = Math.min(melt(ball3(p - 10, h + 1, w, 13, 18, 14.5), ball3(p - 16, h + 11, w, 7.5, 7, 9), 5), ball3(p - 23.6, h + 1.6, w, 3, 5.6, 2.9), ball3(p - 6, h, a - 17, 2.5, 5.5, 3.6)), beard = brick3(p - 19 + (h + 36) * .05, h + 36, w, 3.4, 20, 4.4 - (h + 36) * .03, 2), snake = Math.min(brick3(p - 15.5, h - 18, w, 3, 7, 3.6, 2.5), ball3(p - 18.6, h - 24, w, 3, 2.6, 2.6));
+    P[0] = d; P[1] = cloth; P[2] = face; P[3] = beard; P[4] = snake; return P;
   };
-  return sculpt(232, 222, 160, (x, y, z) => { const p = own(x, y, z); return Math.min(...parts(...p)) * K; }, (X, Y, Z, light) => {
-    const [x, y, z] = own(X, Y, Z), [d, cloth, face] = parts(x, y, z), h = y - HY, n = hash(X * 1.0 | 0, (Y - Z) * 1.0 | 0); let q = 4 - light * 3.3; const [p, w] = head(x, z);
-    if (face < d && face < cloth + .2) {
-      // eyes with lids and brows, the worn patch where the nose was, a mouth, and cracks across the cheeks
-      const b = Math.abs(w), on = p > 8; q = 3.6 - light * 2.9; if (h > 12 && h < 14.4) q = 4.6; if (on) {
-        if (b > 2.6 && b < 9.6 && h > 1.6 && h < 5.6) q = h > 4.2 ? 5.6 : b < 3.8 || b > 8.4 ? 4.6 : b > 4.8 && b < 7.4 ? 6 : 1; if (b > 2.2 && b < 10.4 && h > 7.4 && h < 9) q = 4.8;
-        if (b < 2.6 && h > -5.4 && h < 3) q = h < -3.6 ? 5.2 : w > .4 ? q + 1.3 : q - .3; if (b < 5 && h > -10.6 && h < -9) q = 5.4; if (b < 3.6 && h <= -10.6 && h > -12.4) q -= .8; if (b < 3 && h < -13.4 && h > -14.6) q += 1; if (b > 4.5 && Math.abs(h + 2 + w * .12) < .5) q += .9; }
-    } else if (cloth < d) { const row = ((h + 60 + Math.abs(w) * .14) % 5.2 + 5.2) % 5.2; q += row < 2 ? 1.6 : -.2; if (p > 6 && h > 12 && h < 15.6) q = h > 14.6 ? 3.6 : 1; if (p > 6 && h >= 15.6 && Math.abs(w) < 2.4) q = 2; }
-    else { const band = Math.sin(y * .78 + Math.sin(x * .09 + Math.abs(z) * .05) * 1.6); if (y > 13) q += band > .72 ? 1.1 : band < -.8 ? -.5 : 0; if (y < 13.5 && x > 67 && Math.abs(((Math.abs(z) - 6) % 5.6) - 2.8) > 2.1) q += 1.6; q += (haze(x * .22, y * .5, 92) - .5) * 1.1 + (n > .95 ? .7 : 0); }
-    return SAND_TONES[Math.max(0, Math.min(6, Math.round(q)))];
-  });
+  return sculpt(232, 214, 158, (x, y, z) => { x = -(x + 6) / K; z = (z + 16) / K; parts(x * C + z * S, y / K, -x * S + z * C); return Math.min(P[0], P[1], P[2], P[3], P[4]) * K; }, (X, Y, Z, light) => {
+    const [x, y, z] = own(X, Y, Z), [d, cloth, face, beard, snake] = parts(x, y, z), side = Math.abs(z), [p, w] = head(x, z), a = Math.abs(w), h = y - HY, m = Math.min(d, cloth, face, beard, snake); let q = 3.45 - light * 3.6;
+    if (m === snake) { q = 3.3 - light * 3; if (h < 21 && (h * 1.0 | 0) % 3 === 0) q += 1.4; if (h > 22.6 && h < 24.6 && a > 1.2) q = 6; }
+    else if (m === beard) { q = 3 - light * 2.4 + (Math.abs(Math.sin(h * .85) + (w > 0 ? 1 : -1) * Math.sin(w * 1.5)) > 1.1 ? 1.7 : 0); if (h < -54) q += 1; }
+    else if (m === face) {
+      // painted eyes with long corners, brows, a mouth, and the band across the forehead
+      q = 3.2 - light * 2.9; if (h > 11.6 && h < 14) q = 1; else if (h >= 14 || h > 10.6) q = 5; const on = p > 9;
+if (on && a > 3 && a < 13.4 && h > .2 && h < 5.6) q = h > 4.4 ? 6 : h < 1.2 ? a < 11 ? 5 : q : a > 11 ? 5.4 : a > 5.4 && a < 8.2 ? 6 : 0; if (on && a > 2.8 && a < 13.4 && h > 7.4 && h < 9.2) q = 5; if (on && a < 3.2 && h > -4.6 && h < -3) q = a > 1 ? 5 : 3; if (on && a < 5.4 && h > -10.4 && h < -9) q = 5.4; if (on && a < 4 && h <= -10.4 && h > -12.2) q -= 1; if (on && a < 4 && h <= -12.6 && h > -13.8) q += 1.3; if (a > 15.4 && h > -3 && h < 3 && p < 8) q += 1.3;
+    } else if (m === cloth) { const crown = h > 21 - Math.max(0, -p) * .25, row = crown ? (a + 3) % 6 : ((h + 90 + (p < 6 ? (p - 6) * .3 : 0)) % 5 + 5) % 5; q = 3.2 - light * 3.2 + (row < 1.7 ? crown ? 1.3 : 2.3 : -.3); if (p > 3 && h > 13 && h < 17 && a > 3) q = h > 15.8 || h < 13.8 ? 5.4 : 1; }
+    else {
+      // toes, two folds in the skin of the shoulder, and a line where the leg meets the body
+      if (y < 14 && x > 75 && Math.abs(((side - 7.4) % 5.7) - 2.85) < .75) q = 5.4; if (y < 10 && x > -46 && x < -36 && side > 19 && Math.abs(((side - 19) % 4.7) - 2.3) < .7) q = 5.2;
+      const r1 = Math.hypot((x - 6) / 17, (y - 16) / 33); if (side > 17 && y > 14 && x < 22 && (Math.abs(r1 - 1) < .035 || Math.abs(r1 - .84) < .03)) q += 1.7; if (x > 8 && x < 74 && side > 21.5 && Math.abs(y - 6.4 - (74 - x) * .05) < .7) q += 1.4; if (side > 12 && x < -40 && x > -80 && Math.abs(Math.hypot((x + 64) / 25, (y - 8) / 26) - 1) < .035) q += 1.6;
+    }
+    return GOLD_SAND[Math.max(0, Math.min(6, Math.round(q)))];
+  }, .7, .33);
 }
 // Rocks the wind has carved: layers of sandstone in different shapes
 const ROCKS = {
@@ -199,3 +205,63 @@ const bargeArt = (f = 0, k = 1) => barges[[f, k]] ||= (() => {
 })();
 // A round stone fountain. f moves the water
 function basinArt(f) { const g = sheet(74, 56), b = (x, y, w, h, c) => box(g, Math.round(x), Math.round(y), Math.round(w), Math.round(h), c), T = CAIRO; oval(g, 37, 38, 34, 14, T[3]); oval(g, 37, 35, 34, 14, T[1]); oval(g, 37, 34, 33, 13, T[0]); oval(g, 37, 35, 28, 10, '#2f7a94'); oval(g, 37, 36, 27, 8, '#4aa4b8'); for (let i = 0; i < 12; i++) b(4 + i * 5.6, 44 + Math.sin(i / 11 * 3.14) * 5, 3, 3, i & 1 ? '#2f7a94' : '#c8604a'); drum(g, 37, 18, 34, 4); oval(g, 37, 17, 13, 4, T[2]); oval(g, 37, 15, 13, 4, T[0]); oval(g, 37, 15, 10, 2, '#7ad0dc'); drum(g, 37, 7, 15, 2); b(35, 5, 5, 2, '#f2c14a'); for (let i = 0; i < 22; i++) { const q = (i / 22 + f / 4) % 1, s = i & 1 ? 1 : -1, a = i % 4 < 2 ? 6 : 13; b(37 + s * a * (a > 6 ? 1 : q) + (a > 6 ? s * q * 4 : 0), a > 6 ? 16 + q * 18 : 4 - Math.sin(q * 3.14) * 4 + q * 11, 1, 2 + (i & 1), q < .5 ? '#ffffff' : '#bfeaf4'); } for (let i = 0; i < 9; i++) b(14 + hash(i, f) * 44, 32 + hash(i, f + 9) * 8, 4, 1, '#c4f0f4'); return finish(g, .02, .08, .6); }
+
+/* ---------- The horizon: dunes, cliffs and arches far away ---------- */
+
+const FAR_SAND = ['#f9e8b2', '#ecd092', '#d6b274'], FAR_CLAY = ['#efc49c', '#dfa47e', '#c48466'];
+const fillShape = (g, pts, c) => { const ys = pts.map(p => p[1]), a = Math.floor(Math.min(...ys)), z = Math.ceil(Math.max(...ys)); for (let y = a; y < z; y++) { const X = []; pts.forEach(([x0, y0], i) => { const [x1, y1] = pts[(i + 1) % pts.length], m = y + .5; if ((y0 <= m) !== (y1 <= m)) X.push(x0 + (x1 - x0) * (m - y0) / (y1 - y0)); }); X.sort((p, q) => p - q); for (let i = 0; i + 1 < X.length; i += 2) box(g, Math.round(X[i]), y, Math.round(X[i + 1]) - Math.round(X[i]), 1, c); } };
+// A dune with a curved edge between its sunny and its shady side. top says how far along the highest point is
+function farDune(g, x, foot, w, h, T, top = .45, round = 0) { for (let i = 0; i < w; i++) { const u = i / w, v = u < top ? u / top : (1 - u) / (1 - top), H = Math.round(h * (round ? Math.sin(v * 1.57) : v ** 1.25)); for (let y = 0; y < H; y++) { const d = 1 - y / h, edge = top + d * .16 + Math.sin(d * 3.1) * .07; box(g, x + i, foot - y - 1, 1, 1, u > edge ? T[1] : T[0]); } } }
+// Leaning columns of rock, standing close together. Each one is [x, width, height, lean, slope of its top]
+function farPillars(g, x, foot, list, T) { for (const [a, w, h, lean, cut] of list) { const L = x + a, U = L + lean + w * .14, V = L + lean + w * .84, top = foot - h; fillShape(g, [[L, foot], [U, top + Math.max(0, cut)], [V, top + Math.max(0, -cut)], [L + w, foot]], T[0]); fillShape(g, [[L + w * .58, foot], [U + (V - U) * .62, top + 1 + Math.abs(cut) * .5], [V, top + Math.max(0, -cut)], [L + w, foot]], T[1]); if (w > 13) fillShape(g, [[L + w * .28, foot], [U + (V - U) * .3, top + h * .34], [L + w * .38, foot]], T[1]); if (w > 9) fillShape(g, [[L + w * .86, foot], [V - 1, top + h * .3], [L + w, foot]], T[2]); } }
+function farMesa(g, x, foot, w, h, T, flip = 0) { const X = u => x + (flip ? 1 - u : u) * w, P = (...p) => p.map(([u, v]) => [X(u), foot - v * h]); fillShape(g, P([0, 0], [.1, .46], [.3, .52], [.38, .94], [.66, 1], [.74, .5], [.92, .4], [1, 0]), T[1]); fillShape(g, P([.1, .46], [.3, .52], [.38, .94], [.66, 1], [.56, .6], [.46, .5], [.3, .3], [.16, .28]), T[0]); fillShape(g, P([.74, .5], [.92, .4], [.86, .2], [.7, .26]), T[0]); fillShape(g, P([.5, .02], [.56, .46], [.62, .5], [.6, .02]), T[2]); }
+function farArch(g, x, foot, w, h, T) { for (let i = 0; i < w; i++) for (let y = 0; y < h; y++) { const u = (i / w - .5) * 2, v = y / h, out = u * u * .94 + v ** 2.3, hole = (u * 1.62 + .1) ** 2 + (v * 1.36) ** 2.2; if (out > 1 - haze(i * .2, y * .2, 99) * .06 || hole < 1) continue; box(g, x + i, foot - y - 1, 1, 1, u > .62 - v * .5 || u < -.1 && hole < 1.32 ? T[1] : T[0]); } farPillars(g, x - 7, foot, [[0, 13, h * .5, 1, 3], [w + 1, 12, h * .62, -1, -3]], T); }
+function farPalm(g, x, foot, h) { const T = ['#9ab868', '#7a9c58']; for (let i = 0; i < h; i++) box(g, x + Math.round(Math.sin(i / h * 1.4) * 3), foot - i, 2, 1, i & 1 ? '#a88460' : '#b8946c'); const X = x + 3, Y = foot - h; for (const [a, l] of [[-2.7, 9], [-2, 8], [-1, 8], [-.4, 9], [.3, 8], [2.9, 8]]) for (let i = 0; i < l; i++) box(g, Math.round(X + Math.cos(a) * i), Math.round(Y + Math.sin(a) * i * .6 + i * i * .07), 2, 2, T[a > -1.5 && i > 3 ? 1 : 0]); }
+function farLands(g, foot) {
+  const S = FAR_SAND, C = FAR_CLAY; for (const [x, w, h, T, t, r] of [[-60, 270, 34, C, .5, 0], [330, 210, 30, C, .42, 1], [600, 260, 30, C, .55, 0], [820, 300, 36, C, .4, 0], [1400, 260, 32, C, .5, 1], [1560, 210, 26, C, .4, 0]]) farDune(g, x, foot, w, h, T, t, r);
+  farMesa(g, 34, foot, 96, 40, C); farPillars(g, 392, foot, [[0, 15, 38, 2, 4], [12, 18, 56, 1, -4], [27, 12, 30, -1, 3]], C); farPillars(g, 636, foot, [[0, 14, 34, -2, 3], [11, 18, 52, 2, -5], [27, 13, 38, 0, 4]], C); farArch(g, 782, foot, 74, 48, C); farPillars(g, 876, foot, [[0, 11, 24, -1, 3], [9, 17, 46, -2, 4], [24, 21, 60, 1, -5], [43, 14, 38, 2, 3], [56, 9, 20, 0, -2]], C); farMesa(g, 948, foot, 104, 42, C, 1); farPillars(g, 1500, foot, [[0, 14, 42, 1, 3], [12, 16, 58, -2, -5], [26, 10, 28, 0, 2]], C); farMesa(g, 1590, foot, 90, 30, C, 1);
+  for (const [x, w, h, t, r] of [[-30, 170, 22, .4, 0], [100, 240, 18, .5, 1], [320, 190, 20, .46, 0], [560, 200, 17, .4, 1], [720, 170, 20, .52, 0], [860, 210, 16, .45, 1], [1020, 150, 18, .4, 0], [1440, 210, 18, .5, 1], [1600, 150, 14, .4, 0]]) farDune(g, x, foot + 6, w, h, S, t, r);
+  farPillars(g, 6, foot + 6, [[0, 9, 20, 1, 2], [8, 12, 32, 0, -3]], S); farPillars(g, 746, foot + 6, [[0, 10, 22, 1, 2], [8, 12, 33, -1, -3], [18, 8, 16, 0, 2]], S); for (const [x, h] of [[138, 20], [148, 15], [446, 19], [612, 17], [860, 20], [872, 15], [1056, 19], [1486, 20], [1580, 16]]) farPalm(g, x, foot + 6, h);
+}
+
+/* ---------- The city ---------- */
+
+// Makes a picture smaller and gives it a clean edge again
+const shrink = (im, k) => { const s = sheet(Math.ceil(im.width * k) + 2, Math.ceil(im.height * k) + 2); s.imageSmoothingEnabled = true; s.imageSmoothingQuality = 'high'; s.drawImage(im, 1, 1, im.width * k, im.height * k); s.imageSmoothingEnabled = false; const d = s.getImageData(0, 0, s.canvas.width, s.canvas.height); for (let i = 3; i < d.data.length; i += 4) d.data[i] = d.data[i] > 110 ? 255 : 0; s.putImageData(d, 0, 0); if (im.glow) s.canvas.glow = im.glow.map(r => r.map(v => Math.round(v * k) + 1)); if (im.halo) s.canvas.halo = im.halo.map(r => r.map(v => Math.round(v * k) + 1)); return s.canvas; };
+// A block of flats: rows of windows, balconies with washing, and on the flat roof dishes, tanks and sometimes a pigeon loft
+const FLATS = ['#e8cfa6', '#dcb48c', '#f0dec0', '#cf9a7c', '#d8c8b4', '#e2bc8e'];
+// U is how big everything on the front is: 1 for flats far away, 2 for ones you can walk up to
+function cairoFlats(w, floors, seed, U = 1) {
+  const cell = 13 * U, D = 16, h = floors * cell + 14 * U, top = 22, g = sheet(w + 8, top + D + h + 4), b = (x, y, a, c, k) => box(g, Math.round(x), Math.round(y), Math.round(a), Math.round(c), k), C = FLATS[seed % 6], H = (i, j = 0) => hash(i + j * 17, seed + 700), glow = [], X = 3, Y = top + D;
+  b(X, top, w, D, lt(C, .34)); b(X + 3, top + 3, w - 6, D - 4, dk(C, .1)); b(X + 3, top + 3, w - 6, 1, dk(C, .34)); b(X, top, w, 1, lt(C, .7));
+  { const a = X + 5 + H(1) * (w - 26); if (seed % 3 === 0) { b(a, top - 9, 13, 18, dk(C, .06)); b(a, top - 11, 13, 3, lt(C, .4)); b(a + 9, top - 9, 4, 18, dk(C, .24)); b(a + 3, top - 1, 5, 9, '#5a4048'); } else if (seed % 3 === 1) { b(a, top - 8, 11, 12, '#a8b4c0'); b(a, top - 8, 11, 2, '#e4ecf0'); b(a + 8, top - 6, 3, 10, '#7c8898'); b(a + 1, top + 4, 2, 4, '#5a5468'); b(a + 8, top + 4, 2, 4, '#5a5468'); } else { for (let k = 0; k < 16; k++) b(a + (k > 13 ? 1 : 0), top - 13 + k, 14 - (k > 13 ? 2 : 0), 1, k % 4 === 3 ? '#7a5238' : k & 1 ? '#c08a58' : '#a87048'); for (const q of [2, 9]) b(a + q, top + 3, 2, 5, '#6a4430'); } const q = X + w - 13; oval(g, q | 0, top + 2, 5, 4, '#f4f0ea'); oval(g, (q | 0) + 1, top + 3, 3, 2, '#c4bcc0'); b(q, top + 6, 1, 4, '#6a6470'); }
+  b(X, Y, w, h, C); b(X, Y, w, 2, lt(C, .5)); b(X, Y, 2, h, lt(C, .34)); b(X + w - 4, Y, 4, h, dk(C, .2)); const n = Math.max(2, Math.floor((w - 6) / (12 * U))), gap = (w - 6) / n;
+  for (let f = 0; f < floors; f++) { const y = Y + 5 * U + f * cell; b(X, y + cell - 3 * U, w, U, dk(C, .14)); for (let i = 0; i < n; i++) {
+    const x = X + 3 + gap * i + (gap - 7 * U) / 2, p = (a, q, c, d, k) => b(x + a * U, y + q * U, c * U, d * U, k), shut = H(i, f) > .55;
+    if ((i + seed) % 3 === 1) { p(-2, -1, 11, 10, dk(C, .34)); p(1, 0, 5, 9, '#4a3c50'); if (U > 1) { p(1, 0, 2, 5, '#7a9ab0'); p(3.4, 0, .5, 9, dk(C, .2)); } p(-3, 6, 13, 5, lt(C, .3)); for (let k = 0; k < 13; k += 2) p(-3 + k, 7, 1, 3, dk(C, .26)); if (H(i, f) > .5) ['#e0605a', '#ffffff', '#4a90c8'].forEach((c, k) => p(-2 + k * 4, 7, 3, 4, c)); }
+    else { p(-1, -1, 9, 8, lt(C, .42)); p(0, 0, 7, 6, shut ? SHUT[(seed + i) & 3] : '#4a4460'); if (U > 1 && shut) for (let k = 1; k < 6; k += 1.5) p(0, k, 7, .5, dk(SHUT[(seed + i) & 3], .3)); else p(0, 0, 3, U > 1 ? 3 : 1, '#a8c4d8'); p(3, 0, U > 1 ? .5 : 1, 6, dk(C, .3)); if (H(i, f + 9) > .72) { p(1, 7, 6, 4, '#e8ecf0'); p(1, 10, 6, 1, '#a0a8b4'); if (U > 1) for (let k = 0; k < 3; k++) p(2, 8 + k * .7, 3, .5, '#b8c0cc'); } }
+    if (H(i, f + 5) > .42) glow.push([Math.round(x), Math.round(y), 7 * U, 6 * U]); } }
+  b(X, Y + h - 12 * U, w, 12 * U, dk(C, .16)); for (let i = 0; i < n; i++) { const x = X + 3 + gap * i, a = ['#d0423c', '#3f8a94', '#e8a03a', '#4a9a6a'][(i + seed) & 3]; b(x + 1, Y + h - 9 * U, gap - 3, 9 * U, '#4a3448'); if (U > 1 && i === n - 1) { b(x + 3, Y + h - 26, gap - 7, 26, '#7a4a34'); b(x + gap / 2 - 1, Y + h - 26, 1, 26, '#3a2434'); } else b(x + 2, Y + h - 6 * U, gap - 5, 5 * U, '#f2d48a'); if (U > 1) for (let k = 0; k < gap - 1; k += 5) b(x + k, Y + h - 28, Math.min(5, gap - 1 - k), 8, k / 5 & 1 ? '#fbf0dc' : a); else b(x, Y + h - 12, gap - 1, 4, a); b(x, Y + h - (U > 1 ? 28 : 12), gap - 1, U, lt(a, .4)); if (U < 2 || i < n - 1) glow.push([Math.round(x + 2), Y + h - 6 * U, Math.round(gap - 5), 5 * U]); }
+  const c = finish(g, .03, .12, .62); c.glow = glow; c.halo = [[w >> 1, Y + h - 6]]; return c;
+}
+// A whole piece of the city, far enough away for the houses to be small. The hazy row at the back has towers and minarets
+function cairoArt(w, seed, near = 0) {
+  const g = sheet(w, 110), glow = [], b = (x, y, a, c, k) => box(g, Math.round(x), Math.round(y), Math.round(a), Math.round(c), k), T = near ? ['#ecd2a8', '#dcb48c', '#cfa080', '#e6c89a', '#d8bca0', '#c89476'] : ['#e0ccb4', '#d6bea6', '#cbb2a0', '#dac4b2'];
+  for (let x = 2, i = 0; x < w - 12; i++) { const n = hash(i, seed), a = 11 + hash(i, seed + 1) * 14 | 0, ease = Math.sin(Math.min(1, (x + 14) / 70, (w - x) / 70) * 1.57), h = ((near ? 20 : 30) + n * (near ? 32 : 50)) * ease | 0, c = T[(hash(i, seed + 2) * T.length) | 0], y = 110 - h; if (x + a > w - 2) break; b(x, y - 4, a, 5, lt(c, .3)); b(x + 1, y - 2, a - 2, 3, dk(c, .1)); b(x, y, a, h, c); b(x, y, 1, h, lt(c, .3)); b(x + a - 3, y, 3, h, dk(c, .14)); if (near) b(x, y, a, 1, lt(c, .5));
+    for (let k = 3; k < h - 3; k += 6) for (let q = 2; q < a - 4; q += 5) { const o = hash(q + k * 7, i + seed); b(x + q, y + k, 3, 3, near ? o > .7 ? '#6a8aa0' : '#6a5260' : dk(c, .2)); if (o > .5) glow.push([x + q, y + k, 3, 3]); } if (n > .55) { b(x + 3, y - 9, 5, 6, near ? '#a8b4c0' : lt(c, .15)); b(x + 3, y - 9, 5, 1, lt(c, .6)); } else if (n < .2) { b(x + a / 2, y - 12, 1, 9, dk(c, .3)); b(x + a / 2 - 2, y - 10, 5, 1, dk(c, .3)); } x += a + (hash(i, seed + 3) > .7 ? 2 : -1); }
+  for (const u of near ? [.16, .83] : [.12, .36, .62, .9]) { const x = Math.round(w * u), y = near ? 44 : 34, c = near ? '#e8cca0' : '#dcc8b0'; b(x, y, 6, 110 - y, c); b(x, y, 2, 110 - y, lt(c, .3)); b(x + 5, y, 1, 110 - y, dk(c, .2)); for (const q of [12, 30]) { b(x - 2, y + q, 10, 3, lt(c, .25)); b(x - 1, y + q + 3, 8, 1, dk(c, .25)); } b(x + 1, y - 3, 4, 3, c); b(x + 2, y - 7, 2, 4, near ? '#e0b04a' : c); }
+  if (!near) { const x = Math.round(w * .24); for (let y = 0; y < 100; y++) { const r = y < 12 ? 1 : y < 22 ? 6 - Math.abs(y - 17) * .4 : 4 + (y - 22) * .035; b(x - r, 10 + y, r * 2, 1, y > 22 && (y + (y >> 2 & 1)) % 4 < 2 ? '#d0b8a4' : '#e8d8c4'); } }
+  const c = near ? finish(g, .02, .06, .4) : g.canvas; c.glow = glow; return c;
+}
+// The museum on the square: long, terracotta red, with a tall arch in the middle, a flat glass dome and white stone corners
+const MUSEUM_W = 184;
+function redMuseumArt() {
+  const g = sheet(MUSEUM_W, 172), b = (x, y, w, h, c) => box(g, Math.round(x), Math.round(y), Math.round(w), Math.round(h), c), R = '#cf7a5c', W = '#f6e6cc', foot = 168, glow = [];
+  b(6, 62, 172, 26, '#dcb48c'); b(10, 66, 164, 20, '#c89a78'); b(6, 62, 172, 2, '#fff0d8'); for (const x of [18, 118]) { b(x, 68, 48, 13, '#5f94a8'); b(x, 68, 48, 3, '#a8d4dc'); for (let i = 0; i < 48; i += 8) b(x + i, 68, 1, 13, '#e8f0ec'); }
+  drum(g, 92, 38, 62, 25, ['#fff0d8', '#f0dcbc', '#d8b894', '#b89070', '#8a6650']); for (let i = 0; i < 6; i++) { pointed(g, 70 + i * 8, 44, 5, 13, '#5f94a8'); glow.push([70 + i * 8, 46, 5, 10]); } dome(g, 92, 39, 25, 23, ['#e4f2ee', '#b4d4d4', '#86b0b8', '#5f8c9c', '#466c80'], a => Math.abs(Math.sin(a * 5)) < .16 ? -1 : 0); b(90, 8, 4, 9, '#f2c14a'); b(91, 3, 2, 6, '#c8983c');
+  b(6, 88, 172, foot - 88, R); for (let y = 92; y < foot; y += 5) { b(6, y, 172, 1, dk(R, .1)); for (let x = 6 + (y % 2) * 5; x < 178; x += 11) b(x, y - 4, 1, 4, dk(R, .08)); } b(6, 84, 172, 6, W); b(6, 84, 172, 1, '#ffffff'); b(6, 90, 172, 1, dk(W, .3)); for (let x = 9; x < 176; x += 5) b(x, 91, 3, 2, W); for (const x of [6, 172]) for (let y = 92; y < foot; y += 8) { b(x, y, 6, 4, W); b(x + (x < 9 ? 0 : -2), y + 4, 8, 3, dk(W, .08)); }
+  for (const x of [20, 40, 128, 148]) { pointed(g, x - 2, 104, 20, 44, W); pointed(g, x, 107, 16, 40, '#4a4460'); glow.push([x, 112, 16, 34]); b(x + 7, 109, 2, 38, W); for (const y of [120, 133]) b(x, y, 16, 2, W); b(x, 110, 3, 9, '#7aa4bc'); b(x - 3, 147, 22, 3, '#ffffff'); }
+  b(62, 72, 60, foot - 72, W); b(62, 72, 60, 2, '#ffffff'); b(117, 74, 5, foot - 74, dk(W, .16)); b(60, 68, 64, 6, '#fff6e4'); b(60, 74, 64, 1, dk(W, .3)); pointed(g, 72, 82, 40, 86, dk(W, .2)); pointed(g, 75, 86, 34, 82, R); pointed(g, 79, 92, 26, 76, '#4a3448'); b(82, 126, 20, 42, '#7a4a34'); b(91, 126, 2, 42, '#3a2434'); for (let y = 130; y < 164; y += 11) for (const x of [84, 94]) b(x, y, 6, 8, '#9a6444'); for (let i = 0; i < 5; i++) b(81 + i * 5, 104, 2, 20, '#f2d48a'); glow.push([80, 102, 24, 22]);
+  for (const x of [66, 113]) { drum(g, x + 2, 90, 160, 3, ['#ffffff', '#f6e6cc', '#dcc4a4', '#b89878', '#8a6a54']); b(x - 3, 86, 10, 5, '#ffffff'); b(x - 3, 159, 10, 5, W); } carve(g, 'lotus', 86, 60, '#b8704c'); for (let k = 0; k < 3; k++) b(66 - k * 4, foot - 2 + k * 2, 52 + k * 8, 2, k & 1 ? dk(W, .18) : '#ffffff');
+  const c = finish(g, .02, .12, .62); c.glow = glow; c.halo = [[92, 140], [40, 128], [144, 128]]; return c;
+}
