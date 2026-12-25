@@ -301,6 +301,9 @@ function surprise(now) {
   for (let i = 0; i < 2; i++) for (const t of WARDROBE) for (const w of t.name === 'Pet' ? [] : t.rows(a)) if (w.key !== 'body' && (!w.gift || saved.pinned)) a[w.key] = anyOf(w.styles ? Object.keys(w.styles).filter(k => w.key === 'beard' ? man && now.body !== 'boy' || k === 'none' : w.key === 'head' ? man ? !isScarf(k) && !['bun', 'pony', 'bob'].includes(k) : k !== 'songkok' && k !== 'kopiah' : man && w.key === 'bottom' ? k !== 'skirt' && k !== 'kain' : true) : w.list);
   return a;
 }
+const FACE_KEYS = ['skin', 'eyes', 'iris', 'brow', 'nose', 'mouth', 'beard', 'mark', 'specs', 'specsCol'];
+// New clothes for the same person: the face stays, and so does the pet
+function surpriseOutfit(now) { const a = surprise(now); for (const k of FACE_KEYS) a[k] = now[k]; return a; }
 // A new coat for the pet, if you have one
 function surprisePet(now) { const a = { ...now }; if (a.pet) for (const w of WARDROBE.find(t => t.name === 'Pet').rows(a)) if (!['pet', 'petOut'].includes(w.key)) a[w.key] = anyOf(w.styles ? Object.keys(w.styles) : w.list); return a; }
 LOOKS.you = wear(FIRST_LOOK);

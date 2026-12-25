@@ -4,7 +4,7 @@ A pixel art walk around a Malaysian neighbourhood by the sea, seen from above. D
 
 ## Japan
 
-Take the teksi on Lorong 8 to the airport, check in with Kak Farah, choose spring, summer, autumn or winter, and fly. Japan has Mount Fuji (take a postcard photo), a torii path and shrine (draw a fortune), a temple gate with stalls (buy a souvenir) and a city crossing (ramen and vending machines). Each gets a stamp in your passport, and your cat comes along. The rain switch changes with the season there: petals in spring, real rain in summer, leaves in autumn and snow in winter. With it off, summer evenings have fireworks.
+Take the teksi on Lorong 8 to the airport, check in with Kak Farah, choose spring, summer, autumn or winter, and fly. Japan has Mount Fuji (take a postcard photo), a torii path and shrine (draw a fortune), a temple gate with stalls (buy a souvenir) and a city crossing (ramen and vending machines). Each gets a stamp in your passport, and your cat comes along. The rain switch changes with the season there: petals in spring, real rain in summer, leaves in autumn and snow in winter. With it off, summer has fireworks at sunset and at night. The time of day changes Japan too: a pink lake at sunset, then stars, a moon and lit windows at night.
 
 ## Missions
 
@@ -15,6 +15,7 @@ Take the teksi on Lorong 8 to the airport, check in with Kak Farah, choose sprin
 5. **Beat uncle's high score.** Uncle missed the tea because of an arcade machine. Beat him at his own game.
 6. **Say cheese.** Take a photo in one of the booths upstairs in the arcade and show it to Nek Som.
 7. **Hello, neighbour!** Say hello to 19 people. Everybody counts, customers in the shops too. Tap Neighbours at the top to see who is left, where they are, and to be taken to them.
+8. **Stamps of Japan.** Fly to Japan and collect a passport stamp at each of the four landmarks. Like the two before it, you can do this at any time.
 
 The first five tell the story in order; the last two can be done at any time. A badge beside the goal counts them and opens a card explaining each one, and each one you finish gets a splash.
 

@@ -323,6 +323,7 @@ body:has(#zoom:not([hidden])) :is(#ask, #news), body:has(#talk:not([hidden])) :i
 #missions .extra { justify-content: center; text-align: center; font-size: 19px; border-style: dashed; }
 @media (max-width: 420px) { #missions canvas { width: 32px; height: 32px; } }
 
+#passport #stamp-list { margin-top: 12px; }
 /* Japan: the second badge, the flight and the passport */
 .badges { display: flex; flex-wrap: wrap; gap: 8px; }
 #stamps { pointer-events: auto; margin-top: 6px; font-size: 21px; min-height: 40px; }
@@ -330,8 +331,11 @@ body:has(#zoom:not([hidden])) :is(#ask, #news), body:has(#talk:not([hidden])) :i
 #flight canvas { width: min(600px, 96vw, 130vh); image-rendering: pixelated; } #flight p { font-size: 26px; margin: 0; }
 #passport .panel { width: min(420px, 100%); }
 #stamp-list { list-style: none; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-#stamp-list li { display: grid; place-items: center; min-height: 76px; padding: 6px; text-align: center; border: 3px dashed #b59a86; color: #8a7266; }
-#stamp-list .got { border: 4px double var(--red); color: var(--red); background: #fff4e0; transform: rotate(-4deg); }
+#stamp-list li { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; padding: 8px 4px 6px; text-align: center; border: 3px dashed #c8ae98; color: #7a6256; }
+#stamp-list canvas { width: 108px; height: 108px; image-rendering: pixelated; filter: grayscale(1); opacity: .16; }
+#stamp-list .got { border: 3px solid #e4d0b0; color: var(--ink-col); background: #fff8ea; } #stamp-list .got canvas { filter: none; opacity: 1; transform: rotate(-6deg); } #stamp-list .got:nth-child(even) canvas { transform: rotate(5deg); }
+@media (max-height: 700px) { #stamp-list canvas { width: 72px; height: 72px; } }
+#side { color: #ffd98a; } @media (max-width: 620px) { #stats:has(#side:not([hidden])) { white-space: normal; } }
 #keepsakes { margin-top: 14px; }
 
 /* The map: looking inside a building */

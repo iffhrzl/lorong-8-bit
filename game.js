@@ -70,12 +70,13 @@ function showNeighbours() {
   $('folks-list').replaceChildren(...left.length ? [el('li', 'head', `Not met yet (${left.length})`), ...left.map(p => row(p))] : [], ...done.length ? [el('li', 'head', `Met (${done.length})`), ...done.map(p => row(p, 1))] : []);
   openPanel('folks'); $('folks-list').scrollTop = 0;
 }
-// Five missions tell the story, in order. Two more can be done at any time.
+// Five missions tell the story, in order. Three more can be done at any time.
 let side = {}, cheered = new Set();   // side: your booth photo, and whether Nek Som has seen it
 function missionList() {
   return [...MISSIONS.map(([last, name], i) => ({ name, how: HOW[i], done: stage > last, locked: i > 0 && stage <= MISSIONS[i - 1][0] })),
     { name: 'Say cheese', how: 'Take a photo in one of the photo booths upstairs at Arked Lorong 8, then show it to Nek Som in her house on Lorong 6.', note: side.snapped ? 'Photo taken. Now show Nek Som.' : '', done: !!side.cheese },
-    { name: 'Hello, neighbour!', how: `Say hello to ${ENOUGH} people. Everybody counts: neighbours, shopkeepers and customers. Tap Neighbours at the top to see who is left and where they are.`, note: `${met.size} of ${ENOUGH} met`, done: met.size >= ENOUGH }];
+    { name: 'Hello, neighbour!', how: `Say hello to ${ENOUGH} people. Everybody counts: neighbours, shopkeepers and customers. Tap Neighbours at the top to see who is left and where they are.`, note: `${met.size} of ${ENOUGH} met`, done: met.size >= ENOUGH },
+    { name: 'Stamps of Japan', how: 'Take the teksi on Lorong 8 to the airport and fly with Kak Farah. Collect a passport stamp at each of the four landmarks.', note: `${trip.stamps.length} of ${LANDMARKS.length} stamps`, done: trip.stamps.length === LANDMARKS.length }];
 }
 // the badge by the goal, and a splash for anything newly finished
 function checkMissions() {
@@ -538,8 +539,6 @@ function showGoal() {
   if (needFlowers() && here === rooms.bunga) text = cart ? 'Pay Kak Melur at the counter' : 'Make a bouquet at the flower wall';
   if (needCake() && here === rooms.kek) text = cart?.items.some(i => i.cake) ? 'Pay Abang Zul at the counter' : 'Decorate a cake at the table';
   if (stage === 8) text += `, ${kit.length} of ${TALAM.length} so far`;
-  if (here === rooms.airport) text = 'Talk to Kak Farah at the check-in counter to fly';
-  if (here === rooms.japan) text = trip.stamps.length < LANDMARKS.length ? `Explore Japan: ${trip.stamps.length} of ${LANDMARKS.length} passport stamps` : 'All four stamps! Fly home from the bus stop when you like';
   showStamps();
   if (stage === 12) text += ': ' + undelivered().map(id => `${nameOf(id)} (${whereIs(id).replace('in ', '')})`).join(', ');
   if (stage === 17 && here === rooms.arked && !tokens) text = 'Get more tokens from Abang Amir';
@@ -818,7 +817,7 @@ function toggleRain() {
 const SKIES = { day: 'Day', sunset: 'Sunset', night: 'Night' };
 const skyNow = () => night ? 'night' : dusk ? 'sunset' : 'day';
 function setSky(to) {
-  night = to === 'night'; dusk = to === 'sunset';
+  night = to === 'night'; dusk = to === 'sunset'; skyHour = night ? 'night' : dusk ? 'dusk' : '';
   switches(); shareWorld();
   if (mode === 'walk') canvas.focus();
 }
@@ -870,7 +869,7 @@ const bodyLook = (look, body) => saved.bodies?.[body] ? { ...safeLook(saved.bodi
 function showTab(n) {
   tab = n; const look = saved.look, T = WARDROBE[n], closeUp2 = T.name === 'Face';
   $('tabs').replaceChildren(...WARDROBE.map((t, i) => { const b = document.createElement('button'); b.textContent = t.name; b.setAttribute('aria-pressed', i === n); b.onclick = () => { showTab(i); $('picks').scrollTop = 0; $('tabs').children[i].focus(); }; return b; }));
-  $('turns').style.visibility = closeUp2 ? 'hidden' : ''; const M = $('mirror'); M.width = closeUp2 ? 124 : 60; M.height = closeUp2 ? 136 : 66;
+  $('turns').style.visibility = closeUp2 ? 'hidden' : ''; const M = $('mirror'); M.width = closeUp2 ? 124 : 180; M.height = closeUp2 ? 136 : 198;   // full length has three dots to every art pixel, so the pet can be drawn at two
   const parts = [], put = change => { const y = $('picks').scrollTop, at = [...$('picks').querySelectorAll('button')].indexOf(document.activeElement); dress(change); showTab(n); $('picks').scrollTop = y; $('picks').querySelectorAll('button')[at]?.focus({ preventScroll: true }); };
   const heading = t => { const h = document.createElement('h3'); h.textContent = t; parts.push(h); }, row = cls => { const d = document.createElement('div'); d.className = cls; parts.push(d); return d; };
   const picture = (box2, img, name, on, run, big) => { const b = document.createElement('button'), c = img || document.createElement('canvas'); if (big) c.classList.add('tallpic'); b.append(c, name); b.setAttribute('aria-pressed', !!on); b.onclick = run; box2.append(b); };
@@ -906,17 +905,17 @@ const cleanName = t => String(t || '').normalize('NFC').replace(/[^\p{L}\p{M}\p{
 function setName(t) { remember({ name: cleanName(t).trim() }); }
 $('left').onclick = () => turn = (turn + 3) % 4; $('right').onclick = () => turn = (turn + 1) % 4;
 // On the Pet tab only the pet changes. Anywhere else you change, and your pet with you.
-$('shuffle').onclick = () => { dress(WARDROBE[tab].name === 'Pet' ? surprisePet({ ...saved.look, pet: saved.look.pet || 'cat' }) : surprisePet(surprise(saved.look))); showTab(tab); };
+$('shuffle').onclick = () => { dress(WARDROBE[tab].name === 'Pet' ? surprisePet({ ...saved.look, pet: saved.look.pet || 'cat' }) : surpriseOutfit(saved.look)); showTab(tab); };
 $('reset').onclick = () => { const { body, charm } = saved.look; dress({ ...FIRST_LOOK, ...petLook(saved.look), ...STARTERS[body], body, charm }); showTab(tab); };
 // The mirror: you, walking on the spot
 function drawLook(dt) {
   if (!panel || panel.id !== 'look') return;
   stroll2 += dt * 9; const c = $('mirror').getContext('2d'), v = VIEWS['drul'[turn] === 'l' ? 1 : turn], f = calm ? 0 : 1 + Math.floor(stroll2) % STEPS;
   c.imageSmoothingEnabled = false;
-  if ($('mirror').width > 60) { box(c, 0, 0, 124, 136, '#a9d4cc'); for (let i = 0; i < 124; i += 16) box(c, i, 0, 8, 136, '#b8ded6'); c.drawImage(faceFor('you', !calm && clock % 3.6 < .14 ? 2 : 0), 0, 8); return; }
-  c.clearRect(0, 0, 60, 66);
+  if ($('mirror').width === 124) { box(c, 0, 0, 124, 136, '#a9d4cc'); for (let i = 0; i < 124; i += 16) box(c, i, 0, 8, 136, '#b8ded6'); c.drawImage(faceFor('you', !calm && clock % 3.6 < .14 ? 2 : 0), 0, 8); return; }
+  c.setTransform(3, 0, 0, 3, 0, 0); c.clearRect(0, 0, 60, 66);
   floorTiles(c, 0, 44, 60, 22, 'mosaic'); box(c, 0, 0, 60, 44, '#a9d4cc'); for (let i = 0; i < 60; i += 10) box(c, i, 0, 5, 38, '#b8ded6'); box(c, 0, 38, 60, 5, '#7fb8ac'); box(c, 0, 43, 60, 1, '#4a7a74'); oval(c, 30, 58, 10, 3, '#2a1c4844');
-  const im = art.people.you(v, f); c.save(); if (turn === 3) { c.translate(60, 0); c.scale(-1, 1); } c.drawImage(im, 12, 15); c.restore(); const pet = petArt(saved.look); if (pet) petAt(c, pet.sit[calm ? 0 : Math.floor(clock * 1.5) & 1], 49, 62);
+  const im = art.people.you(v, f); c.save(); if (turn === 3) { c.translate(60, 0); c.scale(-1, 1); } c.drawImage(im, 12, 15); c.restore(); const pet = petArt(saved.look); if (pet) { c.setTransform(2, 0, 0, 2, 0, 0); petAt(c, pet.sit[calm ? 0 : Math.floor(clock * 1.5) & 1], 72, 92); }
 }
 
 /* ---------- The map: a paper scroll that rolls open and shut ---------- */
@@ -1254,6 +1253,7 @@ function nextStop() {
   if (stage === 17 && here === rooms.arked && tokens) return stops.find(s => s.id === 'kapcai');
   if (here === rooms.rumah && (stage === 8 || stage === 9)) { const id = stage === 9 ? 'stove' : TALAM.find(([n]) => !kit.some(k => k.name === n))?.[1]; if (id) return stops.find(s => s.room === 'rumah' && s.id === id); }
   if (cart?.items.length) return who(TILLS[here.id].id);   // the counter first, if you owe money
+  if (here === rooms.airport && trip.stamps.length < LANDMARKS.length) return who('farah');
   const p = target(); if (!p) return null;
   const room = p.room || 'town'; if (room === here.id) return p;
   if (here === rooms.japan) return null;
@@ -1321,7 +1321,7 @@ function leaveZoom() {
   const z = zoom; if (!z) return;
   if (arc) endPlay(); if (zoom.id === 'booth') boothLeave(); zoom = null; openBox = null; sipping = 0; $('zoom').hidden = true; canvas.classList.remove('near');
   if (me.seat) { me.seat = null; Object.assign(me, me.back, { dir: 'd', flip: false }); }
-  mode = 'walk'; canvas.focus(); showBag(); z.done();
+  mode = 'walk'; canvas.focus(); showBag(); z.done(); checkMissions();
 }
 function fitZoom() {
   if (!zoom) return;
@@ -1694,7 +1694,7 @@ function drawPet(p, cx, cy) {
   const c = p.cat, set = petArt(p === me ? saved.look : p.look); if (!c || !set) return; const x = c.x - cx, y = c.y - cy;
   shadow(x, y, 14); if (c.rest > .25) petAt(g, set.sit[calm ? 0 : Math.floor(clock * 1.4) & 1], x, y); else petAt(g, set.walk[Math.floor(c.walked / 6) & 1], x, y, c.flip);
 }
-const petItems = (cx, cy) => [me, ...palsHere()].filter(p => p.cat).map(p => ({ y: p.cat.y - .5, go: () => drawPet(p, cx, cy) }));
+const petItems = (cx, cy) => [me, ...palsHere()].filter(p => p.cat).map(p => ({ y: p.cat.y - .5, at: p.cat, go: () => drawPet(p, cx, cy) }));
 function drawPerson(p, x, y) {
   const blink = !calm && (clock + p.id.length * 1.7 + p.id.charCodeAt(1)) % 4.3 < .13, f = p.moving ? 1 + Math.floor(p.walked / 4.6) % STEPS : blink ? 9 : 0, up = rainsHere() && art.brolly[p.id];
   shadow(x, y, 18);
@@ -1892,23 +1892,34 @@ function draw() {
 }
 
 // Indoors: the floor and walls, then furniture and people back to front
+function drawOutside(p, cx, cy, du, ni) {
+  const img = p.frames ? p.frames[calm ? 0 : Math.floor(clock * p.fps) % p.frames.length] : p.img, x = p.x - p.img.width / 2 - cx, y = p.y - p.img.height + 2 - cy;
+  sprite(img, x, y); for (const [hour, a] of [['dusk', du], ['night', ni]]) if (a > 0) { g.globalAlpha = a; sprite(hourPic(p, img, hour), x, y); } g.globalAlpha = 1;
+}
 function drawRoom(cx, cy) {
   g = view; g.globalAlpha = 1; box(g, 0, 0, vw, vh, '#1c1428');
-  g.drawImage(here.floor, -cx, -cy);
+  const jp = here === rooms.japan; if (jp) japanBack(g, here, cx, cy, glowing, dark, calm ? 0 : clock); else g.drawImage(here.floor, -cx, -cy);
   if (dark > 0) for (const [x, y, w, h] of here.windows) { g.globalAlpha = dark * .82; box(g, x - cx, y - cy, w, h, '#1c2a60'); g.globalAlpha = dark; for (const [a, b] of [[.2, .2], [.7, .3], [.45, .15]]) box(g, Math.round(x + w * a) - cx, Math.round(y + h * b) - cy, 1, 1, '#fff6dc'); g.globalAlpha = 1; }
   if (glowing > 0) for (const [x, y, w, h] of here.windows) { g.globalAlpha = glowing * .8; for (let j = 0; j < h; j += 2) box(g, x - cx, y + j - cy, w, 2, mix('#8a5a9c', '#ffb45a', Math.min(1, j / h * 1.2))); g.globalAlpha = glowing; oval(g, Math.round(x + w * .68) - cx, Math.round(y + h * .66) - cy, 5, 5, '#fff0b0'); g.globalAlpha = 1; }
   if (raining && !calm) for (const [x, y, w, h] of here.windows) for (let i = 0; i < 9; i++) box(g, x + (i * 17 + 5) % w - cx, y + Math.floor((clock * 60 + i * 13) % (h - 4)) - cy, 1, 4, '#ffffffaa');
-  const items = here.props.map(p => ({ y: p.y + (p.z || 0), go: () => p.box && p.box === openBox ? (sprite(p.img, p.x - p.img.width / 2 - cx, p.y - p.img.height + 2 - cy), drawOpenBox(p, cx, cy)) : (sprite(p.frames ? p.frames[calm ? 0 : Math.floor(clock * p.fps) % p.frames.length] : p.img, p.x - p.img.width / 2 - cx, p.y - p.img.height + 2 - cy), p.screen && drawSet(p, cx, cy)) }));
-  for (const p of here.folk) items.push(p.sit ? { y: p.z, go: () => drawSitting(p, art.seat[p.id], p.sit > 0, cx, cy) } : { y: p.y, go: () => { if (mode === 'talk' && talkingTo === p || Math.hypot(me.x - p.x, me.y - p.y) < 46) face(p, me); else if (!p.path) { p.dir = p.look ? 'r' : p.up ? 'u' : 'd'; p.flip = p.look === 'l'; } drawPerson(p, p.x - cx, p.y - cy, 0); if (p.tray) { const y = Math.round(p.y - cy) - 18, x = Math.round(p.x - cx) + (p.flip ? -12 : 12); oval(g, x, y, 9, 3, '#8a93a0'); oval(g, x, y - 1, 8, 2, '#dfe5ec'); cup(g, x - 6, y - 5); cup(g, x + 1, y - 5, '#c08a5a'); } } });
-  for (const p of palsHere()) items.push({ y: p.y, go: () => drawPerson(p, p.x - cx, p.y - cy, 0) });
+  // out in Japan, people take on the colour of the evening. Each one is painted on the spare layer first, so what stands in front still covers them
+  const eve = (p, go) => !jp || !(dark > 0 || glowing > 0) ? go : () => { const x = Math.round(p.x) - cx - 80, y = Math.round(p.y) - cy - 100; g = cast; g.clearRect(x, y, 160, 130); go(); g.globalCompositeOperation = 'source-atop'; for (const [a, c] of [[glowing * .24, '#ff8a5c'], [dark * .5, '#1c1c5c']]) if (a > 0) { g.globalAlpha = a; box(g, x, y, 160, 130, c); } g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g = view; g.save(); g.beginPath(); g.rect(x, y, 160, 130); g.clip(); g.drawImage(cast.canvas, 0, 0); g.restore(); };
+  const items = here.props.map(p => ({ y: p.y + (p.z || 0), go: () => jp ? drawOutside(p, cx, cy, glowing, dark) : p.box && p.box === openBox ? (sprite(p.img, p.x - p.img.width / 2 - cx, p.y - p.img.height + 2 - cy), drawOpenBox(p, cx, cy)) : (sprite(p.frames ? p.frames[calm ? 0 : Math.floor(clock * p.fps) % p.frames.length] : p.img, p.x - p.img.width / 2 - cx, p.y - p.img.height + 2 - cy), p.screen && drawSet(p, cx, cy)) }));
+  for (const p of here.folk) items.push(p.sit ? { y: p.z, go: () => drawSitting(p, art.seat[p.id], p.sit > 0, cx, cy) } : { y: p.y, go: eve(p, () => { if (mode === 'talk' && talkingTo === p || Math.hypot(me.x - p.x, me.y - p.y) < 46) face(p, me); else if (!p.path) { p.dir = p.look ? 'r' : p.up ? 'u' : 'd'; p.flip = p.look === 'l'; } drawPerson(p, p.x - cx, p.y - cy, 0); if (p.tray) { const y = Math.round(p.y - cy) - 18, x = Math.round(p.x - cx) + (p.flip ? -12 : 12); oval(g, x, y, 9, 3, '#8a93a0'); oval(g, x, y - 1, 8, 2, '#dfe5ec'); cup(g, x - 6, y - 5); cup(g, x + 1, y - 5, '#c08a5a'); } }) });
+  for (const p of palsHere()) items.push({ y: p.y, go: eve(p, () => drawPerson(p, p.x - cx, p.y - cy, 0)) });
   for (const t of here.things) if (t.cat) items.push({ y: t.z || t.y, go: () => { shadow(t.x - cx, t.y - cy, 24); catPose(art.comel, comelAwake, t, cx, cy); } });
-  items.push(me.seat ? { y: me.seat.z, go: () => drawSitting(me.seat, art.seat.you, true, cx, cy, sipping) } : { y: me.climb ? 999 : me.y, go: () => drawPerson(me, me.x - cx, me.y - cy, 0) });
-  items.push(...petItems(cx, cy));
+  items.push(me.seat ? { y: me.seat.z, go: () => drawSitting(me.seat, art.seat.you, true, cx, cy, sipping) } : { y: me.climb ? 999 : me.y, go: eve(me, () => drawPerson(me, me.x - cx, me.y - cy, 0)) });
+  items.push(...petItems(cx, cy).map(i => ({ y: i.y, go: eve(i.at, i.go) })));
   items.sort((a, b) => a.y - b.y).forEach(i => i.go());
   puffs(here.smoke, cx, cy); wisps(here.steam, cx, cy);
-  if (glowing > 0) { g.globalCompositeOperation = 'multiply'; g.globalAlpha = glowing * .42; box(g, 0, 0, vw, vh, '#ffc29a'); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; }
+  if (jp && (dark > 0 || glowing > 0)) { // light spilling from lanterns, windows and signs
+    g.globalCompositeOperation = 'screen'; g.globalAlpha = Math.max(dark * .5, glowing * .3);
+    for (const p of here.props) for (const [x, y] of p.halo || []) g.drawImage(art.halo, Math.round(p.x - p.img.width / 2) + x - 26 - cx, p.y - p.img.height + 2 + y - 26 - cy);
+    g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+  }
+  if (glowing > 0 && !jp) { g.globalCompositeOperation = 'multiply'; g.globalAlpha = glowing * .42; box(g, 0, 0, vw, vh, '#ffc29a'); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; }
   if (here === rooms.arkedatas) boothSigns(cx, cy);
-  if (here === rooms.japan) { if (!raining) { if (!calm) japanNight(g, cx, cy, clock); } else if (rainsHere()) drawRain(cx, cy); else japanAir(g, cx, cy, vw, vh, calm ? 9 : clock); }
+  if (here === rooms.japan) { if (!raining) { if (!calm && (night || dusk)) japanNight(g, cx, cy, clock); } else if (rainsHere()) drawRain(cx, cy); else japanAir(g, cx, cy, vw, vh, calm ? 9 : clock); }
   drawHearts(cx, cy); tapMark(cx, cy); drawMarker(); drawFade(cx, cy);
 }
 // Everyone lifts their cup now and then, each at their own time
@@ -2166,7 +2177,6 @@ function acceptInvite() { const c = invited; invited = ''; comeIn(c); }
 
 /* Everybody looks different. If you never made a look of your own, you get a random one when you visit a friend. */
 let arriving = false;       // true until you have met everybody who was already there
-const FACE_KEYS = ['skin', 'eyes', 'iris', 'brow', 'nose', 'mouth', 'beard', 'mark', 'specs', 'specsCol'];
 const untouched = a => Object.keys(FIRST_LOOK).every(k => k === 'charm' || k === 'pin' || PET_KEYS.includes(k) || a[k] === FIRST_LOOK[k]);
 const onHead = a => isScarf(a.head) ? a.scarf : isHat(a.head) ? a.hat : a.hair;
 // From above you mostly see what is on somebody's head and what they are wearing
@@ -2354,16 +2364,19 @@ let trip = { stamps: [], keepsakes: [] }, postcard = null; const AWAY = 9;
 function stamp(id) {
   if (!trip.stamps.includes(id)) {
     trip.stamps.push(id); play('done'); const name = LANDMARKS.find(l => l[0] === id)[1];
-    news(trip.stamps.length === LANDMARKS.length ? 'Passport full! You saw all of it.' : `Passport stamp: ${name} (${trip.stamps.length}/${LANDMARKS.length})`);
+    if (trip.stamps.length < LANDMARKS.length) news(`Passport stamp: ${name} (${trip.stamps.length}/${LANDMARKS.length})`);
   }
-  showGoal(); saveGame();
+  showGoal(); if (!zoom) checkMissions(); saveGame();   // with the postcard open, the splash waits until you step back
 }
 function showStamps() {
-  const b = $('stamps'); b.hidden = here !== rooms.japan && here !== rooms.airport; b.textContent = `Passport ${trip.stamps.length}/${LANDMARKS.length}`;
+  // what to do on the trip goes beside the place name, so your story goal never changes
+  const left = LANDMARKS.filter(([id]) => !trip.stamps.includes(id)).map(l => l[1]), away = here === rooms.japan || here === rooms.airport;
+  $('side').hidden = !away; $('side').textContent = here === rooms.airport ? 'Talk to Kak Farah to fly' : left.length ? `Next stamp: ${left[0]}` : 'All four stamps! Fly home when you like';
+  const b = $('stamps'); b.hidden = !away; b.textContent = `Passport ${trip.stamps.length}/${LANDMARKS.length}`;
 }
 $('stamps').onclick = () => {
   if (mode !== 'walk') return;
-  $('stamp-list').replaceChildren(...LANDMARKS.map(([id, name]) => { const li = document.createElement('li'); li.textContent = name; if (trip.stamps.includes(id)) li.className = 'got'; li.setAttribute('aria-label', `${name}: ${li.className ? 'stamped' : 'not yet'}`); return li; }));
+  $('stamp-list').replaceChildren(...LANDMARKS.map(([id, name]) => { const li = document.createElement('li'), c = document.createElement('canvas'); c.width = c.height = 72; c.getContext('2d').drawImage(stampArt(id), 0, 0); li.append(c, name); li.style.setProperty('--ink-col', STAMP_INK[id]); if (trip.stamps.includes(id)) li.className = 'got'; li.setAttribute('aria-label', `${name}: ${li.className ? 'stamped' : 'not yet'}`); return li; }));
   $('keepsakes').textContent = trip.keepsakes.length ? `Souvenirs: ${trip.keepsakes.join(', ')}` : 'No souvenirs yet. Look for the stalls by the temple gate.';
   openPanel('passport');
 };
