@@ -3,11 +3,13 @@
 const petOut = a => a?.pet === 'cat' && a.petOut !== 'no';   // you have a cat, and it is coming with you
 
 function petPaint(a, pose, f) {
-  const c = a.petCol, d = dk(c, .28), w = '#fff6e8', eye = a.petEye, coat = a.petCoat, sit = pose === 'sit', back = pose === 'back';
-  const g = back ? sheet(30, 17) : sit ? sheet(20, 17) : sheet(24, 22), b = (...r) => box(g, ...r), paw = coat === 'socks' ? w : c;
+  const c = a.petCol, d = dk(c, .28), w = '#fff6e8', eye = a.petEye, coat = a.petCoat, rest = pose === 'rest', sit = pose === 'sit' || rest, back = pose === 'back';
+  const g = back || rest ? sheet(24, 17) : sit ? sheet(20, 17) : sheet(24, 22), b = (...r) => box(g, ...r), paw = coat === 'socks' ? w : c;
   const patch = c === '#fbf6ee' ? '#e8913c' : w;
+  // eight frames of a wiggling tail: the swing starts at the base and runs out to the tip, which moves the most
+  const wagging = () => { let x = 12.5, y = 14; for (let n = 0; n < 7; n++) { const turn = -(n / 6) * (1.1 + Math.sin(f / 8 * 6.283 - n * .4) * 1.2), col = n > 4 && coat === 'socks' ? w : n > 4 && coat === 'patches' ? '#4a3a44' : n > 5 && coat === 'stripes' || n % 3 === 2 && coat === 'stripes' ? d : c; b(Math.round(x), Math.round(y), 2, 2, col); x += Math.cos(turn) * 1.25; y += Math.sin(turn) * 1.25; } };
   if (sit) { // small and neat, about the size of the walking cat
-    for (let n = 0; n < 6; n++) b(13 + (n > 2 ? n - 2 : 0), 14 - n - (f && n > 2 ? 1 : 0), 2, 2, n % 3 === 2 && coat === 'stripes' ? d : c);
+    if (rest) wagging(); else for (let n = 0; n < 6; n++) b(13 + (n > 2 ? n - 2 : 0), 14 - n - (f && n > 2 ? 1 : 0), 2, 2, n % 3 === 2 && coat === 'stripes' ? d : c);
     pill(g, 5, 9, 10, 8, 2, c); if (coat === 'socks') pill(g, 8, 10, 4, 5, 1, w); if (coat === 'patches') { b(5, 11, 3, 3, patch); b(12, 13, 3, 3, '#4a3a44'); }
     b(6, 15, 3, 2, paw); b(11, 15, 3, 2, paw); b(9, 14, 2, 3, d);
     pill(g, 4, 3, 12, 8, 2, c); for (let n = 0; n < 3; n++) { b(4, 3 - n, 3 - n, 1, c); b(13 + n, 3 - n, 3 - n, 1, c); } b(5, 2, 1, 1, '#f3b0a8'); b(14, 2, 1, 1, '#f3b0a8');
@@ -18,8 +20,7 @@ function petPaint(a, pose, f) {
     pill(g, 5, 8, 10, 9, 2, c); b(6, 15, 2, 2, paw); b(12, 15, 2, 2, paw); if (coat === 'patches') { b(5, 10, 4, 4, patch); b(11, 12, 4, 3, '#4a3a44'); } if (coat === 'stripes') for (const y of [10, 12]) { b(6, y, 3, 1, d); b(11, y, 3, 1, d); }
     pill(g, 4, 3, 12, 7, 2, c); for (let n = 0; n < 3; n++) { b(4, 3 - n, 3 - n, 1, c); b(13 + n, 3 - n, 3 - n, 1, c); } b(5, 2, 1, 1, d); b(14, 2, 1, 1, d); b(6, 9, 8, 1, d);
     if (coat === 'stripes') for (const x of [7, 9, 11]) b(x, 3, 1, x === 9 ? 4 : 3, d); if (coat === 'patches') { b(4, 3, 5, 4, patch); b(12, 5, 4, 3, '#4a3a44'); }
-    // eight frames of the tail: the swing starts at the base and runs out to the tip, which moves the most
-    let x = 12.5, y = 14; for (let n = 0; n < 11; n++) { const turn = -(n / 10) * (1.15 + Math.sin(f / 8 * 6.283 - n * .28) * 1.25), col = n > 8 && coat !== 'plain' && coat !== 'patches' ? (coat === 'socks' ? w : d) : n % 3 === 2 && coat === 'stripes' ? d : n > 6 && coat === 'patches' ? '#4a3a44' : c; b(Math.round(x), Math.round(y), 2, 2, col); x += Math.cos(turn) * 1.25; y += Math.sin(turn) * 1.25; }
+    wagging();
   } else {
     const jump = pose === 'jump';
     for (let i = 0; i < 8; i++) b(4 - (i > 3 ? i - 3 : 0), 14 - i + (f && i > 4 ? 1 : 0), 2, 2, i % 3 === 2 && coat === 'stripes' ? d : c);
@@ -32,10 +33,10 @@ function petPaint(a, pose, f) {
   return finish(g, .1, .18, .84);
 }
 const petSets = new Map();
-// The pictures for one cat, drawn once: walking, sitting, jumping, and sitting with its back to you. null when there is no cat to show.
+// The pictures for one cat, drawn once: walking, sitting, jumping, resting beside you with a wiggling tail, and the same with its back to you. null when there is no cat to show.
 function petArt(a) {
   if (!petOut(a)) return null; const id = [a.petCol, a.petCoat, a.petEye].join();
-  if (!petSets.has(id)) { if (petSets.size > 40) petSets.clear(); petSets.set(id, { walk: [petPaint(a, 'walk', 0), petPaint(a, 'walk', 1)], sit: [petPaint(a, 'sit', 0), petPaint(a, 'sit', 1)], jump: [petPaint(a, 'jump', 0)], back: Array.from({ length: 8 }, (_, f) => petPaint(a, 'back', f)) }); }
+  if (!petSets.has(id)) { if (petSets.size > 40) petSets.clear(); petSets.set(id, { walk: [petPaint(a, 'walk', 0), petPaint(a, 'walk', 1)], sit: [petPaint(a, 'sit', 0), petPaint(a, 'sit', 1)], jump: [petPaint(a, 'jump', 0)], rest: Array.from({ length: 8 }, (_, f) => petPaint(a, 'rest', f)), back: Array.from({ length: 8 }, (_, f) => petPaint(a, 'back', f)) }); }
   return petSets.get(id);
 }
 // Stand a picture with its feet on (x, y)

@@ -1715,7 +1715,8 @@ function petStep(dt) {
 }
 function drawPet(p, cx, cy) {
   const c = p.cat, set = petArt(p === me ? saved.look : p.look); if (!c || !set) return; const x = c.x - cx, y = c.y - cy;
-  shadow(x, y, 14); if (c.rest > .25) petAt(g, set.sit[calm ? 0 : Math.floor(clock * 1.4) & 1], x, y); else petAt(g, set.walk[Math.floor(c.walked / 6) & 1], x, y, c.flip);
+  shadow(x, y, 14); if (c.rest > .25) { const left = c.x < p.x; petAt(g, set.rest[calm ? 0 : Math.floor(clock * 6) & 7], x + (left ? -2 : 2), y, left); }   // the tail points away from you
+  else petAt(g, set.walk[Math.floor(c.walked / 6) & 1], x, y, c.flip);
 }
 const petItems = (cx, cy) => [me, ...palsHere()].filter(p => p.cat).map(p => ({ y: p.cat.y - .5, at: p.cat, go: () => drawPet(p, cx, cy) }));
 function drawPerson(p, x, y) {
@@ -2515,7 +2516,7 @@ const EYE_SECS = 24, EYE_SAYS = [[0, 'Going up', 'The doors close and the ground
 function eyeStart() { zoom.start = clock; zoom.said = -1; hotspots([]); acts([['Go round again', () => { zoom.start = clock; zoom.said = -1; }], ['Step back', leaveZoom, 0, 1]]); $('acts').lastChild.focus({ preventScroll: true }); }
 function drawEye() {
   const q = calm ? .5 : Math.min(1, (clock - (zoom.start ?? clock)) / EYE_SECS), at = EYE_SAYS.findLastIndex(s => q >= s[0]); if (at !== zoom.said) { zoom.said = at; tell(EYE_SAYS[at][1], EYE_SAYS[at][2]); }
-  const pet = petArt(saved.look); drawPod(zg, (1 - Math.cos(q * Math.PI * 2)) / 2, art.people.you('u', 0), pet && pet.back[calm ? 0 : Math.floor(clock * 7) & 7], calm ? 0 : clock);
+  const pet = petArt(saved.look); drawPod(zg, (1 - Math.cos(q * Math.PI * 2)) / 2, art.people.you('u', 0), pet && pet.back[calm ? 0 : Math.floor(clock * 6) & 7], calm ? 0 : clock);
 }
 // Afternoon tea: pick what goes on each plate, then enjoy it
 function teaStart() {
