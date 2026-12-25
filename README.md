@@ -14,7 +14,7 @@ Take the teksi on Lorong 8 to the airport, check in with Kak Farah, choose sprin
 4. **Cake for Friday tea.** Decorate a cake at Kedai Kek and bring it to Nek Som.
 5. **Beat uncle's high score.** Uncle missed the tea because of an arcade machine. Beat him at his own game.
 6. **Say cheese.** Take a photo in one of the booths upstairs in the arcade and show it to Nek Som.
-7. **Meet the whole lorong.** Say hello to all 19 neighbours.
+7. **Hello, neighbour!** Say hello to 19 people. Everybody counts, customers in the shops too. Tap Neighbours at the top to see who is left, where they are, and to be taken to them.
 
 The first five tell the story in order; the last two can be done at any time. A badge beside the goal counts them and opens a card explaining each one, and each one you finish gets a splash.
 
@@ -29,7 +29,7 @@ Get tokens from Abang Amir, then walk up to a machine:
 - **Kapten Kapcai:** fly a kapcai and shoot the aliens before they carry off your durians.
 - **Susun Kuih:** falling kuih. Put three or more of the same kind together.
 - **Teh Tarik:** pull the tea as high as you dare and catch it in the cup below.
-- **Photo booths** upstairs: five curtains in the wall, one for each backdrop (Kopitiam, Pantai, Hari Raya, Pasar Malam and Japan). Eight places to stand, poses and faces, and a countdown anyone inside can start or stop. The faces above a curtain show which friends are in there, and everyone saves their own copy of the photo with a frame of their choice.
+- **Photo booths** upstairs: five curtains in the wall, one for each backdrop (Kopitiam, Pantai, Hari Raya, Pasar Malam and Japan). Eight places to stand, poses and faces, and a countdown anyone inside can start or stop. The faces above a curtain show which friends are in there, and everyone saves their own copy of the photo with a frame of their choice. Photos go into your album (in Settings), where you pick the ones to download or delete.
 - The covered machines upstairs are for new games, coming soon.
 - **Lompat Longkang:** a running game seen from the side. Jump over the drains and Oyen, land on the stalls, duck under the pigeons and collect coins. The road is different every time, and it gets faster.
 - **Hoki Angin:** air hockey against Xin Yi, Kavin, Abang Amir and then uncle.
@@ -69,7 +69,8 @@ Open `index.html` in a browser. There is nothing to install or build.
 - Walk into a door with a yellow mat to go inside
 - Walk up the stairs in Nek Som's house to reach the second floor
 - M rolls the map open and shut, R toggles the rain, N changes the time of day: day, sunset, then night
-- The wardrobe has a Cat tab: adopt a cat, choose its fur, coat and eyes, and decide whether it comes with you. It follows you around and sits by you in the arcade, without ever affecting a game
+- On your first visit you get a surprise look and the wardrobe opens, so you can change it straight away.
+- The wardrobe has a Pet tab: adopt a cat, choose its fur, coat and eyes, and decide whether it comes with you. It follows you around and sits by you in the arcade, without ever affecting a game
 - C opens your wardrobe: choose your name, a woman, man, girl or boy, your skin tone, hair or headwear, face, clothes, bag and umbrella. The wardrobe upstairs in Nek Som's house works too
 - F opens Friends, and T, E or Enter opens the chat when friends are around
 - Go up to Nek Som's TV to choose from six channels
@@ -95,6 +96,7 @@ All the art is original and drawn in code, so the game loads no images. The musi
 - `pet.js` draws your cat.
 - `splash.js` draws the "mission complete" splash. The list of missions is `missionList` in `game.js`, and `HOW` explains each one.
 - `japan.js` has the Japan map and its art, the colours of each season (`SEASONS`), the flight and the souvenirs.
+- `album.js` keeps your photos in this browser and downloads the ones you pick.
 - `booth.js` has the photo booth: the backdrops (`BACKDROPS`), frames (`FRAMES`), poses and the drawing of the photo.
 - `arked.js` has Kapten Kapcai, Susun Kuih and Capit Sayang, all the machines (`CABINETS`, with uncle's scores), the plushies (`PLUSH`) and the furniture.
 - `games.js` has Teh Tarik, Lompat Longkang and Hoki Angin. To add a game, give it `step(dt, keys)`, `draw(g)`, `score`, `over`, `beeps` and `out`, then add it to `CABINETS` and put a machine in the room.

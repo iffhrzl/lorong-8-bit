@@ -58,24 +58,28 @@ const bloomArt = {}, bloom = k => bloomArt[k] ||= (() => { const g = sheet(44, 5
 
 const PAPERS = [['Cream', '#f4e8cc'], ['Pink', '#f4b4c6'], ['Kraft', '#c99a66'], ['Mint', '#a4d6c2'], ['Lilac', '#c6b2e6']];
 const RIBBONS = [['pink', '#e0668c'], ['brown', '#a5603c'], ['red', '#cf2e3c'], ['green', '#3f9a62'], ['gold', '#e0a83a']];
-const WRAP_PRICE = 3, MOST = 9;
+const PAPER_PRICE = 2, RIBBON_PRICE = 1, MOST = 9;   // -1 means no paper or no ribbon yet
 const PLACED = [[62, 60], [40, 64], [85, 63], [50, 40], [75, 38], [62, 82], [28, 44], [97, 43], [62, 22]];
 // The two folds of paper in front. Together they leave a V that the flowers look out of.
 const bouquetArt = (() => {
   const inPoly = (x, y, P) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [a, b] = P[i], [d, e] = P[j]; if (b > y !== e > y && x < (d - a) * (y - b) / (e - b) + a) c = !c; } return c; };
   const fill = (s, P, col, fold) => { for (let y = 0; y < 170; y++) for (let x = 0; x < 124; x++) if (inPoly(x + .5, y + .5, P)) box(s, x, y, 1, 1, fold(x, y, col)); };
   return b => {
-    const g = sheet(124, 168), [, P] = PAPERS[b.paper], [, R] = RIBBONS[b.ribbon];
+    const g = sheet(124, 168), [, P] = PAPERS[b.paper] || [], [, R] = RIBBONS[b.ribbon] || [];
     // the back sheet, with a wavy top
-    part(g, s => fill(s, [[54, 128], [9, 58], [14, 42], [30, 30], [40, 34], [54, 22], [66, 28], [80, 22], [92, 33], [104, 32], [114, 46], [115, 58], [70, 128]], dk(P, .13), (x, y, c) => (x * 3 + y) % 37 < 2 ? dk(c, .16) : x + y * .3 < 50 ? lt(c, .12) : c));
+    if (P) part(g, s => fill(s, [[54, 128], [9, 58], [14, 42], [30, 30], [40, 34], [54, 22], [66, 28], [80, 22], [92, 33], [104, 32], [114, 46], [115, 58], [70, 128]], dk(P, .13), (x, y, c) => (x * 3 + y) % 37 < 2 ? dk(c, .16) : x + y * .3 < 50 ? lt(c, .12) : c));
     const n = b.stems.length, full = Math.min(1, n / 5);
-    for (const [x, y, a, l] of [[36, 84, -2.5, 30], [88, 84, -.64, 30], [48, 72, -2.1, 40], [78, 72, -1.04, 40], [62, 60, -1.75, 44], [66, 60, -1.3, 42]].slice(0, 2 + Math.round(full * 4))) blade(g, x, y, a, l, 5, y > 80 ? '#3f8a44' : '#57a650', { veins: 1, bend: 3 });
+    if (P || n) for (const [x, y, a, l] of [[36, 84, -2.5, 30], [88, 84, -.64, 30], [48, 72, -2.1, 40], [78, 72, -1.04, 40], [62, 60, -1.75, 44], [66, 60, -1.3, 42]].slice(0, 2 + Math.round(full * 4))) blade(g, x, y, a, l, 5, y > 80 ? '#3f8a44' : '#57a650', { veins: 1, bend: 3 });
+    if (n && !P) part(g, (s, q) => { for (let i = 0; i < Math.max(4, n); i++) for (let k = 0; k < 40; k++) q(Math.round(62 + (i % 6 - 2.5) * k * .11), 124 + k, 3, 1, i % 2 ? '#2f7a3e' : '#4f9a48'); }, .5);
     if (n) part(g, (s, q) => { for (let i = 0; i < Math.max(4, n); i++) { const [x, y] = PLACED[i % 9]; for (let k = 0; k < 60; k++) { const t = k / 60, X = Math.round(x + (62 - x) * t), Y = Math.round(y + 6 + (124 - y) * t); q(X, Y, 3, 2, i % 2 ? '#2f7a3e' : '#4f9a48'); } } }, .5);
     b.stems.map((k, i) => ({ k, i, x: PLACED[i][0], y: PLACED[i][1] - (FLOWERS[k].tall || 0) })).sort((p, q) => PLACED[p.i][1] - PLACED[q.i][1]).forEach(p => g.drawImage(bloom(p.k), p.x - 22, p.y - 22));
     const crease = d => (x, y, c) => { const k = (x - 62) / (y - 176) * 60 | 0; return k % 9 === d ? dk(c, .13) : x < 40 && d === 1 ? lt(c, .3) : (y > 126 ? dk(c, .06) : c); };
+    if (P) {
     part(g, s => { fill(s, [[112, 54], [122, 60], [76, 130], [84, 158], [74, 164], [58, 160], [50, 128], [58, 104]], P, crease(3)); });
     part(g, s => { fill(s, [[12, 54], [2, 60], [48, 130], [40, 156], [52, 163], [66, 160], [73, 128], [78, 114]], lt(P, .16), crease(1)); });
     part(g, (s, q) => { for (let i = 0; i < 6; i++) q(48 + i * 5, 158, 4, 8 - i % 2 * 2, i % 2 ? '#2f7a3e' : '#4f9a48'); });
+    }
+    if (!R) return g.canvas;
     // the bow
     part(g, (s, q) => { for (let i = 0; i < 24; i++) { q(56 - (i * .5 | 0), 131 + i, 6, 1, i % 7 === 6 ? dk(R, .1) : R); q(63 + (i * .45 | 0), 131 + i, 6, 1, i < 4 ? dk(R, .25) : dk(R, .08)); } });
     for (const d of [-1, 1]) part(g, (s, q) => { for (let i = 0; i < 21; i++) { const h = 2 + Math.sin(Math.min(1, i / 17) * 2.3) * 7; for (let k = -h; k < h; k++) q(62 + d * (i + 2), Math.round(128 + k + i * .06), 1, 1, i > 7 && i < 16 && Math.abs(k) < h - 4 ? dk(R, .34) : k < -h + 3 ? lt(R, .34) : k > h - 3 ? dk(R, .2) : R); } });
@@ -164,7 +168,7 @@ ZOOMS.stems = {
     KINDS.forEach((k, i) => {
       const [x, y] = bucketAt(i), c = i % 2 ? '#a9b8c8' : '#c4704a', f = FLOWERS[k]; box(g, x, y, CELL_W, CELL_H - 1, OUT); box(g, x + 1, y + 1, CELL_W - 2, CELL_H - 3, '#6b4630'); box(g, x + 1, y + 1, CELL_W - 2, 3, '#4a2e22');
       g.save(); g.beginPath(); g.rect(x + 1, y + 1, CELL_W - 2, CELL_H - 3); g.clip(); for (const [a, b] of [[2, 14], [35, 13], [10, 4], [28, 5]]) blade(g, x + a + 4, y + b + 14, -1.6 + (a - 18) * .02, 16, 4, '#4f9a48', { veins: 1 }); const im = bloom(k); g.drawImage(im, x + 2, y - 5 + (f.tall ? 6 : 0)); g.restore();
-      for (let j = 0; j < 11; j++) { const o = j >> 2; box(g, x + 5 + o, y + CELL_H - 13 + j, CELL_W - 10 - o * 2, 1, j ? j < 3 ? lt(c, .45) : c : OUT); box(g, x + 7 + o, y + CELL_H - 11 + j, 4, 1, lt(c, .35)); } tag(g, x + (CELL_W >> 1), y + CELL_H - 11, f.price);
+      for (let j = 0; j < 11; j++) { const o = j >> 2; box(g, x + 5 + o, y + CELL_H - 13 + j, CELL_W - 10 - o * 2, 1, j ? j < 3 ? lt(c, .45) : c : OUT); box(g, x + 7 + o, y + CELL_H - 11 + j, 4, 1, lt(c, .35)); } tag(g, x + CELL_W - 15, y + 2, f.price);   // the name goes on the pot, as a label on the button
     });
   },
 };

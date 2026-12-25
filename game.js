@@ -54,12 +54,28 @@ function showMissions() {
   }), ...stage >= FREE ? [el('li', 'extra', `Errands for the neighbours: ${errandsDone} done. There is always one more.`)] : []);
   openPanel('quest-book');
 }
+// Who you have met and who is left, opened from the badge. Take me there walks you to them.
+const laneOf = room => { const d = DOORS.find(d => d.room === doorFor(room)); return placeName(d.x, d.y + 9); };
+const foundAt = p => !p.room ? p.id === 'pakdin' ? 'At the end of the jetty' : p.pace ? `Out walking, near ${placeName(p.x, p.y)}` : placeName(p.x, p.y) : p.room === 'japan' ? 'In Japan. Fly from the airport' : p.room === 'airport' ? 'At the airport. Take the teksi on Lorong 8' : p.room === 'arked' ? 'Arked Lorong 8' : p.room === 'arkedatas' ? 'Upstairs at Arked Lorong 8' : `${p.room === 'rumah' || p.room === 'atas' ? 'The big house' : rooms[p.room].name}, ${laneOf(p.room)}`;
+function showNeighbours() {
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.append(text); return e; }, left = crew.filter(p => !met.has(p.id)), done = crew.filter(p => met.has(p.id));
+  // whoever is here comes first, and Japan last
+  const far = p => (p.room || 'town') === here.id ? 0 : p.room === 'japan' ? 3 : p.room === 'airport' ? 2 : 1; left.sort((a, b) => far(a) - far(b) || foundAt(a).localeCompare(foundAt(b)));
+  const row = (p, ok) => {
+    const li = el('li', ok ? 'got' : ''), c = document.createElement('canvas'), words = el('div'), name = p.id === 'cat' ? 'Oyen the cat' : nameOf(p.id); c.width = 54; c.height = 46; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(faceFor(p.id, 0), 8, 0, 108, 92, 0, 0, 54, 46); c.setAttribute('aria-hidden', 'true');
+    words.append(el('h4', '', name), el('p', '', foundAt(p))); li.append(c, words);
+    if (ok) li.append(el('small', '', 'Met')); else if (here === rooms.japan ? p.room === 'japan' : p.room !== 'japan') { const b = el('button', '', 'Go'); b.setAttribute('aria-label', `Walk to ${name}`); b.onclick = () => { closePanel(); seek = p; }; li.append(b); } return li;
+  };
+  $('folks-count').textContent = met.size >= ENOUGH ? `Mission done! You have met ${met.size} of all ${crew.length}.` : `${met.size} met. ${ENOUGH - met.size} more to finish the mission, and anyone counts.`;
+  $('folks-list').replaceChildren(...left.length ? [el('li', 'head', `Not met yet (${left.length})`), ...left.map(p => row(p))] : [], ...done.length ? [el('li', 'head', `Met (${done.length})`), ...done.map(p => row(p, 1))] : []);
+  openPanel('folks'); $('folks-list').scrollTop = 0;
+}
 // Five missions tell the story, in order. Two more can be done at any time.
 let side = {}, cheered = new Set();   // side: your booth photo, and whether Nek Som has seen it
 function missionList() {
   return [...MISSIONS.map(([last, name], i) => ({ name, how: HOW[i], done: stage > last, locked: i > 0 && stage <= MISSIONS[i - 1][0] })),
     { name: 'Say cheese', how: 'Take a photo in one of the photo booths upstairs at Arked Lorong 8, then show it to Nek Som in her house on Lorong 6.', note: side.snapped ? 'Photo taken. Now show Nek Som.' : '', done: !!side.cheese },
-    { name: 'Meet the whole lorong', how: `Walk up to each of the ${people.length} neighbours and say hello. Look on the streets, in the shops and by the sea.`, note: `${met.size} of ${people.length} met`, done: met.size === people.length }];
+    { name: 'Hello, neighbour!', how: `Say hello to ${ENOUGH} people. Everybody counts: neighbours, shopkeepers and customers. Tap Neighbours at the top to see who is left and where they are.`, note: `${met.size} of ${ENOUGH} met`, done: met.size >= ENOUGH }];
 }
 // the badge by the goal, and a splash for anything newly finished
 function checkMissions() {
@@ -464,7 +480,9 @@ let cake = null, feast = null, onAir = 0;   // the cake on the table, the one fo
 let bunch = null, gift = null, kit = [], pan = null;   // the bouquet you are making, the one for Nek Som, what you found for the kuih, and what is cooking
 const given = new Set();           // whose flowers you have delivered
 let mode = 'card';                 // 'card', 'walk' or 'talk'
+let newFace = false;               // your very first visit: you get a surprise look, and the wardrobe opens so you can change it
 let raining = true, brolly = 1, night = false, dusk = false, dark = 0, glowing = 0, clock = 0, last = 0, near = null;
+let seek = null;                   // somebody you asked to be taken to
 let path = [], goalPerson = null;  // set when you tap to walk
 const met = new Set();
 const START = { x: 420, y: 716 };
@@ -499,7 +517,7 @@ async function talkWalker(id) {
 }
 const folk = Object.values(rooms).flatMap(r => r.folk.map(f => Object.assign(f, { room: r.id, label: 'Talk to ' + f.name, said: 0, run: { uncle: talkUncle, makcik: talkMakcik, neksom: () => talkNeksom(f), melur: () => talkMelur(f), amir: () => talkAmir(f), zul: () => talkZul(f), }[f.id] || (() => chat(f)) })));
 async function chat(p) { await say(p.name, CHATS[p.id][p.said++ % CHATS[p.id].length], 'Bye bye'); }
-const crew = [...folk, ...fixed, ...walkers], people = crew.filter(p => !p.extra);   // extras are customers: fun to talk to, but not on your list
+const crew = [...folk, ...fixed, ...walkers], ENOUGH = 19;   // everybody you say hello to counts, and nineteen of them finish the mission
 // Doors, exits and things to look at. You can use them, but they aren't neighbours.
 const stops = [
   ...DOORS.map(d => ({ ...d, room: 'town', leads: d.room, spot: { x: d.x, y: d.y + 9 } })),
@@ -531,10 +549,10 @@ function showGoal() {
 function setStage(n) {
   if (n > stage) play('done');
   stage = n;
-  if (stage === FREE && met.size === people.length) stage = ALL;
+  if (stage === FREE && met.size >= ENOUGH) stage = ALL;
   if (stage >= FREE) errand ||= newErrand();
   showGoal();
-  $('met').textContent = `Neighbours met ${met.size}/${people.length}`; checkMissions(); saveGame();
+  $('met').textContent = `Neighbours ${Math.min(met.size, ENOUGH)}/${ENOUGH}`; $('met').setAttribute('aria-label', `Neighbours met, ${met.size} of ${ENOUGH}. See who is left`); checkMissions(); saveGame();
 }
 
 /* ---------- Dialogue ---------- */
@@ -603,7 +621,7 @@ async function interact(p) {
   goalPerson = null; path = []; held.clear();
   face(me, p); if (p.pace) face(p, me);
   standAt = beside(p); talkingTo = p;
-  if (!p.thing && !p.extra) { met.add(p.id); setStage(stage); }
+  if (!p.thing && crew.includes(p)) { met.add(p.id); setStage(stage); }
   if (p.id === 'neksom' && side.snapped && !side.cheese) await showPhoto();
   else if (p.thing || p.extra || !(await handOver(p.id) || await errandTalk(p))) await p.run();
   $('talk').hidden = true;
@@ -655,7 +673,7 @@ function bagView() {
   if (here === TOWN || zoom && (!zoom.Z || zoom.id === 'cook' || zoom.id === 'tv') || innerWidth < 900 && mode === 'talk') return null;
   if (stage === 8 && (here === rooms.rumah || here === rooms.atas)) return { title: 'For the kuih talam', list: TALAM.map(t => t[0]), items: kit, tray: 1, sum: `${kit.length} of ${TALAM.length} found` };
   if (here === rooms.bunga) {
-    const making = zoom?.id === 'stems', list = (needFlowers() || []).map(k => FLOWERS[k].name), items = making ? bill().filter(i => list.includes(i.name)) : cart?.items || [];
+    const making = zoom?.id === 'stems', list = needFlowers() ? [...needFlowers().map(k => FLOWERS[k].name), 'Paper', 'Ribbon'] : [], items = making ? bill().filter(i => list.includes(i.name)) : cart?.items || [];
     if (making && innerWidth < 900) return null;   // small screens need the room for the flowers
     return list.length || cart ? { title: list.length ? asker() + '\'s list' : 'To pay', list, items, bunch: !making && cart ? bunch : 0, none: making || !cart, sum: cart ? 'RM' + rm(total()) : '' } : null;
   }
@@ -759,7 +777,7 @@ function showCard(kind) {
     talam: [() => talam(1.3), 'Kuih talam!', 'Two layers, one box, and one old friend coming for tea. Next, Kak Melur has too many orders and only two hands. Find her in Kedai Bunga on Lorong 7.'],
     bunga: [() => wrapped(gift), 'Special delivery!', 'Three bouquets, three smiles, and a flower pin for you. Next, Nek Som\'s tea is today and there is no cake. Kedai Kek is on Lorong 6, the pink one.'],
     kek: [() => iced(feast), 'Happy birthday, Nek!', 'One candle, two old friends, and a very big slice for you. Next, uncle missed the whole party. Somebody at Arked Lorong 8 must know why. It is right next to Kedai Kopi.'],
-    arked: [trophyArt, 'Orang lorong!', `That means you are one of us now. Uncle's score is beaten, the story is done, and you've met ${met.size} of ${people.length} neighbours. Somebody on the lorong always needs a hand, so there is a new errand every time you come back.`] }[kind];
+    arked: [trophyArt, 'Orang lorong!', `That means you are one of us now. Uncle's score is beaten, the story is done, and you've met ${met.size} neighbours. Somebody on the lorong always needs a hand, so there is a new errand every time you come back.`] }[kind];
   $('card-title').textContent = end ? end[1] : 'Lorong 8-Bit';
   $('card-text').textContent = end ? end[2] : $('goal').textContent + '.';
   const pic = $('card-pic'); $('keys').hidden = !!end; pic.hidden = !end;
@@ -769,21 +787,22 @@ function showCard(kind) {
   $('card').hidden = false;
   $('go').focus();
 }
-$('go').onclick = () => { wakeAudio(); if (invited) acceptInvite(); $('card').hidden = true; $('hud').hidden = false; mode = 'walk'; canvas.focus(); };
+$('go').onclick = () => { wakeAudio(); if (invited) acceptInvite(); $('card').hidden = true; $('hud').hidden = false; mode = 'walk'; canvas.focus(); if (newFace) openPanel('look'); };
 // Back to the very beginning. Your clothes and settings stay.
 function startOver() {
-  here = TOWN; goalPerson = null; path = []; Object.assign(me, START, { dir: 'd', flip: false, moving: false }); drink = drinkArt = treat = cart = bunch = gift = pan = cake = feast = loved = null; onAir = 0; tokens = 0; greeted = false; want = newWants(); errand = null; errandsDone = 0; for (const k in carried) delete carried[k]; remember({ arcade: { prizes: arcade().prizes, best: {} } }); moveDin(false); kit = []; given.clear(); met.clear();
+  here = TOWN; goalPerson = seek = null; path = []; Object.assign(me, START, { dir: 'd', flip: false, moving: false }); drink = drinkArt = treat = cart = bunch = gift = pan = cake = feast = loved = null; onAir = 0; tokens = 0; greeted = false; want = newWants(); errand = null; errandsDone = 0; for (const k in carried) delete carried[k]; remember({ arcade: { prizes: arcade().prizes, best: {} } }); moveDin(false); kit = []; given.clear(); met.clear();
   for (const p of crew) { delete p.holds; if (p.said) p.said = 0; } for (const k in looked) delete looked[k]; rooms.rumah.props = rooms.rumah.props.filter(p => !p.vase);
   side = {}; trip = { stamps: [], keepsakes: [] }; dress(saved.look); cheered = new Set(); clearSplashes(); gather(); setStage(0); showBag(); aim(1); $('go').onclick();
 }
 $('again').onclick = $('to-redo').onclick = () => openPanel('redo');
 $('redo-no').onclick = () => closePanel(); $('redo-yes').onclick = () => { closePanel(); startOver(); };
+$('met').onclick = () => { if (mode === 'walk') showNeighbours(); };
 $('quests').onclick = () => { if (mode === 'walk') showMissions(); };
 $('help').onclick = () => { if (mode === 'walk') showCard('help'); };
 $('mapper').onclick = () => { if (mode === 'walk') openMap(); };
 function label(id, pic, text) { const im = document.createElement('img'), s = document.createElement('span'); im.src = icon(pic); im.alt = ''; s.textContent = text; $(id).replaceChildren(im, s); $(id).title = text; }
 label('mapper', 'map', 'Map'); label('settings', 'gear', 'Settings'); label('help', 'help', 'Help'); label('pals', 'pals', 'Friends'); label('sayer', 'say', 'Chat');
-label('restyle', 'look', 'Change your look'); label('to-look', 'look', 'Change your look'); label('to-help', 'help', 'How to play'); label('shuffle', 'dice', 'Surprise me'); label('to-redo', 'redo', 'Start over');
+label('restyle', 'look', 'Change your look'); label('to-look', 'look', 'Change your look'); label('to-help', 'help', 'How to play'); label('to-album', 'album', 'Photo album'); label('shuffle', 'dice', 'Surprise me'); label('to-redo', 'redo', 'Start over');
 for (const im of document.querySelectorAll('img[data-icon]')) im.src = icon(im.dataset.icon);
 for (const [name, pic] of Object.entries({ ...uiArt(), cross: icon('close') })) document.documentElement.style.setProperty('--' + ({ gold: 'gold-art', red: 'red-art' }[name] || name), `url(${pic})`);
 // What the rain switch brings where you are. Japan has its own weather: only its summer gets real rain.
@@ -812,17 +831,17 @@ function openPanel(id) {
   return new Promise(done => {
     const back = panel ? panel.back : mode === 'card' ? 'card' : 'walk'; if (panel) $(panel.id).hidden = true;
     panel = { id, back, done }; mode = 'panel'; path = []; goalPerson = null; held.clear(); near = null; me.moving = false; $('prompt').hidden = $('card').hidden = true; clearBubbles();
-    $(id).hidden = false; if (id === 'look') showTab(0); else if (id === 'setup') switches();
+    $(id).hidden = false; if (id === 'look') { $('look-hint').hidden = !newFace; showTab(0); } else if (id === 'setup') switches();
     $(id).querySelector('.x, .x-main').focus({ preventScroll: true });
   });
 }
 function closePanel() {
   const p = panel; if (!p) return; panel = null; $(p.id).hidden = true;
-  if (p.id === 'look') introduce();
+  if (p.id === 'look') { introduce(); newFace = false; remember({ styled: true }); $('look-hint').hidden = true; }
   if (p.back === 'card') { mode = 'card'; $('card').hidden = false; $('go').focus(); } else { mode = 'walk'; canvas.focus(); }
   p.done();
 }
-for (const id of ['setup', 'look', 'redo', 'crowd', 'quest-book', 'passport']) { $(id).addEventListener('pointerdown', e => { if (e.target === $(id)) closePanel(); }); $(id).querySelector('.x').onclick = closePanel; }
+for (const id of ['setup', 'look', 'redo', 'crowd', 'quest-book', 'passport', 'folks', 'album']) { $(id).addEventListener('pointerdown', e => { if (e.target === $(id)) closePanel(); }); $(id).querySelector('.x').onclick = closePanel; }
 $('settings').onclick = () => { if (mode === 'walk') openPanel('setup'); };
 $('restyle').onclick = $('to-look').onclick = () => openPanel('look');
 $('to-help').onclick = () => { closePanel(); if (mode === 'walk') showCard('help'); };
@@ -865,7 +884,7 @@ function showTab(n) {
       const d = row('styles');
       for (const [id, name] of Object.entries(w.styles)) {
         const want = w.key === 'body' ? bodyLook(look, id) : { ...look, [w.key]: id };
-        if (T.name === 'Cat') { const c = sheet(26, 24), im = petArt(want); if (im) petAt(c, im.sit[0], 13, 23); else if (!want.pet) for (let i = 0; i < 12; i++) { box(c, 7 + i, 6 + i, 2, 2, '#c8343c'); box(c, 18 - i, 6 + i, 2, 2, '#c8343c'); } picture(d, c.canvas, name, look[w.key] === id, () => { if (look[w.key] !== id) put(want); }); continue; }
+        if (T.name === 'Pet') { const c = sheet(26, 24), im = petArt(want); if (im) petAt(c, im.sit[0], 13, 23); else if (!want.pet) for (let i = 0; i < 12; i++) { box(c, 7 + i, 6 + i, 2, 2, '#c8343c'); box(c, 18 - i, 6 + i, 2, 2, '#c8343c'); } picture(d, c.canvas, name, look[w.key] === id, () => { if (look[w.key] !== id) put(want); }); continue; }
         // a snug scarf in the little pictures, so it doesn't cover the clothes
         const c = CLOSE[w.key] ? near3(want, w.key) : small(w.key === 'top' ? { ...want, head: isScarf(look.head) ? 'sport' : 'short' } : want, CROPS[w.key]);
         picture(d, c, name, look[w.key] === id, () => { if (look[w.key] !== id) put(want); }, w.key === 'body');
@@ -886,7 +905,8 @@ function showTab(n) {
 const cleanName = t => String(t || '').normalize('NFC').replace(/[^\p{L}\p{M}\p{N} .'-]/gu, '').replace(/\s+/g, ' ').trimStart().slice(0, 12);
 function setName(t) { remember({ name: cleanName(t).trim() }); }
 $('left').onclick = () => turn = (turn + 3) % 4; $('right').onclick = () => turn = (turn + 1) % 4;
-$('shuffle').onclick = () => { dress(surprise(saved.look)); showTab(tab); };
+// On the Pet tab only the pet changes. Anywhere else you change, and your pet with you.
+$('shuffle').onclick = () => { dress(WARDROBE[tab].name === 'Pet' ? surprisePet({ ...saved.look, pet: saved.look.pet || 'cat' }) : surprisePet(surprise(saved.look))); showTab(tab); };
 $('reset').onclick = () => { const { body, charm } = saved.look; dress({ ...FIRST_LOOK, ...petLook(saved.look), ...STARTERS[body], body, charm }); showTab(tab); };
 // The mirror: you, walking on the spot
 function drawLook(dt) {
@@ -1025,6 +1045,16 @@ $('peek').addEventListener('pointerdown', e => { if (e.target === $('peek')) clo
 // Walk there: out of wherever you are, then along the street to the door
 $('peek-go').onclick = () => { walkTo = peek.room; closeMap(); };
 function onward() {
+  if (seek) {
+    const p = seek, room = p.room || 'town', B = doorFor(room);
+    if (here.id === room) { seek = null; goalPerson = p; if (p.pace) p.busy = Math.max(p.busy, clock + 9); path = route(beside(p)); return; }
+    if (here === rooms.japan) return void (seek = null);
+    if (cart?.items.length) { seek = null; return news('Pay for your things first, then we can go'); }
+    // up or down the stairs in the same building, or along the street to the right door
+    const d = here === TOWN ? stops.find(s => s.room === 'town' && s.leads === B) : doorFor(here.id) === B ? stops.find(s => s.room === here.id && s.stairs) : null;
+    if (here !== TOWN) return goThrough(d || stops.find(s => s.room === here.id && s.leads === 'town') || stops.find(s => s.room === here.id && s.leads));
+    goalPerson = d; path = route(beside(d)); return;
+  }
   if (here === TOWN) { const d = stops.find(s => s.room === 'town' && s.leads === walkTo); walkTo = null; path = route(beside(d)); return; }
   if (cart?.items.length || here === rooms.japan) return void (walkTo = null);
   goThrough(stops.find(s => s.room === here.id && s.leads === 'town') || stops.find(s => s.room === here.id && s.leads));
@@ -1043,7 +1073,7 @@ addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   const k = KEYS[e.code], onButton = document.activeElement?.matches('button, a');
   if (mode === 'walk') {
-    if (k) { held.add(k); walkTo = null; path = []; goalPerson = null; e.preventDefault(); }
+    if (k) { held.add(k); walkTo = seek = null; path = []; goalPerson = null; e.preventDefault(); }
     else if (e.code === 'KeyR') toggleRain(); else if (e.code === 'KeyN') toggleNight(); else if (e.code === 'KeyM') openMap(); else if (e.code === 'KeyC') openPanel('look'); else if (e.code === 'KeyF' && LINE) openPals(); else if ((e.code === 'KeyT' || e.code === 'KeyE' || e.code === 'Enter' && !near && !onButton) && wire.state === 'in') { e.preventDefault(); toggleSayings(); } else if (e.code === 'Escape') openPanel('setup');
     else if ((e.code === 'Space' || e.code === 'Enter') && !(onButton && document.activeElement.id !== 'prompt')) {
       e.preventDefault();
@@ -1075,7 +1105,7 @@ const point = e => ({ x: e.clientX * dpr / scale + cam.x, y: e.clientY * dpr / s
 canvas.addEventListener('pointerdown', e => {
   // tapping anywhere moves a conversation along, unless there is something to choose
   if (mode === 'talk' && $('choices').children.length === 1) return void $('choices').firstChild.click();
-  if (mode !== 'walk') return; walkTo = null;
+  if (mode !== 'walk') return; walkTo = seek = null;
   canvas.setPointerCapture(e.pointerId);
   const p = point(e);
   const inside = ([x0, y0, x1, y1]) => p.x > x0 && p.x < x1 && p.y > y0 && p.y < y1;
@@ -1151,7 +1181,7 @@ function step(who, dx, dy, dist, test) {
 }
 
 function walk(dt) {
-  if (walkTo) return void onward();
+  if (walkTo || seek && !goalPerson && !path.length && !held.size) return void onward();
   let dx = 0, dy = 0, dist = 122 * dt;
   if (held.size) { dx = held.has('r') - held.has('l'); dy = held.has('d') - held.has('u'); }
   else if (path.length) {
@@ -1214,7 +1244,7 @@ function findNear() {
   near = null; let best = 1;
   for (const s of [...spots, ...palsHere()]) { if (s.id === 'basket' && cart && needShop() || loved && loved.c === s && clock - loved.at < 3.4) continue; const q = s.spot || s, d = Math.hypot(q.x - me.x, (q.y - me.y) * 1.2) / (s.leads ? 24 : s.spot ? 30 : 42); if (d < best) { best = d; near = s; } }
 }
-const who = id => people.find(p => p.id === id);
+const who = id => crew.find(p => p.id === id);
 const target = () => who(['uncle', 'makcik', 'pakdin', 'makcik', 'uncle', 'neksom', 'melur', 'neksom', 'neksom', 'neksom', 'pakdin', 'melur', undelivered()[0], 'melur', 'zul', 'neksom', 'amir', 'amir', 'uncle'][stage] || (!errand ? '' : errand.step === 0 ? errand.from : errand.step === 2 ? errand.to : { shop: 'makcik', bunga: 'melur', kek: 'zul' }[errand.kind]));
 // Where to go for that from here: the person, the door they are behind, or the way out
 function nextStop() {
@@ -1284,7 +1314,7 @@ function closeUp(t) {
     // the camera moves in on the spot first, then the close-up opens
     const k = scale / dpr, x = ((t.hit ? (t.hit[0] + t.hit[2]) / 2 : t.x) - cam.x) * k, y = ((t.hit ? (t.hit[1] + t.hit[3]) / 2 : t.y - 20) - cam.y) * k;
     canvas.style.transformOrigin = `${x}px ${y}px`; canvas.classList.add('near');
-    setTimeout(() => { if (!zoom) return; $('zoom').hidden = false; showBag(); fitZoom(); if (first) tableStart(); else if (t.id === 'stems') { bunch ||= { stems: [], paper: 0, ribbon: 0 }; cart = null; showGoal(); showBag(); makeBunch(); } else if (t.id === 'cook') cooking(); else if (t.id === 'postcard') postcardStart(); else if (t.id === 'tv') tvStart(); else if (t.id === 'booth') boothStart(t.theme); else if (CABINETS[t.id]) machine(t.id); else if (t.id === 'decor') { cake ||= { sponge: 0, icing: 0, drip: 0, tops: [] }; if (cart) { cart.items = cart.items.filter(i => !i.cake); if (!cart.items.length) cart = null; } showGoal(); showBag(); decorate(); } else shelfStart(); }, calm ? 0 : 620);
+    setTimeout(() => { if (!zoom) return; $('zoom').hidden = false; showBag(); fitZoom(); if (first) tableStart(); else if (t.id === 'stems') { bunch ||= { stems: [], paper: -1, ribbon: -1 }; cart = null; showGoal(); showBag(); makeBunch(); } else if (t.id === 'cook') cooking(); else if (t.id === 'postcard') postcardStart(); else if (t.id === 'tv') tvStart(); else if (t.id === 'booth') boothStart(t.theme); else if (CABINETS[t.id]) machine(t.id); else if (t.id === 'decor') { cake ||= { sponge: 0, icing: 0, drip: 0, tops: [] }; if (cart) { cart.items = cart.items.filter(i => !i.cake); if (!cart.items.length) cart = null; } showGoal(); showBag(); decorate(); } else shelfStart(); }, calm ? 0 : 620);
   });
 }
 function leaveZoom() {
@@ -1307,8 +1337,8 @@ function acts(list, grid) {
   fitZoom();
 }
 function hotspots(list) {
-  $('hot').replaceChildren(...list.map(({ name, x, y, w, h, run }, i) => {
-    const el = document.createElement('button'); el.setAttribute('aria-label', name);
+  $('hot').replaceChildren(...list.map(({ name, x, y, w, h, run, label, need }, i) => {
+    const el = document.createElement('button'); el.setAttribute('aria-label', name); if (label) { const s = document.createElement('span'); s.textContent = label; if (need) s.className = 'need'; el.append(s); }
     Object.assign(el.style, { left: (x - 3) / ZW * 100 + '%', top: (y - 3) / ZH * 100 + '%', width: (w + 6) / ZW * 100 + '%', height: (h + 6) / ZH * 100 + '%' });
     el.onclick = run; el.onpointerenter = el.onfocus = () => { if (zoom) zoom.hot = i; }; el.onpointerleave = el.onblur = () => { if (zoom && zoom.hot === i) zoom.hot = -1; };
     return el;
@@ -1333,13 +1363,15 @@ function pickUp(i) {
 
 // Making a bouquet: tap the buckets, pick the paper and the ribbon, then wrap it
 const wraps = {}, wrapped = b => wraps[JSON.stringify([b.stems, b.paper, b.ribbon])] ||= bouquetArt(b);
-const bill = () => !bunch ? [] : [...bunch.stems.map(k => ({ name: FLOWERS[k].name, price: FLOWERS[k].price })), ...bunch.stems.length ? [{ name: 'Paper and ribbon', price: WRAP_PRICE }] : []];
+const bill = () => !bunch ? [] : [...bunch.stems.map(k => ({ name: FLOWERS[k].name, price: FLOWERS[k].price })), ...bunch.paper < 0 ? [] : [{ name: 'Paper', price: PAPER_PRICE }], ...bunch.ribbon < 0 ? [] : [{ name: 'Ribbon', price: RIBBON_PRICE }]];
+// What is still missing from the list, the paper and the ribbon included
+const flowersLeft = () => (needFlowers() || []).filter(k => !bunch.stems.includes(k)), wrapLeft = () => [...bunch.paper < 0 ? ['paper'] : [], ...bunch.ribbon < 0 ? ['ribbon'] : []];
 function makeBunch(text) {
-  const n = bunch.stems.length, inHot = [...$('hot').children].indexOf(document.activeElement), inActs = [...$('acts').children].indexOf(document.activeElement), left = (needFlowers() || []).filter(k => !bunch.stems.includes(k));
-  hotspots(KINDS.map((k, i) => { const [x, y] = bucketAt(i); return { name: `${FLOWERS[k].name}, RM${rm(FLOWERS[k].price)}`, x: x + 3, y: y + 3, w: CELL_W - 6, h: CELL_H - 7, run: () => stem(k) }; }));
-  tell(n ? `Your bouquet, RM${rm(bill().reduce((t, i) => t + i.price, 0))}` : 'Make a bouquet', text || (left.length && innerWidth < 900 ? `Still needed: ${left.map(k => FLOWERS[k].name.toLowerCase()).join(', ')}.` : n ? n < MOST ? 'Tap a bucket to add another flower.' : 'That is as many as your hand can hold.' : 'Tap a bucket to pick a flower.'));
-  const next = (key, list) => () => { bunch[key] = (bunch[key] + 1) % list.length; play('paper', 1); makeBunch(); };
-  acts([['Paper: ' + PAPERS[bunch.paper][0].toLowerCase(), next('paper', PAPERS)], ['Ribbon: ' + RIBBONS[bunch.ribbon][0], next('ribbon', RIBBONS)], ...n ? [['Take one out', () => { bunch.stems.pop(); bunch.at = 0; play('drop'); makeBunch(); }], ['Wrap it up', wrapUp]] : [], ['Step back', leaveZoom, 0, 1]], 2);
+  const n = bunch.stems.length, inHot = [...$('hot').children].indexOf(document.activeElement), inActs = [...$('acts').children].indexOf(document.activeElement), left = flowersLeft(), missing = [...left.map(k => FLOWERS[k].name.toLowerCase()), ...wrapLeft()];
+  hotspots(KINDS.map((k, i) => { const [x, y] = bucketAt(i); return { name: `${FLOWERS[k].name}, RM${rm(FLOWERS[k].price)}${left.includes(k) ? ', on the list' : ''}`, label: FLOWERS[k].name, need: left.includes(k), x: x + 3, y: y + 3, w: CELL_W - 6, h: CELL_H - 7, run: () => stem(k) }; }));
+  tell(n || bill().length ? `Your bouquet, RM${rm(bill().reduce((t, i) => t + i.price, 0))}` : 'Make a bouquet', text || (needFlowers() && missing.length ? `Still needed: ${missing.join(', ')}.` : n >= 3 && missing.length ? `Now choose the ${missing.join(' and the ')}.` : needFlowers() ? 'Everything on the list is there. Tap Wrap it up.' : n ? n < MOST ? 'Tap a bucket to add another flower.' : 'That is as many as your hand can hold.' : 'Tap a bucket to pick a flower.'));
+  const next = (key, list) => () => { bunch[key] = (bunch[key] + 2) % (list.length + 1) - 1; play('paper', 1); makeBunch(); };   // round to none again
+  acts([['Paper: ' + (PAPERS[bunch.paper]?.[0].toLowerCase() || 'none'), next('paper', PAPERS)], ['Ribbon: ' + (RIBBONS[bunch.ribbon]?.[0] || 'none'), next('ribbon', RIBBONS)], ...n ? [['Take one out', () => { bunch.stems.pop(); bunch.at = 0; play('drop'); makeBunch(); }], ['Wrap it up', wrapUp]] : [], ['Step back', leaveZoom, 0, 1]], 2);
   (inActs >= 0 ? $('acts').children[Math.min(inActs, $('acts').children.length - 1)] : $('hot').children[Math.max(0, inHot)]).focus({ preventScroll: true });
 }
 function stem(k) {
@@ -1347,9 +1379,10 @@ function stem(k) {
   bunch.stems.push(k); bunch.at = clock; play('pick'); makeBunch();
 }
 function wrapUp() {
-  const left = (needFlowers() || []).filter(k => !bunch.stems.includes(k));
+  const left = flowersLeft(), wrap = wrapLeft();
   if (left.length) return makeBunch(`Not yet! ${asker()} also asked for ${left.map(k => FLOWERS[k].name.toLowerCase()).join(', ')}.`);
   if (bunch.stems.length < 3) return makeBunch('A little lonely. Pick at least three flowers.');
+  if (wrap.length) return makeBunch(`Almost! Choose the ${wrap.join(' and the ')} first.`);
   cart = { items: bill() }; play('done'); leaveZoom(); showGoal();
 }
 function drawBench() {
@@ -1619,7 +1652,7 @@ function aim(ease) {
   const talking = mode === 'talk', bag = !$('bag').hidden && $('bag').getBoundingClientRect(), wide = innerWidth >= 900;
   // the basket panel takes a piece of the screen, so you are never behind it
   const VW = bag && wide ? vw - (innerWidth - bag.left + 12) * dpr / scale : vw, VH = bag && !wide ? vh - (innerHeight - bag.top + 8) * dpr / scale : vh;
-  const mid = talking ? Math.min(VH / 2, ($('talk').offsetTop - (innerWidth < 620 ? 120 : 20)) * dpr / scale - 34) : here === rooms.japan ? VH / 2 + Math.max(0, Math.min(110, (520 - me.y) * .52)) : VH / 2;   // in Japan you look up at the mountain
+  const mid = talking ? Math.min(VH / 2, ($('talk').offsetTop - (innerWidth < 620 ? 120 : 20)) * dpr / scale - 34) : here === rooms.japan ? VH / 2 + Math.max(0, Math.min(110, (520 - me.y) * .52)) : here !== TOWN && innerWidth <= 620 ? Math.min(VH * .7, (VH + $('hud').getBoundingClientRect().bottom * dpr / scale) / 2) : VH / 2;   // in Japan you look up at the mountain
   // a place smaller than the screen sits in the middle of it
   const x = here.w < VW ? (here.w - VW) / 2 : Math.max(0, Math.min(here.w - VW, me.x - VW / 2));
   const top = here === TOWN ? 0 : -Math.max(0, $('hud').getBoundingClientRect().bottom + 10) * dpr / scale, foot = here.h + (talking ? 170 : here === TOWN ? 0 : 34) - VH;
@@ -2268,13 +2301,31 @@ function boothPeople() {
   const make = (q, look, L, name, key, mine) => ({ spot: q.spot, pose: POSES[q.pose][0], mug: MUGS[q.mug][0], look: L, cat: petArt(look), name: ARKED.plain(name), key, mine });
   return [make(booth, saved.look, LOOKS.you, saved.name || 'Awak', 'you', true), ...boothInside(booth.room).map(([i, q]) => { const f = friends.get(i); return make(q, f.look, LOOKS[f.id], f.name, f.id); })];
 }
-function boothPrint() {
-  const F = FRAMES[booth.frame]; booth.print = printPhoto(booth.photo, booth.frame); tell('Nice one!', 'Save it to keep it. Each of you saves your own copy.');
-  boothActs([['Save photo', boothSave], ['Frame: ' + F.name, () => { booth.frame = (booth.frame + 1) % FRAMES.length; play('pick'); boothPrint(); }], ['Take another', () => { booth.photo = null; boothRoom(); }], ['Step back', leaveZoom, 0, 1]], 2);
+function boothPrint(kept) {
+  const F = FRAMES[booth.frame]; booth.print = printPhoto(booth.photo, booth.frame); tell(kept ? 'Saved!' : 'Nice one!', kept || 'Keep it in your photo album. Each of you saves your own copy.');
+  boothActs([kept ? ['Open album', albumFromZoom] : ['Save to album', () => { const say = keepPhoto(booth.print, BACKDROPS[booth.room].name); boothPrint(say); }], ['Frame: ' + F.name, () => { booth.frame = (booth.frame + 1) % FRAMES.length; play('pick'); boothPrint(); }], ['Take another', () => { booth.photo = null; boothRoom(); }], ['Step back', leaveZoom, 0, 1]], 2);
 }
-function boothSave() {
-  booth.print.big.toBlob(blob => { if (!blob) return; const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'lorong-8-bit-photo.png'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); });
+// Photos go in the album first. From there you can pick the ones to download.
+function keepPhoto(print, name) {
+  const how = addPhoto(print.small, name); play(how === 'ok' ? 'done' : 'lost');
+  return how === 'ok' ? 'It is in your photo album. You can find it any time in Settings.' : how === 'full' ? `Your album is full. It holds ${ALBUM_MOST} photos, so delete one first.` : 'Your browser would not keep this photo. Is it in private mode, or out of space?';
 }
+const albumFromZoom = () => { leaveZoom(); setTimeout(showAlbum, 0); };
+const chosen = new Set(); let dropping = false;
+function showAlbum() { chosen.clear(); if (album.length === 1) chosen.add(album[0].id); drawAlbum(); if (panel?.id !== 'album') openPanel('album'); $('photos').scrollTop = 0; }
+function drawAlbum(note) {
+  dropping = false; const n = chosen.size, some = album.length > 0;
+  $('photos').replaceChildren(...album.map((p, i) => {
+    const li = document.createElement('li'), b = document.createElement('button'), im = new Image(); im.src = p.pic; im.alt = ''; b.append(im, p.name); b.setAttribute('aria-pressed', chosen.has(p.id)); b.setAttribute('aria-label', `Photo ${i + 1}, ${p.name}`);
+    b.onclick = () => { if (!chosen.delete(p.id)) chosen.add(p.id); drawAlbum(); $('photos').children[i].firstChild.focus({ preventScroll: true }); }; li.append(b); return li;
+  }));
+  $('album-note').textContent = note || (some ? n ? `${n} of ${album.length} chosen.` : 'Tap the photos you want, then download them.' : 'No photos yet. Take one in the photo booths upstairs at Arked Lorong 8, or by the lake in Japan.');
+  $('album').querySelector('.row').hidden = !some; $('album-get').disabled = $('album-drop').disabled = !n; $('album-get').textContent = n ? `Download ${n}` : 'Download'; $('album-drop').textContent = 'Delete'; $('album-all').textContent = n === album.length ? 'Choose none' : 'Choose all';
+}
+$('to-album').onclick = showAlbum;
+$('album-all').onclick = () => { const all = chosen.size === album.length; chosen.clear(); if (!all) for (const p of album) chosen.add(p.id); drawAlbum(); };
+$('album-get').onclick = async () => { try { if (await downloadPhotos(album.filter(p => chosen.has(p.id)))) $('album-note').textContent = 'Done! They stay in the album too.'; } catch { $('album-note').textContent = 'That did not work. Try one photo at a time.'; } };
+$('album-drop').onclick = () => { if (!dropping) { dropping = true; $('album-drop').textContent = `Really delete ${chosen.size}?`; return; } dropPhotos(chosen); chosen.clear(); play('drop'); drawAlbum(album.length ? 'Deleted.' : ''); };
 function hearBooth(f, d) {
   const n = (v, top) => Math.max(0, Math.min(top, v | 0));
   if (d.k === 'snap') { if (booth && booth.room >= 0 && boothPals.get(f.pal)?.room === booth.room && !booth.snap) { booth.photo = null; boothCount(); } return; }
@@ -2335,10 +2386,9 @@ async function checkIn() {
 function postcardStart() {
   const c = sheet(ZW, ZH), look = saved.look;
   paintPhoto(c, BACKDROPS.findIndex(r => r.name === 'Japan'), [{ spot: 1, pose: 'peace', mug: '', look: LOOKS.you, cat: petArt(look), name: '', key: 'you' }]);
-  let frame = 0; const show = () => {
-    postcard = printPhoto(c.canvas, frame); tell('Mount Fuji', 'Peace sign, smile, click. A postcard to bring home.');
-    acts([['Save photo', () => postcard.big.toBlob(blob => { if (!blob) return; const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'lorong-8-bit-japan.png'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); })],
-      ['Another frame', () => { frame = (frame + 1) % FRAMES.length; show(); }], ['Step back', leaveZoom, 0, 1]], 3);
+  let frame = 0; const show = kept => {
+    postcard = printPhoto(c.canvas, frame); tell(kept ? 'Saved!' : 'Mount Fuji', kept || 'Peace sign, smile, click. A postcard to bring home.');
+    acts([kept ? ['Open album', albumFromZoom] : ['Save to album', () => show(keepPhoto(postcard, 'Mount Fuji'))], ['Frame: ' + FRAMES[frame].name, () => { frame = (frame + 1) % FRAMES.length; show(); }], ['Step back', leaveZoom, 0, 1]], 3);
   };
   play('shutter'); hotspots([]); show(); stamp('fuji');
 }
@@ -2381,7 +2431,7 @@ function saveGame() {
 }
 function carryOn(d) {
   d = d && { met: [], given: [], kit: [], ...d }; if (!d || d.v !== 1 || !(d.stage >= 0 && d.stage <= ALL) || d.stage % 1 || !d.stage && !d.met.length && !d.side?.snapped && !d.trip?.stamps?.length) return;
-  stage = d.stage; tokens = d.tokens || 0; greeted = !!d.greeted; onAir = CHANNELS[d.onAir] || d.onAir === -1 ? d.onAir : 0; for (const id of d.met) if (people.some(p => p.id === id)) met.add(id);
+  stage = d.stage; tokens = d.tokens || 0; greeted = !!d.greeted; onAir = CHANNELS[d.onAir] || d.onAir === -1 ? d.onAir : 0; for (const id of d.met) if (crew.some(p => p.id === id)) met.add(id);
   want = keepWants(d.want, stage); for (const k in carried) delete carried[k]; errand = stage >= FREE ? keepErrand(d.errand) : null; errandsDone = d.errandsDone > 0 ? d.errandsDone | 0 : 0;
   if (stage > 4) { drink = DRINKS[d.drink] || DRINKS[0]; drinkArt = bungkus(drink.col); }
   if (stage > 6) { gift = d.gift || { stems: ['matahari', 'mawar', 'lavender'], paper: 0, ribbon: 0 }; if (stage > 7) rooms.rumah.props.push({ img: vaseOf(gift), x: 190, y: 162, z: 20, vase: 1 }); }
@@ -2402,6 +2452,7 @@ let keeping = false;               // so that starting up doesn't save over your
 setStage(0);
 $('go').focus();
 try { carryOn(saved.game); } catch (e) { console.warn('Could not read the saved game, so this is a new one.', e); }
+if (!saved.styled && !stage && !met.size && !side.snapped) { newFace = true; if (untouched(saved.look)) dress(newLook([FIRST_LOOK])); chip(); }
 openInvite();
 keeping = true;
 requestAnimationFrame(frame);
