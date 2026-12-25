@@ -1710,13 +1710,13 @@ function petStep(dt) {
     const look = p === me ? saved.look : p.look; if (!petOut(look)) { p.cat = null; continue; }
     let c = p.cat; const d = c ? Math.hypot(p.x - c.x, p.y - c.y) : 0;
     if (!c || c.room !== here.id || d > 130) { const x = blocked(p.x - 18, p.y + 2) ? p.x : p.x - 18; c = p.cat = { room: here.id, x, y: p.y + 2, flip: false, walked: 0, rest: 1 }; continue; }
-    if (d > 22) { const go = Math.min(d - 20, (d > 46 ? 190 : 124) * dt); c.x += (p.x - c.x) / d * go; c.y += (p.y - c.y) / d * go; c.walked += go; c.rest = 0; if (Math.abs(p.x - c.x) > 3) c.flip = p.x < c.x; } else c.rest += dt;
+    if (d > 22) { const go = Math.min(d - 20, (d > 46 ? 190 : 124) * dt); const dx = Math.abs(p.x - c.x), dy = Math.abs(p.y - c.y); if (dy > dx * 1.4) c.way = p.y < c.y ? 'up' : 'down'; else if (dx > dy * 1.1 || !c.way) c.way = 'walk'; c.x += (p.x - c.x) / d * go; c.y += (p.y - c.y) / d * go; c.walked += go; c.rest = 0; if (Math.abs(p.x - c.x) > 3) c.flip = p.x < c.x; } else c.rest += dt;
   }
 }
 function drawPet(p, cx, cy) {
   const c = p.cat, set = petArt(p === me ? saved.look : p.look); if (!c || !set) return; const x = c.x - cx, y = c.y - cy;
-  shadow(x, y, 14); if (c.rest > .25) { const left = c.x < p.x; petAt(g, set.rest[calm ? 0 : Math.floor(clock * 6) & 7], x + (left ? -2 : 2), y, left); }   // the tail points away from you
-  else petAt(g, set.walk[Math.floor(c.walked / 6) & 1], x, y, c.flip);
+  shadow(x, y, 14); if (c.rest > .25) { const left = c.x < p.x; petAt(g, (p.dir === 'u' ? set.back : set.rest)[calm ? 0 : Math.floor(clock * 6) & 7], x + (left ? -2 : 2), y, left); }   // it looks where you look, and its tail points away from you
+  else petAt(g, set[c.way || 'walk'][Math.floor(c.walked / 6) & 1], x, y, (!c.way || c.way === 'walk') && c.flip);
 }
 const petItems = (cx, cy) => [me, ...palsHere()].filter(p => p.cat).map(p => ({ y: p.cat.y - .5, at: p.cat, go: () => drawPet(p, cx, cy) }));
 function drawPerson(p, x, y) {
