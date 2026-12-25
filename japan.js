@@ -16,7 +16,7 @@ const SEASONS = {
     leaf: [['#ffffff', '#eef4fc', '#ccdcee', '#a0b8d4', '#7890b4']],
     fuji: { snow: .95, white: ['#ffffff', '#ecf2fc', '#bccde6', '#8ca4cc'], rock: ['#90a0c8', '#7486b4', '#5c6e9e', '#4a5a88'], foot: ['#a8bcd8', '#8ca4c8', '#748eb4', '#607aa0'] } },
 };
-const LANDMARKS = [['fuji', 'Mount Fuji'], ['torii', 'Torii path'], ['temple', 'Temple gate'], ['city', 'City crossing']];
+const LANDMARKS = [['fuji', 'Mount Fuji', 'Take a photo from the lake'], ['torii', 'Torii path', 'Walk through the red gate'], ['temple', 'Temple gate', 'Look up at the big lantern'], ['city', 'City crossing', 'Cross the road with everybody']];   // [id, name, how to get its stamp]
 const SOUVENIRS = [['Daruma', 'A round red doll. Colour in one eye when you make a wish.'], ['Maneki neko', 'A lucky cat with one paw up. Oyen is a little jealous.'], ['Furin', 'A glass wind chime that rings in the breeze.']];
 let tripSeason = 'spring', skyHour = '';   // skyHour is 'dusk' or 'night', or nothing by day
 
@@ -304,6 +304,10 @@ function japanPlace() {
     { id: 'hut', x: 406, y: 128, h: 46, label: 'Knock on the hut', hit: [370, 64, 444, 132], spot: { x: 404, y: 142 } },
     { id: 'shrine', x: 560, y: 166, h: 80, label: 'Draw a fortune', hit: [474, 14, 646, 170], spot: { x: 560, y: 186 } },
     { id: 'souvenir', x: 282, y: 472, h: 62, label: 'Buy a souvenir', hit: [246, 410, 318, 476], spot: { x: 282, y: 492 } },
+    { id: 'stall', x: 80, y: 472, h: 62, label: 'Buy a souvenir', hit: [44, 410, 116, 476], spot: { x: 80, y: 492 } },
+    { id: 'gate', x: 182, y: 390, h: 74, label: 'Look up at the lantern', hit: [82, 262, 282, 394], spot: { x: 182, y: 406 } },
+    { id: 'torii', x: 560, y: 306, h: 84, label: 'Walk through the torii', hit: [470, 204, 650, 310], spot: { x: 560, y: 320 } },
+    { id: 'crossing', x: 500, y: 456, h: 30, label: 'Cross with everybody', hit: [486, 440, 514, 460], spot: { x: 500, y: 458 } },
     { id: 'ramen', x: 456, y: 390, h: 72, label: 'Order ramen', hit: [402, 252, 512, 392], spot: { x: 456, y: 408 } },
     { id: 'vending', x: 614, y: 390, h: 66, label: 'Get a drink', hit: [588, 318, 640, 392], spot: { x: 614, y: 408 } },
     { id: 'busstop', x: 360, y: 278, h: 62, label: 'Fly home', hit: [330, 206, 390, 282], spot: { x: 360, y: 298 } });
@@ -516,9 +520,9 @@ function flight(words, then) {
 const LANDS = {
   japan: {
     name: 'Japan', short: 'Japan', marks: LANDMARKS, inks: STAMP_INK, art: stampArt, keepsakes: SOUVENIRS, hint: 'Look for the stalls by the temple gate.', home: 'busstop', gaze: 520, k: .77,
-    signs: [['MT FUJI', 300, 82, 'fuji', 'Mount Fuji'], ['HUT', 406, 168, 'hut', 'the hut'], ['TORII', 560, 300, 'shrine', 'the torii path and its shrine'], ['TEMPLE', 182, 400, 'souvenir', 'the temple gate and its stalls'],
+    signs: [['MT FUJI', 300, 82, 'fuji', 'Mount Fuji'], ['HUT', 406, 168, 'hut', 'the hut'], ['TORII', 560, 300, 'shrine', 'the torii path and its shrine'], ['TEMPLE', 182, 400, 'gate', 'the temple gate and its stalls'],
       ['RAMEN', 456, 420, 'ramen', 'the ramen shop'], ['DRINKS', 612, 470, 'vending', 'the vending machines'], ['AIRPORT', 356, 322, 'busstop', 'the bus stop, to fly home']],
-    labels: [['LAKE', 150, 226], ['CITY', 554, 552]], stops: { fuji: 'fuji', torii: 'shrine', temple: 'souvenir', city: 'ramen' }, chats: JCHATS,
+    labels: [['LAKE', 150, 226], ['CITY', 554, 552]], stops: { fuji: 'fuji', torii: 'torii', temple: 'gate', city: 'crossing' }, chats: JCHATS,
     look: () => tripSeason, wet: (x, y) => isWater(x, y - JY), rainy: () => tripSeason === 'summer', falls: () => ({ spring: 'Falling petals', autumn: 'Falling leaves', winter: 'Snow' })[tripSeason] || 'Rain',
     air(g, cx, cy, vw, vh, t, { raining, late }) { if (!raining) { if (t && late) japanNight(g, cx, cy, t); } else if (tripSeason !== 'summer') japanAir(g, cx, cy, vw, vh, t || 9); },
   },

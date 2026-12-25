@@ -7,7 +7,7 @@ const UK = {
   leaf: [['#b4dc78', '#7cc05c', '#549c50', '#38784a', '#285648'], ['#a0d08c', '#64ac68', '#44885a', '#2f6850', '#224a44']],
 };
 const UW = 1320, UH = 760, UK_LAND = [118, 396];
-const UK_MARKS = [['clock', 'Clock tower'], ['museum', 'Museum'], ['stones', 'Stone circle'], ['castle', 'Castle']];
+const UK_MARKS = [['clock', 'Clock tower', 'Take a photo of it'], ['museum', 'Museum', 'See all three things inside'], ['stones', 'Stone circle', 'Find the three hiding sheep'], ['castle', 'Castle', 'Look into the lake below it']];
 const UK_GIFTS = [['Red bus', 'A tiny double-decker. The wheels really turn.'], ['Snow globe', 'Shake it and it rains instead. Very accurate.'], ['Tin of tea', 'The tin plays a tune when you open it. Uncle will hate it.']];
 const UK_CHATS = {
   arthur: ['Lovely weather. Give it five minutes, it will be something else.', 'The buses come and go all day. I only ever miss the one I need.', 'That is Tower Bridge, you know. Everybody calls it London Bridge. London Bridge is the plain one.'],

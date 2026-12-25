@@ -1282,9 +1282,12 @@ function nextStop() {
   if (here === rooms.rumah && (stage === 8 || stage === 9)) { const id = stage === 9 ? 'stove' : TALAM.find(([n]) => !kit.some(k => k.name === n))?.[1]; if (id) return stops.find(s => s.room === 'rumah' && s.id === id); }
   if (cart?.items.length) return who(TILLS[here.id].id);   // the counter first, if you owe money
   if (here === rooms.airport && Object.values(LANDS).some(L => stamped(L) < L.marks.length)) return who('farah');
+  const L = abroad(); if (L) { // on a trip the arrow shows the way to the next stamp. At the stone circle it helps you find the sheep, once you have read the sign
+    const next = L.marks.find(([id]) => !trip.stamps.includes(id)); if (!next) return null;
+    if (next[0] === 'stones' && here.read) return spots.find(s => s.id === 'sheep' && !here.found.has(s.n)); return spots.find(s => s.id === L.stops[next[0]]);
+  }
   const p = target(); if (!p) return null;
   const room = p.room || 'town'; if (room === here.id) return p;
-  if (abroad()) return null;
   return stops.find(s => s.room === here.id && s.leads === (here === TOWN ? room : 'town')) || stops.find(s => s.room === here.id && s.leads);
 }
 
@@ -2415,7 +2418,7 @@ function showPage(id) {
   page = id; const L = LANDS[id], mine = L.keepsakes.map(k => k[0]).filter(k => trip.keepsakes.includes(k));
   for (const b of $('pages').children) b.setAttribute('aria-pressed', b.dataset.land === id);
   $('stamp-list').setAttribute('aria-label', `Stamps from ${L.the || L.name}`);
-  $('stamp-list').replaceChildren(...L.marks.map(([id, name]) => { const li = document.createElement('li'), c = document.createElement('canvas'); c.width = c.height = 72; c.getContext('2d').drawImage(L.art(id), 0, 0); li.append(c, name); li.style.setProperty('--ink-col', L.inks[id]); if (trip.stamps.includes(id)) li.className = 'got'; li.setAttribute('aria-label', `${name}: ${li.className ? 'stamped' : 'not yet'}`); return li; }));
+  $('stamp-list').replaceChildren(...L.marks.map(([id, name, how]) => { const li = document.createElement('li'), c = document.createElement('canvas'); c.width = c.height = 72; c.getContext('2d').drawImage(L.art(id), 0, 0); li.append(c, name); li.style.setProperty('--ink-col', L.inks[id]); if (trip.stamps.includes(id)) li.className = 'got'; else { const tip = document.createElement('small'); tip.textContent = how; li.append(tip); } li.setAttribute('aria-label', `${name}: ${li.className ? 'stamped' : `not yet. ${how}`}`); return li; }));
   $('keepsakes').textContent = mine.length ? `Souvenirs: ${mine.join(', ')}` : `No souvenirs yet. ${L.hint}`;
 }
 $('pages').replaceChildren(...Object.entries(LANDS).map(([id, L]) => { const b = document.createElement('button'); b.dataset.land = id; b.textContent = L.name; b.onclick = () => showPage(id); return b; }));
@@ -2464,6 +2467,10 @@ const ABROAD = {
     const i = await ask('Stall lady', 'Irasshaimase! Something to remember Japan by?', SOUVENIRS.map(([name]) => ({ name })));
     const [name, words] = SOUVENIRS[i]; if (!trip.keepsakes.includes(name)) trip.keepsakes.push(name); await say(name, words, 'Arigatou'); stamp('temple');
   },
+  stall: () => ABROAD.souvenir(),
+  async gate() { await say('Temple gate', 'A red lantern, taller than you, hangs between the two guard rooms. You stand right under it and look up.', 'Wow'); stamp('temple'); },
+  async torii() { await say('Torii path', 'You walk under the big red gate. On the other side, even the wind sounds quieter.', 'Keep walking'); stamp('torii'); },
+  async crossing() { await say('City crossing', 'The light turns green. Everybody walks at once, from every side, and nobody bumps into anybody.', 'Go, go, go!'); stamp('city'); },
   async ramen() {
     const i = await ask('Ramen shop', 'What would you like? Everything here is made without pork.', [{ name: 'Seafood ramen' }, { name: 'Vegetable ramen' }]);
     await say('Ramen shop', `One ${i ? 'vegetable' : 'seafood'} ramen. You slurp it loudly, which is polite here. Your glasses fog up completely.`, 'Gochisousama'); stamp('city');
@@ -2491,7 +2498,7 @@ Object.assign(ABROAD, {
     const i = await ask('Gift cart', 'Hello, love! Something to take home?', UK_GIFTS.map(([name]) => ({ name }))), [name, words] = UK_GIFTS[i];
     if (!trip.keepsakes.includes(name)) trip.keepsakes.push(name); saveGame(); await say(name, words, 'Thank you');
   },
-  stones() { const n = rooms.uk.found?.size || 0; return say('Stone circle', `Built a very long time ago. Nobody is sure why. ${n === 3 ? 'All three missing sheep have been found.' : `Three of Tom's sheep are hiding behind the stones. You have found ${n} of 3.`}`, 'Okay'); },
+  stones() { rooms.uk.read = true; const n = rooms.uk.found?.size || 0; return say('Stone circle', `Built a very long time ago. Nobody is sure why. ${n === 3 ? 'All three missing sheep have been found.' : `Three of Tom's sheep are hiding behind the stones. You have found ${n} of 3.`}`, 'Okay'); },
   async sheep(t) {
     const R = rooms.uk, been = R.found.has(t.n); R.found.add(t.n); const p = R.sheep[t.n]; if (!been) { const x = t.spot.x + (t.n === 2 ? -28 : 28), y = t.spot.y - 4; Object.assign(p, { x, y, hx: x, hy: y, tx: x, ty: y, out: 1, rest: 5 }); } play('pick');
     await say('Sheep', been ? 'Baa.' : ['Baa? Baa!', 'Baaaa. It thought this was a very good hiding place.', 'Baa. It blinks at you, still chewing.'][t.n], R.found.size < 3 ? `Found ${R.found.size} of 3` : 'That is all three!');
