@@ -1269,7 +1269,7 @@ function serve(dt) {
 
 function findNear() {
   near = null; let best = 1;
-  for (const s of [...spots, ...palsHere()]) { if (s.id === 'basket' && cart && needShop() || loved && loved.c === s && clock - loved.at < 3.4) continue; const q = s.spot || s, d = Math.hypot(q.x - me.x, (q.y - me.y) * 1.2) / (s.leads ? 24 : s.spot ? 30 : 42); if (d < best) { best = d; near = s; } }
+  for (const s of [...spots, ...palsHere()]) { if (s.id === 'loch' && rooms.uk.nessie?.up > .1 || s.id === 'basket' && cart && needShop() || loved && loved.c === s && clock - loved.at < 3.4) continue; const q = s.spot || s, d = Math.hypot(q.x - me.x, (q.y - me.y) * 1.2) / (s.leads ? 24 : s.spot ? 30 : 42); if (d < best) { best = d; near = s; } }
 }
 const who = id => crew.find(p => p.id === id);
 const target = () => who(['uncle', 'makcik', 'pakdin', 'makcik', 'uncle', 'neksom', 'melur', 'neksom', 'neksom', 'neksom', 'pakdin', 'melur', undelivered()[0], 'melur', 'zul', 'neksom', 'amir', 'amir', 'uncle'][stage] || (!errand ? '' : errand.step === 0 ? errand.from : errand.step === 2 ? errand.to : { shop: 'makcik', bunga: 'melur', kek: 'zul' }[errand.kind]));
@@ -2497,8 +2497,8 @@ Object.assign(ABROAD, {
     if (R.found.size === 3) stamp('stones');
   },
   async loch() {
-    const seen = trip.stamps.includes('castle'); await say('The lake', 'Dark water, a grey castle, and not a ripple anywhere. You look a little longer.', 'Keep looking'); rooms.uk.rise = clock + 7; play('drop');
-    await say('The lake', seen ? 'There it is again! It seems to remember you.' : 'Something big comes up, blinks at you, and looks just as surprised as you are.', 'Wave hello'); await say('The lake', 'It does a small, polite nod and goes back down. Nobody at home is going to believe this.', 'I saw it!'); stamp('castle');
+    const seen = trip.stamps.includes('castle'); await say('The lake', 'Dark water, a grey castle, and not a ripple anywhere. You look a little longer.', 'Keep looking'); rooms.uk.rise = clock + 40; play('drop');
+    await say('The lake', seen ? 'There it is again! It seems to remember you.' : 'Something big comes up, blinks at you, and looks just as surprised as you are.', 'Wave hello'); rooms.uk.rise = clock + 1.6; await say('The lake', 'It does a small, polite nod and goes back down. Nobody at home is going to believe this.', 'I saw it!'); stamp('castle');
   },
 });
 for (const [id, L] of Object.entries(LANDS)) for (const f of rooms[id].folk) f.run = async () => { await say(f.name, L.chats[f.id][f.said++ % L.chats[f.id].length], 'Bye bye'); };

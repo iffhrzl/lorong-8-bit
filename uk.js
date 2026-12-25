@@ -338,13 +338,30 @@ function wavingFlag(w, h, pic) {
 const redFlag = g => { for (let i = 0; i < 20; i++) { const h = 11 - (i * .28 | 0); box(g, i, (11 - h) >> 1, 1, h, '#c8343c'); box(g, i, 5, 1, 1, '#f2c14a'); } box(g, 0, 0, 1, 11, '#f2c14a'); };
 const saltire = g => { box(g, 0, 0, 22, 13, '#2f62b0'); for (let i = 0; i < 22; i++) { const y = i * 11 / 21 | 0; box(g, i, y, 1, 2, '#ffffff'); box(g, i, 11 - y, 1, 2, '#ffffff'); } };
 // Whoever lives in the loch: only a head, a neck and two humps. up is how far out of the water it is.
-function monsterArt(up) {
-  if (up < .06) return sheet(96, 58).canvas;
-  const g = sheet(96, 58), C = '#5fae8c', b = (...a) => box(g, ...a), d = Math.round((1 - up) * 46);
-  g.save(); g.beginPath(); g.rect(0, 0, 96, 50); g.clip(); for (const [x, r] of [[54, 15], [80, 11]]) { oval(g, x, 52 + d, r, r + 2, C); oval(g, x - 3, 48 + d, r - 7, r - 7, lt(C, .3)); for (let i = -1; i < 2; i++) b(x + i * 6 - 1, 52 - r - 3 + d + Math.abs(i) * 3, 3, 4, '#f2c14a'); }
-  for (let i = 0; i < 40; i++) { const x = 21 + Math.round(Math.sin(i / 13) * 5), w = 8 + (i > 28 ? (i - 28) / 3 | 0 : 0); b(x, 12 + i + d, w, 1, C); b(x, 12 + i + d, 2, 1, lt(C, .35)); b(x + w - 2, 12 + i + d, 2, 1, dk(C, .25)); if (i % 7 < 3) b(x + 3, 12 + i + d, 3, 1, '#c8e8b0'); }
-  pill(g, 8, 3 + d, 22, 13, 4, C); pill(g, 9, 4 + d, 14, 4, 2, lt(C, .3)); b(6, 9 + d, 8, 6, C); b(16, 6 + d, 4, 5, '#ffffff'); b(16, 7 + d, 2, 3, OUT); b(7, 10 + d, 1, 1, OUT); b(8, 13 + d, 9, 1, OUT); b(16, 12 + d, 1, 1, OUT); b(24, d, 2, 4, '#f2c14a'); b(28, 1 + d, 2, 4, '#f2c14a'); b(19, 11 + d, 3, 2, '#f49ab0'); g.restore();
-  const h = sheet(96, 58); h.drawImage(finish(g, .05, .14), 0, 0); for (const [x, w] of [[14, 24], [38, 34], [68, 24]]) { box(h, x, 49, w, 2, '#dcf2f4'); box(h, x + 4, 52, w - 8, 1, '#a8d4dc'); } return h.canvas;
+// Where each part goes into the water: middle, half its width, and how deep the curve of its foot is. f is the frame of the rings, which spread out in ovals and fade.
+const LOW = 72, PARTS = [[42, 9, 4], [77, 19, 7], [109, 12, 5]], RINGS = [[42, 9, 4], [91, 32, 8]];
+function monsterArt(up, f = 0) {
+  const W = 148, H = 96; if (up < .06) return sheet(W, H).canvas;
+  const g = sheet(W, H), b = (...a) => box(g, ...a), d = Math.round((1 - up) * 70), C = '#58b48c', L = '#8ad8a8', K = '#3a8a74', T = '#f6e2a8';
+  // two humps and the tip of a tail, round and lit from the left
+  const hump = (cx, r, h) => { for (let y = 0; y < h + 8; y++) { const w = Math.round(r * Math.sqrt(1 - Math.max(0, 1 - y / h) ** 2)); for (let x = -w; x < w; x++) { const v = x / r * .7 + y / h * .5; b(cx + x, LOW - h + y + d, 1, 1, v < -.12 ? L : v < .62 ? C : K); } } for (const [x, y, w] of [[-.1, .2, 5], [.32, .34, 4], [-.38, .5, 4], [.12, .6, 5]]) { b(cx + x * r | 0, LOW - h + (y * h | 0) + d, w, 2, K); b((cx + x * r | 0) + 1, LOW - h + (y * h | 0) + d - 1, w - 2, 1, K); } };
+  hump(77, 19, 24); hump(109, 12, 14); for (let i = 0; i < 16; i++) { const w = 2 + (i >> 2); b(130 + Math.round(Math.sin(i / 6) * -4), LOW - 11 + i + d, w, 1, C); b(130 + Math.round(Math.sin(i / 6) * -4), LOW - 11 + i + d, 1, 1, L); }
+  // the neck: one long curve, pale at the throat, spotted at the back
+  const P = [[43, 80], [54, 52], [31, 40], [34, 14]];
+  for (let i = 0; i <= 120; i++) { const t = i / 120, [x, y] = [0, 1].map(k => (1 - t) ** 3 * P[0][k] + 3 * (1 - t) ** 2 * t * P[1][k] + 3 * (1 - t) * t * t * P[2][k] + t ** 3 * P[3][k]), w = Math.round(18 - Math.min(1, t * 1.25) * 7), X = Math.round(x - w / 2), Y = Math.round(y) + d; b(X, Y, w, 1, C); b(X, Y, Math.round(w * .34), 1, (Math.round(y) % 5) ? T : '#dcbc84'); b(X + Math.round(w * .34), Y, 2, 1, L); b(X + w - 3, Y, 3, 1, K); }
+  for (const [x, y, w] of [[43, 60, 4], [45, 51, 3], [40, 44, 4], [36, 34, 3], [36, 25, 3]]) { b(x, y + d, w, 3, K); b(x + 1, y - 1 + d, w - 2, 1, K); }
+  // a round, sleepy, friendly head
+  oval(g, 32, 13 + d, 10, 8, C); oval(g, 20, 17 + d, 10, 6, C); oval(g, 30, 9 + d, 7, 4, L); oval(g, 18, 14 + d, 6, 3, L); oval(g, 20, 21 + d, 8, 2, T); b(26, 20 + d, 5, 3, T);
+  for (const x of [30, 37]) { b(x, 2 + d, 3, 5, K); b(x, 1 + d, 3, 2, '#f2c14a'); } b(12, 14 + d, 2, 1, OUT); for (let i = 0; i < 13; i++) b(12 + i, 19 + d - (i > 9 ? i - 9 : 0), 1, 1, '#2a4a48');
+  b(26, 9 + d, 5, 6, '#ffffff'); b(26, 10 + d, 3, 4, OUT); b(26, 10 + d, 1, 1, '#ffffff'); b(26, 8 + d, 5, 1, K); b(27, 16 + d, 4, 2, '#f49ab0'); b(38, 13 + d, 3, 2, K); b(35, 17 + d, 3, 2, K);
+  const foot = x => LOW + Math.max(0, ...PARTS.map(([cx, r, k]) => Math.abs(x - cx) < r + 2 ? k * Math.sqrt(1 - ((x - cx) / (r + 2)) ** 2) : 0)) | 0;
+  finish(g, .05, .12); for (let x = 0; x < W; x++) g.clearRect(x, foot(x), 1, H);
+  // rings first, so the body stands inside them, then a line of foam where it meets the water
+  const h = sheet(W, H), body = g.getImageData(0, 0, W, H).data, wet = (x, y) => body[(y * W + x) * 4 + 3] > 0, near = RINGS.filter(([cx, r]) => { for (let x = cx - r; x <= cx + r; x++) if (wet(x, foot(x) - 1)) return true; });
+  for (const [cx, r, k] of near) for (let n = 0; n < 3; n++) { const out = (n + f / 6) / 3, rx = r + 3 + out * 12, ry = k + 2 + out * 7, m = Math.ceil(rx * 6); h.globalAlpha = (1 - out) ** .7 * .9; for (let i = 0; i < m; i++) { const a = i / m * 6.283; if (hash(i / m * 26 | 0, n * 7 + cx) > .06 + out * .22) box(h, Math.round(cx + Math.cos(a) * rx), Math.round(LOW + 1 + Math.sin(a) * ry), 1, 1, '#e4f8fc'); } }
+  h.globalAlpha = 1; h.drawImage(g.canvas, 0, 0);
+  for (let x = 0; x < W; x++) { const y = foot(x); if (wet(x, y - 1)) { box(h, x, y - 1, 1, 1, '#9cd4dc'); box(h, x, y, 1, (x + f) % 7 < 5 ? 2 : 1, '#f2fcfe'); } }
+  return h.canvas;
 }
 function giftCartArt() {
   const g = sheet(72, 72), b = (...q) => box(g, ...q); for (const x of [8, 61]) b(x, 24, 3, 40, '#6a4a34'); slab(g, 5, 42, 62, 11, 14, '#2f4a8a', '#d8a870'); for (let i = 0; i < 5; i++) { const x = 9 + i * 12; if (i % 3 === 0) { b(x, 40, 9, 7, '#d8332f'); b(x + 1, 41, 7, 2, '#a8dcec'); } else if (i % 3 === 1) { oval(g, x + 4, 42, 4, 4, '#c4e6f2'); b(x + 1, 46, 7, 2, '#8a5a34'); b(x + 3, 41, 2, 3, '#ffffff'); } else { b(x, 40, 8, 8, '#4f9a7a'); b(x, 40, 8, 2, '#f2c14a'); } }
@@ -491,13 +508,13 @@ function paintUK(place) {
   place.traffic = [put(wheels(busArt, 1), 380, 350, { roams: 1, way: 1, long: 50, pace: 58, glow: glow(1), halo: [[94, 48]] }), put(wheels(busArt, -1), 900, 371, { roams: 1, way: -1, long: 50, pace: 52, glow: glow(-1), halo: [[6, 48]] }), put(wheels(taxiArt, 1), -260, 350, { roams: 1, way: 1, long: 30, pace: 58, glow: [[16, 11, 24, 8], [55, 22, 3, 4]], halo: [[57, 24]] })];
   place.birds = [...birds, ...[[740, 462], [742, 672]].map(([x, y], i) => put([0, 1, 2, 3].map(swanArt), x, y, { roams: 1, z: -200, fps: 2.4, wake: 1, hx: x, hy: y, tx: x, ty: y, r: 56, v: 12, rest: i, flip: i === 1, ok: (a, c) => Math.abs(a - riverMid(c)) < riverHalf(c) - 36 && c > DECK[1] + 66 && !(a > 748 && c > 480 && c < 640) }))];
   // the swan further down the river has a cygnet, who stays close behind her
-  place.mother = place.birds[place.birds.length - 1]; place.cygnet = put([0, 1, 2, 3].map(cygnetArt), 780, 676, { roams: 1, z: -200, fps: 3.2, flip: true }); place.nessie = put(monsterArt(0), 1040, 288, { roams: 1, z: -60, up: 0 });
+  place.mother = place.birds[place.birds.length - 1]; place.cygnet = put([0, 1, 2, 3].map(cygnetArt), 780, 676, { roams: 1, z: -200, fps: 3.2, flip: true }); place.nessie = put(monsterArt(0), 1046, 298, { roams: 1, z: -58, up: 0 });   // in front of the castle, behind anybody on the path
   return place;
 }
 // Every frame while you are there. people is everybody a bus should stop for.
 const nessies = [];
 function ukMove(place, dt, t, people, calm2) {
-  const n = place.nessie; n.up = Math.max(0, Math.min(1, n.up + (place.rise > t ? dt : -dt) * (calm2 ? 99 : 1.5))); const k = Math.round(n.up * 12); n.img = nessies[k] ||= monsterArt(k / 12);
+  const n = place.nessie; n.up = Math.max(0, Math.min(1, n.up + (place.rise > t ? dt : -dt) * (calm2 ? 99 : 1.5))); const k = Math.round(n.up * 12), f = calm2 ? 0 : Math.floor(t * 5) % 6; n.img = nessies[k * 6 + f] ||= monsterArt(k / 12, f);
   if (calm2) return;
   for (const p of place.birds) { const was = p.moving; amble(p, dt); if (p.hops && !p.moving && (was || (p.turn -= dt) < 0)) { if (!was) p.flip = !p.flip; p.turn = 3 + Math.random() * 4; } }
   // the cygnet keeps to its mother's tail, and paddles faster when she gets ahead
