@@ -508,14 +508,14 @@ function bungkus(col) { const g = sheet(18, 28); box(g, 7, 2, 1, 9, '#d8433f'); 
 function ball() { const g = sheet(13, 13); oval(g, 6, 6, 5, 5, '#ffffff'); box(g, 5, 4, 3, 3, OUT); box(g, 2, 7, 2, 2, OUT); box(g, 9, 7, 2, 2, OUT); return finish(g); }
 
 // One 96x96 tile of water: small ripples that open, drift and fade, looping after twelve frames
-function waterTile(f) {
+function waterTile(f, [base, deep, soft, mid, shine] = ['#48b0cc', '#41a6c4', '#63c2d8', '#7fd3e2', '#e4f9fc']) {
   const N = 96, s = sheet(N, N), dot = (x, y, w, c) => { box(s, (x % N + N) % N, (y % N + N) % N, w, 1, c); if ((x % N + N) % N + w > N) box(s, 0, (y % N + N) % N, (x % N + N) % N + w - N, 1, c); };
-  box(s, 0, 0, N, N, '#48b0cc');
-  for (let i = 0; i < 26; i++) { const x = hash(i, 71) * N | 0, y = hash(i, 72) * N | 0, l = 12 + hash(i, 73) * 22 | 0; for (let k = 0; k < 3; k++) dot(x + k * 3 + Math.round(Math.sin((f / 12 + i / 5) * 6.283)), y + k, l - k * 5, '#41a6c4'); }
+  box(s, 0, 0, N, N, base);
+  for (let i = 0; i < 26; i++) { const x = hash(i, 71) * N | 0, y = hash(i, 72) * N | 0, l = 12 + hash(i, 73) * 22 | 0; for (let k = 0; k < 3; k++) dot(x + k * 3 + Math.round(Math.sin((f / 12 + i / 5) * 6.283)), y + k, l - k * 5, deep); }
   for (let i = 0; i < 44; i++) {
     const t = (f / 12 + hash(i, 74)) % 1, x = (hash(i, 75) * N | 0) + Math.round(t * 5), y = hash(i, 76) * N | 0, full = 5 + hash(i, 77) * 11 | 0, l = Math.round(full * Math.sin(t * Math.PI));
     if (l < 2) continue;
-    const c = i % 5 === 0 ? '#e4f9fc' : i % 2 ? '#7fd3e2' : '#63c2d8';
+    const c = i % 5 === 0 ? shine : i % 2 ? mid : soft;
     dot(x - (l >> 1), y, l, c); if (l > 6) { dot(x - (l >> 1) - 2, y - 1, 3, c); dot(x + (l >> 1) - 1, y - 1, 3, c); }
   }
   return s.canvas;

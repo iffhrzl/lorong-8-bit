@@ -1313,13 +1313,7 @@ const critters = [
   ...[[1310, 408], [1336, 390], [1440, 398]].map(([x, y]) => critter('duck', x, y, 30, 9, (a, b) => inPond(a, b, -8))),
   ...[[330, 1040], [560, 1036], [1240, 1034], [1700, 1030]].map(([x, y]) => critter('crab', x, y, 34, 22)),
 ];
-function roam(dt) {
-  for (const c of critters) {
-    const dx = c.tx - c.x, dy = c.ty - c.y, d = Math.hypot(dx, dy); c.moving = false;
-    if (d < 1) { if ((c.rest -= dt) < 0) { const x = c.hx + rnd(-c.r, c.r), y = c.hy + rnd(-c.r, c.r) * .4; if (c.ok(x, y)) { c.tx = x; c.ty = y; c.rest = rnd(1, 4); } } continue; }
-    c.x += dx / d * c.v * dt; c.y += dy / d * c.v * dt; c.moving = true; if (c.kind !== 'crab') c.flip = dx < 0;
-  }
-}
+const roam = dt => critters.forEach(c => amble(c, dt));
 const gulls = Array.from({ length: 5 }, (_, i) => ({ x: i * 420, y: 1030 + i * 71 % 300, v: 34 + i * 6 }));
 const wings = [[1330, 455, '#ffd75a'], [1650, 455, '#f08aa8'], [1640, 585, '#ffffff'], [1410, 508, '#b48ae0'], [390, 880, '#ffd75a'], [890, 880, '#f08aa8']];
 const leaps = [];                  // fish jumping out of the sea, often a few in a row
@@ -1684,8 +1678,8 @@ function aim(ease) {
   const mid = talking ? Math.min(VH / 2, ($('talk').offsetTop - (innerWidth < 620 ? 120 : 20)) * dpr / scale - 34) : abroad() ? VH / 2 + Math.max(0, Math.min(110, (abroad().gaze - me.y) * .52)) : here !== TOWN && innerWidth <= 620 ? Math.min(VH * .7, (VH + $('hud').getBoundingClientRect().bottom * dpr / scale) / 2) : VH / 2;   // abroad you look up at the view
   // a place smaller than the screen sits in the middle of it
   const x = here.w < VW ? (here.w - VW) / 2 : Math.max(0, Math.min(here.w - VW, me.x - VW / 2));
-  const top = here === TOWN ? 0 : -Math.max(0, $('hud').getBoundingClientRect().bottom + 10) * dpr / scale, foot = here.h + (talking ? 170 : here === TOWN ? 0 : 34) - VH;
-  const y = here !== TOWN && !talking && here.h - top + 34 < VH ? (here.h + top - VH) / 2 : Math.max(top, Math.min(Math.max(top, foot), me.y - 16 - mid));
+  const top = here === TOWN ? 0 : -Math.max(0, $('hud').getBoundingClientRect().bottom + 10) * dpr / scale, out = here === TOWN || abroad(), foot = here.h + (talking ? 170 : out ? 0 : 34) - VH;
+  const y = abroad() && !talking && foot < top ? foot : here !== TOWN && !talking && here.h - top + 34 < VH ? (here.h + top - VH) / 2 : Math.max(top, Math.min(Math.max(top, foot), me.y - 16 - mid));
   cam.x += (x - cam.x) * ease; cam.y += (y - cam.y) * ease;
 }
 addEventListener('resize', resize);
@@ -1875,7 +1869,7 @@ function draw() {
     items.push({ y: p.y, go: () => {
       if (p.sway) return drawTree(p, x, y);
       if (p.bob) { // boats rock on the water
-        const b = calm ? 0 : Math.round(Math.sin(clock * 1.3 + p.bob) * 2); if (p.tied) { pill(g, x + 7, y + 14, w - 9, h - 11, 8, '#16335a66'); for (let i = 0, top = p.tied - cy, n = y + b + 4 - top; i < n; i++) box(g, x + (w >> 1) + Math.round(Math.sin(i / n * 3.14) * 2) - 1, top + i, 2, 1, i % 3 ? '#d8bc8c' : '#a5805a'); g.drawImage(p.img, x, y + b); return; }
+        const b = calm ? 0 : Math.round(Math.sin(clock * 1.3 + p.bob) * 2); if (p.tied) { mooring(p, x, y, b, cy); g.drawImage(p.img, x, y + b); return; }
         oval(g, x + (w >> 1) + 3, y + h - 13, (w >> 1) - 7, 11, '#16335a66');
         g.drawImage(p.img, x, y + b); g.fillStyle = '#e8fbf8cc'; for (let i = 0; i < w - 22; i += 6) g.fillRect(x + 11 + i, y + h - 4 - Math.round((Math.abs(i + 14 - w / 2) / w * 2) ** 3 * 9) + (Math.floor(clock * 2 + i) % 3 ? 1 : 0), 5, 1); return;
       }
@@ -1921,13 +1915,23 @@ function draw() {
 }
 
 // Indoors: the floor and walls, then furniture and people back to front
+// The shadow under a tied boat, and the rope that holds it
+function mooring(p, x, y, b, cy) {
+  const w = p.img.width; pill(g, x + 7, y + 14, w - 9, p.img.height - 11, 8, '#16335a66');
+  for (let i = 0, top = p.tied - cy, n = y + b + 4 - top; i < n; i++) box(g, x + (w >> 1) + Math.round(Math.sin(i / n * 3.14) * 2) - 1, top + i, 2, 1, i % 3 ? '#d8bc8c' : '#a5805a');
+}
 function drawOutside(p, cx, cy, du, ni) {
-  const img = p.frames ? p.frames[calm ? 0 : Math.floor(clock * p.fps) % p.frames.length] : p.img, x = p.x - p.img.width / 2 - cx, y = p.y - p.img.height + 2 - cy;
-  sprite(img, x, y); for (const [hour, a] of [['dusk', du], ['night', ni]]) if (a > 0) { g.globalAlpha = a; sprite(hourPic(p, img, hour), x, y); } g.globalAlpha = 1;
+  const img = p.frames ? p.frames[calm ? 0 : Math.floor(clock * p.fps) % p.frames.length] : p.img, x = Math.round(p.x - p.img.width / 2) - cx, top = Math.round(p.y) - p.img.height + 2 - cy, flip = !!p.flip;
+  const b = calm ? 0 : p.bob ? Math.round(Math.sin(clock * 1.3 + p.bob) * 2) : p.hops && p.moving ? -(Math.floor(clock * 7) & 1) : 0, y = top + b; if (p.tied) mooring(p, x, top, b, cy);
+  sprite(img, x, y, flip); for (const [hour, a] of [['dusk', du], ['night', ni]]) if (a > 0) { g.globalAlpha = a; sprite(hourPic(p, img, hour), x, y, flip); } g.globalAlpha = 1;
+  if (p.wake) { const X = Math.round(p.x) - cx, Y = Math.round(p.y) - cy; box(g, X - 13, Y - 1, 26, 1, '#d8f4f488'); if (p.moving) box(g, X + (p.flip ? 10 : -20), Y - 3, 10, 1, '#d8f4f488'); }
 }
 function drawRoom(cx, cy) {
   g = view; g.globalAlpha = 1; box(g, 0, 0, vw, vh, '#1c1428');
-  const jp = abroad(); if (jp) outdoors(g, here, cx, cy, glowing, dark, calm ? 0 : clock); else g.drawImage(here.floor, -cx, -cy);
+  const jp = abroad(), over = here.h - cy;
+  // during a conversation the view slides up past the bottom of the map, so the ground carries on there, mirrored
+  if (jp && over < vh) { g.save(); g.translate(0, over * 2); g.scale(1, -1); outdoors(g, here, cx, cy, glowing, dark, calm ? 0 : clock); g.restore(); }
+  if (jp) outdoors(g, here, cx, cy, glowing, dark, calm ? 0 : clock); else g.drawImage(here.floor, -cx, -cy);
   if (dark > 0) for (const [x, y, w, h] of here.windows) { g.globalAlpha = dark * .82; box(g, x - cx, y - cy, w, h, '#1c2a60'); g.globalAlpha = dark; for (const [a, b] of [[.2, .2], [.7, .3], [.45, .15]]) box(g, Math.round(x + w * a) - cx, Math.round(y + h * b) - cy, 1, 1, '#fff6dc'); g.globalAlpha = 1; }
   if (glowing > 0) for (const [x, y, w, h] of here.windows) { g.globalAlpha = glowing * .8; for (let j = 0; j < h; j += 2) box(g, x - cx, y + j - cy, w, 2, mix('#8a5a9c', '#ffb45a', Math.min(1, j / h * 1.2))); g.globalAlpha = glowing; oval(g, Math.round(x + w * .68) - cx, Math.round(y + h * .66) - cy, 5, 5, '#fff0b0'); g.globalAlpha = 1; }
   if (raining && !calm) for (const [x, y, w, h] of here.windows) for (let i = 0; i < 9; i++) box(g, x + (i * 17 + 5) % w - cx, y + Math.floor((clock * 60 + i * 13) % (h - 4)) - cy, 1, 4, '#ffffffaa');

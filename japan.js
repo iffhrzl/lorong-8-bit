@@ -427,13 +427,34 @@ function pinkLake(g) {
   g.globalAlpha = .86; for (let y = 2; y < lh; y++) for (let x = lx, from = -1; x <= lx + lw; x++) { const wet = isWater(x, ly + y) && clear(x, y); if (wet && from < 0) from = x; else if (!wet && from >= 0) { g.drawImage(pink, from - lx, y, x - from, 1, from, ly + y + JY, x - from, 1); from = -1; } }
   g.globalAlpha = 1;
 }
+// Water that moves, the same ripples as the sea at home but in this country's own colours. It lies under the land and shows through wherever the land leaves a hole.
+const rippleTiles = {};
+function ripples(W, hour, f) {
+  const key = [W[0], hour, f].join(); if (rippleTiles[key]) return rippleTiles[key];
+  const tint = W => [mix(W[0], W[1], .45), W[0], mix(W[1], W[2], .3), mix(W[1], W[2], .75), W[3]]; let c = waterTile(f, tint(W));
+  if (hour !== 'day') c = shade(c, hour); if (hour === 'dusk') { const g = c.getContext('2d'); g.globalAlpha = .78; g.drawImage(waterTile(f, tint(PINK_WATER)), 0, 0); }
+  return rippleTiles[key] = c;
+}
+function runWater(g, place, cx, cy, hours, t) {
+  const f = Math.floor(t * 7) % 12; g.save(); g.beginPath(); for (const [x, y, w, h] of place.pools) g.rect(x - cx, y - cy, w, h); g.clip();
+  for (const [hour, a] of hours) { g.globalAlpha = a; const c = ripples(place.S.water, hour, f); for (const [x, y, w, h] of place.pools) for (let Y = y - y % 96; Y < y + h; Y += 96) for (let X = x - x % 96; X < x + w; X += 96) if (X + 96 > cx && Y + 96 > cy) g.drawImage(c, X - cx, Y - cy); }
+  g.globalAlpha = 1; place.swim?.(g, cx, cy, t); g.restore();
+}
+// How birds get about, here and at home: a short trip to somewhere near, then a rest
+function amble(c, dt) {
+  const dx = c.tx - c.x, dy = c.ty - c.y, d = Math.hypot(dx, dy); c.moving = false;
+  if (d < 1) { if ((c.rest -= dt) < 0) { const rnd = r => (Math.random() * 2 - 1) * r, x = c.hx + rnd(c.r), y = c.hy + rnd(c.r) * .4; if (c.ok(x, y)) { c.tx = x; c.ty = y; c.rest = 1 + Math.random() * 3; } } return; }
+  c.x += dx / d * c.v * dt; c.y += dy / d * c.v * dt; c.moving = true; if (c.kind !== 'crab') c.flip = dx < 0;
+}
 function outdoors(g, place, cx, cy, du, ni, t) {
-  const { S, w: W, h: H, high: SH } = place, hours = [['day', 1], ['dusk', du], ['night', ni]].filter(h => h[1] > 0); g.save(); g.beginPath(); g.rect(-cx, -cy, W, H); g.clip();
-  for (const [hour, a] of hours) { g.globalAlpha = a; g.drawImage(place.sky[hour] ||= skyPic(S, hour, W, SH, hour === 'dusk' ? place.sun : place.moon), -cx, -cy); }
+  const { S, w: W, h: H, high: SH } = place, hours = [['day', 1], ['dusk', du], ['night', ni]].filter(h => h[1] > 0); g.save(); g.beginPath(); g.rect(-cx, Math.min(0, -cy), W, H + Math.max(0, -cy)); g.clip();
+  // on a tall screen the sky goes on above the top of the map
+  for (const [hour, a] of hours) { g.globalAlpha = a; const sky = place.sky[hour] ||= skyPic(S, hour, W, SH, hour === 'dusk' ? place.sun : place.moon); if (cy < 0) box(g, -cx, 0, W, -cy, (HOURS[hour] || S).sky[0]); g.drawImage(sky, -cx, -cy); }
   for (const c of place.clouds) {
     const wide = c.w * 1.5 | 0, high = c.w * .6 | 0, x = Math.round((c.x + wide / 2 + t * c.pace) % (W + wide) - wide);
     for (const [hour, a] of hours) { g.globalAlpha = a; c.pics[hour] ||= (() => { const s = sheet(wide, high + 8); cloud(s, wide >> 1, high, c.w, c.k, (HOURS[hour] || S).cloud); return s.canvas; })(); g.drawImage(c.pics[hour], x - cx, c.y - high - cy); }
   }
+  if (place.pools) runWater(g, place, cx, cy, hours, t);
   for (const [hour, a] of hours) { g.globalAlpha = a; g.drawImage(hour === 'day' ? place.floor : place.land[hour] ||= hourLand(place, hour), -cx, -cy); }
   g.restore();
 }

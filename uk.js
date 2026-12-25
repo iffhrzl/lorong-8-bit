@@ -353,11 +353,27 @@ function ukPlace() {
 }
 // Water with soft ripples, a little darker under the banks
 function ukWater(g, x, y, W, q = y) { const v = haze(x * .05, q * .3, 5) + (haze(x * .02, q * .06, 8) - .5) * .8; box(g, x, y, 2, 1, v < .36 ? W[0] : v < .72 ? mix(W[0], W[1], .7) : v < .86 ? W[1] : mix(W[1], W[2], .5)); }
-function ukSea(g, W) { for (let y = 176; y < UH; y++) for (let x = 670; x < UW; x += 2) if (inRiver(x, y) || inLoch(x, y)) ukWater(g, x, y, W); }
+// The river and the lake are holes in the land, and the moving water shows through them
+const UK_POOLS = [[664, 176, 200, UH - 176], [LOCH[0] - LOCH[2] - 2, LOCH[1] - LOCH[3] - 6, LOCH[2] * 2 + 4, LOCH[3] * 2 + 12]];
+function ukSea(g) { for (const [X, Y, w, h] of UK_POOLS) for (let y = Y; y < Y + h; y++) for (let x = X; x < X + w; x += 2) if (inRiver(x, y) || inLoch(x, y)) g.clearRect(x, y, 2, 1); }
+const ukFlock = Array.from({ length: 5 }, (_, i) => ({ x: i * 270, y: 270 + i * 197 % 470, v: 34 + i * 6 }));   // gulls passing overhead
+const ukFish = [[752, 452, 0], [772, 560, 1], [748, 690, 2]].map(([x, y, k], i) => ({ x, y, k, v: 11 + i * 3, pals: Array.from({ length: 5 }, (_, n) => [hash(n, i + 60) * 44 - 22 | 0, hash(n, i + 70) * 26 - 13 | 0, n * 1.7]) }));
+let fishPics = null, gullPics = null;
+function ukSwim(g, cx, cy, t) {
+  fishPics ||= [['#5f8fc0', '#a9d4ea', 12], ['#f0a03a', '#fff0c0', 11], ['#a0b8c8', '#e4eef4', 13]].map(([a, b, n]) => [fish(0, a, b, n), fish(1, a, b, n)]);
+  g.globalAlpha = .8;
+  for (const s of ukFish) for (const [dx, dy, q] of s.pals) { const x = Math.round(s.x + dx + Math.sin(t * .8 + q) * 5) - cx, y = Math.round(s.y + dy + Math.sin(t * 1.1 + q) * 4) - cy, im = fishPics[s.k][Math.floor(t * 5 + q) & 1]; g.save(); g.translate(x, y); if (s.v < 0) g.scale(-1, 1); g.drawImage(im, -9, -5); g.restore(); }
+  g.globalAlpha = 1;
+}
+function ukGulls(g, cx, cy, t) {
+  gullPics ||= [gull(0), gull(1), gull(2)];
+  for (const b of ukFlock) { const x = Math.round(b.x) - cx, y = Math.round(b.y) - cy; box(g, x - 8, y + 20, 14, 2, '#16335a33'); g.drawImage(gullPics[Math.floor(t * 6 + b.v) % 4 % 3], x - 14, y - 40); }
+}
+// A short wooden landing for the rowing boat
+function landingArt() { const g = sheet(58, 34), b = (...a) => box(g, ...a); for (const x of [6, 46]) { b(x, 8, 6, 23, '#7a5238'); b(x, 8, 2, 23, '#a87850'); } b(2, 6, 54, 14, '#b98a62'); for (let x = 2; x < 56; x += 7) { b(x, 6, 1, 14, '#7a5238'); b(x + 1, 6, 6, 2, '#dcb088'); } b(2, 18, 54, 4, '#8a5f42'); b(2, 21, 54, 1, '#5f3f34'); for (const x of [5, 45]) { b(x, 1, 8, 9, '#8a5f42'); b(x, 1, 8, 2, '#dcb088'); b(x, 1, 2, 9, '#b98a62'); } return finish(g, .04, .12); }
 function paintUK(place) {
   const S = UK, g = sheet(UW, UH), b = (...a) => box(g, ...a);
-  Object.assign(place, { sky: {}, land: {}, S, high: 184, sun: [840, 100], moon: [420, 40], since: '', told: new Set(), found: new Set(), rise: 0,
-    dusk(d) { const p = sheet(UW, UH); ukSea(p, PINK_WATER); p.globalCompositeOperation = 'destination-out'; p.fillRect(660, DECK[0] - 8, 210, DECK[1] - DECK[0] + 46); d.globalAlpha = .78; d.drawImage(p.canvas, 0, 0); d.globalAlpha = 1; } });
+  Object.assign(place, { sky: {}, land: {}, S, high: 184, sun: [840, 100], moon: [420, 40], since: '', told: new Set(), found: new Set(), rise: 0, pools: UK_POOLS, swim: ukSwim });
   place.clouds = [[90, 96, 120, 1], [250, 52, 70, 2], [430, 92, 130, 3], [640, 70, 110, 4], [1110, 58, 100, 5], [-50, 60, 100, 6], [540, 34, 60, 7], [940, 92, 110, 8]].map(([x, y, w, k]) => ({ x, y, w, pace: 3 + (k % 3) * 1.4, pics: {}, k }));
   // far away: green hills, then the rooftops of London on one side and purple Scottish hills on the other
   hills(g, UW, 172, [[880, 30, 100]], S.hills[0], 3); hills(g, UW, 176, [[990, 62, 110], [1150, 78, 120]], '#a49cc4', 5); hills(g, UW, 180, [[920, 30, 90], [1070, 44, 100]], '#8a94a8', 7);
@@ -376,7 +392,7 @@ function paintUK(place) {
   // flower beds in front of the museum
   for (const x of [28, 90]) { pill(g, x, 606, 48, 16, 3, '#a8a0a8'); b(x + 2, 608, 44, 11, '#4f8a48'); for (let i = 0; i < 26; i++) b(x + 3 + hash(i, x) * 41 | 0, 609 + hash(i, x + 1) * 8 | 0, 2, 2, ['#f08aa0', '#ffe27a', '#ffffff', '#e0503f'][i % 4]); }
   // the river and the lake, with grassy or stone banks
-  ukSea(g, S.water);
+  ukSea(g);
   for (let y = 178; y < UH; y++) { const m = riverMid(y), h = riverHalf(y), L = Math.round(m - h), Rr = Math.round(m + h); if (y > DECK[0] - 6 && y < DECK[1] + 6) continue; b(L - 7, y, 7, 1, '#ece4dc'); b(L - 7, y, 1, 1, '#a49ca8'); b(L - 1, y, 1, 1, '#8c8494'); b(L, y, 6, 1, y % 5 === 4 ? '#6a6274' : '#8a8292'); b(L + 6, y, 3, 1, dk(S.water[0], .25)); if (y % 14 < 2) b(L - 6, y, 5, 1, '#c4bcc0'); b(Rr - 3, y, 3, 1, dk(S.water[0], .2)); b(Rr, y, 3, 1, '#b08a5c'); b(Rr + 3, y, 2, 1, S.blade); if (hash(y, 91) > .7) { b(Rr - 1, y - 5, 1, 7, '#5a8a48'); b(Rr + 1, y - 7, 1, 8, '#7cac58'); } }
   for (let x = 900; x < 1182; x++) for (let y = 216; y < 316; y++) { if (inLoch(x, y) && !inLoch(x, y - 1)) { for (let k = 0; k < 6; k++) b(x, y + k, 1, 1, k < 2 ? lt(S.grass, .2) : k > 4 ? '#6a5240' : x % 6 === 1 ? '#c49a68' : '#a07a50'); b(x, y + 6, 1, 2, dk(S.water[0], .25)); } else if (!inLoch(x, y) && inLoch(x, y - 1)) { b(x, y - 1, 1, 1, S.water[2]); b(x, y, 1, 4, '#dcc898'); b(x, y + 4, 1, 1, '#b8a474'); if (hash(x, 37) > .66) b(x, y - 5, 1, 8, hash(x, 38) > .5 ? '#7cac58' : '#5a8a48'); } }
   for (const [x, y, r] of [[736, 184, 10], [750, 182, 9], [764, 183, 8], [730, 190, 8]]) { oval(g, x, y, r, r - 2, '#3f7a50'); oval(g, x - 2, y - 2, r - 3, r - 4, '#6cae64'); }
@@ -398,7 +414,7 @@ function paintUK(place) {
   // dry stone walls and daisies
   for (const [x, y, w] of [[964, 432, 180], [968, 716, 170]]) for (let i = 0; i < w; i += 7) { const h = 9 + hash(i, y) * 3 | 0; b(x + i, y - h, 7, h, OUT); b(x + i, y - h, 6, h - 1, ['#b4aeb4', '#a49ea8', '#c4bec0'][i / 7 % 3 | 0]); b(x + i, y - h, 6, 2, '#dcd8dc'); b(x + i, y - (h >> 1), 6, 1, '#7c7684'); b(x + i, y, 7, 2, '#2a1c4830'); }
   for (let i = 0; i < 170; i++) { const x = 862 + hash(i, 51) * 320 | 0, y = 410 + hash(i, 52) * 340 | 0; if (Math.hypot((x - rx) / 160, (y - ry) / 108) > 1) { b(x, y, 3, 2, i % 3 ? '#ffffff' : '#ffe27a'); b(x + 1, y, 1, 1, '#f2c14a'); } } for (let i = 0; i < 40; i++) { const x = 16 + hash(i, 57) * 236 | 0, y = 672 + hash(i, 58) * 78 | 0; b(x, y, 3, 2, i % 3 ? '#ffffff' : '#ffe27a'); }
-  ukSunny = Date.now() / 1000 + 25; place.floor = g.canvas; place.props = [];
+  const birds = []; ukSunny = Date.now() / 1000 + 25; place.floor = g.canvas; place.props = [];
   const put = (img, x, y, o) => { const p = { img: Array.isArray(img) ? img[0] : img, frames: Array.isArray(img) ? img : 0, fps: 3, x, y, ...o }; place.props.push(p); return p; };
   const panes = (n, W = 62) => Array.from({ length: n }, (_, i) => [3 + i * W, i]);
   // the tall city behind everything, then the rooftops of the streets in between
@@ -418,22 +434,24 @@ function paintUK(place) {
   const stand = (x, y, w, h, k, lean) => put(stoneArt(w, h, k, lean), x, y), cap = (x0, y0, h0, x1, y1, h1, k) => { const c = capArt(x1 - x0, (y1 - h1) - (y0 - h0), k), W2 = c.img.width, foot = Math.max(y0, y1) + 1, top = y0 - h0 - 8; put(c.img, x0 - c.ox + W2 / 2, top - c.oy + c.img.height - 2 + 0, { z: foot - (top - c.oy + c.img.height - 2) }); };
   RING_STONES.forEach(([, w, h], i) => { const [x, y] = ringAt(i); stand(x, y, w, h, i * 5 + 3, i % 3 - 1); }); CAPS.forEach(([p, q], i) => { const [x0, y0] = ringAt(p), [x1, y1] = ringAt(q); cap(x0, y0, RING_STONES[p][2], x1, y1, RING_STONES[q][2], 70 + i * 3); });
   INNER.forEach(([x, y, w, h, l], i) => stand(x, y, w, h, i * 7 + 40, l)); cap(984, 566, 50, 1014, 566, 50, 91); cap(1050, 562, 52, 1080, 562, 52, 97);
-  put(boardArt(), 946, 468, {}); put(postbox(), 246, 396, {}); for (const [x, y] of [[336, 548], [510, 610], [978, 398], [330, 716]]) put(bench(), x, y, {}); for (const [x, y] of [[478, 484], [494, 492], [330, 500], [486, 640], [540, 700]]) put([gull(3), gull(3), gull(3)], x, y, {}); [[28, 700, 1], [120, 690, 3], [246, 726, 5], [862, 640, 2], [1080, 744, 4], [866, 560, 6], [300, 404, 2], [500, 744, 3], [300, 744, 1]].forEach(([x, y, k]) => put(bush(['#5fa85a', '#4f9a62', '#74b25a'][k % 3], k, ['#f08aa0', '#ffffff', '#e8a0d0'][k % 3]), x, y, {})); put(tiedBoat('#c8433a'), 822, 606, { z: -300 });
+  put(boardArt(), 946, 468, {}); put(postbox(), 246, 396, {}); for (const [x, y] of [[336, 548], [510, 610], [978, 398], [330, 716]]) put(bench(), x, y, {}); for (const [x, y] of [[478, 484], [494, 492], [330, 500], [486, 640], [540, 700]]) birds.push(put(gull(3), x, y, { roams: 1, hops: 1, hx: x, hy: y, tx: x, ty: y, r: 26, v: 16, rest: hash(x, y) * 3, turn: hash(y, x) * 5, ok: (a, c) => !place.walls[(c >> 1) * place.mw + (a >> 1)] })); [[28, 700, 1], [120, 690, 3], [246, 726, 5], [862, 640, 2], [1080, 744, 4], [866, 560, 6], [300, 404, 2], [500, 744, 3], [300, 744, 1]].forEach(([x, y, k]) => put(bush(['#5fa85a', '#4f9a62', '#74b25a'][k % 3], k, ['#f08aa0', '#ffffff', '#e8a0d0'][k % 3]), x, y, {})); put(landingArt(), 816, 508, { z: -340 }); put(tiedBoat('#c8433a'), 806, 606, { z: -300, bob: 2.4, tied: 504 });
   // sheep hide with only a bit of wool showing, until you find them
   place.sheep = SHEEP.map(([x, y, way], i) => put([sheepArt(0, way), sheepArt(1, way)], x, y - 6, { roams: 1, still: 1, n: i }));
   for (const [x, y, k] of [[956, 740, 1], [874, 600, 1], [1130, 700, -1], [1030, 416, 1]]) put([sheepArt(0, k), sheepArt(1, k)], x, y, { fps: 1 + (x % 3) * .4 });
   // things that move: buses and a taxi on the road, swans on the river, and somebody in the lake
   const wheels = (art, way) => [0, 1, 2, 3].map(f => art(way, f)), glow = way => [[way > 0 ? 9 : 13, 18, 78, 11], [way > 0 ? 22 : 27, 37, 51, 10]];
   place.traffic = [put(wheels(busArt, 1), 380, 350, { roams: 1, way: 1, long: 50, pace: 58, glow: glow(1), halo: [[94, 48]] }), put(wheels(busArt, -1), 900, 371, { roams: 1, way: -1, long: 50, pace: 52, glow: glow(-1), halo: [[6, 48]] }), put(wheels(taxiArt, 1), -260, 350, { roams: 1, way: 1, long: 30, pace: 58, glow: [[16, 11, 24, 8], [55, 22, 3, 4]], halo: [[57, 24]] })];
-  place.swans = [[746, 470], [770, 640]].map(([x, y], i) => put([swanArt(0), swanArt(1)], x, y, { roams: 1, z: -200, home: [x, y], k: i })); place.nessie = put(monsterArt(0), 1040, 288, { roams: 1, z: -60, up: 0 });
+  place.birds = [...birds, ...[[736, 450], [728, 480], [742, 660]].map(([x, y], i) => put([swanArt(0), swanArt(1)], x, y, { roams: 1, z: -200, fps: 1.6, wake: 1, hx: x, hy: y, tx: x, ty: y, r: 46, v: 11, rest: i, flip: i === 1, ok: (a, c) => Math.abs(a - riverMid(c)) < riverHalf(c) - 24 && c > DECK[1] + 56 && !(a > 758 && c > 480 && c < 632) }))]; place.nessie = put(monsterArt(0), 1040, 288, { roams: 1, z: -60, up: 0 });
   return place;
 }
 // Every frame while you are there. people is everybody a bus should stop for.
 const nessies = [];
 function ukMove(place, dt, t, people, calm2) {
-  for (const p of place.swans) { const q = t * .16 + p.k * 2, y = p.home[1] + Math.sin(q * 1.3) * 34; p.y = Math.round(y); p.x = Math.round(riverMid(y) + Math.sin(q) * 30 - 14); }
   const n = place.nessie; n.up = Math.max(0, Math.min(1, n.up + (place.rise > t ? dt : -dt) * (calm2 ? 99 : 1.5))); const k = Math.round(n.up * 12); n.img = nessies[k] ||= monsterArt(k / 12);
   if (calm2) return;
+  for (const p of place.birds) { const was = p.moving; amble(p, dt); if (p.hops && !p.moving && (was || (p.turn -= dt) < 0)) { if (!was) p.flip = !p.flip; p.turn = 3 + Math.random() * 4; } }
+  for (const b of ukFlock) { b.x += b.v * dt; if (b.x > UW + 60) { b.x = -60; b.y = 260 + Math.random() * 480; } }
+  for (const s of ukFish) { s.x += s.v * dt; const off = s.x - riverMid(s.y); if (Math.abs(off) > riverHalf(s.y) - 48) s.v = -Math.sign(off) * Math.abs(s.v); }
   for (const c of place.traffic) {
     const nose = c.x + c.way * c.long, stop = people.some(p => Math.abs(p.y - c.y + 2) < 13 && (p.x - nose) * c.way > -c.long * 2 && (p.x - nose) * c.way < 34) || place.traffic.some(o => o !== c && o.way === c.way && (o.x - c.x) * c.way > 0 && (o.x - c.x) * c.way < o.long + c.long + 16);
     c.now = Math.max(0, Math.min(c.pace, (c.now ?? c.pace) + (stop ? -190 : 60) * dt)); c.run = (c.run || 0) + c.now * dt; c.fps = c.now > 2 ? 9 : 0; c.x += c.way * c.now * dt; if (c.way > 0 ? c.x > UW + 90 : c.x < -90) c.x = c.way > 0 ? -90 - hash(t | 0, 3) * 160 : UW + 90 + hash(t | 0, 4) * 160;
@@ -449,7 +467,8 @@ const UK_WEATHER = [['sun', 34], ['rain', 28], ['fog', 26]], UK_ROUND = UK_WEATH
 function ukNow() { if (ukSkies) return [ukSkies, 1]; const now = Date.now() / 1000, since = now - ukSunny; if (since < 0) return ['sun', 1]; let s = now % UK_ROUND; for (const [kind, secs] of UK_WEATHER) { if (s < secs) return [kind, Math.min(1, s / 4, (secs - s) / 4, since / 4)]; s -= secs; } return ['sun', 1]; }
 const UK_NEWS = { rain: 'Oh. Here comes the drizzle', fog: 'And now it\'s foggy', sun: 'The sun is out! Quick, enjoy it' };
 function ukAir(g, cx, cy, vw, vh, t, { raining, dark }) {
-  if (!raining) return; const [kind, k] = ukNow(); if (kind === 'sun') return; g.save(); g.beginPath(); g.rect(-cx, -cy, UW, UH); g.clip();
+  g.save(); g.beginPath(); g.rect(-cx, 0, UW, vh); g.clip(); ukGulls(g, cx, cy, t); g.restore();
+  if (!raining) return; const [kind, k] = ukNow(); if (kind === 'sun') return; g.save(); g.beginPath(); g.rect(-cx, 0, UW, vh); g.clip();
   if (kind === 'rain') { g.globalCompositeOperation = 'multiply'; g.globalAlpha = k * .3; box(g, 0, 0, vw, vh, '#8a9cb8'); g.restore(); return; }
   const c = dark > .5 ? '#8a98c4' : '#f0f4f8'; g.globalAlpha = k * (dark > .5 ? .2 : .3); box(g, 0, 0, vw, vh, c);
   for (let i = 0; i < 15; i++) { const w = 120 + hash(i, 71) * 160 | 0, h = 16 + hash(i, 72) * 22 | 0, span = UW + w * 2, x = Math.round(((hash(i, 73) * span + t * (7 + i % 4 * 4)) % span) - w - cx), y = Math.round(90 + i * 45 + Math.sin(t * .3 + i) * 6 - cy); if (x > vw || x + w < 0 || y > vh || y + h < 0) continue; g.globalAlpha = k * (.16 + hash(i, 74) * .16); for (const [q, r, up] of [[.5, .5, 0], [.3, .26, .5], [.66, .22, .4]]) oval(g, x + (w * q | 0), y - (h * up | 0), w * r | 0, h >> 1, c); }
