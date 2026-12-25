@@ -7,7 +7,7 @@ const UK = {
   leaf: [['#b4dc78', '#7cc05c', '#549c50', '#38784a', '#285648'], ['#a0d08c', '#64ac68', '#44885a', '#2f6850', '#224a44']],
 };
 const UW = 1320, UH = 760, UK_LAND = [118, 396];
-const UK_MARKS = [['clock', 'Clock tower'], ['museum', 'Museum'], ['stones', 'Stone circle'], ['castle', 'Castle']];
+const UK_MARKS = [['clock', 'Clock tower', 'Take a photo of it'], ['museum', 'Museum', 'See all three things inside'], ['stones', 'Stone circle', 'Find the three hiding sheep'], ['castle', 'Castle', 'Look into the lake below it']];
 const UK_GIFTS = [['Red bus', 'A tiny double-decker. The wheels really turn.'], ['Snow globe', 'Shake it and it rains instead. Very accurate.'], ['Tin of tea', 'The tin plays a tune when you open it. Uncle will hate it.']];
 const UK_CHATS = {
   arthur: ['Lovely weather. Give it five minutes, it will be something else.', 'The buses come and go all day. I only ever miss the one I need.', 'That is Tower Bridge, you know. Everybody calls it London Bridge. London Bridge is the plain one.'],
@@ -614,7 +614,7 @@ function paintUK(place) {
   put(castleArt(1), 1190, 238, { glow: [...[52, 74].flatMap(y => [98, 118, 138].map(x => [x, y - 1, 7, 13])), ...[83, 157].flatMap(x => [[x, 40, 3, 8], [x, 64, 3, 8]]), ...[50, 66, 176, 192].map(x => [x, 134, 3, 9]), ...[82, 156].flatMap(x => [[x, 122, 3, 9], [x, 146, 3, 9]]), [20, 134, 3, 9], [220, 134, 3, 9]], halo: [[122, 68], [60, 140], [184, 140], [122, 150]] });
   const red = wavingFlag(20, 11, redFlag); fly(wavingFlag(22, 13, saltire), 1191, 45, 238);
   [[85, 82], [159, 82], [22, 92], [222, 92]].forEach(([x, y], i) => fly([...red.slice(i * 3 % 8), ...red.slice(0, i * 3 % 8)], 1068 + x + 2, 44 + y - 17, 238));
-  UK_LAMPS.forEach(([x, y]) => put(lampPostArt(), x, y, { glow: [[9, 6, 9, 12]], halo: [[13, 12]] })); UK_TREES.forEach(([x, y, w, h, k], i) => put(sakura(w, h, i + 5, S, k), x, y)); UK_PINES.forEach(([x, y, h], i) => put(pineArt(i, h), x, y));
+  UK_LAMPS.forEach(([x, y]) => put(lampPostArt(), x, y, { glow: [[9, 6, 9, 12]], halo: [[13, 12]] })); UK_TREES.forEach(([x, y, w, h, k], i) => put(sakura(w, h, i + 5, S, k), x, y, { sway: 1 })); UK_PINES.forEach(([x, y, h], i) => put(pineArt(i, h), x, y, { sway: 1 }));
   // the ring of stones, with a curved line of slabs along the top of the ones that still stand together
   const stand = (x, y, w, h, k, lean) => put(stoneArt(w, h, k, lean), x, y), cap = (x0, y0, h0, x1, y1, h1, k) => { const c = capArt(x1 - x0, (y1 - h1) - (y0 - h0), k), W2 = c.img.width, foot = Math.max(y0, y1) + 1, top = y0 - h0 - 8; put(c.img, x0 - c.ox + W2 / 2, top - c.oy + c.img.height - 2 + 0, { z: foot - (top - c.oy + c.img.height - 2) }); };
   RING_STONES.forEach(([, w, h], i) => { const [x, y] = ringAt(i); stand(x, y, w, h, i * 5 + 3, i % 3 - 1); }); CAPS.forEach(([p, q], i) => { const [x0, y0] = ringAt(p), [x1, y1] = ringAt(q); cap(x0, y0, RING_STONES[p][2], x1, y1, RING_STONES[q][2], 70 + i * 3); });

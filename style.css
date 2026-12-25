@@ -331,9 +331,10 @@ body:has(#zoom:not([hidden])) :is(#ask, #news), body:has(#talk:not([hidden])) :i
 #flight canvas { width: min(600px, 96vw, 130vh); image-rendering: pixelated; } #flight p { font-size: 26px; margin: 0; }
 #passport .panel { width: min(420px, 100%); }
 #stamp-list { list-style: none; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-#stamp-list li { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; padding: 8px 4px 6px; text-align: center; border: 3px dashed #c8ae98; color: #7a6256; }
+#stamp-list li { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 4px; padding: 8px 6px 10px; text-align: center; border: 3px dashed #c8ae98; color: #7a6256; }
 #stamp-list canvas { width: 108px; height: 108px; image-rendering: pixelated; filter: grayscale(1); opacity: .16; }
 #stamp-list .got { border: 3px solid #e4d0b0; color: var(--ink-col); background: #fff8ea; } #stamp-list .got canvas { filter: none; opacity: 1; transform: rotate(-6deg); } #stamp-list .got:nth-child(even) canvas { transform: rotate(5deg); }
+#stamp-list small { font-size: 21px; line-height: 1.05; color: #54403a; max-width: 11em; }
 @media (max-height: 700px) { #stamp-list canvas { width: 72px; height: 72px; } }
 #side { color: #ffd98a; } @media (max-width: 620px) { #stats:has(#side:not([hidden])) { white-space: normal; } }
 #keepsakes { margin-top: 14px; }

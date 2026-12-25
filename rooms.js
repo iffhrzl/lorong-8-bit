@@ -218,6 +218,29 @@ function seaWindow(r, g, x, y, w, h) {
 
 /* ---------- Building a room ---------- */
 
+// Peranakan tiles, 24 dots wide. Each design gives a colour for every dot: X and Y count from the middle of the tile, so all four corners match and the pattern runs on into the next one.
+const PERANAKAN = {
+  // the airport: an eight-pointed star in blues, with a thin maroon line and a small flower where four tiles meet
+  star(X, Y) {
+    const a = Math.abs(X), b = Math.abs(Y), s = Math.min(Math.max(a, b), (a + b) * .7072), c = Math.hypot(12 - a, 12 - b), t = Math.atan2(b, a), flower = c < 5.6 + Math.cos(Math.atan2(12 - b, 12 - a) * 4) * 1.2;
+    if (s < 1.6) return '#d8a24a'; if (s < 3) return '#f4f1e6'; if (s < 4.9) return Math.abs(Math.sin(t * 4)) < .45 ? '#f4f1e6' : '#4b74a6'; if (s < 5.9) return '#f4f1e6'; if (s < 6.9) return '#b06464'; if (s < 9.1) return '#7ba3c8'; if (s < 9.9) return '#f4f1e6';
+    if (c < 1.7) return '#d8a24a'; if (flower) return c < 4.2 ? '#4b74a6' : '#7ba3c8'; return '#dfe8ec';
+  },
+  // the flower shop: a pink rose with four leaves, and blue buds in the corners
+  rose(X, Y) {
+    const a = Math.abs(X), b = Math.abs(Y), r = Math.hypot(X, Y), t = Math.atan2(Y, X), u = (a + b) * .7072, v = Math.abs(a - b) * .7072, c = Math.hypot(12 - a, 12 - b), side = Math.min(a, b), out = Math.max(a, b);
+    if (r < 1.7) return '#eec45c'; if (r < 3.2) return '#f6d3d6'; if (r < 5.5 + Math.cos(t * 8) * .8) return Math.cos(t * 8) < -.5 ? '#c9647e' : '#e595a6';
+    if (u > 5.6 && u < 11.4 && v < Math.sin((u - 5.6) / 5.8 * Math.PI) * 2.6) return v < .5 ? '#4f8f70' : '#8cc09c';
+    if (c < 1.6) return '#eec45c'; if (c < 3.4) return '#8fb4cc'; if (out > 8.4 && side < (out - 8.4) * .8 + .6) return out > 10.4 ? '#c9647e' : '#8cc09c'; return '#f7f3e6';
+  },
+  // the cake shop: petals like piped icing inside a mint ring, with quarter rings that join up into circles
+  petal(X, Y) {
+    const a = Math.abs(X), b = Math.abs(Y), r = Math.hypot(X, Y), t = Math.atan2(Y, X), c = Math.hypot(12 - a, 12 - b), w = Math.cos(t * 8);
+    if (r < 1.7) return '#e8b04e'; if (r < 7 && r < 5.4 + w * 1.7) return r < 3 ? '#fbe0e2' : w > .75 && r < 5.6 ? '#d87890' : '#efa4b4'; if (r < 8) return '#fdf6ee'; if (r < 9.1) return '#84c4b8'; if (r < 9.9) return '#fdf6ee';
+    if (c < 1.7) return '#e8b04e'; if (c < 3.3) return '#fdf6ee'; if (c < 4.9) return '#d87890'; if (c < 5.8) return '#fdf6ee'; return '#cfe6de';
+  },
+};
+const potted = {}, peranakan = kind => potted[kind] ||= (() => { const g = sheet(24, 24), grout = { star: '#aebdc8', rose: '#cfc8b4', petal: '#d8ccc4' }[kind]; for (let y = 0; y < 24; y++) for (let x = 0; x < 24; x++) box(g, x, y, 1, 1, x === 23 || y === 23 ? grout : mix(PERANAKAN[kind](x - 11, y - 11), '#f6f0e6', .16)); return g.canvas; })();
 function floorTiles(g, x, y, w, h, kind) {
   g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip();
   if (kind === 'boards') { for (let i = 0; i * 15 < w; i++) { const n = hash(i, 77), c = mix('#c9935f', '#dcae7a', n), px = x + i * 15; box(g, px, y, 15, h, c); box(g, px, y, 1, h, dk(c, .22)); box(g, px + 1, y, 1, h, lt(c, .2)); for (let k = 0; k < h / 26; k++) { const ky = y + (hash(i, k + 80) * h | 0); box(g, px + 1, ky, 14, 1, dk(c, .24)); box(g, px + 1, ky + 1, 14, 1, lt(c, .18)); } for (let k = 0; k < h / 12; k++) box(g, px + 3 + (hash(k, i + 90) * 9 | 0), y + (hash(k, i + 91) * h | 0), 1, 6, dk(c, .1)); } }
@@ -225,6 +248,8 @@ function floorTiles(g, x, y, w, h, kind) {
     // the kind of carpet only an arcade would buy
     box(g, x, y, w, h, '#3c3272'); for (let i = 0; i < w * h / 34; i++) box(g, x + (hash(i, 61) * w | 0), y + (hash(i, 62) * h | 0), 1, 1, i % 2 ? '#463b84' : '#342a64');
     for (let j = 0; j * 30 < h + 30; j++) for (let i = 0; i * 34 < w + 34; i++) { const n = hash(i, j + 70), px = x + i * 34 + (j & 1) * 17 + (n * 9 | 0) - 8, py = y + j * 30 + (hash(j, i + 71) * 9 | 0) - 6, k = (i + j * 2) % 4; if (k === 0) for (let q = 0; q < 15; q++) box(g, px + q, py + 5 + Math.round(Math.sin(q * .85) * 2.4), 2, 2, '#4a9ab0'); else if (k === 1) for (let q = 0; q < 6; q++) box(g, px + 6 - q, py + q, q * 2 + 1, 1, '#b04a86'); else if (k === 2) { oval(g, px + 5, py + 5, 4, 4, '#c08a3a'); oval(g, px + 5, py + 5, 2, 2, '#3c3272'); } else for (const [a, b] of [[0, 0], [5, 3], [1, 7]]) box(g, px + a, py + b, 3, 3, '#6a5ac0'); }
+  } else if (PERANAKAN[kind]) { // now and then a tile is a little more worn than the ones around it
+    for (let j = 0; j * 24 < h; j++) for (let i = 0; i * 24 < w; i++) { g.drawImage(peranakan(kind), x + i * 24, y + j * 24); const n = hash(i + 7, j + 31); if (n > .7) { g.globalAlpha = .1; box(g, x + i * 24, y + j * 24, 23, 23, n > .85 ? '#6a4a5c' : '#ffffff'); g.globalAlpha = 1; } }
   } else if (kind === 'check') { for (let j = 0; j * 14 < h; j++) for (let i = 0; i * 14 < w; i++) { const c = (i + j) % 2 ? '#d4d8de' : '#f6f6f2', px = x + i * 14, py = y + j * 14; box(g, px, py, 14, 14, dk(c, .12)); box(g, px, py, 13, 13, c); box(g, px, py, 13, 1, '#ffffff'); if (hash(i, j) > .7) box(g, px + 3, py + 5, 5, 1, dk(c, .06)); } }
   else if (kind === 'parquet') { for (let j = 0; j * 7 < h; j++) for (let i = -1; i * 34 < w + 34; i++) { const n = hash(i + 40, j), c = mix('#c98f5e', n > .5 ? '#b57848' : '#dca874', Math.abs(n - .5) * 1.4), px = x + i * 34 + j * 13 % 34, py = y + j * 7; box(g, px, py, 34, 7, dk(c, .3)); box(g, px, py, 33, 6, c); box(g, px, py, 33, 1, lt(c, .25)); box(g, px + 6 + n * 12 | 0, py + 3, 9, 1, dk(c, .12)); } }
   else {
@@ -380,7 +405,7 @@ function makeRooms() {
     r.folk.push({ id: 'makcik', name: 'Mak Cik', x: 312, y: 122, h: 37, spot: { x: 312, y: 160 } }, { id: 'zati', name: 'Zati', extra: 1, x: 120, y: 118, h: 37, up: 1 }, { id: 'johan', name: 'Johan', extra: 1, x: 402, y: 162, h: 32, up: 1, spot: { x: 404, y: 178 } });
     r.things.push({ id: 'snacks', x: 368, y: 146, h: 34, label: 'Pick a snack', hit: [342, 104, 424, 150], spot: { x: 368, y: 160 } }, { id: 'chiller', x: 42, y: 108, h: 80, label: 'Open the chiller', hit: [18, 24, 68, 112], spot: { x: 42, y: 122 } }, { id: 'freezer', x: 344, y: 212, h: 38, label: 'Open the freezer', hit: [300, 168, 388, 216], spot: { x: 344, y: 228 } }, { id: 'dry', x: 206, y: 88, h: 60, label: 'Look at the dry goods', hit: [76, 12, 250, 92], spot: { x: 206, y: 104 } }, { id: 'pantry', x: 92, y: 172, h: 48, label: 'Bread, eggs and more', hit: [40, 118, 144, 174], spot: { x: 92, y: 186 } }, { id: 'pantry', x: 92, y: 240, h: 48, label: 'Bread, eggs and more', hit: [40, 186, 144, 242], spot: { x: 92, y: 254 } }, { id: 'veg', x: 344, y: 272, h: 36, label: 'Fruit and vegetables', hit: [296, 214, 392, 278], spot: { x: 288, y: 266 } }, { id: 'basket', x: 272, y: 280, h: 30, label: 'Take a basket', hit: [254, 248, 291, 284], spot: { x: 250, y: 272 } });
   });
-  const bunga = makeRoom('bunga', 'Kedai Bunga', 440, 300, 222, { wall: '#fbe2dc', dado: '#9ac8a0', kind: 'tiles', floor: 'mint', mat: '#c85a7c' }, (g, r) => {
+  const bunga = makeRoom('bunga', 'Kedai Bunga', 440, 300, 222, { wall: '#fbe2dc', dado: '#9ac8a0', kind: 'tiles', floor: 'rose', mat: '#c85a7c' }, (g, r) => {
     const b = (...a) => box(g, ...a);
     // rolls of wrapping paper and ribbon behind the counter
     for (let k = 0; k < 3; k++) { const y = 18 + k * 13; b(272, y + 9, 108, 2, '#8a5a3c'); for (let i = 0; i < 3; i++) { const c = [['#f4b4c6', '#f6e4b0', '#a4d6c2'], ['#c6b2e6', '#f0a08a', '#8fc4e0'], ['#c99a66', '#ffffff', '#f4b4c6']][k][i], x = 274 + i * 35; b(x, y, 32, 9, dk(c, .2)); b(x, y, 32, 7, c); b(x, y, 32, 2, lt(c, .55)); b(x, y, 3, 9, '#fbf3e4'); b(x + 1, y + 3, 1, 3, '#8a5a3c'); for (let q = 7; q < 30; q += 5) b(x + q, y + 3 + q % 2, 2, 2, lt(c, .5)); } }
@@ -392,7 +417,7 @@ function makeRooms() {
     r.folk.push({ id: 'melur', name: 'Kak Melur', x: 318, y: 122, h: 37, spot: { x: 318, y: 160 } }, { id: 'syafiq', name: 'Syafiq', extra: 1, x: 336, y: 214, h: 38 }, { id: 'alya', name: 'Alya', extra: 1, x: 60, y: 142, h: 31, up: 1 });
     r.things.push({ id: 'stems', x: 134, y: 112, h: 70, label: 'Make a bouquet', hit: [16, 18, 252, 114], spot: { x: 142, y: 128 } }, { id: 'ready', x: 74, y: 212, h: 52, label: 'Look at the bouquets', hit: [28, 150, 120, 216], spot: { x: 74, y: 230 } }, { id: 'cactus', x: 178, y: 220, h: 56, label: 'Look at the plants', hit: [134, 160, 224, 224], spot: { x: 178, y: 238 } }, { id: 'cooler', x: 394, y: 266, h: 84, label: 'Look in the flower fridge', hit: [364, 178, 424, 270], spot: { x: 394, y: 280 } });
   });
-  const kek = makeRoom('kek', 'Kedai Kek', 440, 300, 220, { wall: '#fdeee0', dado: '#f0a8bc', kind: 'tiles', floor: 'check', mat: '#c8607c' }, (g, r) => {
+  const kek = makeRoom('kek', 'Kedai Kek', 440, 300, 220, { wall: '#fdeee0', dado: '#f0a8bc', kind: 'tiles', floor: 'petal', mat: '#c8607c' }, (g, r) => {
     const b = (...a) => box(g, ...a);
     // bunting, a shelf of cake stands, and a pink neon sign
     for (let i = 0; i < 27; i++) { const x = 14 + i * 9, y = 13 + Math.round(Math.abs(Math.sin(i / 27 * 9.4)) * 7); b(x, y, 9, 1, '#a5748a'); for (let k = 0; k < 5; k++) b(x + 1 + (k >> 1), y + 1 + k, 7 - (k >> 1) * 2, 1, ['#f0607a', '#8fd0c4', '#f6cf7a', '#c4b0e8'][i % 4]); }
@@ -440,7 +465,7 @@ function makeRooms() {
     r.folk.push({ id: 'zaki', name: 'Abang Zaki', extra: 1, x: 456, y: 218, h: 40 });
     r.stairs = { x: 458, y: 108, h: 34, label: 'Go downstairs', hit: [458, 80, 568, 138], spot: { x: 446, y: 110 }, leads: 'arked', climb: [518, 112], arrive: [424, 134], right: 1 };
   });
-  const airport = makeRoom('airport', 'KLIA', 440, 300, 222, { wall: '#dfeaf4', dado: '#8fb4d4', floor: 'mosaic', mat: '#e0b83e' }, (g, r) => {
+  const airport = makeRoom('airport', 'KLIA', 440, 300, 222, { wall: '#dfeaf4', dado: '#8fb4d4', floor: 'star', mat: '#e0b83e' }, (g, r) => {
     const b = (...a) => box(g, ...a);
     // a big window onto the runway, and the departures board
     b(22, 12, 176, 40, OUT); b(24, 14, 172, 36, '#9fd4f4'); b(24, 40, 172, 10, '#8a8a9a'); for (let x = 30; x < 190; x += 22) b(x, 45, 12, 1, '#f4f2f8');
