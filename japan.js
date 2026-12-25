@@ -405,7 +405,7 @@ function shade(img, hour, lit, glow = [], top = 0) {
   const H = HOURS[hour], g = sheet(img.width, img.height), all = [0, 0, img.width, img.height]; g.drawImage(img, 0, 0);
   const t = g.createLinearGradient(0, top, 0, top ? top + 120 : 1); t.addColorStop(0, top ? H.tint[0] : H.tint[1]); t.addColorStop(1, H.tint[1]);
   g.globalCompositeOperation = 'multiply'; g.fillStyle = t; g.fillRect(...all); g.globalCompositeOperation = 'destination-in'; g.drawImage(img, 0, 0); g.globalCompositeOperation = 'source-over';
-  for (const [x, y, w, h] of glow) { g.globalAlpha = H.glow; g.drawImage(lit || img, x, y, w, h, x, y, w, h); g.globalAlpha = H.glow * .2; box(g, x, y, w, h, '#ffc25a'); }
+  for (const [x, y, w, h] of glow) { g.globalAlpha = H.glow; g.drawImage(lit || img, x, y, w, h, x, y, w, h); g.globalCompositeOperation = 'source-atop'; g.globalAlpha = H.glow * .2; box(g, x, y, w, h, '#ffc25a'); g.globalCompositeOperation = 'source-over'; }
   g.globalAlpha = 1; return g.canvas;
 }
 const shaded = new WeakMap();

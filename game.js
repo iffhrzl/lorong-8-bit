@@ -1342,7 +1342,7 @@ function closeUp(t) {
     // the camera moves in on the spot first, then the close-up opens
     const k = scale / dpr, x = ((t.hit ? (t.hit[0] + t.hit[2]) / 2 : t.x) - cam.x) * k, y = ((t.hit ? (t.hit[1] + t.hit[3]) / 2 : t.y - 20) - cam.y) * k;
     canvas.style.transformOrigin = `${x}px ${y}px`; canvas.classList.add('near');
-    setTimeout(() => { if (!zoom) return; $('zoom').hidden = false; showBag(); fitZoom(); if (first) tableStart(); else if (t.id === 'stems') { bunch ||= { stems: [], paper: -1, ribbon: -1 }; cart = null; showGoal(); showBag(); makeBunch(); } else if (t.id === 'cook') cooking(); else if (t.id === 'postcard') postcardStart(); else if (t.id === 'museum') museumStart(); else if (t.id === 'tea') teaStart(); else if (t.id === 'tv') tvStart(); else if (t.id === 'booth') boothStart(t.theme); else if (CABINETS[t.id]) machine(t.id); else if (t.id === 'decor') { cake ||= { sponge: 0, icing: 0, drip: 0, tops: [] }; if (cart) { cart.items = cart.items.filter(i => !i.cake); if (!cart.items.length) cart = null; } showGoal(); showBag(); decorate(); } else shelfStart(); }, calm ? 0 : 620);
+    setTimeout(() => { if (!zoom) return; $('zoom').hidden = false; showBag(); fitZoom(); if (first) tableStart(); else if (t.id === 'stems') { bunch ||= { stems: [], paper: -1, ribbon: -1 }; cart = null; showGoal(); showBag(); makeBunch(); } else if (t.id === 'cook') cooking(); else if (t.id === 'postcard') postcardStart(); else if (t.id === 'museum') museumStart(); else if (t.id === 'tea') teaStart(); else if (t.id === 'eye') eyeStart(); else if (t.id === 'tv') tvStart(); else if (t.id === 'booth') boothStart(t.theme); else if (CABINETS[t.id]) machine(t.id); else if (t.id === 'decor') { cake ||= { sponge: 0, icing: 0, drip: 0, tops: [] }; if (cart) { cart.items = cart.items.filter(i => !i.cake); if (!cart.items.length) cart = null; } showGoal(); showBag(); decorate(); } else shelfStart(); }, calm ? 0 : 620);
   });
 }
 function leaveZoom() {
@@ -1638,6 +1638,7 @@ function drawZoom() {
   if (zoom.id === 'tv') return drawTv();
   if (zoom.id === 'booth') return drawBooth();
   if (zoom.id === 'postcard') { zg.imageSmoothingEnabled = false; return void zg.drawImage(postcard.small, 0, 0); }
+  if (zoom.id === 'eye') return void drawEye();
   if (zoom.id === 'decor') return drawDecor();
   if (zoom.id === 'cook') return drawCook(zg, pan, clock, calm);
   if (!zoom.Z) {
@@ -2475,6 +2476,7 @@ const ABROAD = {
 // The United Kingdom
 Object.assign(ABROAD, {
   coach: () => ABROAD.busstop(), clock: t => closeUp({ ...t, id: 'postcard' }), museum: t => closeUp(t), tea: t => closeUp(t),
+  eye: t => closeUp(t),
   dino: () => say('Skeleton', anyOf(['A very long neck, a very long tail, and not much in between.', 'Somebody has put a tiny knitted hat on its toe.']), 'Rawr'),
   async phone() {
     await say('Phone box', 'You put in a coin. It rings, and rings, and then somebody shouts "HELLO" from very far away.', 'Hello, Uncle!');
@@ -2486,7 +2488,7 @@ Object.assign(ABROAD, {
   },
   stones() { const n = rooms.uk.found?.size || 0; return say('Stone circle', `Built a very long time ago. Nobody is sure why. ${n === 3 ? 'All three missing sheep have been found.' : `Three of Tom's sheep are hiding behind the stones. You have found ${n} of 3.`}`, 'Okay'); },
   async sheep(t) {
-    const R = rooms.uk, been = R.found.has(t.n); R.found.add(t.n); const p = R.sheep[t.n]; p.still = 0; if (!been) p.y = t.y + 6; play('pick');
+    const R = rooms.uk, been = R.found.has(t.n); R.found.add(t.n); const p = R.sheep[t.n]; p.still = 0; if (!been) { p.y = t.spot.y - 4; p.x = t.spot.x + (t.n === 2 ? -22 : 22); } play('pick');
     await say('Sheep', been ? 'Baa.' : ['Baa? Baa!', 'Baaaa. It thought this was a very good hiding place.', 'Baa. It blinks at you, still chewing.'][t.n], R.found.size < 3 ? `Found ${R.found.size} of 3` : 'That is all three!');
     if (R.found.size === 3) stamp('stones');
   },
@@ -2503,6 +2505,13 @@ ZOOMS.postcard = { back() {} };
 function museumStart() {
   const seen = new Set(), look = (e, i) => { seen.add(i); tell(e.name, e.text); play('pick'); acts([[seen.size < EXHIBITS.length ? 'Step back' : 'What a lovely museum', leaveZoom, 0, 1]]); if (seen.size === EXHIBITS.length) stamp('museum'); };
   hotspots(EXHIBITS.map((e, i) => ({ ...e, run: () => look(e, i) }))); tell('The museum', 'Three things to see in the big hall. Tap one to look closer.'); acts([['Step back', leaveZoom, 0, 1]]); $('hot').children[0].focus({ preventScroll: true });
+}
+// One slow turn on the London Eye: up, a look around at the top, and down again
+const EYE_SECS = 24, EYE_SAYS = [[0, 'Going up', 'The doors close and the ground slips away, very slowly.'], [.24, 'Higher and higher', 'The red buses look like toys from here.'], [.4, 'At the top', 'The river, the bridge, the palace, and a castle that really should not be this close.'], [.66, 'Coming down', 'Already? You look for the lorong on the horizon, just in case.'], [1, 'Back on the ground', 'Your legs feel a little funny. Again?']];
+function eyeStart() { zoom.start = clock; zoom.said = -1; hotspots([]); acts([['Go round again', () => { zoom.start = clock; zoom.said = -1; }], ['Step back', leaveZoom, 0, 1]]); $('acts').lastChild.focus({ preventScroll: true }); }
+function drawEye() {
+  const q = calm ? .5 : Math.min(1, (clock - (zoom.start ?? clock)) / EYE_SECS), at = EYE_SAYS.findLastIndex(s => q >= s[0]); if (at !== zoom.said) { zoom.said = at; tell(EYE_SAYS[at][1], EYE_SAYS[at][2]); }
+  const pet = petArt(saved.look); drawPod(zg, (1 - Math.cos(q * Math.PI * 2)) / 2, art.people.you('u', 0), pet && pet.sit[calm ? 0 : Math.floor(clock * 1.4) & 1], calm ? 0 : clock);
 }
 // Afternoon tea: pick what goes on each plate, then enjoy it
 function teaStart() {
