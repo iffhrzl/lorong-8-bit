@@ -361,7 +361,9 @@ body:has(#zoom:not([hidden])) :is(#ask, #news), body:has(#talk:not([hidden])) :i
 #met { pointer-events: auto; margin-top: 6px; font-size: 21px; min-height: 40px; }
 
 /* Cards with more than one thing to do: one button on each line */
-#card .row:has(#again:not([hidden])) { flex-direction: column; align-items: stretch; } #card .row:has(#again:not([hidden])) button { justify-content: center; width: min(340px, 100%); } #card:has(#card-pic:not([hidden])) .row:has(#again:not([hidden])) { align-items: center; }
+#card .row:has(#again:not([hidden])) { flex-direction: column; align-items: center; } #card .row:has(#again:not([hidden])) button { justify-content: center; width: min(340px, 100%); }
+/* and the title and the line under it sit in the middle too */
+#card:has(#again:not([hidden])) :is(#card-title, #card-text) { text-align: center; }
 
 /* Names on the flower buckets. Yellow ones are still on your list. */
 #hot button span { position: absolute; left: 7%; right: 7%; bottom: 5%; padding: 0 1px; background: #fff6d0; border: 2px solid var(--ink); color: var(--ink); font-size: clamp(13px, 1.9vw, 24px); line-height: 1.05; text-align: center; white-space: nowrap; }
