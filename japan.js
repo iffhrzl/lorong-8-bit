@@ -444,7 +444,7 @@ function ripples(W, hour, f) {
 function runWater(g, place, cx, cy, hours, t) {
   const f = Math.floor(t * 7) % 12; g.save(); g.beginPath(); for (const [x, y, w, h] of place.pools) g.rect(x - cx, y - cy, w, h); g.clip();
   for (const [hour, a] of hours) { g.globalAlpha = a; const c = ripples(place.S.water, hour, f); for (const [x, y, w, h] of place.pools) for (let Y = y - y % 96; Y < y + h; Y += 96) for (let X = x - x % 96; X < x + w; X += 96) if (X + 96 > cx && Y + 96 > cy) g.drawImage(c, X - cx, Y - cy); if (place.mirror) g.drawImage(place.mirror(place, hour, f), LAKE[0] - cx, LAKE[1] + JY - cy); }
-  g.globalAlpha = 1; place.swim?.(g, cx, cy, t); g.restore();
+  g.globalAlpha = 1; place.swim?.(g, cx, cy, t, hours); g.restore();
 }
 // How birds get about, here and at home: a short trip to somewhere near, then a rest
 function amble(c, dt) {
