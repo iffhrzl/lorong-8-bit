@@ -219,18 +219,22 @@ function blockArt(seed, w = 74) {
 // The London Eye: a great white wheel by the river, with glass pods all round it. f is how far it has turned.
 const EYE_R = 78;
 function eyeArt(f) {
-  const g = sheet(176, 206), b = (x, y, w, h, c) => box(g, Math.round(x), Math.round(y), w, h, c), cx = 88, cy = 88, R = EYE_R, N = 24, W = '#eef4fa', S = '#a4b4c8', turn = f / 8 * Math.PI * 2 / N;
-  const bar = (x0, y0, x1, y1, w, c) => { const n = Math.ceil(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0))); for (let i = 0; i <= n; i++) b(x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n, w, 1, c); };
-  // the far leg, thin spokes, then the double rim
-  for (const s of [-1, 1]) bar(cx - 1, cy, cx + s * 30, 196, 3, '#8c9cb4');
-  g.globalAlpha = .6; for (let i = 0; i < N; i++) { const a = turn + i / N * Math.PI * 2; for (let k = 6; k < R - 5; k++) b(cx + Math.cos(a) * k, cy + Math.sin(a) * k, 1, 1, i % 2 ? '#ffffff' : '#c0ccdc'); } g.globalAlpha = 1;
-  for (const [r, c] of [[R - 1, '#5a6a88'], [R - 2, W], [R - 3, S], [R - 7, W], [R - 8, '#7c8ca8']]) for (let i = 0; i < 700; i++) { const a = i / 700 * Math.PI * 2; b(cx + Math.cos(a) * r, cy + Math.sin(a) * r, 1, 1, c); } for (let i = 0; i < N * 3; i++) { const a = turn + i / N / 3 * Math.PI * 2; b(cx + Math.cos(a) * (R - 5), cy + Math.sin(a) * (R - 5), 1, 2, S); }
-  // the near legs and the hub
-  for (const s of [-1, 1]) { bar(cx - 2, cy, cx + s * 42 - 2, 198, 5, '#5a6a88'); bar(cx - 1, cy, cx + s * 42 - 1, 198, 3, W); } bar(cx - 30, 160, cx + 30, 160, 1, W); b(cx - 30, 161, 61, 2, S); oval(g, cx, cy, 8, 8, '#5a6a88'); oval(g, cx, cy, 7, 7, W); oval(g, cx, cy, 4, 4, S); b(cx - 1, cy - 1, 3, 3, '#5fa8d8');
-  // glass pods, always upright
-  for (let i = 0; i < N; i++) { const a = turn + i / N * Math.PI * 2, x = Math.round(cx + Math.cos(a) * (R + 3)), y = Math.round(cy + Math.sin(a) * (R + 3)); pill(g, x - 5, y - 4, 10, 8, 3, '#3a4a68'); pill(g, x - 4, y - 3, 8, 6, 2, i % 8 === 0 ? '#ff9a8a' : '#a8dcf0'); b(x - 3, y - 3, 4, 1, '#ffffff'); b(x - 4, y + 1, 8, 1, '#7090ac'); }
-  // where you get on
-  b(28, 192, 120, 11, OUT); b(29, 193, 118, 9, '#c4ccd8'); b(29, 193, 118, 3, '#eef2f6'); for (let x = 33; x < 146; x += 8) b(x, 198, 4, 2, '#8c9cb4'); b(70, 180, 36, 13, OUT); b(71, 181, 34, 12, '#2f62b0'); b(71, 181, 34, 2, '#5f92d8'); sign(g, 'EYE', 88, 184, '#ffffff'); return g.canvas;
+  const g = sheet(176, 206), b = (x, y, w, h, c) => box(g, Math.round(x), Math.round(y), w, h, c), cx = 88, cy = 88, R = EYE_R, N = 32, W = '#f2f6fa', S = '#a4b4c8', D = '#5a6a88', turn = f / 8 * Math.PI * 2 / N;
+  const bar = (x0, y0, x1, y1, w, c) => { const n = Math.ceil(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0))); for (let i = 0; i <= n; i++) b(x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n, w, 1, c); }, at = (a, r) => [cx + Math.cos(a) * r, cy + Math.sin(a) * r], ring = (r, c) => { for (let i = 0; i < 700; i++) { const [x, y] = at(i / 700 * Math.PI * 2, r); b(x, y, 1, 1, c); } };
+  // thin cables from the hub, dark and light in turn
+  for (let i = 0; i < N; i++) { const a = turn + i / N * Math.PI * 2; g.globalAlpha = i & 1 ? .75 : .5; for (let k = 6; k < R - 11; k++) { const [x, y] = at(a, k); b(x, y, 1, 1, i & 1 ? '#ffffff' : D); } } g.globalAlpha = 1;
+  // the rim is a truss: two rings with a zigzag of struts between them
+  for (let i = 0; i < N * 2; i++) { const a = turn + i / N / 2 * Math.PI * 2, c = turn + (i + 1) / N / 2 * Math.PI * 2, [x0, y0] = at(a, i & 1 ? R - 3 : R - 11), [x1, y1] = at(c, i & 1 ? R - 11 : R - 3); bar(x0, y0, x1, y1, 1, i & 1 ? W : S); }
+  ring(R, D); ring(R - 1, W); ring(R - 2, W); ring(R - 3, S); ring(R - 10, W); ring(R - 11, W); ring(R - 12, D); for (let i = 0; i < N; i++) { const [x, y] = at(turn + i / N * Math.PI * 2, R - 11); b(x - .5, y - .5, 2, 2, D); }
+  // two great legs, thicker at the foot, and the hub
+  for (const s of [-1, 1]) { for (let i = 0; i <= 108; i++) { const t = i / 108, w = 4 + t * 3, x = cx + s * t * 40; b(x - w / 2 - 1, cy + i, Math.round(w) + 2, 1, D); b(x - w / 2, cy + i, Math.round(w), 1, W); b(x - w / 2 + w * .6, cy + i, Math.round(w * .4), 1, S); } b(cx + s * 27 - 7, 158, 14, 5, D); b(cx + s * 27 - 6, 159, 12, 3, S); }
+  oval(g, cx, cy, 9, 9, D); oval(g, cx, cy, 8, 8, W); oval(g, cx, cy, 5, 5, S); oval(g, cx, cy, 3, 3, D); b(cx - 5, cy - 6, 5, 2, '#ffffff');
+  // glass pods on little brackets, always upright
+  for (let i = 0; i < N; i++) { const a = turn + i / N * Math.PI * 2, [bx, by] = at(a, R + 1), [x, y] = at(a, R + 5).map(Math.round); b(bx - 1, by - 1, 3, 3, D); pill(g, x - 5, y - 5, 11, 9, 4, '#3a4a68'); pill(g, x - 4, y - 4, 9, 7, 3, '#9cd0e4'); b(x - 3, y - 4, 5, 2, '#f4fcff'); b(x, y - 4, 1, 7, '#e8eef6'); b(x - 4, y - 1, 9, 1, '#e8eef6'); b(x - 3, y + 2, 7, 1, '#6a7c98'); }
+  // where you get on: two platforms that hold the rim, a glass station, and a long deck with a rail
+  for (const s of [-1, 1]) { const x = cx + s * 44; b(x - 9, 168, 3, 26, D); b(x - 8, 168, 1, 26, W); b(x + 6, 168, 3, 26, D); b(x + 7, 168, 1, 26, W); for (let k = 0; k < 24; k++) { const y = 166 - Math.round(s * (k - 12) * .32); b(x - 12 + k, y, 1, 7, D); b(x - 12 + k, y + 1, 1, 5, k % 4 ? '#e8743c' : W); } }
+  b(46, 180, 84, 14, OUT); b(47, 181, 82, 12, '#4f86b8'); b(47, 181, 82, 2, '#a8d4ec'); for (let x = 50; x < 124; x += 7) { b(x, 184, 5, 7, '#24406a'); b(x, 184, 5, 2, '#8fc3e0'); } b(70, 180, 36, 13, OUT); b(71, 181, 34, 12, '#2f62b0'); b(71, 181, 34, 2, '#5f92d8'); sign(g, 'EYE', 88, 184, '#ffffff');
+  pill(g, 24, 192, 118, 12, 4, OUT); pill(g, 25, 193, 116, 10, 4, '#a4aebe'); pill(g, 25, 193, 116, 6, 3, '#e4eaf0'); b(30, 193, 106, 1, '#ffffff'); for (let x = 32; x < 134; x += 9) b(x, 200, 5, 1, '#6a7488'); return g.canvas;
 }
 
 // The long-necked skeleton. Every bone is drawn along its curve, with a lit top and a dark gap between it and the next.
@@ -330,20 +334,43 @@ function sheepArt(pose, f, kind = 0, small = 0) {
 }
 const SHEEPS = {}, sheepSet = (kind, small = 0) => SHEEPS[[kind, small]] ||= Object.fromEntries(['idle', 'walk', 'graze'].map(p => [p, [0, 1, 2, 3].map(f => sheepArt(p, f, kind, small))]));
 // A red double-decker with its roof showing. way 1 drives right, -1 drives left.
+// Cars and buses are drawn looking right, like the ones at home: the whole roof from above, then the side. For the other way they are mirrored, and words go on last so they still read.
+const mirrored = c => { const g = sheet(c.width, c.height); g.translate(c.width, 0); g.scale(-1, 1); g.drawImage(c, 0, 0); g.setTransform(1, 0, 0, 1, 0, 0); return g.canvas; };
+function wheelAt(b, g, x, y, r, col, f) { oval(g, x, y - 1, r + 2, r + 1, dk(col, .55)); oval(g, x, y, r, r, '#241e30'); oval(g, x, y, r - 3, r - 3, '#c4ccd4'); oval(g, x, y, r - 5, r - 5, '#7c8494'); const a = f * Math.PI / 4; for (const k of [0, Math.PI]) b(Math.round(x - .5 + Math.cos(a + k) * (r - 4)), Math.round(y - .5 + Math.sin(a + k) * (r - 4)), 1, 1, '#4a4a5c'); }
+const BUS_W = 116, busGlow = way => [[10, 36, 90, 11], [25, 61, 66, 10]].map(([x, y, w, h]) => [way > 0 ? x : BUS_W - x - w, y, w, h]);
 function busArt(way, f) {
-  const g = sheet(100, 66), b = (...a) => box(g, ...a), R = '#d8332f', H = lt(R, .28), L = dk(R, .32), X = (x, w) => way > 0 ? x : 100 - x - w, q = (x, y, w, h, c) => b(X(x, w), y, w, h, c);
-  q(6, 60, 88, 4, '#2a1c4866'); pill(g, 5, 3, 90, 14, 3, H); q(8, 5, 84, 8, lt(R, .4)); q(20, 7, 14, 4, R); q(58, 7, 14, 4, R); q(5, 14, 90, 44, R); q(5, 14, 90, 2, L); q(5, 52, 90, 6, L); q(5, 14, 1, 44, H);
-  // top deck, the cream band, then the lower deck
-  for (let i = 0; i < 6; i++) { q(9 + i * 13, 18, 11, 10, '#33405c'); q(9 + i * 13, 18, 11, 5, '#6f9ab8'); q(10 + i * 13, 18, 3, 2, '#c4e6f2'); } q(86, 18, 7, 11, '#8fc3d8'); q(86, 18, 7, 2, '#dff2f8'); q(5, 31, 90, 3, '#f6e6c0'); for (let i = 0; i < 4; i++) { q(22 + i * 13, 37, 11, 9, '#33405c'); q(22 + i * 13, 37, 11, 5, '#6f9ab8'); q(23 + i * 13, 37, 3, 2, '#c4e6f2'); }
-  q(8, 36, 11, 21, '#4a3248'); q(9, 37, 9, 20, '#7a5a5c'); q(77, 37, 16, 11, '#33405c'); q(77, 37, 16, 6, '#8fc3d8'); q(83, 36, 1, 12, R); q(91, 49, 4, 4, '#ffe9a0'); q(5, 48, 3, 3, '#ff9a7a'); q(94, 50, 3, 7, '#c4ccd8');
-  const s = X(30, 40); b(s, 23, 40, 10, OUT); sign(g, '8 KOPI', s + 20, 25, '#ffe45a');
-  for (const x of [28, 76]) { const c = way > 0 ? x : 100 - x; oval(g, c, 57, 7, 7, '#2a2434'); oval(g, c, 57, 4, 4, '#a4a8b8'); oval(g, c, 57, 2, 2, '#5a5a70'); const a = f * Math.PI / 4; b(Math.round(c - .5 + Math.cos(a) * 3), Math.round(56.5 + Math.sin(a) * 3), 1, 1, '#ffffff'); }
-  return finish(g, .05, .12);
+  const W = BUS_W, g = sheet(W, 90), b = (...a) => box(g, ...a), R = '#d8332f', GL = '#3d6488';
+  for (const x of [32, 88]) oval(g, x, 78, 9, 7, '#241e30');
+  // the side, then the roof from above with rounded corners, ribs, two hatches and its number
+  pill(g, 3, 26, 110, 53, 6, dk(R, .12)); pill(g, 3, 3, 110, 34, 7, lt(R, .1)); pill(g, 7, 5, 102, 24, 6, lt(R, .24)); b(14, 6, 86, 2, lt(R, .58)); for (let x = 22; x < 100; x += 13) { b(x, 9, 1, 18, lt(R, .08)); b(x + 1, 9, 1, 18, lt(R, .42)); }
+  for (const x of [28, 80]) { pill(g, x, 12, 16, 11, 2, dk(R, .3)); pill(g, x + 1, 12, 14, 9, 2, lt(R, .4)); b(x + 3, 14, 10, 1, lt(R, .7)); } pill(g, 51, 11, 15, 14, 4, '#f6e6c0'); for (const y of [13, 18]) { b(56, y, 5, 5, '#d8332f'); b(57, y + 1, 3, 3, '#f6e6c0'); }
+  b(6, 30, 104, 2, dk(R, .3)); b(6, 32, 104, 1, lt(R, .3));
+  // glass wraps round the front and the back, so both ends show
+  for (let i = 0; i < 13; i++) { const e = Math.min(3, i >> 1); b(103, 26 + i + 6, 7 + (i < 3 ? i : 3) - 1, 1, i < 5 ? '#8fcadc' : GL); b(5 - (i > 2 ? 1 : 0), 32 + i, 4, 1, i < 5 ? '#6f9ab8' : GL); } b(103, 32, 9, 1, '#dff2f8'); b(106, 24, 5, 6, lt(R, .4)); b(107, 25, 3, 2, '#dff2f8');
+  // upper windows, with a few passengers looking out
+  const pane = (x, y, w, h, who) => { b(x, y, w, h, '#2a3a58'); b(x, y, w, h >> 1, GL); if (who) { b(x + 4, y + 3, 5, 5, who[0]); b(x + 4, y + 2, 5, 2, who[1]); b(x + 3, y + 8, 7, h - 8, who[2]); } for (let k = 0; k < 4; k++) b(x + 4 - k, y + 1 + k, 2, 1, '#c9eaf2'); b(x, y, w, 1, '#a9d6e6'); };
+  const FOLK = [['#e8b48c', '#4a3040', '#3f9a7a'], 0, ['#c88a64', '#2a2434', '#f2bd3e'], ['#f4cfae', '#c8743c', '#5a8ac8'], 0, ['#e8b48c', '#8a5a34', '#c86a9a']]; for (let i = 0; i < 6; i++) pane(11 + i * 15, 35, 13, 11, FOLK[i]);
+  b(4, 48, 108, 1, dk(R, .3)); b(4, 49, 108, 9, '#f6e6c0'); b(4, 49, 108, 1, '#fffaf0'); b(4, 57, 108, 1, '#d8b87c'); b(4, 58, 108, 1, dk(R, .36));
+  // the lower deck, the open platform at the back with its pole, and the driver's window at the front
+  for (let i = 0; i < 4; i++) pane(27 + i * 15, 61, 13, 10, i === 1 ? FOLK[3] : i === 3 ? FOLK[0] : 0); pill(g, 7, 50, 16, 27, 3, '#3a2838'); b(9, 53, 12, 20, '#6a4a50'); b(9, 53, 12, 3, '#ffe0a0'); b(9, 62, 5, 11, '#a84a44'); b(8, 73, 14, 3, '#b0a49c'); b(18, 51, 1, 24, '#f4f4f8'); b(93, 61, 17, 10, GL); b(93, 61, 17, 1, '#a9d6e6'); b(97, 64, 5, 4, '#e8b48c'); b(97, 62, 5, 2, '#33384e'); b(96, 68, 7, 3, '#2f62b0'); b(105, 61, 1, 10, dk(R, .1)); b(106, 62, 4, 4, '#8fcadc');
+  b(24, 73, 86, 1, lt(R, .3)); b(5, 77, 106, 2, dk(R, .5)); b(109, 72, 4, 4, '#fff0b0'); b(3, 70, 3, 5, '#ff9a7a'); b(110, 77, 4, 2, '#dfe3ea'); b(2, 77, 4, 2, '#dfe3ea'); b(108, 58, 4, 3, '#2a2434');
+  for (const x of [32, 88]) wheelAt(b, g, x, 79, 8, R, f);
+  const c = finish(g, .1, .16), out = way > 0 ? c : mirrored(c), h = out.getContext('2d'), s = way > 0 ? 38 : W - 82; box(h, s, 48, 44, 11, OUT); box(h, s + 1, 49, 42, 9, '#1c1828'); sign(h, '8 KOPI', s + 22, 50, '#ffe45a'); return out;
 }
 function taxiArt(way, f) {
-  const g = sheet(62, 40), b = (...a) => box(g, ...a), K = '#33384e', H = lt(K, .3), X = (x, w) => way > 0 ? x : 62 - x - w, q = (x, y, w, h, c) => b(X(x, w), y, w, h, c);
-  q(4, 34, 54, 4, '#2a1c4866'); q(12, 4, 30, 14, K); q(13, 4, 28, 6, H); q(14, 3, 26, 1, H); q(4, 17, 54, 17, K); q(4, 17, 54, 2, H); q(43, 15, 14, 3, K); q(16, 11, 10, 8, '#6f9ab8'); q(28, 11, 11, 8, '#8fc3d8'); q(17, 11, 3, 2, '#dff2f8'); q(21, 1, 11, 4, '#ffb03a'); q(55, 22, 3, 4, '#ffe9a0'); q(4, 23, 2, 3, '#ff7a6a'); q(27, 19, 1, 13, '#23283c'); q(22, 24, 3, 1, '#c4ccd8');
-  for (const x of [15, 47]) { const c = way > 0 ? x : 62 - x; oval(g, c, 33, 5, 5, '#1c1828'); oval(g, c, 33, 3, 3, '#a4a8b8'); b(Math.round(c - .5 + Math.cos(f * .8) * 2), Math.round(32.5 + Math.sin(f * .8) * 2), 1, 1, '#ffffff'); } return finish(g, .08, .14);
+  const W = 86, g = sheet(W, 54), b = (...a) => box(g, ...a), K = '#30354c', T = lt(K, .16);
+  for (const x of [19, 66]) oval(g, x, 43, 8, 6, '#1c1828');
+  // the side, then the bonnet and the boot from above
+  pill(g, 2, 16, 82, 30, 6, dk(K, .2)); pill(g, 2, 14, 82, 21, 6, T); b(7, 15, 70, 2, lt(K, .46)); b(67, 17, 1, 14, dk(K, .2)); b(68, 17, 1, 14, lt(K, .3)); b(11, 17, 1, 13, dk(K, .2)); b(70, 21, 10, 1, lt(K, .34)); b(70, 26, 10, 1, dk(K, .16)); pill(g, 81, 20, 3, 11, 1, '#dfe3ea'); for (let y = 21; y < 30; y += 2) b(82, y, 2, 1, '#6a7088');
+  b(4, 34, 78, 2, lt(K, .34)); b(4, 41, 78, 3, '#1c1f30');
+  // glass all round, then a tall roof on top
+  for (let i = 0; i < 19; i++) { const e = i / 18; b(13 - Math.round(e * 2), 8 + i, 50 + Math.round(e * 5), 1, i < 10 ? '#4a7c9c' : '#365f80'); b(61 + Math.round(e * 2), 9 + i, 3, 1, '#9cd4e6'); b(11, 11 + (i >> 1), 1, 1, '#8fcadc'); }
+  b(14, 25, 49, 9, '#5a93b4'); b(14, 25, 49, 1, '#a9d6e6'); for (const x of [30, 46]) b(x, 24, 3, 11, K); for (const x of [17, 34, 51]) for (let i = 0; i < 6; i++) b(x + 6 - i, 26 + i, 3, 1, '#d4f0f6'); b(52, 28, 5, 5, '#e8b48c'); b(52, 26, 5, 2, '#5a4a44'); b(20, 28, 5, 5, '#c88a64'); b(20, 27, 5, 2, '#2a2434');
+  pill(g, 13, 3, 48, 21, 5, K); pill(g, 15, 4, 43, 16, 4, lt(K, .22)); pill(g, 18, 6, 36, 11, 3, lt(K, .3)); b(18, 5, 30, 2, lt(K, .62)); b(15, 21, 44, 1, dk(K, .4)); b(20, 18, 34, 1, lt(K, .1));
+  // doors, handles, lights and bumpers
+  b(47, 35, 1, 8, '#171a28'); b(30, 35, 1, 8, '#171a28'); b(41, 37, 4, 1, '#c4ccd8'); b(25, 37, 4, 1, '#c4ccd8'); b(78, 31, 5, 5, '#fff0b0'); b(79, 32, 2, 2, '#ffffff'); b(2, 29, 3, 6, '#e8503f'); b(2, 35, 3, 2, '#ffb03a'); b(80, 40, 5, 3, '#dfe3ea'); b(1, 40, 5, 3, '#dfe3ea'); b(62, 30, 3, 3, K); b(63, 30, 2, 2, '#c4ccd8');
+  for (const x of [19, 66]) wheelAt(b, g, x, 44, 7, K, f);
+  const c = finish(g, .14, .2), out = way > 0 ? c : mirrored(c), h = out.getContext('2d'), s = way > 0 ? 28 : W - 56; box(h, s, 8, 28, 10, '#6a3c14'); box(h, s + 1, 8, 26, 9, '#ffb03a'); box(h, s + 1, 8, 26, 1, '#ffe0a0'); sign(h, 'TAXI', s + 14, 9, '#3a2010'); return out;
 }
 // A swan, side on: a tall curved neck, folded wing with its feathers in rows, and a tail that points up. Four frames, so the head nods and the rings on the water spread.
 const SWAN = ['#ffffff', '#e4eef8', '#c0d4e8', '#94aeca'];
@@ -598,8 +625,8 @@ function paintUK(place) {
   place.sheep = SHEEP.map(([x, y, way], i) => Object.assign(sheep(x, y - 6, i & 1, way, 12), { n: i }));
   place.flock = [[1088, 742, 0, 1], [1014, 604, 1, 1], [1258, 700, 0, -1], [1166, 418, 1, 1]].map(([x, y, kind, way]) => sheep(x, y, kind, way, 30)); place.ewe = place.flock[3]; place.lamb = sheep(1132, 421, 1, 1, 0, 1);
   // things that move: buses and a taxi on the road, swans on the river, and somebody in the lake
-  const wheels = (art, way) => [0, 1, 2, 3].map(f => art(way, f)), glow = way => [[way > 0 ? 9 : 13, 18, 78, 11], [way > 0 ? 22 : 27, 37, 51, 10]];
-  place.traffic = [put(wheels(busArt, 1), 380, 350, { roams: 1, way: 1, long: 50, pace: 58, glow: glow(1), halo: [[94, 48]] }), put(wheels(busArt, -1), 1030, 371, { roams: 1, way: -1, long: 50, pace: 52, glow: glow(-1), halo: [[6, 48]] }), put(wheels(taxiArt, 1), -260, 350, { roams: 1, way: 1, long: 30, pace: 58, glow: [[16, 11, 24, 8], [55, 22, 3, 4]], halo: [[57, 24]] })];
+  const wheels = (art, way) => [0, 1, 2, 3].map(f => art(way, f));
+  place.traffic = [put(wheels(busArt, 1), 380, 350, { roams: 1, way: 1, long: 56, pace: 58, glow: busGlow(1), halo: [[110, 74]] }), put(wheels(busArt, -1), 1030, 371, { roams: 1, way: -1, long: 56, pace: 52, glow: busGlow(-1), halo: [[6, 74]] }), put(wheels(taxiArt, 1), -260, 350, { roams: 1, way: 1, long: 41, pace: 58, glow: [[29, 8, 26, 9], [14, 25, 49, 9], [78, 31, 5, 5]], halo: [[81, 33]] })];
   place.birds = [...birds, ...[[740, 462], [742, 672]].map(([x, y], i) => put([0, 1, 2, 3].map(swanArt), x, y, { roams: 1, z: -200, fps: 2.4, wake: 1, hx: x, hy: y, tx: x, ty: y, r: 56, v: 12, rest: i, flip: i === 1, ok: (a, c) => a > riverMid(c) - riverHalf(c) + 28 && a < riverMid(c) - 30 && c > DECK[1] + 66 }))];
   // the swans keep to the left and leave the middle to the boat. The one further down has a cygnet, who stays close behind her
   place.mother = place.birds[place.birds.length - 1]; place.cygnet = put([0, 1, 2, 3].map(cygnetArt), 780, 676, { roams: 1, z: -200, fps: 3.2, flip: true }); place.nessie = put(monsterArt(0), 1176, 298, { roams: 1, z: -58, up: 0 });   // in front of the castle, behind anybody on the path
@@ -669,7 +696,7 @@ function ukMove(place, dt, t, people, calm2) {
   for (const s of ukFish) { s.x += s.v * dt; const off = s.x - riverMid(s.y); if (Math.abs(off) > riverHalf(s.y) - 48) s.v = -Math.sign(off) * Math.abs(s.v); }
   for (const c of place.traffic) {
     const nose = c.x + c.way * c.long, stop = people.some(p => Math.abs(p.y - c.y + 2) < 13 && (p.x - nose) * c.way > -c.long * 2 && (p.x - nose) * c.way < 34) || place.traffic.some(o => o !== c && o.way === c.way && (o.x - c.x) * c.way > 0 && (o.x - c.x) * c.way < o.long + c.long + 16);
-    c.now = Math.max(0, Math.min(c.pace, (c.now ?? c.pace) + (stop ? -190 : 60) * dt)); c.run = (c.run || 0) + c.now * dt; c.fps = c.now > 2 ? 9 : 0; c.x += c.way * c.now * dt; if (c.way > 0 ? c.x > UW + 90 : c.x < -90) c.x = c.way > 0 ? -90 - hash(t | 0, 3) * 160 : UW + 90 + hash(t | 0, 4) * 160;
+    c.now = Math.max(0, Math.min(c.pace, (c.now ?? c.pace) + (stop ? -190 : 60) * dt)); c.run = (c.run || 0) + c.now * dt; c.fps = c.now > 2 ? 9 : 0; c.x += c.way * c.now * dt; if (c.way > 0 ? c.x > UW + 90 : c.x < -90) { const last = place.traffic.filter(o => o !== c && o.way === c.way).map(o => (o.x * c.way) - o.long - c.long - 24); c.x = c.way * Math.min(c.way > 0 ? -90 - hash(t | 0, 3) * 160 : -UW - 90 - hash(t | 0, 4) * 160, ...last); }
   }
 }
 
@@ -740,7 +767,7 @@ function londonView(hour) {
   // both stand across the water, so the wall in front hides their feet
   pic(towerBridgeArt(), 62, 180, towerLights(0)); for (let y = 138; y < 150; y++) for (let x = 0; x < 240; x += 2) ukWater(g, x, y, S.water, y + 200); pic(clockTowerArt(), -2, 234, [[20, 74, 36, 36]]);
   b(0, 148, 240, 42, '#cfc8cc'); b(0, 145, 240, 4, '#ece8ee'); b(0, 149, 240, 2, '#a49ca8'); for (let y = 152; y < 190; y += 12) { b(0, y, 240, 1, '#b0a8b4'); for (let x = (y / 12 & 1) * 10; x < 240; x += 20) b(x, y, 1, 12, '#b0a8b4'); }
-  pic(busArt(-1, 0), 150, 164, [[13, 18, 78, 11], [27, 37, 51, 10]]); pic(phoneBoxArt(), 4, 180, [[7, 13, 20, 42]]);
+  pic(busArt(-1, 0), 144, 166, busGlow(-1)); pic(phoneBoxArt(), 4, 180, [[7, 13, 20, 42]]);
   const lit = hour && shade(g.canvas, hour, null, lamps); back.drawImage(lit || g.canvas, 0, 0); return back.canvas;
 }
 // What you see from the London Eye: a tall picture that slides past the glass on the way up and down again
@@ -761,13 +788,42 @@ const eyeView = hour => eyeViews[hour] ||= (() => {
   back.drawImage(hour ? shade(g.canvas, hour, null, lamps, 200) : g.canvas, 0, 0); return back.canvas;
 })();
 // The view through the glass. high runs from 0 on the ground to 1 at the top. rider is the back of you, and pet your cat
+// The inside of a pod: white ribs that meet in a point overhead, two steel rails, a wooden floor and a long slatted bench. u is how far to the side you look, from -1 to 1.
+const podFrames = {};
+const podFrame = hour => podFrames[hour] ||= (() => {
+  const g = sheet(240, 190), b = (x, y, w, h, c) => box(g, Math.round(x), Math.round(y), w, h, c), W = '#f4f5f8', S = '#c4cad6', D = '#7c869a', U = x => (x - 120) / 120;
+  const ring = x => 58 - 11 * U(x) ** 2, railA = x => 108 + 7 * U(x) ** 2, railB = x => 128 + 11 * U(x) ** 2, edge = x => 147 + 17 * U(x) ** 2;
+  // a little blue in the curved glass of the roof
+  g.globalAlpha = .14; for (let x = 0; x < 240; x++) b(x, 0, 1, Math.round(ring(x)), '#3f78c8'); g.globalAlpha = .2; for (const [x0, n] of [[34, 9], [48, 3], [176, 12], [196, 4]]) for (let y = 66; y < 140; y++) b(x0 - (y - 66) * .28, y, n, 1, '#ffffff'); for (let k = 0; k < 40; k++) { b(74 + k, 40 - Math.sin(k / 40 * 3) * 9, 1, 2, '#ffffff'); b(136 + k, 34 - Math.sin(k / 40 * 3) * 7, 1, 1, '#ffffff'); } g.globalAlpha = 1;
+  // the floor: planks that run towards the window, with a thin white line let into them
+  for (let y = 145; y < 190; y++) for (let x = 0; x < 240; x++) { if (y < edge(x)) continue; const p = (x - 120) / (y - 96) * 5.2 + 60, n = p | 0, w = hash(n, 5), c = mix('#8a5f4a', w > .5 ? '#a87a5c' : '#6c4640', Math.abs(w - .5)); b(x, y, 1, 1, p - n < .09 ? '#4a3038' : hash(n, (y + n * 7) / 15 | 0) > .86 ? dk(c, .1) : c); }
+  for (let y = 158; y < 190; y++) for (const s of [-1, 1]) b(120 + s * (y - 96) * .86, y, 1, 1, '#e4dcd4'); for (let x = 68; x < 172; x++) b(x, 158, 1, 1, '#e4dcd4');
+  // the sill, with a bright panel under the glass on both sides
+  for (let x = 0; x < 240; x++) { const y = Math.round(edge(x)), side = Math.abs(U(x)); if (side > .56) { b(x, y - 13, 1, 9, '#c02c68'); b(x, y - 13, 1, 2, '#e0588c'); } b(x, y - 5, 1, 1, D); b(x, y - 4, 1, 5, W); b(x, y, 1, 1, S); b(x, y + 1, 1, 1, '#4a3a44'); }
+  for (const x of [25, 214]) { const y = Math.round(edge(x)) - 9; for (let k = 0; k < 16; k++) { const a = k / 16 * 6.283; b(x + Math.cos(a) * 3.4, y + Math.sin(a) * 3.4, 1, 1, '#ffd8e6'); } b(x, y - 2, 1, 5, '#ffd8e6'); b(x - 2, y, 5, 1, '#ffd8e6'); }
+  // ribs. Each point gets a dark edge, a white body and a shaded right side
+  const rib = (pts, w) => { for (const pass of [0, 1, 2]) for (const [x, y] of pts) if (!pass) b(x - w / 2 - 1, y - w / 2 - 1, w + 2, w + 2, D); else if (pass === 1) b(x - w / 2, y - w / 2, w, w, S); else b(x - w / 2, y - w / 2, w - 2, w - 2, W); }, curve = (P, n = 90) => Array.from({ length: n + 1 }, (_, i) => { const t = i / n; return [0, 1].map(k => (1 - t) ** 2 * P[0][k] + 2 * (1 - t) * t * P[1][k] + t * t * P[2][k]); });
+  for (const s of [-1, 1]) { const X = v => 120 + s * v; rib(curve([[X(0), -8], [X(82), -4], [X(126), 40]]), 6); rib(curve([[X(0), 7], [X(40), 22], [X(56), ring(X(56))]]), 6); rib(curve([[X(56), ring(X(56))], [X(78), 104], [X(60), edge(X(60))]]), 7); }
+  rib([[120, -2], [120, 2], [120, 6], [120, 9]], 6); b(118, 7, 4, 4, '#8c96a8'); b(119, 8, 1, 1, '#ffffff');
+  for (const [q, h] of [[ring, 7]]) for (let x = 0; x < 240; x++) { const y = Math.round(q(x)) - 3; b(x, y - 1, 1, h + 2, D); b(x, y, 1, h, S); b(x, y, 1, h - 2, W); b(x, y, 1, 1, '#ffffff'); } for (const x of [62, 178]) { b(x - 1, ring(x) - 1, 3, 3, '#8c96a8'); b(x - 1, ring(x) - 1, 1, 1, '#ffffff'); }
+  // round steel rails, held by brackets on the ribs
+  for (const r of [railA, railB]) { for (let x = 0; x < 240; x++) { const y = Math.round(r(x)); b(x, y - 1, 1, 5, '#5a6478'); b(x, y, 1, 3, '#b8c2d0'); b(x, y, 1, 1, '#ffffff'); b(x, y + 2, 1, 1, '#8490a4'); } for (const x of [52, 188]) { b(x - 2, r(x) + 3, 5, 5, '#5a6478'); b(x - 1, r(x) + 3, 3, 4, '#a8b2c2'); } }
+  // the big white frame you stand in, with its air vents
+  for (const s of [-1, 1]) for (let y = 0; y < 190; y++) { const w = Math.round(5 + Math.min(1, ((y - 118) / 72) ** 2) * 11); for (let k = 0; k <= w; k++) b(s < 0 ? k : 239 - k, y, 1, 1, k === w ? D : k > w - 3 ? S : W); } for (const s of [0, 1]) { b(s ? 230 : 2, 172, 8, 13, D); for (let y = 173; y < 184; y += 2) b(s ? 231 : 3, y, 6, 1, '#2f3648'); }
+  // the bench, wide end towards you
+  for (let y = 161; y < 190; y++) { const t = (y - 161) / 29, w = Math.round(13 + Math.sin(Math.min(1, t * 1.3) * 1.57) * 19), x = 120 - w; b(x - 1, y, w * 2 + 2, 1, '#4a3038'); b(x, y, w * 2, 1, '#dcc09a'); b(x, y, 2, 1, '#f4e0c0'); b(x + w * 2 - 3, y, 3, 1, '#b08c68'); if (y > 164) { b(x + 7, y, w * 2 - 14, 1, y % 4 < 2 ? '#c8945c' : y % 4 === 2 ? '#8a5838' : '#4a2c28'); } } b(108, 160, 24, 1, '#4a3038'); b(108, 161, 24, 2, '#f4e0c0');
+  if (!hour) return g.canvas; const c = sheet(240, 190); c.drawImage(g.canvas, 0, 0); c.globalAlpha = hour === 'night' ? .62 : .7; c.drawImage(shade(g.canvas, hour), 0, 0); return c.canvas;
+})();
+const nextPods = {}, nextPod = hour => nextPods[hour] ||= (() => {
+  const g = sheet(35, 36), b = (...a) => box(g, ...a); b(14, 0, 6, 12, '#a4b4c8'); oval(g, 17, 21, 17, 12, '#3a4a68'); oval(g, 17, 21, 16, 11, '#a8d4e8'); b(7, 13, 16, 3, '#f4fcff'); for (const x of [11, 21]) b(x, 11, 2, 20, '#eef2f8'); b(2, 20, 30, 2, '#eef2f8'); b(6, 27, 22, 2, '#6a7c98'); return hour ? shade(g.canvas, hour) : g.canvas;
+})();
 function drawPod(g, high, rider, pet, t) {
-  const b = (...a) => box(g, ...a), F = '#5a6a88'; g.drawImage(eyeView(skyHour), 0, -Math.round(76 + (1 - high) * (EYE_H - 266)));
+  g.drawImage(eyeView(skyHour), 0, -Math.round(76 + (1 - high) * (EYE_H - 266)));
   // the next pod along, going past outside
-  const q = 1 - high, X = 196, Y = Math.round(-30 + q * 20 + Math.sin(t) * 1); g.globalAlpha = .9; pill(g, X, Y + 40, 34, 22, 8, F); pill(g, X + 1, Y + 41, 32, 20, 7, '#cfe8f4'); b(X + 2, Y + 53, 30, 2, '#7090ac'); g.globalAlpha = 1;
-  g.globalAlpha = .16; for (let i = 0; i < 190; i++) { b(60 - i * .3 | 0, i, 16, 1, '#ffffff'); b(150 - i * .3 | 0, i, 7, 1, '#ffffff'); } g.globalAlpha = 1;
-  for (const x of [0, 78, 158, 234]) { b(x, 0, 6, 190, F); b(x, 0, 2, 190, '#a4b4c8'); b(x + 5, 0, 1, 190, '#3a4660'); } for (const y of [0, 142]) { b(0, y, 240, 5, F); b(0, y, 240, 2, '#c4d0de'); } b(0, 164, 240, 26, '#4a566e'); b(0, 164, 240, 2, '#8c9cb4'); for (let x = 10; x < 240; x += 14) b(x, 172, 8, 2, '#5a6884');
-  if (rider) { g.drawImage(rider, 84, 86, rider.width * 2, rider.height * 2); if (pet) g.drawImage(pet, 146, 176 - pet.height * 1.5 | 0, pet.width * 1.5 | 0, pet.height * 1.5 | 0); }
+  g.drawImage(nextPod(skyHour), 189, Math.round(52 + (1 - high) * 22 + Math.sin(t)));
+  g.drawImage(podFrame(skyHour), 0, 0);
+  // you sit on the end of the bench with your back to us
+  if (rider) { const cut = Math.round(rider.height * .76); g.fillStyle = '#2a1c4844'; g.fillRect(104, 171, 34, 3); g.drawImage(rider, 0, 0, rider.width, cut, 120 - rider.width, 173 - cut * 2, rider.width * 2, cut * 2); if (pet) g.drawImage(pet, 147, 183 - pet.height * 1.5 | 0, pet.width * 1.5 | 0, pet.height * 1.5 | 0); }
 }
 ZOOMS.eye = { items: [], back() {} };
 // The museum hall. Tap each of the three things in it.
