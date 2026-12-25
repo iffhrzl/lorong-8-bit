@@ -129,12 +129,13 @@ const ZOOMS = {
 function tableTop(g) {
   g.save(); g.scale(2, 2); floorTiles(g, 0, 0, 120, 96, 'mosaic'); g.restore(); g.fillStyle = '#2a1c4833'; g.fillRect(0, 0, ZW, 90);
   const w = '#8a5236'; for (const x of [88, 144]) { box(g, x, 6, 9, 62, OUT); box(g, x + 1, 7, 7, 60, w); box(g, x + 1, 7, 2, 60, lt(w, .3)); } pill(g, 84, 0, 73, 16, 5, OUT); pill(g, 85, 0, 71, 14, 5, lt(w, .12)); box(g, 90, 2, 58, 2, lt(w, .45)); for (const x of [108, 128]) box(g, x, 14, 6, 50, dk(w, .1)); pill(g, 78, 56, 85, 22, 6, OUT); pill(g, 79, 56, 83, 19, 6, lt(w, .26));
-  oval(g, 120, 142, 119, 68, OUT); oval(g, 120, 141, 118, 67, '#8a5230'); oval(g, 120, 136, 118, 66, '#b87a4a'); oval(g, 120, 134, 114, 63, '#fbf8f6'); oval(g, 112, 128, 96, 50, '#ffffff');
-  for (let i = 0; i < 26; i++) { let x = 20 + hash(i, 21) * 190, y = 84 + hash(i, 22) * 96; for (let k = 0; k < 22; k++) { x += 1; y += (hash(i * 40 + k, 23) - .45) * 1.6; if (((x - 120) / 108) ** 2 + ((y - 134) / 57) ** 2 < 1) box(g, x | 0, y | 0, 2, 1, i % 3 ? '#e6e0ea' : '#d4ccda'); } }
-  // a folded napkin for the fork and spoon, and a tissue box
-  box(g, 59, 88, 38, 42, OUT); box(g, 60, 89, 36, 40, '#f4e6d0'); for (let y = 0; y < 40; y += 4) for (let x = 0; x < 36; x += 4) if ((x + y) % 8 === 0) box(g, 60 + x, 89 + y, 4, 4, '#e89a90'); else if ((x >> 2) % 2) box(g, 60 + x, 89 + y, 4, 4, '#f4c4b8'); box(g, 60, 89, 36, 1, '#ffffff'); box(g, 60, 127, 36, 2, '#c8a490');
-  box(g, 184, 84, 30, 18, OUT); box(g, 185, 85, 28, 9, '#8fd0c0'); box(g, 185, 94, 28, 7, '#5fa898'); pill(g, 193, 78, 13, 11, 2, '#ffffff');
+  // a marble top big enough for six dishes; it runs past both sides of the picture
+  oval(g, 120, 150, 164, 92, OUT); oval(g, 120, 149, 163, 91, '#8a5230'); oval(g, 120, 143, 163, 88, '#b87a4a'); oval(g, 120, 142, 158, 84, '#fbf8f6'); oval(g, 112, 134, 132, 68, '#ffffff');
+  for (let i = 0; i < 40; i++) { let x = -6 + hash(i, 21) * 232, y = 70 + hash(i, 22) * 116; for (let k = 0; k < 22; k++) { x += 1; y += (hash(i * 40 + k, 23) - .45) * 1.6; if (((x - 120) / 152) ** 2 + ((y - 142) / 78) ** 2 < 1) box(g, x | 0, y | 0, 2, 1, i % 3 ? '#e6e0ea' : '#d4ccda'); } }
+  box(g, 142, 56, 28, 18, OUT); box(g, 143, 57, 26, 9, '#8fd0c0'); box(g, 143, 66, 26, 7, '#5fa898'); pill(g, 150, 50, 13, 11, 2, '#ffffff');   // tissues
 }
+// The tin the fork and spoon stand in, at the back of the table
+function cutleryTin(g) { box(g, 97, 47, 38, 29, OUT); box(g, 98, 48, 36, 27, '#a9b8c8'); box(g, 98, 48, 5, 27, '#dfe8f0'); box(g, 127, 48, 7, 27, '#7a8a9e'); box(g, 98, 48, 36, 2, '#eef4f8'); box(g, 98, 55, 36, 8, '#d8433f'); box(g, 98, 55, 36, 1, '#f08a7a'); box(g, 98, 62, 36, 1, '#a02c34'); }
 
 // Fork and spoon, with warm wooden handles. kind 0 is the fork, 1 is the spoon
 function cutlery(kind) {
