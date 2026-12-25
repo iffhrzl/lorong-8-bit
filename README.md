@@ -1,5 +1,7 @@
 # Lorong 8-Bit
 
+https://github.com/user-attachments/assets/604b0770-7b84-4ff3-82c6-dbd232119814
+
 A pixel art walk around a Malaysian neighbourhood by the sea, seen from above. Doors with a yellow mat lead inside: Kedai Kopi, Kedai Buku, Kedai Runcit, Kedai Bunga, Kedai Kek, Arked Lorong 8 and Nek Som's house, which has an upstairs.
 
 ## Japan
