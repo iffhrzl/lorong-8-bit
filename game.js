@@ -923,6 +923,7 @@ function drawLook(dt) {
 let scroll = null, inked, walkTo = null;
 const MAP_SIGNS = { KOPI: 'kopi', BUKU: 'buku', RUNCIT: 'runcit', BUNGA: 'bunga', KEK: 'kek', ARKED: 'arked', 'NEK SOM': 'rumah', TEKSI: 'airport' };
 function openMap() {
+  if (here === rooms.japan) return openJapanMap();
   const k = 1 / 3;
   if (!inked) {
     const mini = sheet(WORLD_W * k, WORLD_H * k); mini.imageSmoothingEnabled = true; mini.scale(k, k);
@@ -930,12 +931,31 @@ function openMap() {
     [...PROPS].sort((a, b) => a.y - b.y).forEach(p => mini.drawImage(p.img, p.x - p.img.width / 2, p.y - p.img.height + 2));
     inked = inkMap(mini.canvas);
   }
-  play('paper', 1); mode = 'map'; path = []; held.clear(); near = null; $('prompt').hidden = true; clearBubbles();
   const labels = [['LORONG 6', 700, 246], ['LORONG 7', 350, 480], ['LORONG 8', 1000, 714], ['TAMAN', 1510, 560], ['PADANG', 850, 361], ['KAMPUNG', 640, 840], ['JETI', 1010, 1220]].map(([t, x, y]) => [t, x * k, y * k]);
   for (const [t, x, y] of [['KOPI', 288, 548], ['BUKU', 744, 76], ['RUNCIT', 412, 76], ['BUNGA', 288, 312], ['KEK', 992, 76], ['ARKED', 158, 548], ['NEK SOM', 1655, 70], ['TEKSI', 575, 716]]) labels.push([t, x * k, y * k, 1, MAP_SIGNS[t]]);
   spreadLabels(labels);
   const want = target(), goal = want && (want.room && want.room !== 'town' ? DOORS.find(d => d.room === want.room) : want), you = here === TOWN ? me : cameIn;
-  scroll = { t: 0, dir: 1, map: inked, labels, pins: [...goal ? [[goal.x * k, goal.y * k, '#f2a92a', 1]] : [], [you.x * k, you.y * k, '#d9343c']], pan: { x: 0, y: 0 }, you: { x: you.x * k, y: you.y * k } };
+  unrollMap({ k, map: inked, labels }, goal, you);
+}
+// Away from home, the scroll shows where you are instead. A red sign here walks you there, as there is nothing to look inside.
+const JAPAN_SIGNS = [['MT FUJI', 300, 82, 'fuji', 'Mount Fuji'], ['HUT', 406, 168, 'hut', 'the hut'], ['TORII', 560, 300, 'shrine', 'the torii path and its shrine'], ['TEMPLE', 182, 400, 'souvenir', 'the temple gate and its stalls'],
+  ['RAMEN', 456, 420, 'ramen', 'the ramen shop'], ['DRINKS', 612, 470, 'vending', 'the vending machines'], ['AIRPORT', 356, 322, 'busstop', 'the bus stop, to fly home']];
+const STAMP_STOPS = { fuji: 'fuji', torii: 'shrine', temple: 'souvenir', city: 'ramen' }, inkedJapan = {}, inJapan = id => stops.find(s => s.room === 'japan' && s.id === id);
+function openJapanMap() {
+  const k = .77, R = rooms.japan;
+  const map = inkedJapan[tripSeason] ||= (() => {
+    const mini = sheet(R.w * k | 0, R.h * k | 0); mini.imageSmoothingEnabled = true; mini.scale(k, k); japanBack(mini, R, 0, 0, 0, 0, 0);
+    [...R.props].sort((a, b) => a.y + (a.z || 0) - b.y - (b.z || 0)).forEach(p => mini.drawImage(p.img, p.x - p.img.width / 2, p.y - p.img.height + 2)); return inkMap(mini.canvas);
+  })();
+  const labels = [['LAKE', 150, 226], ['CITY', 554, 552]].map(([t, x, y]) => [t, x * k, y * k]); for (const [t, x, y, id] of JAPAN_SIGNS) labels.push([t, x * k, y * k, 1, id]); spreadLabels(labels);
+  const next = LANDMARKS.find(([id]) => !trip.stamps.includes(id));
+  unrollMap({ k, map, labels, japan: true }, inJapan(next ? STAMP_STOPS[next[0]] : 'busstop').spot, me);
+}
+function unrollMap(S, goal, you) {
+  play('paper', 1); mode = 'map'; path = []; held.clear(); near = null; $('prompt').hidden = true; clearBubbles(); const k = S.k;
+  scroll = { t: 0, dir: 1, ...S, pins: [...goal ? [[goal.x * k, goal.y * k, '#f2a92a', 1]] : [], [you.x * k, you.y * k, '#d9343c']], pan: { x: 0, y: 0 }, you: { x: you.x * k, y: you.y * k } };
+  $('maphint').textContent = S.japan ? 'Tap a red sign to walk there' : 'Tap a red sign to look inside'; $('signs').setAttribute('aria-label', S.japan ? 'Walk to' : 'Look inside');
+  $('parchment').setAttribute('aria-label', `Map of ${S.japan ? 'the place you are visiting in Japan' : 'the neighbourhood'} on an old paper scroll. The red pin is you, the yellow pin is where to go next, and your friends have pins with their names.`);
   $('scroll').hidden = false; mapWho = ''; makeSigns(); mapFriends(); fitMap(); $('unroll').focus({ preventScroll: true });
 }
 // Signs that would sit on top of each other are nudged apart, sideways
@@ -951,16 +971,17 @@ let mapWho = '';
 function mapFriends() {
   const list = [...friends.values()].sort((a, b) => a.pal - b.pal).map((f, i) => {
     const room = doorFor(f.room), at = room === 'town' ? f : DOORS.find(d => d.room === room) || f, where = f.room === 'town' ? placeName(f.x, f.y) : f.room === 'away' ? 'away on a trip' : rooms[f.room]?.name || 'Lorong 8';
-    return { f, name: f.name, where, x: at.x / 3, y: at.y / 3, col: PIN_COLS[i % PIN_COLS.length] };
+    // in Japan, only friends who are there too get a pin
+    const on = !scroll.japan || f.room === 'japan', p = scroll.japan ? f : at; return { f, name: f.name, where, on, x: p.x * scroll.k, y: p.y * scroll.k, col: PIN_COLS[i % PIN_COLS.length] };
   });
   scroll.pals = list; for (const l of scroll.labels) if (l[3]) l[5] = list.filter(p => p.f.room !== 'town' && doorFor(p.f.room) === l[4]).length;
-  const key = list.map(p => p.f.id + p.name + p.where + p.col).join();
+  const key = list.map(p => p.f.id + p.name + p.where + p.col + p.on).join();
   if (key === mapWho) return; const was = mapWho.length > 0 !== key.length > 0; mapWho = key;
   const focused = document.activeElement?.dataset?.pal;
   $('mappals').replaceChildren(...list.map(p => {
     const b = document.createElement('button'), dot = document.createElement('i'), who2 = document.createElement('b'), at = document.createElement('span');
-    dot.style.background = p.col; who2.textContent = p.name; at.textContent = p.where; b.dataset.pal = p.f.id; b.title = 'Show on the map'; b.append(dot, who2, at);
-    b.onclick = () => { const q = scroll?.pals.find(q => q.f.id === p.f.id); if (q) panMap(q.x - (scroll.w - 52) / 2, q.y - (scroll.h - 28) / 2); }; return b;
+    dot.style.background = p.col; who2.textContent = p.name; at.textContent = p.where; b.dataset.pal = p.f.id; if (p.on) b.title = 'Show on the map'; b.append(dot, who2, at);
+    b.onclick = () => { const q = scroll?.pals.find(q => q.f.id === p.f.id); if (q?.on) panMap(q.x - (scroll.w - 52) / 2, q.y - (scroll.h - 28) / 2); }; return b;
   }));
   $('mappals').hidden = !list.length; if (focused) $('mappals').querySelector(`[data-pal="${focused}"]`)?.focus({ preventScroll: true }); if (was && scroll.w) fitMap();
 }
@@ -986,23 +1007,25 @@ function rollMap(dt) {
 let dragging = null;
 $('parchment').addEventListener('pointerdown', e => { if (scroll) { dragging = { x: e.clientX + scroll.pan.x, y: e.clientY + scroll.pan.y, at: [e.clientX, e.clientY] }; $('parchment').setPointerCapture(e.pointerId); } });
 $('parchment').addEventListener('pointermove', e => { if (dragging && scroll) panMap(dragging.x - e.clientX, dragging.y - e.clientY); else if (scroll) $('parchment').classList.toggle('near', !!signAt(e)); });
-$('parchment').addEventListener('pointerup', e => { const d = dragging; if (d && scroll && Math.hypot(e.clientX - d.at[0], e.clientY - d.at[1]) < 7) { const room = signAt(e); if (room) openPeek(room); } });
+$('parchment').addEventListener('pointerup', e => { const d = dragging; if (d && scroll && Math.hypot(e.clientX - d.at[0], e.clientY - d.at[1]) < 7) { const room = signAt(e); if (room) useSign(room); } });
 for (const t of ['pointerup', 'pointercancel']) $('parchment').addEventListener(t, () => dragging = null);
 $('unroll').onclick = closeMap;
 $('scroll').addEventListener('pointerdown', e => { if (e.target === $('scroll')) closeMap(); });
 
+function useSign(id) { if (!scroll.japan) return openPeek(id); walkTo = inJapan(id); closeMap(); }
 // Every building you can enter has a red sign. Tap the sign or the building itself.
 function signAt(e) {
   if (scroll.t < .9) return null; const r = $('parchment').getBoundingClientRect(), S = scroll, x = e.clientX - r.left - 34 + S.pan.x, y = e.clientY - r.top - ROLL - 14 + S.pan.y;
   const sign = S.labels.find(([t, a, b, shop]) => shop && Math.abs(x - a) < labelWide(t) / 2 + 3 && Math.abs(y - b) < 16); if (sign) return sign[4];
+  if (S.japan) { const X = x / S.k, Y = y / S.k; return stops.find(s => s.room === 'japan' && s.id !== 'fuji' && X > s.hit[0] && Y > s.hit[1] && X < s.hit[2] && Y < s.hit[3])?.id || null; }
   return DOORS.find(d => { const taxi = d.room === 'airport'; return Math.abs(x * 3 - d.x) < (taxi ? 40 : 58) && y * 3 < d.y + 8 && y * 3 > d.y - (taxi ? 44 : 130); })?.room || null;
 }
 // The same signs as real buttons, for keyboards and screen readers
 function makeSigns() {
-  $('signs').replaceChildren(...scroll.labels.filter(l => l[3]).map(l => { const b = document.createElement('button'); b.onclick = () => openPeek(l[4]); b.onfocus = () => { if (scroll) panMap(l[1] - (scroll.w - 52) / 2, l[2] - (scroll.h - 28) / 2); }; l[6] = b; return b; }));
+  $('signs').replaceChildren(...scroll.labels.filter(l => l[3]).map(l => { const b = document.createElement('button'); b.onclick = () => useSign(l[4]); b.onfocus = () => { if (scroll) panMap(l[1] - (scroll.w - 52) / 2, l[2] - (scroll.h - 28) / 2); }; l[6] = b; return b; }));
 }
 function placeSigns() {
-  const S = scroll; for (const l of S.labels) if (l[6]) { const w = labelWide(l[0]), text = `Look inside ${rooms[l[4]].name}${l[5] ? `, ${l[5]} ${l[5] > 1 ? 'friends' : 'friend'} here` : ''}`; Object.assign(l[6].style, { left: 34 - S.pan.x + l[1] - w / 2 + 'px', top: ROLL + 14 - S.pan.y + l[2] - 10 + 'px', width: w + 'px', height: '21px' }); if (l[6].getAttribute('aria-label') !== text) l[6].setAttribute('aria-label', text); }
+  const S = scroll; for (const l of S.labels) if (l[6]) { const w = labelWide(l[0]), text = S.japan ? `Walk to ${JAPAN_SIGNS.find(j => j[3] === l[4])[4]}` : `Look inside ${rooms[l[4]].name}${l[5] ? `, ${l[5]} ${l[5] > 1 ? 'friends' : 'friend'} here` : ''}`; Object.assign(l[6].style, { left: 34 - S.pan.x + l[1] - w / 2 + 'px', top: ROLL + 14 - S.pan.y + l[2] - 10 + 'px', width: w + 'px', height: '21px' }); if (l[6].getAttribute('aria-label') !== text) l[6].setAttribute('aria-label', text); }
 }
 
 /* ---------- Looking inside a building from the map ---------- */
@@ -1055,7 +1078,8 @@ function onward() {
     goalPerson = d; path = route(beside(d)); return;
   }
   if (here === TOWN) { const d = stops.find(s => s.room === 'town' && s.leads === walkTo); walkTo = null; path = route(beside(d)); return; }
-  if (cart?.items.length || here === rooms.japan) return void (walkTo = null);
+  if (here === rooms.japan) { const p = walkTo; walkTo = null; if (p.spot) path = route(p.spot); return; }
+  if (cart?.items.length) return void (walkTo = null);
   goThrough(stops.find(s => s.room === here.id && s.leads === 'town') || stops.find(s => s.room === here.id && s.leads));
 }
 

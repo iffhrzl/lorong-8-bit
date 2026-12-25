@@ -111,7 +111,7 @@ function drawScroll(g, S, open, now) {
     for (const [t, x, y, , , n] of S.labels) if (n) { const X = Math.round(mx - pan.x + x), Y = Math.round(my - pan.y + y - 15); oval(g, X, Y, 10, 10, '#ffffff'); oval(g, X, Y, 8, 8, '#2f9458'); g.save(); g.translate(X - 5, Y - 7); g.scale(2, 2); sign(g, String(n), 2.5, 0, '#ffffff'); g.restore(); }
     const pin = (X, Y, ground, col) => { oval(g, X, ground, 5, 2, '#3a201855'); pill(g, X - 9, Y - 25, 18, 17, 6, '#3a2018'); pill(g, X - 7, Y - 23, 14, 13, 5, col); for (let i = 0; i < 9; i++) box(g, X - Math.round((8 - i) * .8), Y - 10 + i, Math.max(2, Math.round((8 - i) * 1.6)), 1, i < 1 ? col : '#3a2018'); pill(g, X - 3, Y - 20, 6, 6, 2, '#fff6e4'); };
     // friends first, so that your own pin and the next place to go stay on top
-    const pals = (S.pals || []).map(p => ({ ...p, X: Math.round(mx - pan.x + p.x), Y: Math.round(my - pan.y + p.y) }));
+    const pals = (S.pals || []).filter(p => p.on).map(p => ({ ...p, X: Math.round(mx - pan.x + p.x), Y: Math.round(my - pan.y + p.y) }));
     pals.forEach((p, i) => { p.X += 12 * pals.slice(0, i).filter(q => Math.abs(q.x - p.x) < 8 && Math.abs(q.y - p.y) < 8).length; pin(p.X, p.Y, p.Y, p.col); });
     for (const [x, y, col, hop] of S.pins) pin(Math.round(mx - pan.x + x), Math.round(my - pan.y + y) - (hop ? Math.round(Math.abs(Math.sin(now * 3)) * 5) : 0), Math.round(my - pan.y + y), col);
     // then their names, each in the first spot that doesn't cover a sign or another name
