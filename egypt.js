@@ -5,28 +5,30 @@ const EG = {
   grass: '#8cb85a', blade: '#6c9c48', sand: '#ecd09a', dune: '#e0bc80', path: '#dcb884', stone: '#d8b888', sky: ['#4aa4e0', '#fdeccb'], cloud: ['#ffffff', '#fdf3e2', '#ead2bc'],
   water: ['#1f7a94', '#3a9cae', '#7cc8c8', '#e4f8f0'], hills: ['#e8c898', '#d8ae78'], under: '#c8a468', shrub: ['#8cc05c', '#4c8444'], bits: ['#ffffff'],
 };
-const EW = 1320, EH = 800, EG_LAND = [700, 508];
+const EW = 1880, EH = 800, EG_LAND = [680, 512];
 const EG_MARKS = [['pyramid', 'Pyramids', 'Find the treasure room inside the biggest one'], ['symbols', 'Temple', 'Match the symbols on the wall'], ['nile', 'River Nile', 'Go sailing in a felucca'], ['souk', 'Souk', 'Bargain for a souvenir']];
 const EG_GIFTS = [['Brass lamp', 'It throws little stars all over the wall. No genie so far.', 200], ['Papyrus', 'A painting on paper made from river plants. It smells a bit like a library.', 120], ['Cat statue', 'Very old style, very straight back. It is judging your room.', 160]];
 const EG_CHATS = {
   nour: ['Welcome! The biggest pyramid has more than two million blocks. I have not counted. I trust the sign.', 'It is dark in there. Your torch shows only a little, but the lamps on the wall stay lit once you pass them.', 'People ask me who lost the sphinx\'s nose. It was not me. I was not even born.'],
   hassan: ['Ahlan! My boat has no engine. Only the wind, a big sail, and me shouting at both.', 'The Nile flows north, but the wind blows south. So you can always go home. Very kind river.', 'Sit in the middle, please. The cat can sit wherever it likes.'],
   mariam: ['First rule of the souk: never say yes to the first price. He will be disappointed.', 'Smell this one. Cumin. And this one. Also cumin. Different uncle.', 'If you want a better price, ask about his family. Then walk away, but slowly.'],
+  salem: ['Welcome to the desert! Sit, sit. The tea is almost ready. It has been almost ready since morning.', 'The wind carved these rocks. It took thousands of years. I just put a tent next to them.', 'At night there are more stars here than people in Cairo. And much less traffic.'],
   omar: ['That camel is called Mumtaz. It means excellent. He is not.', 'I raced a camel once. The camel did not know we were racing.', 'Do you have camels in Malaysia? No? Then what do you wait for at the traffic light?'],
 };
 // Where the land stops and the river starts: along the front, then up the right side to the horizon
-const nileBank = x => 640 + Math.sin(x / 47) * 5 + Math.sin(x / 19) * 2 - (x > 860 ? 456 * ((Math.min(x, 1245) - 860) / 380) ** 1.7 : 0);
-const farBank = x => 208 + Math.sin(x / 13) * 2 + (x - 1200) * .06;           // the other side, far away in the corner
-const ISLE = [1232, 676, 62, 24], onIsle = (x, y, m = 0) => ((x - ISLE[0]) / (ISLE[2] + m)) ** 2 + ((y - ISLE[1]) / (ISLE[3] + m + Math.sin(x / 11) * 2)) ** 2 < 1;   // a little green island
-const inNile = (x, y, m = 0) => y > nileBank(x) - m && y > 184 && !(x > 1180 && y < farBank(x)) && !onIsle(x, y);
+const nileBank = x => 640 + Math.sin(x / 47) * 5 + Math.sin(x / 19) * 2 - (x > 1420 ? 456 * ((Math.min(x, 1805) - 1420) / 380) ** 1.7 : 0);
+const farBank = x => 208 + Math.sin(x / 13) * 2 + (x - 1760) * .06;           // the other side, far away in the corner
+const ISLE = [1792, 676, 62, 24], onIsle = (x, y, m = 0) => ((x - ISLE[0]) / (ISLE[2] + m)) ** 2 + ((y - ISLE[1]) / (ISLE[3] + m + Math.sin(x / 11) * 2)) ** 2 < 1;   // a little green island
+const inNile = (x, y, m = 0) => y > nileBank(x) - m && y > 184 && !(x > 1740 && y < farBank(x)) && !onIsle(x, y);
+const SPRING = [1612, 300, 40, 14], inSpring = (x, y, m = 0) => ((x - SPRING[0]) / (SPRING[2] + m + Math.sin(y / 5) * 2)) ** 2 + ((y - SPRING[1]) / (SPRING[3] + m + Math.sin(x / 9) * 1.5)) ** 2 < 1;   // the spring at the desert camp
 const QUAY = [622, 630, 36, 58];                                               // the landing: x, y, width, length
 const onQuay = (x, y) => x > QUAY[0] && x < QUAY[0] + QUAY[2] && y > QUAY[1] - 8 && y < QUAY[1] + QUAY[3];
 
-/* ---------- Pyramids and the sphinx ---------- */
+/* ---------- Pyramids ---------- */
 
 // Two sides of a pyramid seen from one corner: the left one in the sun, the right one in the shade. Every course of blocks is a little step.
 const PYR_LIT = ['#fbe2ae', '#f0ce94', '#e2b87a', '#d0a267'], PYR_DIM = ['#c89a68', '#b4865a', '#9e7250', '#8a6048'];
-function pyramidArt(half, high, seed, { cap = 0, door = 0, rough = 1 } = {}) {
+function pyramidArt(half, high, seed, { cap = 0, door = 0, gold = 0, rough = 1 } = {}) {
   const low = Math.round(half * .1), g = sheet(half * 2 + 8, high + low + 8), cx = half + 4, b = (...a) => box(g, ...a), step = high > 120 ? 5 : high > 70 ? 4 : 3, rx = half * .24;
   for (let y = 0; y < high + low; y++) {
     const row = Math.floor(y / step), t = (row + 1) * step / high, L = Math.round(cx - half * t), R = Math.round(cx + half * t * .98), mid = cx + rx * t, seam = y % step;
@@ -34,6 +36,7 @@ function pyramidArt(half, high, seed, { cap = 0, door = 0, rough = 1 } = {}) {
       const left = x < mid, foot = left ? high + low * (x - (cx - half)) / (half + rx) : high + low * (cx + half - x) / (half - rx); if (y > foot) continue;
       const n = hash((x + row * 3 >> 2) + seed * 31, row), soft = haze(x * .05 + seed * 9, y * .07, 3 + seed), wear = haze(x * .16, y * .2, 17 + seed), T = left ? PYR_LIT : PYR_DIM;
       const smooth = cap && y / high < cap + (haze(x * .09, 2, seed + 30) - .5) * .1 + (haze(x * .3, 5, seed) - .5) * .05;
+      if (gold && y / high < .17) { const shine = (x + y * 2) % 23 < 3; b(x, y + 3, 1, 1, seam === step - 1 ? left ? '#d8962c' : '#a86a28' : left ? shine ? '#fffbd0' : '#ffd64a' : shine ? '#f2c14a' : '#d89a30'); continue; }
       if (smooth) { b(x, y + 3, 1, 1, left ? soft > .55 ? '#fff4d8' : '#fbe9c4' : soft > .5 ? '#d8b48c' : '#cca680'); continue; }
       let q = 1 + (soft > .62 ? 1 : 0) - (soft < .32 ? 1 : 0) + (n > .86 ? 1 : 0) - (n < .1 ? 1 : 0) + (wear > .74 && rough ? 1 : 0);
       if (seam === step - 1) q += 1; else if (!seam) q -= 1; if ((x + row * 5) % (step * 2 + 2) === 0 && seam && n > .3) q += 1;
@@ -48,32 +51,6 @@ function pyramidArt(half, high, seed, { cap = 0, door = 0, rough = 1 } = {}) {
   }
   return finish(g, .02, .1, .6);
 }
-// The sphinx, lying down and looking out over the river. Its nose has been missing for a very long time.
-function sphinxArt() {
-  const g = sheet(214, 124), b = (x, y, w, h, c) => box(g, Math.round(x), Math.round(y), Math.round(w), Math.round(h), c), T = ['#fbe2ae', '#efcb8e', '#ddb176', '#c4945f', '#a4764e', '#825a44'];
-  const inOval = (x, y, a, c, r, s) => ((x - a) / r) ** 2 + ((y - c) / s) ** 2 < 1, tone = (x, y, q) => { const band = haze(x * .03, y * .34, 23), n = hash(x >> 1, y); b(x, y, 1, 1, T[Math.max(0, Math.min(5, Math.round(q + (band > .6 ? .9 : band < .36 ? -.7 : 0) + (n > .93 ? 1 : 0))))]); };
-  // a low stone platform
-  for (let y = 100; y < 120; y++) for (let x = 6; x < 208; x++) { const k = (x + (y >> 2 & 1) * 7) % 15 === 0 || y % 5 === 4; if (y < 107 || k) b(x, y, 1, 1, y < 107 ? (x * 3 + y) % 17 ? '#e8c48c' : '#d8b07a' : '#8a6248'); else b(x, y, 1, 1, '#b88a5e'); } b(6, 100, 202, 1, '#fff0c8');
-  // the body: a long back, a round rump, and strata worn into it by the wind
-  for (let y = 40; y < 106; y++) for (let x = 8; x < 206; x++) {
-    const back = 66 - Math.sin((x - 40) / 96 * 1.4) * 9, body = x > 36 && x < 142 && y > back && y < 104, rump = inOval(x, y, 40, 82, 30, 25) && y < 104, chest = inOval(x, y, 140, 78, 20, 34) && y < 104; if (!(body || rump || chest)) continue;
-    tone(x, y, rump && !body ? 1 + (y - 62) / 18 + (x < 20 ? .6 : 0) : chest && x > 138 ? 1.2 + (y - 60) / 20 + (x - 138) / 12 : 1 + (y - back) / 17);
-  }
-  // back leg, then the long front paws
-  for (let y = 74; y < 105; y++) for (let x = 14; x < 92; x++) if (inOval(x, y, 48, 92, 27, 17) || x > 44 && x < 90 && y > 94) tone(x, y, .5 + (y - 76) / 11);
-  for (let i = 0; i < 40; i++) b(24 + i, 78 - Math.sin(i / 40 * 3.1) * 4 + i * .05, 1, 1, T[4]); for (const x of [80, 84, 88]) b(x, 98, 1, 6, T[5]);
-  for (const [y0, x0, dim] of [[88, 144, 1], [92, 134, 0]]) for (let y = y0; y < y0 + 13; y++) for (let x = x0; x < 206 - (dim ? 6 : 0); x++) { const end = 206 - (dim ? 6 : 0) - (y < y0 + 4 ? (y0 + 4 - y) ** 1.6 : 0); if (x < end && y < 105) tone(x, y, (dim ? 2.2 : .2) + (y - y0) / 5); }
-  for (const x of [190, 195, 200]) b(x, 98, 1, 6, T[5]); b(134, 104, 72, 1, T[5]);
-  // the headcloth, striped, falling to the shoulders on both sides
-  for (let y = 6; y < 66; y++) { const w = y < 14 ? 13 + (y - 6) * .9 : 20 + (y - 14) * .26, X = 143; for (let i = Math.round(-w); i < w; i++) { const u = i / w; if (y > 46 && Math.abs(i) < 11) continue; if (y > 58 && Math.abs(u) > .9) continue; const s = (y + Math.abs(i) * .4 | 0) % 6 < 2; b(X + i, y, 1, 1, u > .62 ? s ? T[5] : T[4] : u > .2 ? s ? T[4] : T[2] : s ? T[3] : T[1]); } }
-  b(124, 14, 38, 3, T[0]); b(124, 17, 38, 1, T[4]); b(141, 9, 5, 7, T[3]); b(142, 7, 3, 4, T[0]);
-  // the face
-  for (let y = 17; y < 53; y++) for (let x = 126; x < 162; x++) if (inOval(x, y, 144, 32, 13.5, 18.5)) tone(x, y, x < 138 ? .3 : x < 149 ? .9 : 2.3);
-  for (const x of [136, 147]) { b(x - 1, 27, 8, 1, T[4]); b(x, 30, 6, 3, '#6a4a3e'); b(x + 1, 30, 2, 2, T[0]); b(x - 1, 29, 8, 1, T[5]); b(x, 34, 6, 1, T[3]); }
-  b(142, 31, 3, 7, T[2]); b(141, 38, 6, 3, T[4]); b(142, 38, 4, 1, T[5]); b(139, 44, 11, 2, T[5]); b(138, 43, 1, 1, T[5]); b(150, 43, 1, 1, T[5]); b(140, 46, 9, 1, T[1]); for (const x of [128, 158]) { b(x, 28, 3, 9, T[2]); b(x + 1, 30, 1, 5, T[4]); }
-  b(136, 52, 16, 5, T[3]); b(136, 52, 16, 1, T[5]); return finish(g, .03, .12, .66);
-}
-
 /* ---------- The temple ---------- */
 
 // Little signs that people carved on walls here. Each is 13 by 13 and one colour, so walls, cards and stamps can all use them.
@@ -131,34 +108,6 @@ function ramArt() {
 
 /* ---------- The town and its market ---------- */
 
-// Flat-roofed houses, seen from high enough to look onto the roof. Washing, water tanks and all.
-const MUD = ['#e8b88a', '#dca878', '#f0cfa0', '#d89c84'], SHUT = ['#3f8a94', '#4a78a8', '#5a9a6a', '#8a5a3c'];
-function mudHouseArt(w, h, seed) {
-  const g = sheet(w + 6, h + 40), b = (...a) => box(g, ...a), C = MUD[seed & 3], S = SHUT[(seed * 3 + 1) & 3], H = i => hash(i, seed + 300), top = 32;
-  b(3, 8, w, top - 4, dk(C, .1)); b(6, 11, w - 6, top - 10, lt(C, .22)); for (let i = 0; i < w / 5; i++) b(7 + H(i) * (w - 12) | 0, 12 + H(i + 40) * (top - 14) | 0, 3, 1, dk(C, .08)); b(3, 8, w, 2, lt(C, .5)); b(3, 8, 2, top, lt(C, .4)); b(w + 1, 8, 2, top, dk(C, .2));
-  if (seed % 3 === 0) { b(12, 5, 14, 14, '#8a94a4'); b(12, 5, 14, 3, '#d4dce4'); b(12, 5, 4, 14, '#b4c0cc'); b(14, 19, 2, 4, '#5a5468'); b(23, 19, 2, 4, '#5a5468'); } else if (seed % 3 === 1) { for (const x of [10, w - 10]) b(x, 6, 2, 16, '#7a5238'); b(10, 8, w - 18, 1, '#f4ecdc'); ['#e0605a', '#ffffff', '#4a90c8', '#f2c14a'].forEach((c, i) => { if (15 + i * 11 < w - 18) { b(15 + i * 11, 9, 8, 10, c); b(15 + i * 11, 9, 8, 2, lt(c, .3)); } }); } else { oval(g, w >> 1, 16, 9, 6, '#a47850'); oval(g, w >> 1, 13, 9, 6, '#d8ccc0'); oval(g, (w >> 1) - 2, 12, 5, 3, '#f8f0e8'); }
-  // the front wall, with the ends of the roof beams poking out
-  b(3, top, w, h, C); b(3, top, w, 3, lt(C, .4)); b(3, top, 3, h, lt(C, .3)); b(w - 2, top, 5, h, dk(C, .18)); for (let i = 0; i < w * h / 40; i++) b(6 + H(i + 90) * (w - 12) | 0, top + 6 + H(i + 200) * (h - 10) | 0, 2 + (i & 3), 1, i & 1 ? dk(C, .07) : lt(C, .14)); for (let x = 9; x < w - 4; x += 8) { b(x, top + 6, 3, 3, '#7a5238'); b(x, top + 9, 3, 1, '#00000022'); } b(3, top + h - 5, w, 5, dk(C, .2));
-  // upstairs: a carved wooden bay window, or shutters. Downstairs: an arched door
-  const n = Math.max(1, Math.floor((w - 8) / 30)), gap = w / n; for (let i = 0; i < n; i++) { const x = Math.round(3 + gap * (i + .5)); if ((i + seed) % 2) { b(x - 10, top + 15, 20, 21, '#6a4430'); b(x - 10, top + 15, 20, 2, '#b88458'); b(x - 11, top + 13, 22, 2, '#8a5c3c'); for (let y = 0; y < 16; y += 3) for (let k = 0; k < 16; k += 3) b(x - 8 + k, top + 18 + y, 2, 2, (k + y) % 2 ? '#a87850' : '#3a2434'); b(x - 8, top + 36, 16, 2, '#4a3028'); } else { b(x - 8, top + 17, 16, 18, dk(C, .3)); b(x - 6, top + 18, 12, 16, '#3a3450'); b(x - 9, top + 17, 5, 18, S); b(x + 4, top + 17, 5, 18, S); for (let y = 0; y < 16; y += 3) { b(x - 8, top + 18 + y, 3, 1, dk(S, .3)); b(x + 5, top + 18 + y, 3, 1, dk(S, .3)); } b(x - 10, top + 35, 20, 2, lt(C, .4)); } }
-  const d = seed & 1 ? 22 : w - 24, y = top + h - 32; b(d - 10, y + 6, 20, 26, lt(C, .4)); oval(g, d, y + 7, 10, 9, lt(C, .4)); b(d - 7, y + 8, 14, 24, S); oval(g, d, y + 8, 7, 6, S); b(d - 7, y + 14, 14, 1, dk(S, .3)); b(d, y + 6, 1, 26, dk(S, .35)); b(d + 3, y + 20, 2, 2, '#f2c14a');
-  return finish(g, .04, .14);
-}
-const mudGlow = (w, seed) => { const n = Math.max(1, Math.floor((w - 8) / 30)), gap = w / n; return Array.from({ length: n }, (_, i) => { const x = Math.round(3 + gap * (i + .5)); return (i + seed) % 2 ? [x - 8, 50, 16, 16] : [x - 4, 50, 8, 16]; }); };
-// The neighbourhood masjid: a carved dome and a tall striped minaret
-function masjidArt() {
-  const g = sheet(150, 206), b = (x, y, w, h, c) => box(g, Math.round(x), Math.round(y), Math.round(w), Math.round(h), c), C = '#f0d6a8', R = '#d8a078';
-  const crescent = (cx, cy) => { for (let y = -6; y <= 6; y++) for (let x = -6; x <= 6; x++) if (Math.hypot(x, y) < 6 && Math.hypot(x - 1.4, y + 2.6) > 4.7) b(cx + x, cy + y, 1, 1, x < -2 ? '#fff0a0' : '#f2c14a'); };
-  b(4, 108, 104, 12, lt(C, .3)); b(8, 111, 96, 8, dk(C, .08)); b(4, 118, 104, 82, C); for (let y = 118; y < 200; y += 16) b(4, y, 104, 8, R); b(4, 118, 3, 82, lt(C, .3)); b(103, 118, 5, 82, '#00000022'); for (let x = 5; x < 106; x += 9) { b(x, 102, 6, 8, C); b(x + 1, 99, 4, 3, C); b(x, 102, 1, 8, '#fff6dc'); b(x + 5, 102, 1, 8, dk(C, .2)); } b(4, 195, 104, 5, dk(C, .3));
-  // the dome, carved with a net of diamonds
-  b(28, 84, 56, 22, C); b(28, 84, 56, 2, '#fff6dc'); b(80, 84, 4, 22, dk(C, .2)); for (let x = 33; x < 80; x += 9) { b(x, 91, 5, 11, '#5a4a5a'); b(x + 1, 89, 3, 2, '#5a4a5a'); } for (let y = 0; y < 46; y++) { const t = y / 46, w = 28 * Math.sin(Math.min(1, t * .95 + .03) * 1.57) ** .8; for (let i = Math.round(-w); i < w; i++) { const u = i / w, a = Math.asin(Math.max(-1, Math.min(1, u))) * 5, line = Math.abs((a + y * .22 + 40) % 2 - 1) < .22 || Math.abs((a - y * .22 + 40) % 2 - 1) < .22; b(56 + i, 39 + y, 1, 1, u < -.45 ? line ? C : '#fff6dc' : u < .4 ? line ? dk(C, .18) : lt(C, .18) : line ? dk(C, .34) : dk(C, .14)); } } b(55, 26, 2, 14, '#c8983c'); oval(g, 56, 34, 3, 3, '#f2c14a'); crescent(56, 19);
-  // the door, set deep in a tall arch
-  b(38, 138, 36, 62, dk(C, .22)); oval(g, 56, 140, 18, 14, dk(C, .22)); b(42, 144, 28, 56, '#5fa0a8'); oval(g, 56, 146, 14, 12, '#5fa0a8'); for (let i = 0; i < 6; i++) for (let k = 0; k < 4; k++) b(44 + i * 4 + (k & 1) * 2, 138 + k * 4, 2, 2, k & 1 ? '#f2d47a' : '#2f6a84'); b(46, 160, 20, 40, '#6a4430'); b(55, 160, 2, 40, '#3a2430'); for (let y = 164; y < 198; y += 8) for (const x of [48, 59]) { b(x, y, 5, 5, '#a87850'); b(x + 1, y + 1, 3, 3, '#f2c14a'); } for (const x of [14, 88]) { b(x, 150, 12, 24, '#4a3c54'); b(x + 2, 147, 8, 3, '#4a3c54'); for (let y = 150; y < 174; y += 4) b(x, y, 12, 1, '#c8a47c'); b(x + 4, 148, 1, 26, '#c8a47c'); b(x + 8, 148, 1, 26, '#c8a47c'); }
-  // the minaret: square, then eight-sided, then round, with two balconies
-  const M = 128, band = (y0, y1, w) => { for (let y = y0; y < y1; y++) for (let i = -w; i < w; i++) { const c = (y / 8 | 0) & 1 ? R : C; b(M + i, y, 1, 1, i < -w * .45 ? lt(c, .3) : i < w * .45 ? c : dk(c, .24)); } }, balcony = (y, w) => { for (let k = 0; k < 6; k++) b(M - w + 6 - k, y + 6 - k, (w - 6 + k) * 2, 1, k & 1 ? C : dk(C, .24)); b(M - w, y - 6, w * 2, 7, '#fff0cc'); for (let x = -w + 1; x < w; x += 3) b(M + x, y - 4, 1, 4, dk(C, .4)); b(M - w, y - 6, w * 2, 1, '#ffffff'); };
-  band(110, 200, 14); band(62, 110, 11); band(30, 62, 8); balcony(108, 18); balcony(60, 14); for (const y of [126, 156]) { b(M - 4, y, 8, 16, '#5a4a5a'); b(M - 2, y - 2, 4, 2, '#5a4a5a'); } b(M - 3, 76, 6, 14, '#5a4a5a'); b(M - 1, 74, 2, 2, '#5a4a5a'); for (let y = 0; y < 16; y++) { const w = 8 * Math.sin(Math.min(1, y / 15 + .08) * 1.57) ** .7; b(M - w, 18 + y, w * 2, 1, C); b(M - w, 18 + y, w * .7, 1, '#fff6dc'); b(M + w * .4, 18 + y, w * .6, 1, dk(C, .24)); } b(M - 1, 13, 2, 7, '#c8983c'); oval(g, M, 17, 2, 2, '#f2c14a'); crescent(M, 6); b(M - 14, 195, 28, 5, dk(C, .3));
-  return finish(g, .03, .12);
-}
 // Market stalls. goods puts things on the table; the cloth on top is seen from above, so its stripes run front to back
 function soukStall(a, c, goods, wood = '#8a5a3c') {
   const g = sheet(84, 84), b = (...q) => box(g, ...q); for (const x of [8, 73]) { b(x, 24, 3, 54, wood); b(x, 24, 1, 54, lt(wood, .4)); } b(12, 36, 60, 20, '#5a3c40'); slab(g, 5, 54, 74, 11, 13, wood, '#d8a870'); for (let x = 8; x < 76; x += 11) b(x, 67, 1, 10, dk(wood, .3)); goods(g, b);
@@ -224,37 +173,45 @@ const pennant = (a, c) => g => { for (let i = 0; i < 24; i++) { const h = Math.m
 
 /* ---------- The place itself ---------- */
 
-const EG_PALMS = [[22, 634, 0, 112], [496, 652, 0, 118], [560, 648, 1, 100], [716, 644, 0, 120], [770, 628, 1, 104], [1010, 548, 0, 108], [1052, 500, 1, 96], [1100, 426, 0, 88], [1136, 372, 1, 78], [476, 398, 1, 92], [742, 356, 0, 96], [1040, 316, 0, 80], [1212, 678, 1, 96], [1252, 686, 0, 84]];
-const EG_HOUSES = [[34, 552, 58, 62, 4], [206, 546, 66, 58, 1], [276, 554, 70, 70, 2], [350, 546, 62, 56, 3], [424, 552, 70, 66, 6]];   // [x, foot, width, height, look]
-const STALLS = [[96, 610], [204, 612], [312, 610], [414, 612]], RAMS = [0, 1, 2].flatMap(i => [[826, 494 + i * 42, 1], [934, 494 + i * 42, -1]]), GATE = [880, 440];
-const EG_LAMPS = [[150, 612], [364, 616], [568, 622], [776, 516], [970, 486]];
+const EG_PALMS = [[22, 634, 0, 112], [496, 652, 0, 118], [560, 648, 1, 100], [716, 644, 0, 120], [772, 636, 1, 100], [1172, 640, 0, 112], [1570, 548, 0, 108], [1612, 500, 1, 96], [1668, 420, 0, 88], [1712, 348, 1, 78], [1772, 678, 1, 96], [1812, 686, 0, 84], [1562, 306, 1, 84], [786, 536, 0, 92], [974, 536, 1, 92]];
+// [x, foot, width, height, kind, colours]
+const EG_HOUSES = [[34, 552, 58, 62, 0, 4], [206, 546, 62, 60, 1, 2], [274, 554, 66, 62, 2, 5], [346, 546, 60, 58, 3, 3], [418, 552, 68, 42, 4, 6], [1040, 606, 68, 56, 5, 0], [1116, 604, 66, 56, 6, 2]];
+const STALLS = [[96, 610], [204, 612], [312, 610], [414, 612]], GATE = [1280, 440], RAMS = [0, 1, 2].flatMap(i => [[GATE[0] - 54, 494 + i * 42, 1], [GATE[0] + 54, 494 + i * 42, -1]]), GRAND = [880, 434], GARDEN = [880, 548, 118, 50];
+const EG_LAMPS = [[150, 612], [364, 616], [568, 622], [740, 486], [1022, 486], [1142, 520], [1424, 512]];
+// Rocks the wind has shaped: [kind, x, foot, colours]. The small ones lie about everywhere
+const EG_ROCKS = [['mesa', 1470, 214, 1], ['spires', 1566, 212, 1], ['arch', 1682, 226, 2], ['mushroom', 1604, 250, 0], ['heap', 24, 402, 0], ['heap', 1478, 440, 2], ['heap', 780, 300, 0], ['stone', 1690, 288, 0], ['stone', 706, 582, 0], ['stone', 1530, 288, 1]];
+const EG_TREES = [['acacia', 620, 584, 3], ['acacia', 1084, 340, 5], ['dead', 714, 330, 4], ['pear', 664, 392, 1], ['pear', 1452, 400, 2], ['pear', 578, 604, 3], ['pear', 1098, 396, 4], ['acacia', 1476, 340, 7]];
+const EG_POTS = [[462, 566, 0], [476, 572, 1], [990, 610, 2], [1002, 614, 0], [1568, 370, 1], [150, 566, 2]];
 function egyptPlace() {
   const r = { id: 'egypt', name: 'Egypt', w: EW, h: EH, exit: null, props: [], smoke: [], windows: [], steam: [], things: [], folk: [] };
   r.mw = EW >> 1; r.mh = EH >> 1; r.walls = new Uint8Array(r.mw * r.mh);
-  const near = [[0, 0, 1320, 268], [74, 260, 356, 74], [0, 300, 74, 58], [384, 250, 276, 52], [620, 230, 142, 46], [416, 404, 208, 28], [0, 470, 152, 78], [30, 470, 416, 82], [390, 470, 74, 82], ...STALLS.map(([x, y]) => [x - 38, y - 24, 76, 20]),
-    [GATE[0] - 140, 270, 280, 164], [GATE[0] - 104, 436, 40, 14], [GATE[0] + 64, 436, 40, 14], [GATE[0] - 140, 450, 26, 12], [GATE[0] + 114, 450, 26, 12], ...RAMS.map(([x, y]) => [x - 22, y - 14, 44, 10]), [670, 460, 60, 10],
-    ...EG_PALMS.map(([x, y, s]) => [x + Math.sin(s * 2.4) * 7 - 4, y - 8, 8, 5]), ...EG_LAMPS.map(([x, y]) => [x - 4, y - 5, 8, 4]), [354, 402, 52, 10], [286, 412, 44, 9]];
-  for (let j = 0; j < r.mh; j++) for (let i = 0; i < r.mw; i++) { const x = i * 2 + 1, y = j * 2 + 1; r.walls[j * r.mw + i] = x < 12 || onIsle(x, y, 9) || x > EW - 12 || inNile(x, y, 6) && !(onQuay(x, y) && x > QUAY[0] + 6 && x < QUAY[0] + QUAY[2] - 6 && y < QUAY[1] + QUAY[3] - 8) || near.some(([a, b, w, h]) => x > a - 5 && x < a + w + 5 && y > b - 1 && y < b + h + 1) ? 1 : 0; }
+  const wide = { mushroom: 24, arch: 58, spires: 40, mesa: 56, heap: 26, stone: 10 }, near = [[0, 0, EW, 212], [0, 0, 1140, 236], [74, 260, 356, 74], [0, 300, 74, 58], [384, 250, 276, 52], [620, 230, 142, 46], [436, 346, 120, 62], [492, 392, 122, 64], [390, 318, 262, 20], [390, 318, 12, 96], [0, 458, 384, 94], [384, 468, 72, 84], [56, 410, 138, 60], ...STALLS.map(([x, y]) => [x - 38, y - 24, 76, 20]),
+    [GRAND[0] - 136, 226, 272, 206], [GRAND[0] - 14, 520, 30, 26], [1006, 540, 80, 64], [1084, 540, 64, 62], [1000, 180, 176, 58], [GATE[0] - 140, 226, 280, 208], ...[-108, -58, 58, 108].map(d => [GATE[0] + d - 21, 440, 42, 11]), [GATE[0] - 164, 450, 26, 12], [GATE[0] + 138, 450, 26, 12], ...RAMS.map(([x, y]) => [x - 22, y - 14, 44, 10]), [650, 460, 60, 10],
+    ...EG_ROCKS.map(([k, x, y]) => [x - wide[k], y - 16, wide[k] * 2, 15]), ...EG_TREES.map(([k, x, y]) => k === 'pear' ? [x - 9, y - 8, 18, 6] : [x - 7, y - 9, 12, 6]), ...EG_POTS.map(([x, y]) => [x - 8, y - 7, 16, 6]), [1484, 356, 72, 18], [1632, 280, 72, 14], [1576, 388, 28, 9], [1420, 236, 150, 26], [1186, 472, 32, 9], [1346, 472, 56, 9],
+    ...EG_PALMS.map(([x, y, s]) => [x + Math.sin(s * 2.4) * 7 - 4, y - 8, 8, 5]), ...EG_LAMPS.map(([x, y]) => [x - 4, y - 5, 8, 4]), [316, 402, 52, 10], [240, 414, 44, 9]];
+  for (let j = 0; j < r.mh; j++) for (let i = 0; i < r.mw; i++) { const x = i * 2 + 1, y = j * 2 + 1; r.walls[j * r.mw + i] = x < 12 || onIsle(x, y, 9) || inSpring(x, y, 5) || x > EW - 12 || inNile(x, y, 6) && !(onQuay(x, y) && x > QUAY[0] + 6 && x < QUAY[0] + QUAY[2] - 6 && y < QUAY[1] + QUAY[3] - 8) || near.some(([a, b, w, h]) => w && x > a - 5 && x < a + w + 5 && y > b - 1 && y < b + h + 1) ? 1 : 0; }
   r.solid = [];
   r.things.push({ id: 'pyramid', x: 216, y: 330, h: 40, label: 'Go inside the pyramid', hit: [100, 130, 400, 350], spot: { x: 216, y: 346 } },
-    { id: 'sphinx', x: 520, y: 430, h: 70, label: 'Take a photo with the sphinx', hit: [420, 316, 630, 434], spot: { x: 520, y: 446 } },
-    { id: 'temple', x: GATE[0], y: 438, h: 70, label: 'Go into the temple', hit: [742, 236, 1018, 444], spot: { x: GATE[0], y: 446 } },
+    { id: 'sphinx', x: 560, y: 454, h: 46, label: 'Take a photo with the sphinx', hit: [424, 290, 620, 462], spot: { x: 560, y: 470 } },
+    { id: 'masjid', x: GRAND[0], y: 432, h: 80, label: 'Look up at the masjid', hit: [740, 150, 1020, 440], spot: { x: GRAND[0], y: 446 } },
+    { id: 'temple', x: GATE[0], y: 438, h: 70, label: 'Go into the temple', hit: [GATE[0] - 138, 236, GATE[0] + 138, 444], spot: { x: GATE[0], y: 446 } },
+    { id: 'camp', x: 1590, y: 396, h: 34, label: 'Sit by the fire', hit: [1478, 300, 1612, 402], spot: { x: 1590, y: 410 } },
     { id: 'souk', x: STALLS[0][0], y: STALLS[0][1], h: 70, label: 'Bargain for a souvenir', hit: [54, 530, 138, 614], spot: { x: STALLS[0][0], y: 622 } },
     { id: 'spices', x: STALLS[1][0], y: STALLS[1][1], h: 70, label: 'Smell the spices', hit: [162, 532, 246, 616], spot: { x: STALLS[1][0], y: 624 } },
     { id: 'cloth', x: STALLS[2][0], y: STALLS[2][1], h: 70, label: 'Look at the scarves', hit: [270, 530, 354, 614], spot: { x: STALLS[2][0], y: 622 } },
     { id: 'koshari', x: STALLS[3][0], y: STALLS[3][1], h: 70, label: 'Eat something', hit: [372, 532, 456, 616], spot: { x: STALLS[3][0], y: 624 } },
-    { id: 'camel', x: 380, y: 410, h: 62, label: 'Say hello to the camel', hit: [340, 340, 424, 416], spot: { x: 380, y: 424 } },
+    { id: 'camel', x: 342, y: 410, h: 62, label: 'Say hello to the camel', hit: [302, 340, 386, 416], spot: { x: 342, y: 424 } },
     { id: 'felucca', x: 640, y: 676, h: 34, label: 'Go sailing', hit: [622, 600, 750, 716], spot: { x: 640, y: 672 } },
-    { id: 'minibus', x: 700, y: 470, h: 66, label: 'Fly home', hit: [664, 396, 736, 474], spot: { x: 700, y: 484 } });
-  r.folk.push({ id: 'nour', name: 'Nour', extra: 1, x: 276, y: 358, h: 37 }, { id: 'omar', name: 'Omar', extra: 1, x: 566, y: 474, h: 33 }, { id: 'mariam', name: 'Mariam', extra: 1, x: 258, y: 626, h: 37 }, { id: 'hassan', name: 'Hassan', extra: 1, x: 604, y: 636, h: 38 });
+    { id: 'minibus', x: 680, y: 470, h: 66, label: 'Fly home', hit: [644, 396, 716, 474], spot: { x: 680, y: 484 } });
+  r.folk.push({ id: 'nour', name: 'Nour', extra: 1, x: 276, y: 358, h: 37 }, { id: 'omar', name: 'Omar', extra: 1, x: 486, y: 548, h: 33 }, { id: 'mariam', name: 'Mariam', extra: 1, x: 258, y: 626, h: 37 }, { id: 'hassan', name: 'Hassan', extra: 1, x: 604, y: 636, h: 38 }, { id: 'salem', name: 'Salem', extra: 1, x: 1548, y: 406, h: 38 });
   return r;
 }
-const EG_POOLS = [[0, 630, 900, EH - 630], [900, 184, EW - 900, EH - 184]];
+const EG_POOLS = [[0, 630, 1460, EH - 630], [1460, 290, 280, EH - 290], [1740, 184, EW - 1740, EH - 184], [SPRING[0] - 44, SPRING[1] - 20, 88, 40]];
 // Boats sail up and down the river, smaller where it is further away. Each lane is a list of [x, y].
-const NILE_LANES = [[[-70, 758], [840, 758], [1030, 664], [1150, 500], [1236, 340], [1390, 262]], [[1390, 330], [1280, 392], [1200, 540], [1090, 700], [900, 792], [-70, 792]]];
+const NILE_LANES = [[[-70, 758], [1400, 758], [1590, 664], [1710, 500], [1796, 340], [1950, 262]], [[1950, 330], [1840, 392], [1760, 540], [1650, 700], [1460, 792], [-70, 792]]];
 const laneAt = (L, far) => { for (let i = 1; i < L.length; i++) { const [a, b] = L[i - 1], [c, d] = L[i], n = Math.hypot(c - a, d - b); if (far <= n) return [a + (c - a) * far / n, b + (d - b) * far / n]; far -= n; } return null; };
 const sailSize = y => Math.round((.42 + .58 * Math.min(1, Math.max(0, y - 230) / 420)) * 12) / 12;
-const nileFish = [[180, 700, 0], [430, 734, 1], [980, 720, 2], [1240, 590, 0]].map(([x, y, k], i) => ({ x, y, k, v: 10 + i * 3, hx: x, pals: Array.from({ length: 5 }, (_, n) => [hash(n, i + 80) * 44 - 22 | 0, hash(n, i + 90) * 22 - 11 | 0, n * 1.7]) }));
+const nileFish = [[180, 700, 0], [430, 734, 1], [1100, 716, 2], [1700, 730, 2], [1800, 590, 0]].map(([x, y, k], i) => ({ x, y, k, v: 10 + i * 3, hx: x, pals: Array.from({ length: 5 }, (_, n) => [hash(n, i + 80) * 44 - 22 | 0, hash(n, i + 90) * 22 - 11 | 0, n * 1.7]) }));
 function nileSwim(g, cx, cy, t) {
   fishPics ||= [['#5f8fc0', '#a9d4ea', 12], ['#f0a03a', '#fff0c0', 11], ['#a0b8c8', '#e4eef4', 13]].map(([a, b, n]) => [fish(0, a, b, n), fish(1, a, b, n)]); g.globalAlpha = .75;
   for (const s of nileFish) for (const [dx, dy, q] of s.pals) { const x = Math.round(s.x + dx + Math.sin(t * .8 + q) * 5) - cx, y = Math.round(s.y + dy + Math.sin(t * 1.1 + q) * 4) - cy; g.save(); g.translate(x, y); if (s.v < 0) g.scale(-1, 1); g.drawImage(fishPics[s.k][Math.floor(t * 5 + q) & 1], -9, -5); g.restore(); }
@@ -262,60 +219,78 @@ function nileSwim(g, cx, cy, t) {
 }
 const egFlock = Array.from({ length: 6 }, (_, i) => ({ dx: -Math.abs(i - 2) * 15, dy: (i - 2) * 11, q: i * .6 })), egLead = { x: 200, y: 520 };   // white birds flying low over the river, in a V
 function paintEgypt(place) {
-  const S = EG, g = sheet(EW, EH), b = (...a) => box(g, ...a); Object.assign(place, { sky: {}, land: {}, S, high: 190, sun: [1080, 128], moon: [1010, 44], pools: EG_POOLS, swim: nileSwim });
-  place.clouds = [[200, 46, 150, 21, 'streak'], [720, 38, 140, 22, 'wisp'], [1120, 52, 130, 23, 'streak'], [470, 60, 110, 24, 'wisp'], [900, 84, 90, 25, 'torn'], [60, 92, 100, 26, 'bank']].map(([x, y, w, k, kind]) => ({ x, y, w, kind, pace: ({ streak: 1.4, wisp: 1.7 })[kind] || 3, pics: {}, k }));
+  const S = EG, g = sheet(EW, EH), b = (...a) => box(g, ...a); Object.assign(place, { sky: {}, land: {}, S, high: 190, sun: [1200, 120], moon: [1130, 44], pools: EG_POOLS, swim: nileSwim });
+  place.clouds = [[200, 46, 150, 21, 'streak'], [720, 38, 140, 22, 'wisp'], [1120, 52, 130, 23, 'streak'], [470, 60, 110, 24, 'wisp'], [900, 84, 90, 25, 'torn'], [60, 92, 100, 26, 'bank'], [1420, 74, 130, 27, 'wisp'], [1300, 100, 90, 28, 'torn'], [1600, 48, 140, 29, 'streak']].map(([x, y, w, k, kind]) => ({ x, y, w, kind, pace: ({ streak: 1.4, wisp: 1.7 })[kind] || 3, pics: {}, k }));
   // dunes, one behind the other, each with a sharp crest: lit on the left, in shadow on the right
   const dunes = (base, high, wide, seed, lit, dim, x0 = 0, x1 = EW) => { for (let x = x0; x < x1; x++) { const u = x / wide + seed, k = Math.floor(u), f = u - k, crest = .56 + hash(k, seed) * .2, H = high * (.55 + hash(k, seed + 1) * .45), h = Math.round(4 + H * (f < crest ? Math.sin(f / crest * 1.57) ** 1.6 : ((1 - f) / (1 - crest)) ** 1.3)), y = base - h; b(x, y, 1, h, f < crest ? lit : dim); b(x, y, 1, 1, lt(f < crest ? lit : dim, .35)); } };
   dunes(186, 30, 260, 3, '#efd4a6', '#dcb888'); dunes(190, 18, 170, 8, '#ecca96', '#d8ae78');
   // sand everywhere, in long soft ripples
   b(0, 186, EW, EH - 186, S.sand); for (let y = 186; y < EH; y += 1) for (let x = 0; x < EW; x += 3) { const wave = Math.sin(y * .62 + Math.sin(x * .021) * 3.2 + haze(x * .012, y * .02, 41) * 9), v = haze(x * .014, y * .03, 42); if (wave > .86 && v > .4) b(x, y, 3, 1, dk(S.sand, .1)); else if (wave < -.9 && v > .4) b(x, y, 3, 1, lt(S.sand, .4)); else if (v < .27) b(x, y, 3, 1, lt(S.sand, .16)); else if (v > .74) b(x, y, 3, 1, mix(S.sand, S.dune, .55)); }
-  for (let i = 0; i < 420; i++) { const x = hash(i, 431) * EW | 0, y = 196 + hash(i, 432) * (EH - 200) | 0; b(x, y, 2 + (i & 1), 2, i % 3 ? '#c8a070' : '#b48a60'); b(x, y, 2, 1, '#f6e2b8'); }
+  for (let i = 0; i < 560; i++) { const x = hash(i, 431) * EW | 0, y = 196 + hash(i, 432) * (EH - 200) | 0; b(x, y, 2 + (i & 1), 2, i % 3 ? '#c8a070' : '#b48a60'); b(x, y, 2, 1, '#f6e2b8'); }
   // green fields along the river, cut into plots by little water channels, and ending all at once where the desert starts
   for (let x = 0; x < EW; x += 2) for (let y = 184; y < Math.min(EH, nileBank(x)); y += 2) {
-    const d = nileBank(x) - y, side = x > 900 ? 1 : 0, wide = side ? 62 + haze(x * .02, 1, 51) * 26 : 34 + haze(x * .03, 1, 51) * 14; if (d > wide * (side ? Math.max(.35, Math.min(1.4, 1.5 - (x - 900) / 330)) : 1)) continue; if (!side && x < 454 && y < 634 || !side && x > 606 && x < 676) continue;
+    const d = nileBank(x) - y, side = x > 1460 ? 1 : 0, t = Math.max(0, Math.min(1, (x - 1400) / 170)), wide = (34 + haze(x * .03, 1, 51) * 14) * (1 - t) + (62 + haze(x * .02, 1, 51) * 26) * Math.max(.35, Math.min(1.3, 1.5 - (x - 1460) / 330)) * t; if (d > wide) continue; if (!side && x < 454 && y < 634 || !side && x > 606 && x < 676) continue;
     const n = hash(x, y), row = side ? (y + x * .8 | 0) % 8 : y % 7; b(x, y, 2, 2, row < 2 ? S.blade : n > .84 ? '#a8cc68' : n < .1 ? '#5c8c44' : S.grass);
   }
   // paved squares and paths, laid with big worn slabs
   const paved = (x, y, w, h, c = '#e2c08c') => { b(x, y, w, h, c); for (let j = 0, r = 0; j < h; j += 11, r++) { b(x, y + j, w, 1, dk(c, .14)); for (let i = (r & 1) * 10; i < w; i += 21) { b(x + i, y + j, 1, Math.min(11, h - j), dk(c, .14)); const n = hash(i + x, j + y); if (n > .66) b(x + i + 1, y + j + 1, Math.min(20, w - i - 1), Math.min(10, h - j - 1), n > .84 ? lt(c, .2) : dk(c, .05)); } } for (let i = 0; i < w * h / 130; i++) { const k = hash(i, x + y); if (k < .5) b(x + hash(i, x) * (w - 4) | 0, y + hash(i, y) * (h - 1) | 0, 4, 1, '#ecd09a'); } };
-  const trail = (pts, wide) => { for (let k = 0; k < pts.length - 1; k++) { const [x0, y0] = pts[k], [x1, y1] = pts[k + 1], n = Math.hypot(x1 - x0, y1 - y0) / 2 | 0; for (let i = 0; i <= n; i++) { const t = i / n, x = x0 + (x1 - x0) * t, y = y0 + (y1 - y0) * t, w = wide + haze(i * .2, k, 4) * 5; for (let q = -w; q < w; q += 2) b(Math.round(x + q), Math.round(y + (hash(q, i) - .5) * 3), 2, 5, hash(q + i, k) > .9 ? dk(S.path, .12) : S.path); } } };
-  trail([[216, 356], [300, 396], [420, 456], [560, 476], [700, 494], [820, 520], [880, 560]], 12); trail([[700, 494], [676, 560], [640, 634]], 13); trail([[560, 476], [500, 540], [470, 620]], 11); trail([[880, 590], [960, 540], [1040, 440], [1070, 350]], 8);
-  paved(0, 552, 470, 82, '#dcb888'); paved(846, 440, 68, 150); paved(760, 440, 240, 26, '#e6c694'); paved(172, 334, 88, 22, '#e2c08c'); paved(414, 430, 214, 22, '#e2c08c'); paved(660, 470, 82, 30); paved(606, 610, 70, 26, '#dcb888');
+  // long soft shadows, away from the sun
+  const shadow3 = (x0, y0, x1, y1, tx, ty) => { g.fillStyle = '#9a643c38'; const top = Math.min(y0, ty), end = Math.max(y0, y1, ty); for (let y = top; y <= end; y++) { const X = []; for (const [a, c, d, e] of [[x0, y0, x1, y1], [x1, y1, tx, ty], [tx, ty, x0, y0]]) if ((c <= y) !== (e <= y)) X.push(a + (d - a) * (y - c) / (e - c)); if (X.length > 1) g.fillRect(Math.round(Math.min(...X)), y, Math.round(Math.abs(X[0] - X[1])), 1); } };
+  shadow3(292, 338, 424, 312, 520, 366); shadow3(554, 306, 662, 284, 742, 322); shadow3(708, 276, 764, 264, 812, 286); shadow3(50, 352, 78, 346, 104, 360);
+  // roads of packed earth: they bend, they all join up, and they have a darker edge where the sand begins
+  const roads = [[[[216, 350], [214, 392], [266, 432], [350, 432], [424, 460], [500, 474], [590, 484], [680, 500], [790, 486], [880, 476], [990, 484], [1090, 512], [1180, 552], [1240, 604]], 13], [[[680, 500], [684, 548], [650, 590], [640, 632]], 13], [[[540, 480], [520, 520], [500, 574], [452, 606]], 12], [[[880, 476], [876, 510]], 14], [[[790, 486], [750, 530], [766, 590], [836, 618], [930, 618], [1000, 624], [1100, 620], [1190, 612], [1240, 604]], 11], [[[990, 484], [1010, 524], [996, 580], [960, 612]], 10], [[[640, 620], [720, 606], [766, 590]], 10], [[[1280, 600], [1340, 578], [1430, 548], [1500, 486], [1530, 430], [1590, 416]], 11], [[[1530, 430], [1566, 370], [1560, 328]], 9]];
+  const road = []; for (const [pts, w] of roads) for (let k = 0; k < pts.length - 1; k++) { const P = [pts[k - 1] || pts[k], pts[k], pts[k + 1], pts[k + 2] || pts[k + 1]], n = Math.hypot(pts[k + 1][0] - pts[k][0], pts[k + 1][1] - pts[k][1]) / 3 | 0; for (let q = 0; q <= n; q++) { const t = q / n, c = [0, 1].map(d => .5 * (2 * P[1][d] + (P[2][d] - P[0][d]) * t + (2 * P[0][d] - 5 * P[1][d] + 4 * P[2][d] - P[3][d]) * t * t + (3 * P[1][d] - P[0][d] - 3 * P[2][d] + P[3][d]) * t ** 3)); road.push([c[0], c[1], w + (haze(c[0] * .06, c[1] * .06, 44) - .5) * 7]); } }
+  for (const [more, c] of [[2, '#c4955e'], [1, '#d2a469'], [0, S.path]]) for (const [x, y, w] of road) oval(g, Math.round(x), Math.round(y), Math.round(w + more), Math.round(w * .74 + more), c);
+  road.forEach(([x, y, w], i) => { if (i % 2) return; const q = (hash(i, 441) - .5) * w * 1.5, d = (hash(i, 442) - .5) * w; b(Math.round(x + q), Math.round(y + d), 4 + (i & 3), 1, i % 3 ? '#cfa771' : '#ecd0a0'); if (i % 14 === 0) { b(Math.round(x + q), Math.round(y + d) + 3, 3, 2, '#b88a5c'); b(Math.round(x + q), Math.round(y + d) + 3, 2, 1, '#f2dcb0'); } });
+  paved(0, 552, 470, 82, '#dcb888'); paved(GATE[0] - 34, 440, 68, 162); paved(GATE[0] - 168, 440, 336, 26, '#e6c694'); paved(172, 334, 88, 22, '#e2c08c'); paved(642, 468, 76, 24); paved(606, 610, 70, 26, '#dcb888'); paved(GRAND[0] - 160, 430, 320, 34, '#ead0a0');
+  // the sphinx lies in a sunken court, cut out of the rock. You see its back wall and the edge on the left
+  { const [x, y, w, h] = [400, 318, 250, 138]; b(x, y, w, h, '#dcb47c'); for (let i = 0; i < 260; i++) b(x + 6 + hash(i, 451) * (w - 12) | 0, y + 22 + hash(i, 452) * (h - 24) | 0, 5, 1, i % 3 ? '#cda068' : '#ecca94'); for (let i = 0; i < w; i++) { const t = Math.round(haze(i * .06, 3, 45) * 3); b(x + i, y - 3 + t, 1, 3, '#f8e2b0'); for (let k = 0; k < 17 - t; k++) b(x + i, y + t + k, 1, 1, k === 5 || k === 11 || (i + (k > 5 ? 7 : 0) + (k > 11 ? 5 : 0)) % 17 === 0 ? '#8e6444' : k < 5 ? '#c4945e' : k < 11 ? '#b48250' : '#a47448'); } b(x, y + 16, w, 5, '#a0704844'); for (let k = 0; k < h; k++) { const t = Math.round(haze(k * .08, 5, 46) * 2); b(x - 4 + t, y + k - 2, 5, 1, '#f8e2b0'); b(x + 1 + t, y + k, 7, 1, k % 9 === 8 ? '#8e6444' : '#b48250'); b(x + 8 + t, y + k, 5, 1, '#a0704844'); b(x + w - t, y + k - 2, 3, 1, '#f2d8a4'); } }
+  // a round garden in front of the masjid, with beds of grass, clipped bushes and a ring path
+  { const [x, y, a, c] = GARDEN; oval(g, x, y + 2, a + 3, c + 3, '#a87c58'); oval(g, x, y, a + 3, c + 3, '#f2dcb0'); oval(g, x, y, a, c, S.grass); for (let i = 0; i < 700; i++) { const q = hash(i, 461) * 6.283, d = Math.sqrt(hash(i, 462)) * .96, X = Math.round(x + Math.cos(q) * a * d), Y = Math.round(y + Math.sin(q) * c * d); b(X, Y, 2, 1, i % 3 ? S.blade : '#a8cc68'); if (i % 9 === 0) b(X, Y - 1, 2, 2, ['#f08aa0', '#ffe27a', '#ffffff', '#e0604a'][i % 4]); } oval(g, x, y, 60, 26, '#c89a68'); oval(g, x, y - 1, 60, 26, '#e6c694'); oval(g, x, y, 42, 17, '#dcb888'); for (const [X, Y, w, h] of [[x - 11, y - c - 3, 22, 34], [x - 11, y + 18, 22, c - 14], [x - a - 3, y - 7, a - 50, 13], [x + 52, y - 7, a - 48, 13]]) { b(X - 1, Y, w + 2, h, '#c89a68'); b(X, Y, w, h, '#e6c694'); for (let i = 0; i < w * h / 40; i++) b(X + 1 + hash(i, X) * (w - 5) | 0, Y + 1 + hash(i, Y) * (h - 2) | 0, 4, 1, '#d2ac78'); } }
   // the river: a hole in the land that the moving water shows through, with a muddy bank
-  for (let x = 0; x < EW; x++) for (let y = 184; y < EH; y++) if (inNile(x, y)) g.clearRect(x, y, 1, 1);
-  for (let x = 0; x < EW; x++) { const y = Math.round(nileBank(x)); if (y < 206 && x > 1200) continue; for (let k = 0; k < 7; k++) { const wall = x < 470 || x > 604 && x < 680; b(x, y + k, 1, 1, wall ? k < 2 ? '#f2dcb0' : (x + (k >> 1 & 1) * 5) % 10 === 0 || k === 4 ? '#a47c58' : '#cda478' : k < 2 ? '#c89a64' : k < 5 ? x % 7 === 1 ? '#a8794c' : '#8e6242' : '#6a4a3a'); } b(x, y + 7, 1, 2, '#17606e88'); if (!(x < 470 || x > 604 && x < 680) && hash(x, 37) > .7 && x < 1190) b(x, y - 4, 1, 8, hash(x, 38) > .5 ? '#8cb850' : '#5c8c44'); }
+  for (let x = 0; x < EW; x++) for (let y = 184, top = -1; y <= EH; y++) { const wet = y < EH && (inNile(x, y) || inSpring(x, y)); if (wet && top < 0) top = y; else if (!wet && top >= 0) { g.clearRect(x, top, 1, y - top); top = -1; } }   // one whole strip at a time
+  // the spring at the camp, with a green edge
+  for (let y = SPRING[1] - 26; y < SPRING[1] + 28; y++) for (let x = SPRING[0] - 56; x < SPRING[0] + 56; x++) { if (inSpring(x, y)) { if (!inSpring(x, y - 1)) b(x, y, 1, 3, '#a8794c'); else if (!inSpring(x, y - 4)) b(x, y, 1, 1, '#17606e88'); } else if (inSpring(x, y, 3)) b(x, y, 1, 1, '#f2dcb0'); else if (inSpring(x, y, 12) && hash(x >> 1, y) > .3) b(x, y, 1, 1, hash(x, y) > .7 ? '#a8cc68' : hash(x, y) < .3 ? S.blade : S.grass); }
+  for (let x = 0; x < EW; x++) { const y = Math.round(nileBank(x)); if (y < 206 && x > 1760) continue; for (let k = 0; k < 7; k++) { const wall = x < 470 || x > 604 && x < 680; b(x, y + k, 1, 1, wall ? k < 2 ? '#f2dcb0' : (x + (k >> 1 & 1) * 5) % 10 === 0 || k === 4 ? '#a47c58' : '#cda478' : k < 2 ? '#c89a64' : k < 5 ? x % 7 === 1 ? '#a8794c' : '#8e6242' : '#6a4a3a'); } b(x, y + 7, 1, 2, '#17606e88'); if (!(x < 470 || x > 604 && x < 680) && hash(x, 37) > .7 && x < 1750) b(x, y - 4, 1, 8, hash(x, 38) > .5 ? '#8cb850' : '#5c8c44'); }
   // the other side of the river, far away in the corner, with bushes along the horizon
-  for (let x = 1110; x < EW; x++) { const y = Math.round(x < 1186 ? 186 + (x - 1110) / 76 * 22 : farBank(x)), tall = Math.min(1, (x - 1110) / 70), h = Math.round((5 + haze(x * .05, 1, 61) * 9 + haze(x * .2, 2, 61) * 3) * tall); b(x, 188, 1, Math.max(0, y - 188), S.grass); for (let k = 190; k < y - 2; k += 4) if (hash(x, k) > .5) b(x, k, 1, 2, S.blade); if (x > 1200) { b(x, y - 2, 1, 3, '#a8794c'); b(x, y + 1, 1, 2, '#17606e88'); } b(x, 191 - h, 1, h, S.shrub[1]); b(x, 191 - h, 1, Math.min(h, 3), S.shrub[0]); }
+  for (let x = 1670; x < EW; x++) { const y = Math.round(x < 1746 ? 186 + (x - 1670) / 76 * 22 : farBank(x)), tall = Math.min(1, (x - 1670) / 70), h = Math.round((5 + haze(x * .05, 1, 61) * 9 + haze(x * .2, 2, 61) * 3) * tall); b(x, 188, 1, Math.max(0, y - 188), S.grass); for (let k = 190; k < y - 2; k += 4) if (hash(x, k) > .5) b(x, k, 1, 2, S.blade); if (x > 1760) { b(x, y - 2, 1, 3, '#a8794c'); b(x, y + 1, 1, 2, '#17606e88'); } b(x, 191 - h, 1, h, S.shrub[1]); b(x, 191 - h, 1, Math.min(h, 3), S.shrub[0]); }
   // the island: grass on top and a muddy edge where it meets the water
   for (let x = ISLE[0] - 70; x < ISLE[0] + 70; x++) for (let y = ISLE[1] - 30; y < ISLE[1] + 34; y++) if (onIsle(x, y)) { const n = hash(x >> 1, y >> 1); b(x, y, 1, 1, n > .82 ? '#a8cc68' : n < .2 ? S.blade : S.grass); } else if (onIsle(x, y - 6)) { const k = [1, 2, 3, 4, 5, 6].find(k => onIsle(x, y - k)); b(x, y, 1, 1, k < 2 ? '#c89a64' : k < 5 ? x % 7 === 1 ? '#a8794c' : '#8e6242' : '#17606e'); }
   const birds = []; place.floor = g.canvas; place.props = []; const put = (img, x, y, o) => { const p = { img: Array.isArray(img) ? img[0] : img, frames: Array.isArray(img) ? img : 0, fps: 3, x, y, ...o }; place.props.push(p); return p; };
   const dry = (a, c) => !place.walls[(c >> 1) * place.mw + (a >> 1)], fly = (art, x, y, foot) => put(art, x + art[0].width / 2 - 2, y + art[0].height - 7, { fps: 9, z: foot + .5 - (y + art[0].height - 7) });
-  // the pyramids, from the furthest to the nearest
-  put(pyramidArt(74, 92, 3), 690, 276, { z: -30 }); put(pyramidArt(142, 178, 2, { cap: .26 }), 520, 306, { z: -20 }); put(pyramidArt(174, 216, 1, { door: 1 }), 250, 338, { z: -6 }); put(pyramidArt(38, 46, 5), 40, 352, {}); put(sphinxArt(), 520, 432, {});
-  // the temple, with its flags, stone kings and needles
+  const lit = (c, x, y, o) => put(c, x, y, { glow: c.glow, halo: c.halo, ...o });
+  // Cairo in the haze, its fortress on a hill, then the pyramids from the furthest to the nearest. The biggest has its gold tip back
+  { const c = sheet(420, 60); for (let x = 0; x < 420;) { const n = hash(x, 471), w = 9 + n * 15 | 0, h = (8 + hash(x, 472) * 26) * Math.sin(Math.min(1, x / 90, (420 - x) / 90) * 1.57) | 0; box(c, x, 60 - h, w, h, n > .6 ? '#d8c4ac' : n > .3 ? '#cbb6a4' : '#e2d0b4'); for (let k = 4; k < h; k += 5) for (let i = 2; i < w - 2; i += 4) box(c, x + i, 60 - h + k, 1, 2, '#b8a49c'); if (n > .86) { box(c, x + 3, 60 - h - 14, 2, 14, '#d8c4ac'); box(c, x + 2, 60 - h - 9, 4, 1, '#cbb6a4'); } x += w; } put(c.canvas, 880, 194, { z: -160 }); }
+  put(citadelArt(), 1088, 236, { z: -60 }); put(pyramidArt(74, 92, 3), 690, 276, { z: -30 }); put(pyramidArt(142, 178, 2, { cap: .26 }), 520, 306, { z: -20 }); put(pyramidArt(174, 216, 1, { door: 1, gold: 1 }), 250, 338, { z: -6 }); put(pyramidArt(38, 46, 5), 40, 352, {}); put(sphinxArt(), 522, 482, { z: -30 });
+  // the temple, with its flags, stone kings and needles, and two black statues to welcome you
   put(gateArt(), GATE[0], 442, { z: -4, glow: [[GATE_W / 2 - 17, 92, 34, 96]], halo: [[44, 150], [112, 150], [180, 150], [248, 150], [146, 160]] }); const wave = [pennant('#d8433f', '#f6e6c4'), pennant('#2f7a94', '#f6e6c4')].map(p => wavingFlag(24, 9, p));
-  [-112, -44, 40, 108].forEach((dx, i) => { const h = 232, p = sheet(5, h); box(p, 1, 3, 3, h - 3, '#7a5238'); box(p, 1, 3, 1, h - 3, '#c89a68'); box(p, 0, 0, 5, 4, '#f2c14a'); put(p.canvas, GATE[0] + dx, 440, { z: -2 }); const w = wave[i & 1]; fly([...w.slice(i * 3 % 8), ...w.slice(0, i * 3 % 8)], GATE[0] + dx + 2, 440 - h - 2, 439); });
-  for (const s of [-84, 84]) put(seatedKingArt(), GATE[0] + s, 452, {}); for (const s of [-127, 127]) put(obeliskArt(), GATE[0] + s, 464, {}); RAMS.forEach(([x, y, way]) => put(way > 0 ? ramArt() : flip(ramArt()), x, y, {}));
-  // the town and the market
-  put(masjidArt(), 116, 548, { z: -8, glow: [[42, 136, 28, 26], [14, 148, 12, 26], [88, 148, 12, 26], [33, 90, 47, 11], [110, 102, 36, 6], [114, 54, 28, 6]], halo: [[56, 160], [128, 100], [128, 52]] }); EG_HOUSES.forEach(([x, y, w, h, k]) => put(mudHouseArt(w, h, k), x, y, { glow: mudGlow(w, k), halo: [[w >> 1, 60]] }));
+  [-134, -33, 29, 130].forEach((dx, i) => { const h = 232, p = sheet(5, h); box(p, 1, 3, 3, h - 3, '#7a5238'); box(p, 1, 3, 1, h - 3, '#c89a68'); box(p, 0, 0, 5, 4, '#f2c14a'); put(p.canvas, GATE[0] + dx, 440, { z: -2 }); const w = wave[i & 1]; fly([...w.slice(i * 3 % 8), ...w.slice(0, i * 3 % 8)], GATE[0] + dx + 2, 440 - h - 2, 439); });
+  for (const s of [-108, -58, 58, 108]) put(seatedKingArt(), GATE[0] + s, 452, {}); for (const s of [-151, 151]) put(obeliskArt(), GATE[0] + s, 464, {}); RAMS.forEach(([x, y, way]) => put(way > 0 ? ramArt() : flip(ramArt()), x, y, {})); put(catStatueArt(), 1202, 482, {}); put(jackalArt(), 1374, 484, {});
+  // the great masjid and its garden, then the town and the market
+  lit(grandMasjidArt(), GRAND[0], GRAND[1], {}); put([0, 1, 2, 3].map(basinArt), GARDEN[0], GARDEN[1] + 8, { fps: 7 }); for (const [x, y, k] of [[808, 522, 2], [952, 522, 5], [806, 580, 7], [954, 580, 3], [842, 596, 4], [918, 596, 8]]) put(bush(['#5f9a4a', '#74a850', '#4f8a4a'][k % 3], k, k & 1 ? '#f08aa0' : ''), x, y, {}); for (const x of [832, 928]) put(bench(), x, 512, {});
+  lit(masjidArt(), 116, 548, { z: -8 }); EG_HOUSES.forEach(([x, y, w, h, k, c]) => lit(mudHouseArt(w, h, k, c), x, y)); EG_POTS.forEach(([x, y, k]) => put(potArt(k), x, y, {}));
   [[['#7a4aa0', '#f2c14a'], lampGoods], [['#d8504a', '#fbf0dc'], spiceGoods], [['#2f8a94', '#fbf0dc'], clothGoods], [['#e8a03a', '#fbf0dc'], foodGoods]].forEach(([[a, c], goods], i) => put(soukStall(a, c, goods), STALLS[i][0], STALLS[i][1], { glow: [[8, 38, 68, i ? 16 : 26]], halo: [[24, 48], [60, 48]] }));
-  EG_LAMPS.forEach(([x, y]) => put(lampPostArt(), x, y, { glow: [[9, 6, 9, 12]], halo: [[13, 12]] })); put(stopArt(), 700, 472, { glow: [[10, 22, 52, 13]], halo: [[36, 30]] }); fly(wavingFlag(21, 13, egyptFlag), 736, 398, 474); { const p = sheet(4, 80); box(p, 1, 0, 2, 80, '#d8dce4'); box(p, 0, 0, 4, 2, '#f2c14a'); put(p.canvas, 736, 474, {}); }
-  EG_PALMS.forEach(([x, y, s, h]) => put(datePalm(s, h), x, y, { sway: 1 })); for (const [x, y, s] of [[540, 652, 3], [832, 646, 5], [962, 604, 7], [1078, 468, 9], [684, 654, 4], [1286, 688, 8], [1180, 690, 6]]) put(reedArt(s), x, y, {}); for (const [x, y, k] of [[782, 560, 6]]) put(bush('#8aa850', k, k & 1 ? '#f08aa0' : ''), x, y, {});
+  EG_LAMPS.forEach(([x, y]) => put(lampPostArt(), x, y, { glow: [[9, 6, 9, 12]], halo: [[13, 12]] })); put(stopArt(), 680, 472, { glow: [[10, 22, 52, 13]], halo: [[36, 30]] }); fly(wavingFlag(21, 13, egyptFlag), 716, 398, 474); { const p = sheet(4, 80); box(p, 1, 0, 2, 80, '#d8dce4'); box(p, 0, 0, 4, 2, '#f2c14a'); put(p.canvas, 716, 474, {}); }
+  // the desert: a camp by a spring, rocks, and the few trees that manage out here
+  put(tentArt(0), 1520, 376, { glow: [[36, 30, 24, 35]], halo: [[48, 50]] }); put(tentArt(1), 1668, 296, { z: -4 }); put([0, 1, 2, 3].map(campfireArt), 1590, 398, { fps: 8, glow: [[8, 4, 22, 22]], halo: [[19, 14], [19, 18]] }); put(ruinArt(), 1492, 266, {});
+  EG_ROCKS.forEach(([k, x, y, c]) => put(rockArt(k, c), x, y, {})); EG_TREES.forEach(([k, x, y, s]) => put(k === 'acacia' ? acaciaArt(s) : k === 'dead' ? deadTreeArt(s) : pearCactusArt(s), x, y, k === 'acacia' ? { sway: 1 } : {}));
+  EG_PALMS.forEach(([x, y, s, h]) => put(datePalm(s, h), x, y, { sway: 1 })); for (const [x, y, s] of [[540, 652, 3], [832, 652, 5], [1522, 604, 7], [1640, 462, 9], [684, 654, 4], [1846, 688, 8], [1740, 690, 6], [1040, 650, 2], [1330, 652, 10], [1590, 292, 11]]) put(reedArt(s), x, y, {});
   // the landing, with a boat tied up beside it
   put(quayArt(), QUAY[0] + QUAY[2] / 2, QUAY[1] + QUAY[3] + 12, { z: -200 }); put([feluccaArt(0), feluccaArt(1), feluccaArt(2), feluccaArt(1)], 704, 710, { fps: 2, bob: 1, z: -40 });
   // camels, cats and white birds
-  put([camelArt('stand', 0, 1), camelArt('stand', 1, 1)], 380, 412, { fps: 1.6 }); put([camelArt('sit', 0), camelArt('sit', 1)], 308, 420, { fps: 1.2, flip: true });
-  for (const [x, y] of [[808, 634], [1034, 526], [528, 642], [1128, 398]]) birds.push(put([egretArt(0), egretArt(1)], x, y, { roams: 1, fps: .7, hops: 1, hx: x, hy: y, tx: x, ty: y, r: 24, v: 9, rest: hash(x, y) * 5, turn: hash(y, x) * 5, ok: dry }));
-  place.cats = [[160, 628, '#f0a04a', '#c87838'], [524, 590, '#6a6478', '#4a4458']].map(([x, y, a, c]) => { const f = [0, 1, 2, 3, 4, 5].map(i => cat(i, a, c)); return put(f, x, y, { roams: 1, fps: 2, set: f, hx: x, hy: y, tx: x, ty: y, r: 46, v: 16, rest: hash(x, y) * 4, ok: dry }); }); place.birds = birds;
+  put([camelArt('stand', 0, 1), camelArt('stand', 1, 1)], 342, 412, { fps: 1.6 }); put([camelArt('sit', 0), camelArt('sit', 1)], 262, 424, { fps: 1.2, flip: true });
+  for (const [x, y] of [[806, 640], [1594, 524], [528, 642], [1690, 392], [1100, 640]]) birds.push(put([egretArt(0), egretArt(1)], x, y, { roams: 1, fps: .7, hops: 1, hx: x, hy: y, tx: x, ty: y, r: 24, v: 9, rest: hash(x, y) * 5, turn: hash(y, x) * 5, ok: dry }));
+  place.cats = [[160, 628, '#f0a04a', '#c87838'], [540, 592, '#6a6478', '#4a4458']].map(([x, y, a, c]) => { const f = [0, 1, 2, 3, 4, 5].map(i => cat(i, a, c)); return put(f, x, y, { roams: 1, fps: 2, set: f, hx: x, hy: y, tx: x, ty: y, r: 46, v: 16, rest: hash(x, y) * 4, ok: dry }); }); place.birds = birds;
   // a line of camels crossing the far dunes, balloons, and boats on the river
   const small = (im, k) => { const s = sheet(Math.ceil(im.width * k), Math.ceil(im.height * k)); s.imageSmoothingEnabled = true; s.drawImage(im, 0, 0, im.width * k, im.height * k); return s.canvas; }, step = [0, 1, 2, 3].map(f => small(camelArt('walk', f, 1), .3));
-  place.caravan = [0, 1, 2, 3].map(i => put([...step.slice(i), ...step.slice(0, i)], 760 + i * 25, 196, { roams: 1, fps: 4, z: -120 }));
-  place.balloons = [[560, 92, 0, 1], [820, 66, 1, .72], [150, 74, 2, .6]].map(([x, y, k, s]) => put(small(balloonArt(k), s), x, y, { roams: 1, z: -400, hy: y, v: 1.6 + s * 1.4 }));
-  place.fleet = [[0, 560, 0], [0, 1300, 1], [1, 260, 2], [1, 1150, 0]].map(([lane, far, col], i) => put(feluccaArt(0, 1, col), -400, 700, { roams: 1, lane, far, col, z: -300, v: 24 + i * 3 })); sailOn(place, 0, 0); return place;
+  place.caravan = [0, 1, 2, 3].map(i => put([...step.slice(i), ...step.slice(0, i)], 560 + i * 25, 196, { roams: 1, fps: 4, z: -120 }));
+  place.balloons = [[560, 92, 0, 1], [820, 66, 1, .72], [150, 74, 2, .6], [1380, 84, 0, .8]].map(([x, y, k, s]) => put(small(balloonArt(k), s), x, y, { roams: 1, z: -400, hy: y, v: 1.6 + s * 1.4 }));
+  place.fleet = [[0, 460, 0], [0, 1500, 1], [1, 330, 2], [1, 1330, 0], [1, 900, 3]].map(([lane, far, col], i) => put(feluccaArt(0, 1, col % 3), -400, 700, { roams: 1, lane, far, col, z: -300, v: col > 2 ? 17 : 24 + i * 3 })); sailOn(place, 0, 0); return place;
 }
 function sailOn(place, dt, t) {
   for (const p of place.fleet) {
     p.far += p.v * dt * (p.k || 1); let at = laneAt(NILE_LANES[p.lane], p.far); if (!at) { p.far = 0; at = NILE_LANES[p.lane][0]; }
-    p.k = sailSize(at[1]); p.flip = p.lane === 1; p.x = at[0]; p.y = at[1]; p.img = feluccaArt([0, 1, 2, 1][Math.floor(t * 2 + p.col) & 3], p.k, p.col);
+    p.k = sailSize(at[1]); p.flip = p.lane === 1; p.x = at[0]; p.y = at[1]; p.img = p.col > 2 ? bargeArt(Math.floor(t * 3) & 3, p.k) : feluccaArt([0, 1, 2, 1][Math.floor(t * 2 + p.col) & 3], p.k, p.col);
   }
 }
 // Every frame while you are there
@@ -323,7 +298,7 @@ function egyptMove(place, dt, t, people, calm2) {
   if (calm2) return;
   for (const p of place.birds) { const was = p.moving; amble(p, dt); if (!p.moving && (was || (p.turn -= dt) < 0)) { if (!was) p.flip = !p.flip; p.turn = 3 + Math.random() * 5; } }
   for (const c of place.cats) { amble(c, dt); c.fps = c.moving ? 9 : 0; }
-  for (const c of place.caravan) { c.x += 5 * dt; if (c.x > 1190) c.x -= 1240; } for (const p of place.balloons) { p.x += p.v * dt; p.y = p.hy + Math.sin(t * .4 + p.hy) * 3; if (p.x > EW + 40) p.x = -40; }
+  for (const c of place.caravan) { c.x += 5 * dt; if (c.x > 1750) c.x -= 1800; } for (const p of place.balloons) { p.x += p.v * dt; p.y = p.hy + Math.sin(t * .4 + p.hy) * 3; if (p.x > EW + 40) p.x = -40; }
   for (const s of nileFish) { s.x += s.v * dt; if (Math.abs(s.x - s.hx) > 70) s.v = -Math.sign(s.x - s.hx) * Math.abs(s.v); } sailOn(place, dt, t);
   egLead.x += 40 * dt; if (egLead.x > EW + 120) { egLead.x = -120; egLead.y = 420 + Math.random() * 300; }
 }
@@ -463,7 +438,7 @@ const rideView = hour => rides[hour] ||= (() => {
   const S = EG, sky = sheet(240, 110), C = (HOURS[hour] || S).cloud; sky.drawImage(skyPic(S, hour || 'day', 240, 110, hour === 'dusk' ? [176, 58] : [186, 26]), 0, 0); cloud(sky, 60, 44, 90, 21, C, 'streak'); cloud(sky, 186, 58, 80, 25, C, 'torn');
   const far = sheet(420, 120), f = (...a) => box(far, ...a); hills(far, 420, 106, [[60, 26, 90], [230, 18, 120], [380, 30, 80]], S.hills[0], 3); far.drawImage(pyramidArt(48, 58, 1), 150, 44); far.drawImage(pyramidArt(40, 50, 2, { cap: .26 }), 226, 50); far.drawImage(pyramidArt(22, 28, 3), 296, 72); hills(far, 420, 112, [[20, 8, 60], [160, 6, 90], [330, 12, 80]], S.hills[1], 5); f(0, 108, 420, 12, S.hills[1]);
   const W = 240 + RIDE, near = sheet(W, 128), b = (...a) => box(near, ...a); for (let x = 0; x < W; x += 2) { const h = 14 + haze(x * .03, 1, 71) * 8 | 0; b(x, 118 - h, 2, h, S.grass); b(x, 118 - h, 2, 2, '#b4d470'); if (hash(x, 3) > .5) b(x, 124 - h, 2, 3, S.blade); b(x, 114, 2, 6, x % 6 ? '#a8794c' : '#8e6242'); b(x, 120, 2, 1, '#6a4a3a'); }
-  for (let i = 0; i < 26; i++) { const x = i * 43 + hash(i, 81) * 20 | 0, m = i % 7, clear = x > 640 && x < 770; if (clear) continue; if (m === 2 || m === 5) { const im = mudHouseArt(46 + (i & 3) * 6, 44, i + 3); near.imageSmoothingEnabled = true; near.drawImage(im, x, 110 - im.height * .72, im.width * .72, im.height * .72); near.imageSmoothingEnabled = false; } else { const im = datePalm(i, 84 + (i % 3) * 8); near.drawImage(im, x - 30, 122 - im.height); } } for (let i = 0; i < 40; i++) { const x = hash(i, 91) * W | 0; if (Math.abs(x - 290) > 50 && Math.abs(x - 700) > 60) near.drawImage(reedArt(i), x, 84); }
+  for (let i = 0; i < 26; i++) { const x = i * 43 + hash(i, 81) * 20 | 0, m = i % 7, clear = x > 640 && x < 770; if (clear) continue; if (m === 2 || m === 5) { const im = mudHouseArt(58 + (i & 3) * 4, 54, i % 7, i); near.imageSmoothingEnabled = true; near.drawImage(im, x, 110 - im.height * .72, im.width * .72, im.height * .72); near.imageSmoothingEnabled = false; } else { const im = datePalm(i, 84 + (i % 3) * 8); near.drawImage(im, x - 30, 122 - im.height); } } for (let i = 0; i < 40; i++) { const x = hash(i, 91) * W | 0; if (Math.abs(x - 290) > 50 && Math.abs(x - 700) > 60) near.drawImage(reedArt(i), x, 84); }
   const lit = im => hour ? shade(im.canvas, hour) : im.canvas; return { sky: sky.canvas, far: lit(far), near: lit(near) };
 })();
 const rideBoats = {};
@@ -492,14 +467,14 @@ function egyptBackdrop(g) { g.drawImage(egyptViews[skyHour] ||= egyptView(skyHou
 function egyptView(hour) {
   const S = EG, back = sheet(240, 190), g = sheet(240, 190), b = (...a) => box(g, ...a), C = (HOURS[hour] || S).cloud; back.drawImage(skyPic(S, hour || 'day', 240, 130, hour === 'dusk' ? [206, 74] : [206, 60]), 0, 0); cloud(back, 60, 50, 100, 21, C, 'streak'); cloud(back, 214, 52, 80, 25, C, 'torn');
   hills(g, 240, 128, [[30, 16, 70], [200, 20, 80]], S.hills[0], 3); hills(g, 240, 132, [[90, 8, 80], [230, 10, 60]], S.hills[1], 6); b(0, 128, 240, 62, S.sand); for (let y = 128; y < 190; y++) for (let x = 0; x < 240; x += 3) { const w = Math.sin(y * .7 + Math.sin(x * .05) * 2 + haze(x * .03, y * .05, 41) * 7); if (w > .85) b(x, y, 3, 1, dk(S.sand, .1)); else if (w < -.88) b(x, y, 3, 1, lt(S.sand, .4)); }
-  const pic = (im, x, foot, k = 1) => { g.imageSmoothingEnabled = k < 1; g.drawImage(im, x, Math.round(foot - im.height * k), Math.round(im.width * k), Math.round(im.height * k)); g.imageSmoothingEnabled = false; }; pic(pyramidArt(40, 50, 3), 190, 138); pic(pyramidArt(66, 84, 2, { cap: .26 }), 112, 142); pic(pyramidArt(84, 104, 1), -40, 148); pic(sphinxArt(), 110, 168, .72); pic(datePalm(1, 100), 192, 186); pic(camelArt('stand', 1, 1), 2, 176);
+  const pic = (im, x, foot, k = 1) => { g.imageSmoothingEnabled = k < 1; g.drawImage(im, x, Math.round(foot - im.height * k), Math.round(im.width * k), Math.round(im.height * k)); g.imageSmoothingEnabled = false; }; pic(pyramidArt(40, 50, 3), 190, 138); pic(pyramidArt(66, 84, 2, { cap: .26 }), 112, 142); pic(pyramidArt(84, 104, 1), -40, 148); pic(sphinxArt(), 92, 196, .8); pic(datePalm(1, 100), 192, 186); pic(camelArt('stand', 1, 1), 2, 176);
   back.drawImage(hour ? shade(g.canvas, hour) : g.canvas, 0, 0); return back.canvas;
 }
 
 // What the rest of the game needs to know
 LANDS.egypt = {
-  name: 'Egypt', marks: EG_MARKS, inks: EG_INK, art: egStamp, keepsakes: EG_GIFTS, hint: 'Look for the lamp stall in the souk.', home: 'minibus', gaze: 640, k: .46,
-  signs: [['PYRAMIDS', 216, 250, 'pyramid', 'the biggest pyramid'], ['SPHINX', 520, 390, 'sphinx', 'the sphinx'], ['TEMPLE', 880, 350, 'temple', 'the temple'], ['SOUK', 210, 590, 'souk', 'the souk'], ['FELUCCA', 640, 690, 'felucca', 'the sailing boat'], ['CAMEL', 380, 450, 'camel', 'the camel'], ['AIRPORT', 700, 456, 'minibus', 'the minibus stop, to fly home']],
-  labels: [['NILE', 1080, 640]], stops: { pyramid: 'pyramid', symbols: 'temple', nile: 'felucca', souk: 'souk' }, chats: EG_CHATS,
-  look: () => '', wet: (x, y) => inNile(x, y) && !onQuay(x, y), rainy: () => false, falls: () => 'Breezy sand', air: egyptAir, move: egyptMove,
+  name: 'Egypt', marks: EG_MARKS, inks: EG_INK, art: egStamp, keepsakes: EG_GIFTS, hint: 'Look for the lamp stall in the souk.', home: 'minibus', gaze: 700, k: .37,
+  signs: [['PYRAMIDS', 216, 250, 'pyramid', 'the biggest pyramid'], ['SPHINX', 520, 420, 'sphinx', 'the sphinx'], ['MASJID', 880, 330, 'masjid', 'the great masjid'], ['TEMPLE', 1280, 350, 'temple', 'the temple'], ['CAMP', 1560, 350, 'camp', 'the desert camp'], ['SOUK', 210, 590, 'souk', 'the souk'], ['FELUCCA', 640, 690, 'felucca', 'the sailing boat'], ['CAMEL', 320, 440, 'camel', 'the camel'], ['AIRPORT', 690, 486, 'minibus', 'the minibus stop, to fly home']],
+  labels: [['NILE', 1640, 650]], stops: { pyramid: 'pyramid', symbols: 'temple', nile: 'felucca', souk: 'souk' }, chats: EG_CHATS,
+  look: () => '', wet: (x, y) => inSpring(x, y) || inNile(x, y) && !onQuay(x, y), rainy: () => false, falls: () => 'Breezy sand', air: egyptAir, move: egyptMove,
 };

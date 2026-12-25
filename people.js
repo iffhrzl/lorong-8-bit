@@ -219,6 +219,7 @@ const LOOKS = {
   nour:   { skin: '#d9a078', scarf: '#2f8a94', fold: '#226a74', specs: '#33283f', top: '#f2dcb0', long: '#8a5a3c', kurta: 1, trim: '#d8704a', shoe: '#5a4636' },
   hassan: { skin: '#a86c46', hair: '#4a4048', cap: '#ffffff', top: '#8ab4d4', long: '#8ab4d4', trim: '#ffffff', shoe: '#7a4630', tache: 1 },
   mariam: { skin: '#c98a5e', scarf: '#c8402c', fold: '#982c24', top: '#e8a84a', long: '#e8a84a', trim: '#c8402c', shoe: '#7a4630' },
+  salem:  { skin: '#a86c46', hair: '#3a2a30', scarf: '#f6efe4', fold: '#d8433f', top: '#e4d2ac', long: '#e4d2ac', trim: '#8a5a3c', shoe: '#7a4630', tache: 1 },
   omar:   { skin: '#c08a60', hair: '#2b1d28', small: 1, top: '#5fae8c', legs: '#8a7a5a', shoe: '#c8803e' },
   jia:    { skin: '#f3caa2', hair: '#b8305e', top: '#f6e07a', legs: '#4a4a66', shoe: '#33283f' },
   haikal: { skin: '#a86c46', hair: '#3a2430', small: 1, top: '#5fae6c', legs: '#3b496a', shoe: '#ffffff' },

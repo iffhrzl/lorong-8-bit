@@ -10,7 +10,7 @@ Take the teksi on Lorong 8 to the airport, check in with Kak Farah, choose sprin
 
 Or fly to the United Kingdom, where the weather changes by itself from sun to drizzle to fog. Watch the red buses go over Tower Bridge, take a postcard photo at the clock tower beside the palace (its hands show the real time in London), ride the London Eye, look around the museum, find three lost sheep in the stone circle, and keep an eye on the lake below the castle. There is afternoon tea, a gift cart, and a phone box for calling uncle.
 
-Or fly to Egypt, where the Nile bends round a temple, a market and three pyramids. Find the treasure room in a maze by torchlight (a new maze every time), match the symbols on the temple wall, sail in a felucca and spot what lives on the river bank, and bargain with Uncle Samir for a souvenir. You can take a photo with the sphinx, eat koshari, and be judged by a camel called Mumtaz.
+Or fly to Egypt, where the Nile bends round a temple, a market and three pyramids. Find the treasure room in a maze by torchlight (a new maze every time), match the symbols on the temple wall, sail in a felucca and spot what lives on the river bank, and bargain with Uncle Samir for a souvenir. You can take a photo with the sphinx, eat koshari, and be judged by a camel called Mumtaz. There is a great masjid with a garden and a fountain, and a desert camp among the rocks where Salem pours very tall tea.
 
 ## Missions
 
@@ -106,6 +106,7 @@ All the art is original and drawn in code, so the game loads no images. The musi
 - `splash.js` draws the "mission complete" splash. The list of missions is `missionList` in `game.js`, and `HOW` explains each one.
 - `japan.js` has the Japan map and its art, the colours of each season (`SEASONS`), the flight and the souvenirs. `LANDS` at the end lists what the passport, the map and the missions need to know about each country.
 - `uk.js` has the United Kingdom: its map and art, the buses, the weather, the stamps and the close-ups.
+- `desert.js` draws the bigger scenery in Egypt: the sphinx and the rocks (small 3D shapes turned into pixels by `sculpt`), the masjids, houses, statues, tents and trees.
 - `egypt.js` has Egypt: its map and art, the river traffic, the stamps, and the maze, the symbol wall and the boat ride.
 - `album.js` keeps your photos in this browser and downloads the ones you pick.
 - `booth.js` has the photo booth: the backdrops (`BACKDROPS`), frames (`FRAMES`), poses and the drawing of the photo.

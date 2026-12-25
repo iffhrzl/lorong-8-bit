@@ -32,6 +32,7 @@ const FACES = {
   nour:   { shape: 'heart', eyes: 'almond', iris: '#6a4424', nose: 'long', brow: 'arch', mouth: 'smile', lips: '#b8545a', lens: 'round', lash: 1 },
   hassan: { shape: 'square', old: 1, eyes: 'happy', nose: 'hook', brow: 'bushy', tache: 'chevron', mouth: 'grin', wide: 58, tan: 1 },
   mariam: { shape: 'round', eyes: 'big', iris: '#5a3a20', nose: 'broad', brow: 'raised', mouth: 'grin', lips: '#c83a4a', lash: 1, dimples: 1 },
+  salem:  { shape: 'long', eyes: 'happy', nose: 'hook', brow: 'thick', beard: 'full', tache: 'chevron', mouth: 'grin', tan: 1 },
   omar:   { shape: 'kid', eyes: 'round', iris: '#4a3020', nose: 'button', brow: 'thick', mouth: 'gap', style: 'curly' },
   johan:  { shape: 'plump', eyes: 'round', nose: 'button', brow: 'flat', mouth: 'tongue', wide: 46, ears: 6, style: 'spiky' },
   melur:  { shape: 'heart', eyes: 'big', iris: '#5f7a3a', nose: 'small', brow: 'arch', mouth: 'smile', lips: '#e0607a', lash: 1, dimples: 1 },
