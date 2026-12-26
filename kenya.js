@@ -289,7 +289,7 @@ function kenyaBackdrop(g) { g.drawImage(kenyaViews[skyHour] ||= kenyaView(skyHou
 function kenyaView(hour) {
   const S = KE, back = sheet(240, 190), g = sheet(240, 190), b = (...a) => box(g, ...a), C = (HOURS[hour] || S).cloud; back.drawImage(skyPic(S, hour || 'day', 240, 130, hour === 'dusk' ? [40, 74] : [206, 40]), 0, 0); cloud(back, 40, 44, 90, 31, C, 'bank'); cloud(back, 210, 60, 70, 36, C, 'wisp');
   hills(g, 240, 124, [[20, 14, 70], [220, 16, 80]], '#a4a8cc', 4); kilimanjaro(g, 122, 126, .56); hills(g, 240, 130, [[60, 7, 80], [190, 9, 90]], '#a8b498', 7); for (let y = 126; y < 190; y += 2) for (let x = 0; x < 240; x += 2) { const v = haze(x * .02, y * .05, 92), n = hash(x, y), c = v > .62 ? '#ecd084' : v < .32 ? '#c8a858' : '#dcbc6c'; b(x, y, 2, 2, n > .92 ? lt(c, .3) : n < .06 ? dk(c, .16) : c); }
-  const pic = (im, x, foot) => g.drawImage(im, x, Math.round(foot - im.height)); pic(shrink(acaciaArt(2), .6), 96, 138); pic(shrink(acaciaArt(4), .5), 34, 134);  pic(elephantArt({ trunk: 'up', ear: 1, k: .74 }), -8, 160); pic(zebraArt({ k: .7 }), 80, 156); for (const [x, s] of [[6, 1], [198, 2], [222, 3], [150, 4]]) pic(tallGrassArt(s), x, 190); pic(mirrored(giraffeHeadArt({ k: .8 })), 148, 191);
+  const pic = (im, x, foot) => g.drawImage(im, x, Math.round(foot - im.height)); pic(shrink(acaciaArt(2), .6), 96, 138); pic(shrink(acaciaArt(4), .5), 34, 134);  pic(elephantArt({ trunk: 'up', ear: 1, k: .74 }), -8, 160); pic(zebraArt({ k: .52 }), 109, 146); for (const [x, s] of [[6, 1], [198, 2], [222, 3], [150, 4]]) pic(tallGrassArt(s), x, 190); pic(mirrored(giraffeHeadArt({ k: .8 })), 148, 191);
   back.drawImage(hour ? shade(g.canvas, hour) : g.canvas, 0, 0); return back.canvas;
 }
 
