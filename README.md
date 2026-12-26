@@ -4,11 +4,23 @@ https://github.com/user-attachments/assets/604b0770-7b84-4ff3-82c6-dbd232119814
 
 A pixel art walk around a Malaysian neighbourhood by the sea, seen from above. Doors with a yellow mat lead inside: Kedai Kopi, Kedai Buku, Kedai Runcit, Kedai Bunga, Kedai Kek, Arked Lorong 8 and Nek Som's house, which has an upstairs.
 
+![The whole neighbourhood from above: rows of shophouses, kampung houses, a park, a football field, a beach and a wooden jetty with fishing boats](pictures/malaysia.png)
+
 ## Japan
 
 Take the teksi on Lorong 8 to the airport, check in with Kak Farah, choose spring, summer, autumn or winter, and fly. Japan has Mount Fuji (take a postcard photo), a torii path and shrine (draw a fortune), a temple gate with stalls (buy a souvenir) and a city crossing (ramen and vending machines). Each gets a stamp in your passport, and your cat comes along. The map shows Japan while you are there, and tapping a red sign on it walks you to that place. The rain switch changes with the season there: petals in spring, real rain in summer, leaves in autumn and snow in winter. With it off, summer has fireworks at sunset and at night. The time of day changes Japan too: a pink lake at sunset, then stars, a moon and lit windows at night.
 
-Or fly to the United Kingdom, where the weather changes by itself from sun to drizzle to fog. Watch the red buses go over Tower Bridge, take a postcard photo at the clock tower beside the palace (its hands show the real time in London), ride the London Eye, look around the museum, find three lost sheep in the stone circle, and keep an eye on the lake below the castle. There is afternoon tea, a gift cart, and a phone box for calling uncle.
+## United Kingdom
+
+![The United Kingdom: brick houses, the palace and clock tower, red buses on Tower Bridge, a castle on a lake, the London Eye by the river and a stone circle with sheep](pictures/united-kingdom.png)
+
+Pick the United Kingdom at the airport instead, where the weather changes by itself from sun to drizzle to fog. Watch the red buses go over Tower Bridge, take a postcard photo at the clock tower beside the palace (its hands show the real time in London), ride the London Eye, look around the museum, find three lost sheep in the stone circle, and keep an eye on the lake below the castle. There is afternoon tea, a gift cart, and a phone box for calling uncle.
+
+## Egypt
+
+![Egypt: pyramids, the sphinx, a market, a museum with small golden pyramids in front, a temple guarded by two black jackals, a city of masjids and flats, and sailing boats on the Nile](pictures/egypt.png)
+
+Or fly to Egypt, where the Nile bends round a temple, a market and three pyramids. Find the treasure room in a maze by torchlight (a new maze every time), match the symbols on the temple wall, sail in a felucca and spot what lives on the river bank, and bargain with Uncle Samir for a souvenir. You can take a photo with the sphinx, eat koshari, and be judged by a camel called Mumtaz. Behind the temple is a city full of masjids and flats, there is a grand museum with a folded roof and golden pyramids along its front (go in and meet the black cat) on a square with a garden and a fountain, and there is a desert camp among the rocks where Salem pours very tall tea.
 
 ## Missions
 
@@ -21,8 +33,9 @@ Or fly to the United Kingdom, where the weather changes by itself from sun to dr
 7. **Hello, neighbour!** Say hello to 19 people. Everybody counts, customers in the shops too. Tap Neighbours at the top to see who is left, where they are, and to be taken to them.
 8. **Stamps of Japan.** Fly to Japan and collect a passport stamp at each of the four landmarks. Like the two before it, you can do this at any time.
 9. **Stamps of the UK.** The same in the United Kingdom, with its own page in your passport.
+10. **Stamps of Egypt.** The same in Egypt.
 
-The first five tell the story in order; the last two can be done at any time. A badge beside the goal counts them and opens a card explaining each one, and each one you finish gets a splash.
+The first five tell the story in order; the others can be done at any time. A badge beside the goal counts them and opens a card explaining each one, and each one you finish gets a splash.
 
 Nobody asks for the same thing twice. Uncle's shopping list, Nek Som's bouquet and cake, and the people Kak Melur sends flowers to are picked at random for every new game, and the shelves and flower buckets are in a new order on every visit.
 
@@ -85,7 +98,7 @@ Open `index.html` in a browser. There is nothing to install or build.
 
 ## Files
 
-All the art is original and drawn in code, so the game loads no images. The music and sounds are made in code too.
+All the art is original and drawn in code, so the game loads no images. The ones in `pictures/` are only for this page. The music and sounds are made in code too.
 
 - `art.js` has the drawing tools and the sprites for animals, plants and vehicles.
 - `boats.js` has the fishing boats and rowboats.
@@ -103,6 +116,8 @@ All the art is original and drawn in code, so the game loads no images. The musi
 - `splash.js` draws the "mission complete" splash. The list of missions is `missionList` in `game.js`, and `HOW` explains each one.
 - `japan.js` has the Japan map and its art, the colours of each season (`SEASONS`), the flight and the souvenirs. `LANDS` at the end lists what the passport, the map and the missions need to know about each country.
 - `uk.js` has the United Kingdom: its map and art, the buses, the weather, the stamps and the close-ups.
+- `desert.js` draws the bigger scenery in Egypt: the sphinx and the rocks (small 3D shapes turned into pixels by `sculpt`), the far cliffs, the city, masjids, houses, statues, tents and trees.
+- `egypt.js` has Egypt: its map and art, the river traffic, the stamps, and the maze, the symbol wall and the boat ride.
 - `album.js` keeps your photos in this browser and downloads the ones you pick.
 - `booth.js` has the photo booth: the backdrops (`BACKDROPS`), frames (`FRAMES`), poses and the drawing of the photo.
 - `arked.js` has Kapten Kapcai, Susun Kuih and Capit Sayang, all the machines (`CABINETS`, with uncle's scores), the plushies (`PLUSH`) and the furniture.
