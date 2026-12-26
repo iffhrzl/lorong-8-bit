@@ -22,7 +22,7 @@
 <meta property="og:image:alt" content="Pixel art street with Kedai Kopi, neighbours walking past and the title Lorong 8-Bit">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="fonts/jersey-10-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=971dd624">
+<link rel="stylesheet" href="style.css?v=8178ba06">
 </head>
 <body>
 <canvas id="game" tabindex="0" aria-label="A neighbourhood by the sea, seen from above. Use the arrow keys to walk. Bump into people or press Space to talk."></canvas>
@@ -165,6 +165,19 @@
   </div>
 </section>
 
+<section id="lost" class="veil lost" role="dialog" aria-labelledby="lost-title" aria-describedby="lost-text" hidden>
+  <div class="panel">
+    <button class="x" aria-label="Close"></button>
+    <div class="lost-body">
+      <canvas id="lost-pic" width="200" height="108" role="img" aria-label="An empty lorong at night. Every shop is shut, and a lost cat sits under a street lamp beside a road sign with a question mark."></canvas>
+      <h2 id="lost-title">Alamak, no such lorong!</h2>
+      <p id="lost-text" role="status"></p>
+      <form id="lost-form" class="joinrow" autocomplete="off"><input class="field" id="lost-code" maxlength="7" placeholder="Code" aria-label="Code" spellcheck="false"><button id="lost-try" class="gold">Try again</button></form>
+      <div class="stack"><button id="lost-make">Make a private lorong</button><button id="lost-main" class="quiet">Go to the main lorong</button></div>
+    </div>
+  </div>
+</section>
+
 <section id="look" class="veil" role="dialog" aria-labelledby="look-title" hidden>
   <div class="panel">
     <h2 class="bar" id="look-title">Your look</h2><button class="x" aria-label="Close"></button>
@@ -244,6 +257,7 @@
 <script src="arked.js?v=279c6a37"></script>
 <script src="booth.js?v=9f742089"></script>
 <script src="tv.js?v=4b287508"></script>
+<script src="lost.js?v=1f207085"></script>
 <script src="paper.js?v=afdeb954"></script>
 <script src="sound.js?v=7e092989"></script>
 <script src="net.js?v=751a8c43"></script>
@@ -253,6 +267,6 @@
 <script src="egypt.js?v=cc8c8148"></script>
 <script src="album.js?v=1b1288c0"></script>
 <script src="splash.js?v=96962583"></script>
-<script src="game.js?v=a8bdacbc"></script>
+<script src="game.js?v=59df7a69"></script>
 </body>
 </html>

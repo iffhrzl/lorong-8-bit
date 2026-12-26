@@ -67,7 +67,7 @@ Everyone on the website walks around together in the main lorong. You see each o
 - Missions, the rain, the time of day and high scores stay your own, and nothing is saved on the server.
 - To be by yourself, turn on Walk alone in Settings.
 
-For only you and your friends, press the button with two people, make a private lorong and send the link. Up to eight people can come in, and only with your link or code.
+For only you and your friends, press the button with two people, make a private lorong and send the link. Up to eight people can come in, and only with your link or code. If a code has a typo or its lorong is gone, a card says so and lets you try again.
 
 In a private lorong, press Chat (or T) to type a message, or tap a picture or a ready-made line. The chat also notes when a friend joins or leaves. Messages are not saved anywhere.
 
@@ -134,6 +134,7 @@ All the art is original and drawn in code, so the game loads no images. The ones
 - `paper.js` has the conversation frame, the button icons and the map scroll.
 - `sound.js` makes the music and every sound effect with the browser's own synth.
 - `game.js` has walking, talking, animals and weather. All the dialogue is at the top, with the goals in `GOALS` and the missions in `MISSIONS`.
+- `lost.js` draws the empty lorong with the lost cat, for the "no such lorong" card and for `404.html`, the page for wrong addresses.
 - `net.js` is the line to the server. The server's address goes in `SERVER`.
 - `style.css` styles the panels and buttons.
 - `icon.svg`, `icon.png` and `icon-180.png` are the kopi icon for browser tabs and phones, and `preview.jpg` is the picture shown when the link is shared.

@@ -844,9 +844,9 @@ function closePanel() {
   const p = panel; if (!p) return; panel = null; $(p.id).hidden = true;
   if (p.id === 'look') { introduce(); newFace = false; remember({ styled: true }); $('look-hint').hidden = true; }
   if (p.back === 'card') { mode = 'card'; $('card').hidden = false; $('go').focus(); } else { mode = 'walk'; canvas.focus(); }
-  p.done();
+  p.done(); if (p.id === 'lost') leftLost();
 }
-for (const id of ['setup', 'look', 'redo', 'crowd', 'quest-book', 'passport', 'folks', 'album']) { $(id).addEventListener('pointerdown', e => { if (e.target === $(id)) closePanel(); }); $(id).querySelector('.x').onclick = closePanel; }
+for (const id of ['setup', 'look', 'redo', 'crowd', 'quest-book', 'passport', 'folks', 'album', 'lost']) { $(id).addEventListener('pointerdown', e => { if (e.target === $(id)) closePanel(); }); $(id).querySelector('.x').onclick = closePanel; }
 $('settings').onclick = () => { if (mode === 'walk') openPanel('setup'); };
 $('restyle').onclick = $('to-look').onclick = () => openPanel('look');
 $('to-help').onclick = () => { closePanel(); if (mode === 'walk') showCard('help'); };
@@ -2096,7 +2096,9 @@ function goMain() { if (!LINE || home && !asked.get('server') || saved.alone || 
 function walkAlone(yes) { remember({ alone: yes }); if (!yes) goMain(); else if (wire.main) { wire.leave(); news('You are walking alone now.'); } if (panel?.id === 'crowd') showPals(); }
 // A tab nobody is looking at gives its place to somebody else after a minute
 let away = 0; document.addEventListener('visibilitychange', () => { clearTimeout(away); if (document.hidden) { if (wire.main) away = setTimeout(() => { if (document.hidden && wire.main) wire.leave(); }, 60000); } else if (mode !== 'card') goMain(); });
+let hush = 0;                      // let people read what went wrong first
 function mainNews(n) {
+  if (clock < hush) return void setTimeout(() => { if (inMain()) mainNews(friends.size); }, 4800);
   const first = !saved.metAll; if (first) remember({ metAll: 1 }); if (called !== myName()) return news(`Names stay friendly here, so people see you as ${called}.`);
   if (first) news(`Everyone on the website walks here together. They see you as ${called}.`); else if (n && $('news').hidden) news(`${n > 1 ? n + ' other people are' : '1 other person is'} on the lorong right now.`);
 }
@@ -2125,11 +2127,13 @@ function hearLine(m) {
 function lineChanged(why) {
   const on = wire.state === 'in'; if (wire.state !== 'in' && wire.state !== 'lost') { for (const f of friends.values()) f.tag.remove(); friends.clear(); board = null; }
   if (wire.state === 'off') { $('chatlog').replaceChildren(); $('chatbox').value = ''; unread(false); }
-  if (why === 'none') news('That lorong doesn\'t exist. Check the code?'); if (why === 'full') news('That lorong is full. Eight people is the most.'); if (why === 'lost') news('Couldn\'t reach your friends. You can still play by yourself.');
+  const lost = why === 'none' && ['walk', 'panel'].includes(mode); if (why) hush = clock + 4.6;
+  if (panel?.id === 'lost' && (wire.state === 'in' || why && !lost)) closePanel();
+  if (why === 'none' && !lost) news('That lorong doesn\'t exist. Check the code?'); if (why === 'full') news('That lorong is full. Eight people is the most.'); if (why === 'lost') news('Couldn\'t reach your friends. You can still play by yourself.');
   if (wire.state === 'lost' && wire.tries === 1) { if (!wire.main) news('Lost the line. Trying again...'); if (duel) duelGone(); }
   const q = new URLSearchParams(location.search); if (wire.code) q.set('lorong', wire.code); else q.delete('lorong'); try { history.replaceState(null, '', location.pathname + (q.size ? '?' + q : '')); } catch { /* some previews don't allow it */ }
   if (!on) { closeSayings(); called = ''; } palsChanged();
-  if (why) goMain();              // no such lorong, or it was full: back to where everybody is
+  if (lost) showLost(); else if (why) goMain();              // it was full, or out of reach: back to where everybody is
 }
 function palsChanged() { const n = friends.size + 1; const main = inMain(), on = wire.state === 'in'; label('pals', 'pals', main && n > 1 ? `People ${n}` : on && !main ? `Friends ${n}` : 'Friends'); $('pals').setAttribute('aria-label', main && n > 1 ? `People, ${n} on the main lorong` : on && !main ? `Friends, ${n} in your lorong` : 'Friends'); $('sayer').hidden = !on || main && n < 2; if ($('sayer').hidden) closeSayings(); if (panel?.id === 'crowd') showPals(); }
 const listNames = l => l.length < 3 ? l.join(' and ') : l.slice(0, -1).join(', ') + ' and ' + l.at(-1);
@@ -2272,7 +2276,18 @@ function newLook(others, keep) {
     if (!others.some(o => alike(a, o) || i < 40 && (a.topCol === o.topCol || a.brolly === o.brolly || onHead(a) === onHead(o)))) break;
   } return a;
 }
-function comeIn(code) { if (seat()?.code !== code) { arriving = true; if (untouched(saved.look)) visitorLook(); } wire.join(code); }
+/* No lorong has that code: a card with another try, a new lorong of your own, or the main one. Nobody is put among strangers before they choose. */
+let tried = '';
+function showLost() {
+  const again = panel?.id === 'lost'; $('lost-text').textContent = `${again ? 'Still no' : 'There is no'} lorong with the code ${tried}. It might have a typo, or nobody visited for 90 days, so it's gone.`;
+  $('lost-code').value = tried; $('lost-try').textContent = 'Try again'; $('lost-main').textContent = saved.alone ? 'Walk alone' : 'Go to the main lorong'; $('lost').classList.remove('again');
+  if (again) { void $('lost').offsetWidth; $('lost').classList.add('again'); } else { openPanel('lost'); showEmptyLorong($('lost-pic'), 'Lorong ?', calm); } play('order'); if (!thumbs.matches) $('lost-code').select();
+}
+function leftLost() { if (wire.state === 'off') goMain(); if (newFace && !panel) openPanel('look'); }
+$('lost-form').onsubmit = e => { e.preventDefault(); const c = goodCode($('lost-code').value); if (!c) { $('lost-text').textContent = 'A code has 6 letters or numbers.'; return $('lost-code').focus(); } if (wire.state === 'joining') return; $('lost-try').textContent = 'Looking...'; comeIn(c); };
+$('lost-main').onclick = closePanel;
+$('lost-make').onclick = () => { newFace = false; arriving = false; wire.join(newCode(), true); closePanel(); openPals(); };
+function comeIn(code) { tried = code; if (seat()?.code !== code) { arriving = true; if (untouched(saved.look)) visitorLook(); } wire.join(code); }
 function visitorLook() { const g = saved.guest ? safeLook(saved.guest) : newLook([FIRST_LOOK]); saved.guest = g; dress({ ...g, ...petLook(saved.look) }, true); remember({}); }
 // The person who was here first keeps their look, and the new one changes
 function standOut() {
