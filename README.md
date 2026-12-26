@@ -60,24 +60,31 @@ Your progress, outfit, high scores and plushies are saved in your browser.
 
 ## Play with friends
 
-Press Friends, make a private lorong and send the link. Up to eight people can walk around together, each with their own name and look. There is no public lobby: only people with your link or code can get in.
+Everyone on the website walks around together in the main lorong. You see each other's names, looks and cats, here and in every country, and you can play the arcade together. When twenty people are there, a second main lorong opens by itself.
 
-Press Chat (or T) to type a message, or tap one of six little pictures and ten ready-made lines. The chat also notes when a friend joins or leaves. Messages are not saved anywhere.
+- In the main lorong you say things with six little pictures and ten ready-made lines. Nobody can type, because these are strangers.
+- Names are checked for rude words, phone numbers and web addresses. Without a name you are called after something nice to eat, like Karipap or Cendol.
+- Missions, the rain, the time of day and high scores stay your own, and nothing is saved on the server.
+- To be by yourself, turn on Walk alone in Settings.
+
+For only you and your friends, press the button with two people, make a private lorong and send the link. Up to eight people can come in, and only with your link or code.
+
+In a private lorong, press Chat (or T) to type a message, or tap a picture or a ready-made line. The chat also notes when a friend joins or leaves. Messages are not saved anywhere.
 
 Tap a red sign on the map to look inside that building: every floor, what you can do there, and who is there right now. **Walk there** takes you to the door.
 
 On the map, each friend has a pin with their name, and it moves as they walk. Under the map you can see where each one is; tap a name to bring the map to them.
 
 - New friends get a random look, unless they have already made their own. If two people look the same, the one who came last gets new clothes.
-- The rain, the time of day and Nek Som's TV are the same for everyone. Missions stay your own.
+- In a private lorong, the rain, the time of day and Nek Som's TV are the same for everyone. Missions stay your own.
 - **Kapten Kapcai** for two: fly together and share the score.
 - **Susun Kuih** for two: clear kuih to send burnt ones to your friend's tray.
 - **Teh Tarik** for two: a clean glass shakes your friend's arm. The last one still pouring wins.
 - **Lompat Longkang** for two: same road, same time. The last one still running wins.
 - **Hoki Angin** for two: the first to five goals wins.
-- Each lorong keeps its own high score board.
+- Each private lorong keeps its own high score board.
 
-This part needs the small server in `server/`. Without it, the Friends button is hidden and the game is for one player.
+This part needs the small server in `server/`. Without it, the button with two people is hidden and the game is for one player.
 
 ## Play
 
@@ -91,7 +98,7 @@ Open `index.html` in a browser. There is nothing to install or build.
 - On your first visit you get a surprise look and the wardrobe opens, so you can change it straight away.
 - The wardrobe has a Pet tab: adopt a cat, choose its fur, coat and eyes, and decide whether it comes with you. It follows you around and sits by you in the arcade, without ever affecting a game
 - C opens your wardrobe: choose your name, a woman, man, girl or boy, your skin tone, hair or headwear, face, clothes, bag and umbrella. The wardrobe upstairs in Nek Som's house works too
-- F opens Friends, and T, E or Enter opens the chat when friends are around
+- F shows who is here, and T, E or Enter opens the chat when friends are around
 - Go up to Nek Som's TV to choose from six channels
 - Esc opens the settings, where you can turn the music, the sounds and the rain on or off, choose the time of day, change your look, or start over from the beginning
 - On a phone, tap a spot to walk there or tap a person to talk
@@ -134,7 +141,7 @@ All the art is original and drawn in code, so the game loads no images. The ones
 
 ## The server
 
-`server/worker.js` runs on Cloudflare Workers, and every private lorong is one Durable Object. It passes on names, looks, positions and arcade moves, and keeps each lorong's high scores. A lorong nobody visits for 90 days is forgotten.
+`server/worker.js` runs on Cloudflare Workers, and every lorong is one Durable Object. It passes on names, looks, positions and arcade moves. It keeps the high scores of private lorongs, and nothing from the main ones. A private lorong nobody visits for 90 days is forgotten.
 
 To put it online, import this repo in Cloudflare under Workers & Pages with `server` as the root directory, or run `npx wrangler deploy` inside `server/`. Then put its address in `net.js`, starting with `wss://`.
 
