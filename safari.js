@@ -431,9 +431,22 @@ const nairobiArt = (kind, n = 0) => nairobiPics[kind + n] ||= (() => { const g =
 
 // A baobab, which looks as if somebody planted it upside down
 function baobabArt() {
-  const P = [[84, 140, 26, 84, 92, 21, 0, 1], [70, 146, 13, 74, 120, 11, 4, 1], [98, 146, 13, 95, 118, 11, 4, 1], [84, 96, 20, 80, 72, 17, 0, 1]], tips = []; for (const [a, l, r] of [[-2.75, 42, 9], [-2.25, 44, 9], [-1.75, 40, 8], [-1.3, 42, 9], [-.85, 46, 9], [-.4, 40, 8]]) { const x = 82 + Math.cos(a) * 12, y = 72 + Math.sin(a) * 8, X = x + Math.cos(a) * l, Y = y + Math.sin(a) * l * .74; P.push([x, y, r, X, Y, 3, 1, 1]); for (const q of [-.6, .1, .7]) { const u = X + Math.cos(a + q) * 17, v = Y + Math.sin(a + q) * 13; P.push([X, Y, 3, u, v, 1.4, 1, 1]); tips.push([u, v]); } }
-  const g = clay(168, 164, P, (x, y, m, q) => { const v = Math.sin(x * .5 + haze(x * .06, y * .03, 78) * 9); return tinge(['#f4d8c0', '#d8ac94', '#b4887c', '#8c6468', '#644858', '#443448'], q + (v > .7 ? .9 : v < -.8 ? -.4 : 0)); }, { edge: .78 }).getContext('2d');
-  tips.forEach(([x, y], n) => { for (let i = 0; i < 26; i++) { const a = hash(i, n + 200) * 6.283, d = hash(i, n + 230) * 9; box(g, Math.round(x + Math.cos(a) * d * 1.3), Math.round(y + Math.sin(a) * d * .7), 2, 2, ['#c8dc7c', '#94b858', '#64904c', '#42704a'][Math.min(3, (hash(n, i) * 3 + (Math.sin(a) > 0 ? 1 : 0)) | 0)]); } }); return g.canvas;
+  const W = 156, H = 176, foot = 170, P = [], limb = (z, ...L) => { for (let i = 1; i < L.length; i++) P.push([...L[i - 1], ...L[i], z, 1]); };
+  // a smooth, thick trunk, a little swollen at the top, with toes at the bottom
+  limb(0, [78, 154, 18.4], [78, 142, 17.4], [77, 112, 16.4], [77, 88, 17.4]); limb(3, [60, 165, 5], [66, 148, 5]); limb(3, [96, 165, 5], [91, 148, 5]); limb(4, [72, 167, 5], [73, 152, 5]); limb(4, [85, 167, 5], [84, 152, 5]); limb(2, [67, 84, 9.6], [72, 90, 9]); limb(2, [87, 83, 10], [83, 90, 9]);
+  // a few heavy branches that go out sideways, bend like elbows, and only then turn up
+  limb(5, [67, 84, 9], [53, 76, 7.6], [41, 78, 6.2], [30, 70, 4.8], [21, 59, 2.8]); limb(4, [70, 78, 8], [62, 66, 6], [50, 60, 4.6], [43, 48, 2.6]); limb(3, [78, 78, 8.4], [81, 62, 6.4], [76, 50, 4.6], [77, 36, 2.8]); limb(2, [81, 60, 4.8], [92, 52, 3.8], [97, 40, 2.4]);
+  limb(5, [88, 82, 9.4], [104, 73, 7.6], [114, 76, 6.4], [124, 69, 5], [135, 55, 2.8]); limb(4, [86, 78, 7], [98, 67, 5], [108, 60, 4], [113, 44, 2.4]); limb(6, [112, 76, 4], [118, 84, 2.6], [125, 86, 1.4]); limb(3, [47, 77, 4], [40, 87, 2.2], [34, 88, 1.2]);
+  // little forks that hold the leaves up
+  for (const [x, y] of [[21, 59], [43, 48], [77, 36], [97, 40], [113, 44], [135, 55]]) for (const [dx, dy] of [[-9, -6], [-2, -9], [8, -7]]) limb(1, [x, y + 2, 2.2], [x + dx * .5, y + dy * .4, 1.7], [x + dx, y + dy, 1]);
+  const wood = clay(W, H, P, (x, y, m, q, t, n, rim) => {
+    // rings round the bark, never quite level, and a few knots
+    const w = Math.sin(y * .95 + haze(x * .05, y * .04, 78) * 7 + ((x - 78) / 18) ** 2 * 1.4); if (!rim && y > 92 && w > .8 && hash(x >> 2, y >> 1) > .2) q += 1; else if (y > 92 && w < -.9) q -= .5; if (y <= 92 && Math.sin((x + y * .4) * 1.1) > .86) q += .6; q += haze(x * .1, y * .02, 79) > .66 ? .5 : 0;
+    return tinge(['#fbdcb8', '#e8b28a', '#c98c6a', '#a06a54', '#754c48', '#50363e'], q);
+  }, { edge: .78, before: g => { for (const [x, y] of [[84, 122], [71, 141], [82, 104]]) { oval(g, x, y, 2, 2, '#754c48'); box(g, x - 1, y, 2, 1, '#3e2a34'); } } });
+  // the crown: flat pads of small leaves at different heights, with sky between them, and the dark ones behind the branches
+  const T = ['#d8dc88', '#aabc5c', '#7c984a', '#527644', '#345640'], pads = (L, dark) => { const g = sheet(W, H); L.forEach(([cx, cy, rx, ry], n) => { for (let y = -ry - 1; y <= ry + 3; y++) for (let x = -rx; x <= rx; x++) { const u = x / rx, lump = Math.sin(x * .34 + n * 2) * 1.2 + Math.sin(x * .16 + n) * 1.4, e = u * u + ((y + (y < 0 ? lump : 0)) / ry) ** 2, r = hash(Math.floor((x + (y >> 1)) / 3) + n * 37, (y >> 1) + n * 11); if (e > .66 + r * .5) continue; const v = y / ry * .75 + u * .28 + (r - .5) * .7 + dark; box(g, cx + x, cy + y, 1, 1, T[v < -.6 ? 0 : v < -.12 ? 1 : v < .32 ? 2 : v < .68 ? 3 : 4]); } }); return finish(g, .02, .06, .62); };
+  const out = sheet(W, H); oval(out, 80, foot - 1, 32, 5, '#8a6a3c44'); out.drawImage(pads([[62, 40, 22, 6], [94, 34, 24, 6], [120, 47, 17, 5]], .9), 0, 0); out.drawImage(wood, 0, 0); out.drawImage(pads([[23, 51, 19, 7], [44, 38, 21, 7], [74, 26, 26, 8], [106, 31, 23, 7], [134, 46, 18, 7], [90, 42, 12, 4], [57, 53, 9, 3]], 0), 0, 0); return out.canvas;
 }
 const moundArt = n => clay(48, 62, [[24, 50, 15, 24, 34, 11, 0, 1], [15, 52, 9, 14, 40, 6, 3, 1], [34, 52, 9, 35, 44, 5, 3, 1], [24, 34, 10, 21 + n * 5, 12, 4, 1, 1]], (x, y, m, q) => tinge(['#f8b888', '#dc8a5c', '#b8664a', '#8e4a40', '#643540'], q + (haze(x * .3, y * .2, 79 + n) > .62 ? .9 : 0) - (hash(x | 0, y | 0) > .94 ? 1 : 0)), { edge: .8 });
 // Straw, seen from above: a round roof, or a long one, in shaggy rows

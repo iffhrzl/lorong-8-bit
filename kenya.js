@@ -21,11 +21,11 @@ const inHole = (x, y, m = 0) => POOLS_KE.some(([a, b, r, q]) => ((x - a) / (r + 
 const KE_STALLS = [[112, 612], [226, 618], [340, 612]], PADDOCK = [600, 556, 270, 92], KOPJE = [1684, 404];
 const KE_ACACIAS = [[1000, 372, 5], [1790, 560, 6], [470, 420, 4], [1392, 366, 7], [900, 772, 8], [1650, 742, 9], [30, 742, 3]];
 const KE_TREES = [[60, 420, 0], [150, 392, 1], [262, 418, 0], [404, 394, 1], [690, 372, 0], [36, 548, 1], [424, 556, 0], [500, 640, 1], [96, 736, 0], [250, 768, 1], [384, 726, 0]];                     // round city trees: 0 green, 1 purple jacaranda
-const KE_MOUNDS = [[1564, 716, 0], [1604, 730, 1], [1090, 560, 1], [1770, 700, 0], [1476, 740, 1]], KE_HUTS = [[60, 556, 0], [170, 540, 1], [284, 548, 0]], KE_TENTS = [[1130, 376], [1262, 352]];
+const KE_MOUNDS = [[1564, 716, 0], [1604, 730, 1], [1146, 774, 1], [1770, 700, 0], [1476, 740, 1]], KE_HUTS = [[60, 556, 0], [170, 540, 1], [284, 548, 0]], KE_TENTS = [[1130, 376], [1262, 352]];
 const KE_LAMPS = [[640, 486], [776, 452], [1042, 456], [420, 640], [474, 480]];
 // Where the baby elephant might be hiding, and the way there from the ranger's post, for the dog
 const KITO_SPOTS = [
-  { at: [1100, 694], way: [[985, 520], [980, 600], [1016, 700], [1066, 728], [1120, 724]], says: 'Behind the baobab, two big ears and one very small tail.' },
+  { at: [1094, 692], way: [[985, 520], [980, 600], [1016, 700], [1066, 728], [1120, 724]], says: 'Behind the baobab, two big ears and one very small tail.' },
   { at: [1534, 710], way: [[1010, 520], [1150, 530], [1166, 600], [1204, 664], [1300, 682], [1440, 676], [1500, 726]], says: 'Something is hiding behind the termite mounds. It thinks it is hiding.' },
   { at: [1196, 370], way: [[1010, 516], [1180, 526], [1196, 470], [1190, 420]], says: 'Between the tents, someone has pulled all the socks off the washing line.' },
 ];
@@ -34,7 +34,7 @@ function kenyaPlace() {
   const r = { id: 'kenya', name: 'Kenya', w: KW, h: KH, exit: null, props: [], smoke: [], windows: [], steam: [], things: [], folk: [] };
   r.mw = KW >> 1; r.mh = KH >> 1; r.walls = new Uint8Array(r.mw * r.mh); const [px, py, pw, ph] = PADDOCK;
   const near = [[0, 0, KW, 292], [766, 292, 230, 128], [488, 440, 140, 38], [px - 4, py - 12, pw + 8, ph + 12], ...KE_STALLS.map(([x, y]) => [x - 38, y - 24, 76, 20]), ...KE_HUTS.map(([x, y]) => [x - 30, y - 34, 60, 30]), ...KE_TENTS.map(([x, y]) => [x - 58, y - 30, 116, 30]), [1056, 478, 110, 22],
-    [1600, 330, 180, 72], [1036, 676, 52, 22], ...KE_ACACIAS.map(([x, y]) => [x - 8, y - 9, 13, 6]), ...KE_TREES.map(([x, y]) => [x - 9, y - 9, 18, 7]), ...KE_MOUNDS.map(([x, y]) => [x - 18, y - 13, 36, 10]), ...KE_LAMPS.map(([x, y]) => [x - 4, y - 5, 8, 4]), [1316, 430, 222, 80], [1436, 386, 52, 9], [1206, 606, 52, 8], [1016, 372, 50, 8], [1534, 548, 92, 10], [1538, 356, 36, 8], [1752, 762, 66, 7], [708, 478, 36, 9], [1262, 418, 58, 8], [306, 330, 40, 6], [292, 692, 40, 6]];
+    [1600, 330, 180, 72], [1054, 682, 42, 18], ...KE_ACACIAS.map(([x, y]) => [x - 8, y - 9, 13, 6]), ...KE_TREES.map(([x, y]) => [x - 9, y - 9, 18, 7]), ...KE_MOUNDS.map(([x, y]) => [x - 18, y - 13, 36, 10]), ...KE_LAMPS.map(([x, y]) => [x - 4, y - 5, 8, 4]), [1316, 430, 222, 80], [1436, 386, 52, 9], [1206, 606, 52, 8], [1016, 372, 50, 8], [1534, 548, 92, 10], [1538, 356, 36, 8], [1752, 762, 66, 7], [708, 478, 36, 9], [1262, 418, 58, 8], [306, 330, 40, 6], [292, 692, 40, 6]];
   for (let j = 0; j < r.mh; j++) for (let i = 0; i < r.mw; i++) { const x = i * 2 + 1, y = j * 2 + 1; r.walls[j * r.mw + i] = x < 12 || x > KW - 12 || y > KH - 12 || inHole(x, y, 10) || near.some(([a, b, w, h]) => x > a - 5 && x < a + w + 5 && y > b - 1 && y < b + h + 1) ? 1 : 0; }
   r.solid = [];
   r.things.push({ id: 'jeep', x: 1112, y: 498, h: 100, label: 'Go on a safari drive', hit: [1044, 394, 1182, 504], spot: { x: 1112, y: 514 } },
@@ -47,7 +47,7 @@ function kenyaPlace() {
     { id: 'lookout', x: 1291, y: 426, h: 50, label: 'Take a photo with the mountain', hit: [1256, 372, 1326, 432], spot: { x: 1291, y: 440 } },
     { id: 'lions', x: 1600, y: 440, h: 60, label: 'Look at the lions', hit: [1590, 300, 1790, 412], spot: { x: 1650, y: 426 } },
     { id: 'hippos', x: 1440, y: 660, h: 40, label: 'Look at the waterhole', hit: [1290, 530, 1580, 636], spot: { x: 1440, y: 648 } },
-    { id: 'baobab', x: 1062, y: 700, h: 90, label: 'Touch the baobab', hit: [1000, 540, 1130, 704], spot: { x: 1062, y: 712 } },
+    { id: 'baobab', x: 1074, y: 700, h: 90, label: 'Touch the baobab', hit: [1004, 548, 1146, 706], spot: { x: 1074, y: 714 } },
     { id: 'fire', x: 726, y: 486, h: 34, label: 'Sit by the fire', hit: [704, 450, 748, 492], spot: { x: 726, y: 500 } },
     { id: 'asali', x: 0, y: -900, h: 26, label: 'Pat Asali', spot: { x: 0, y: -900 } }, { id: 'baby', x: 0, y: -900, h: 40, label: 'Say hello to Kito', spot: { x: 0, y: -900 } },
     { id: 'matatu', x: 558, y: 476, h: 98, label: 'Fly home', hit: [488, 376, 628, 480], spot: { x: 558, y: 492 } });
@@ -132,7 +132,7 @@ function paintKenya(place) {
   slow([hippoStandArt(), hippoStandArt({ tail: 1 }), hippoStandArt({ chew: 1 }), hippoStandArt(), hippoStandArt({ chew: 1 })], 1580, 560, { flip: true, fps: 1.6 }); slow([giraffeFrontArt(), giraffeFrontArt({ ear: 1 }), giraffeFrontArt(), giraffeFrontArt({ chew: 1 }), giraffeFrontArt(), giraffeFrontArt({ chew: 1 })], 1556, 366, { fps: 1.5 }); slow([cheetahArt(), cheetahArt({ tail: 1 })], 1786, 770, { flip: true, fps: .8 }); place.dash = put(F.map(f => cheetahArt({ run: f, k: .72 })), 760, -200, { roams: 1, fps: 12, wait: 4, way: 1 });
   // the lion rock: a pride having a very long nap
   const [kx, ky] = KOPJE; put(rockArt('kopje', 1), kx, ky, {}); const LN = lionArt; slow([LN(), LN({ tail: 1 }), LN({ shut: 1 }), LN({ shut: 1, tail: 1 })], kx - 8, ky - 60, { z: 61, fps: .8 }); slow([LN({ king: 0, shut: 1, k: .8 }), LN({ king: 0, shut: 1, tail: 1, k: .8 })], kx + 57, ky - 25, { z: 27, flip: true, fps: .6 }); slow([LN({ king: 0, k: .8 }), LN({ king: 0, tail: 1, k: .8 })], kx - 60, ky - 19, { z: 21, fps: .9 }); slow([LN({ king: 0, cub: 1, k: .46 }), LN({ king: 0, cub: 1, k: .46, tail: 1 })], kx + 6, ky - 9, { z: 11, fps: 1.6 });
-  put(baobabArt(), 1062, 702, { sway: 0 }); KE_MOUNDS.forEach(([x, y, k]) => put(moundArt(k), x, y, {})); for (let i = 0; i < 74; i++) { const x = 540 + hash(i, 561) * 1290 | 0, y = 330 + hash(i, 562) * 460 | 0; if (inHole(x, y, 26) || road.some(([a, c]) => Math.abs(a - x) < 34 && Math.abs(c - y + 4) < 22) || x < 900 && y < 700 && y > 420 || !dry(x, y)) continue; put(tallGrassArt(i % 6), x, y, {}); } for (let i = 0; i < 52; i++) put(tallGrassArt(i % 6), 470 + i * 27 + (i * 7) % 11, 798 + (i % 3), {});
+  put(baobabArt(), 1074, 704, { sway: 0 }); KE_MOUNDS.forEach(([x, y, k]) => put(moundArt(k), x, y, {})); for (let i = 0; i < 74; i++) { const x = 540 + hash(i, 561) * 1290 | 0, y = 330 + hash(i, 562) * 460 | 0; if (inHole(x, y, 26) || road.some(([a, c]) => Math.abs(a - x) < 34 && Math.abs(c - y + 4) < 22) || x < 900 && y < 700 && y > 420 || !dry(x, y)) continue; put(tallGrassArt(i % 6), x, y, {}); } for (let i = 0; i < 52; i++) put(tallGrassArt(i % 6), 470 + i * 27 + (i * 7) % 11, 798 + (i % 3), {});
   for (const [x, y, k] of [[1816, 372, 1], [1500, 676, 0], [1240, 640, 1], [640, 700, 0], [1820, 440, 0]]) put(rockArt('stone', k), x, y, {});
   // far away: gnus crossing the plain in a line, and two balloons
   place.gnus = Array.from({ length: 9 }, (_, i) => put([gnuArt(0), gnuArt(1)], 1000 + i * 21 + (i * 7) % 9, 210 + (i % 3) * 3, { roams: 1, fps: 3 + (i % 3) * .4, z: -170 })); place.balloons = [[940, 92, 2, .6], [1560, 74, 0, .74]].map(([x, y, k, s]) => put(shrink(balloonArt(k), s), x, y, { roams: 1, z: -400, hy: y, v: 2 }));
@@ -301,7 +301,7 @@ function kenyaView(hour) {
 // What the rest of the game needs to know
 LANDS.kenya = {
   name: 'Kenya', marks: KE_MARKS, inks: KE_INK, art: keStamp, keepsakes: KE_GIFTS, hint: 'Look for the bead stall in the market.', home: 'matatu', gaze: 640, k: .375,
-  signs: [['MARKET', 226, 590, 'beads', 'the market'], ['CITY VIEW', 326, 330, 'skyline', 'the bench with the view of the city'], ['AIRPORT', 558, 470, 'matatu', 'the matatu, to fly home'], ['RESCUE', 735, 610, 'feeding', 'the rescue centre'], ['SAFARI', 1112, 480, 'jeep', 'the safari jeep'], ['PHOTO', 1291, 410, 'lookout', 'the photo spot'], ['WATERHOLE', 1420, 600, 'hippos', 'the waterhole'], ['LIONS', 1684, 350, 'lions', 'the lion rock'], ['BAOBAB', 1062, 650, 'baobab', 'the baobab tree']],
+  signs: [['MARKET', 226, 590, 'beads', 'the market'], ['CITY VIEW', 326, 330, 'skyline', 'the bench with the view of the city'], ['AIRPORT', 558, 470, 'matatu', 'the matatu, to fly home'], ['RESCUE', 735, 610, 'feeding', 'the rescue centre'], ['SAFARI', 1112, 480, 'jeep', 'the safari jeep'], ['PHOTO', 1291, 410, 'lookout', 'the photo spot'], ['WATERHOLE', 1420, 600, 'hippos', 'the waterhole'], ['LIONS', 1684, 350, 'lions', 'the lion rock'], ['BAOBAB', 1074, 650, 'baobab', 'the baobab tree']],
   labels: [['NAIROBI', 270, 190], ['KILIMANJARO', 1240, 150]], stops: { drive: 'jeep', rescue: 'feeding', kito: 'family', beads: 'beads' }, chats: KE_CHATS,
   look: () => '', wet: (x, y) => inHole(x, y), rainy: () => true, falls: () => 'Rain', air: kenyaAir, move: kenyaMove,
 };
