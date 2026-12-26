@@ -8,12 +8,12 @@
 <!-- GitHub shows this page for every wrong address, however deep, so everything here is found from the front of the site -->
 <base href="/lorong-8-bit/">
 <link rel="icon" href="icon.png" sizes="48x48" type="image/png">
-<link rel="stylesheet" href="style.css?v=1ea317cc">
+<link rel="stylesheet" href="style.css?v=aeb97a33">
 </head>
 <body>
 <main class="veil lost">
   <div class="panel"><div class="lost-body">
-    <canvas id="lost-pic" width="200" height="108" role="img" aria-label="An empty lorong at night. Every shop is shut, and a lost cat sits under a street lamp beside a road sign that says Lorong 404."></canvas>
+    <canvas id="lost-pic" width="200" height="108" role="img" aria-label="An empty lorong at night. Every shop is shut. A lost cat wanders by and sits under a street lamp beside a road sign that says Lorong 404."></canvas>
     <h1 id="lost-title">Alamak, wrong turn!</h1>
     <p>There is nothing at this address. The link might have a typo. Come, the lorong is this way.</p>
     <form action="./" class="centre"><button>Walk to the lorong</button></form>
@@ -22,7 +22,7 @@
 <script src="art.js?v=2825dccd"></script>
 <script src="map.js?v=104842b1"></script>
 <script src="paper.js?v=afdeb954"></script>
-<script src="lost.js?v=e0f9ca8a"></script>
+<script src="lost.js?v=90251bda"></script>
 <script>
 for (const [name, pic] of Object.entries(uiArt())) document.documentElement.style.setProperty('--' + ({ gold: 'gold-art', red: 'red-art' }[name] || name), `url(${pic})`);
 showEmptyLorong(document.getElementById('lost-pic'), 'Lorong 404');
