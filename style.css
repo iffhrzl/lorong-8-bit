@@ -329,7 +329,7 @@ body:has(#zoom:not([hidden])) :is(#ask, #news), body:has(#talk:not([hidden])) :i
 #stamps { pointer-events: auto; margin-top: 6px; font-size: 21px; min-height: 40px; }
 #flight { position: fixed; inset: 0; z-index: 8; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; width: 100%; border: 0; border-image: none; background: #140e22; color: #fff; animation: open .25s; }
 #flight canvas { width: min(600px, 96vw, 130vh); image-rendering: pixelated; } #flight p { font-size: 26px; margin: 0; }
-#passport .panel { width: min(420px, 100%); }
+#passport { grid-template-columns: minmax(0, 1fr); } #passport .panel { width: min(440px, 100%); max-height: 100%; display: flex; flex-direction: column; } #passport .panel > * { flex: none; } #passport #stamp-list { flex: 0 1 auto; min-height: 0; overflow: auto; scrollbar-color: #a5683c transparent; }
 #stamp-list { list-style: none; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 #stamp-list li { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 4px; padding: 8px 6px 10px; text-align: center; border: 3px dashed #c8ae98; color: #7a6256; }
 #stamp-list canvas { width: 108px; height: 108px; image-rendering: pixelated; filter: grayscale(1); opacity: .16; }
@@ -348,7 +348,7 @@ body:has(#zoom:not([hidden])) :is(#ask, #news), body:has(#talk:not([hidden])) :i
 #peek .panel { width: min(560px, 100%); max-height: 100%; display: flex; flex-direction: column; }
 #peek .bar { flex: none; margin-bottom: 12px; }
 #peek-body { overflow: auto; min-height: 0; scrollbar-color: #a5683c transparent; }
-#floors, #pages { display: flex; gap: 8px; margin: 12px 0 8px; } #floors[hidden] { display: none; } #pages { margin: 4px 0 12px; } #floors button, #pages button { flex: 1; --up: var(--cream); --in: var(--cream-down); color: var(--ink); min-height: 44px; }
+#floors, #pages { display: flex; gap: 8px; margin: 12px 0 8px; } #floors[hidden] { display: none; } #pages { margin: 4px 0 0; display: grid; grid-template-columns: 1fr 1fr; } #floors button, #pages button { flex: 1; --up: var(--cream); --in: var(--cream-down); color: var(--ink); min-height: 44px; }
 :is(#floors, #pages) button[aria-pressed=true] { --up: var(--green); --in: var(--green-down); color: #12362a; }
 #peek-room { position: relative; border: 3px solid var(--ink); background: #1c1428; overflow: hidden; } #peek-pic { display: block; width: 100%; }
 #peek-pins span { position: absolute; transform: translate(-50%, -100%); padding: 0 6px; border: 2px solid #fff; color: #fff; font-size: 18px; line-height: 1.15; white-space: nowrap; }
