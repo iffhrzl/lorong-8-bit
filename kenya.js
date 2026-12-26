@@ -33,7 +33,7 @@ const KITO_HOME = [1396, 514];
 function kenyaPlace() {
   const r = { id: 'kenya', name: 'Kenya', w: KW, h: KH, exit: null, props: [], smoke: [], windows: [], steam: [], things: [], folk: [] };
   r.mw = KW >> 1; r.mh = KH >> 1; r.walls = new Uint8Array(r.mw * r.mh); const [px, py, pw, ph] = PADDOCK;
-  const near = [[0, 0, KW, 292], [766, 292, 230, 128], [488, 440, 140, 38], [px - 4, py - 12, pw + 8, ph + 12], ...KE_STALLS.map(([x, y]) => [x - 38, y - 24, 76, 20]), ...KE_HUTS.map(([x, y]) => [x - 30, y - 34, 60, 30]), ...KE_TENTS.map(([x, y]) => [x - 50, y - 38, 100, 34]), [1056, 478, 110, 22],
+  const near = [[0, 0, KW, 292], [766, 292, 230, 128], [488, 440, 140, 38], [px - 4, py - 12, pw + 8, ph + 12], ...KE_STALLS.map(([x, y]) => [x - 38, y - 24, 76, 20]), ...KE_HUTS.map(([x, y]) => [x - 30, y - 34, 60, 30]), ...KE_TENTS.map(([x, y]) => [x - 58, y - 30, 116, 30]), [1056, 478, 110, 22],
     [1600, 330, 180, 72], [1036, 676, 52, 22], ...KE_ACACIAS.map(([x, y]) => [x - 8, y - 9, 13, 6]), ...KE_TREES.map(([x, y]) => [x - 9, y - 9, 18, 7]), ...KE_MOUNDS.map(([x, y]) => [x - 18, y - 13, 36, 10]), ...KE_LAMPS.map(([x, y]) => [x - 4, y - 5, 8, 4]), [1316, 430, 222, 80], [1436, 386, 52, 9], [1206, 606, 52, 8], [1016, 372, 50, 8], [1534, 548, 92, 10], [1538, 356, 36, 8], [1752, 762, 66, 7], [708, 478, 36, 9], [1262, 418, 58, 8], [306, 330, 40, 6], [292, 692, 40, 6]];
   for (let j = 0; j < r.mh; j++) for (let i = 0; i < r.mw; i++) { const x = i * 2 + 1, y = j * 2 + 1; r.walls[j * r.mw + i] = x < 12 || x > KW - 12 || y > KH - 12 || inHole(x, y, 10) || near.some(([a, b, w, h]) => x > a - 5 && x < a + w + 5 && y > b - 1 && y < b + h + 1) ? 1 : 0; }
   r.solid = [];
@@ -110,7 +110,7 @@ function paintKenya(place) {
   KE_HUTS.forEach(([x, y, k]) => lit(roundHutArt(k), x, y));
   [[['#d8433f', '#2f4a8a'], beadGoods], [['#e8a03a', '#fbf0dc'], kikoiGoods], [['#3f9a6a', '#fbf0dc'], mandaziGoods]].forEach(([[a, c], goods], i) => put(soukStall(a, c, goods), KE_STALLS[i][0], KE_STALLS[i][1], { glow: [[8, 38, 68, 20]], halo: [[24, 48], [60, 48]] }));
   // the matatu, the lodge, the tents and the jeep
-  lit(matatuArt(), 558, 478); lit(lodgeArt(), 880, 422); KE_TENTS.forEach(([x, y]) => lit(safariTentArt(), x, y)); put(jeepArt(), 1112, 500); put([0, 1, 2, 3].map(campfireArt), 726, 488, { fps: 8, glow: [[8, 4, 22, 22]], halo: [[19, 14], [19, 18]] });
+  lit(matatuArt(), 558, 478); lit(lodgeArt(), 880, 422); KE_TENTS.forEach(([x, y], i) => lit(safariTentArt(i), x, y)); put(jeepArt(), 1112, 500); put([0, 1, 2, 3].map(campfireArt), 726, 488, { fps: 8, glow: [[8, 4, 22, 22]], halo: [[19, 14], [19, 18]] });
   { const p = sheet(4, 88); box(p, 1, 0, 2, 88, '#d8dce4'); box(p, 0, 0, 4, 2, '#f2c14a'); put(p.canvas, 1022, 430, {}); const w = wavingFlag(24, 14, kenyaFlag); put(w, 1036, 366, { fps: 9, z: 65 }); }
   // the photo spot: a wooden frame to stand in front of
   { const f = sheet(66, 60), q = (...a) => box(f, ...a), c = '#a4744c'; for (const x of [4, 57]) { q(x, 6, 5, 50, c); q(x, 6, 2, 50, lt(c, .4)); } q(2, 4, 62, 6, c); q(2, 4, 62, 2, lt(c, .4)); q(2, 40, 62, 5, c); q(2, 40, 62, 1, lt(c, .4)); q(12, 44, 42, 10, dk(c, .3)); sign(f, 'PHOTO', 33, 46, '#fff0c0'); put(finish(f, .03, .1), 1291, 428, {}); }
