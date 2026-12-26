@@ -29,23 +29,23 @@ const onQuay = (x, y) => x > QUAY[0] && x < QUAY[0] + QUAY[2] && y > QUAY[1] - 8
 // Two sides of a pyramid seen from one corner: the left one in the sun, the right one in the shade. Every course of blocks is a little step.
 const PYR_LIT = ['#fbe2ae', '#f0ce94', '#e2b87a', '#d0a267'], PYR_DIM = ['#c89a68', '#b4865a', '#9e7250', '#8a6048'];
 function pyramidArt(half, high, seed, { cap = 0, door = 0, gold = 0, rough = 1 } = {}) {
-  const low = Math.round(half * .1), g = sheet(half * 2 + 8, high + low + 8), cx = half + 4, b = (...a) => box(g, ...a), step = high > 120 ? 5 : high > 70 ? 4 : 3, rx = half * .24;
-  for (let y = 0; y < high + low; y++) {
-    const row = Math.floor(y / step), t = (row + 1) * step / high, L = Math.round(cx - half * t), R = Math.round(cx + half * t * .98), mid = cx + rx * t, seam = y % step;
-    for (let x = Math.max(2, L); x <= Math.min(half * 2 + 5, R); x++) {
-      const left = x < mid, foot = left ? high + low * (x - (cx - half)) / (half + rx) : high + low * (cx + half - x) / (half - rx); if (y > foot) continue;
-      const n = hash((x + row * 3 >> 2) + seed * 31, row), soft = haze(x * .05 + seed * 9, y * .07, 3 + seed), wear = haze(x * .16, y * .2, 17 + seed), T = left ? PYR_LIT : PYR_DIM;
-      const smooth = cap && y / high < cap + (haze(x * .09, 2, seed + 30) - .5) * .1 + (haze(x * .3, 5, seed) - .5) * .05;
-      if (gold && y / high < .17) { const shine = (x + y * 2) % 23 < 3; b(x, y + 3, 1, 1, seam === step - 1 ? left ? '#d8962c' : '#a86a28' : left ? shine ? '#fffbd0' : '#ffd64a' : shine ? '#f2c14a' : '#d89a30'); continue; }
+  // the front has a straight edge along the ground. The other side is narrow and goes away from you, so its edge climbs a little towards the back
+  const H = high + Math.round(half * .1), g = sheet(half * 2 + 8, H + 8), b = (...a) => box(g, ...a), step = high > 120 ? 5 : high > 70 ? 4 : 3, x0 = 4, x1 = 4 + half * 1.74, x2 = 3 + half * 2, ax = 4 + half * .95, rise = H * .1, fx = x1 - ax, bx = x2 - x1;
+  for (let y = 0; y < H; y++) for (let x = 2; x < half * 2 + 6; x++) {
+      const row0 = Math.floor(y / step), t0 = Math.min(1, (row0 + 1) * step / H); let left = x + .5 < ax + fx * t0, row = row0, seam = y % step, T = PYR_LIT;
+      if (left) { if (x + .5 < ax - (ax - x0) * t0) continue; }
+      else { const dx = x + .5 - ax, dy = y + .5, t = (dx * rise + dy * bx) / (fx * rise + H * bx), away = (dx - fx * t) / bx; if (t > 1) continue; row = Math.floor(t * H / step); if (away > Math.min(1, (row + 1) * step / H)) continue; seam = Math.floor(t * H) % step; T = PYR_DIM; }
+      const v = row * step / H, n = hash((x + row * 3 >> 2) + seed * 31, row), soft = haze(x * .05 + seed * 9, y * .07, 3 + seed), wear = haze(x * .16, y * .2, 17 + seed);
+      const smooth = cap && (left ? y / H : v) < cap + (haze(x * .09, 2, seed + 30) - .5) * .1 + (haze(x * .3, 5, seed) - .5) * .05;
+      if (gold && v < .17) { const shine = (x + y * 2) % 23 < 3; b(x, y + 3, 1, 1, seam === step - 1 ? left ? '#d8962c' : '#a86a28' : left ? shine ? '#fffbd0' : '#ffd64a' : shine ? '#f2c14a' : '#d89a30'); continue; }
       if (smooth) { b(x, y + 3, 1, 1, left ? soft > .55 ? '#fff4d8' : '#fbe9c4' : soft > .5 ? '#d8b48c' : '#cca680'); continue; }
       let q = 1 + (soft > .62 ? 1 : 0) - (soft < .32 ? 1 : 0) + (n > .86 ? 1 : 0) - (n < .1 ? 1 : 0) + (wear > .74 && rough ? 1 : 0);
       if (seam === step - 1) q += 1; else if (!seam) q -= 1; if ((x + row * 5) % (step * 2 + 2) === 0 && seam && n > .3) q += 1;
       b(x, y + 3, 1, 1, T[Math.max(0, Math.min(3, q))]);
-    }
   }
   // the way in: a low doorway under two leaning slabs, with a torch on each side
   if (door) {
-    const x = cx - 34, y = high + low * .52 | 0; for (let i = 0; i < 16; i++) { b(x - 18 + i, y - 27 - i * .7, 3, 6, '#fff0c8'); b(x + 16 - i, y - 27 - i * .7, 3, 6, '#e8c890'); b(x - 18 + i, y - 22 - i * .7, 3, 1, '#a87c54'); b(x + 16 - i, y - 22 - i * .7, 3, 1, '#a87c54'); }
+    const x = Math.round((x0 + x1) / 2), y = H - 1; for (let i = 0; i < 16; i++) { b(x - 18 + i, y - 27 - i * .7, 3, 6, '#fff0c8'); b(x + 16 - i, y - 27 - i * .7, 3, 6, '#e8c890'); b(x - 18 + i, y - 22 - i * .7, 3, 1, '#a87c54'); b(x + 16 - i, y - 22 - i * .7, 3, 1, '#a87c54'); }
     b(x - 16, y - 24, 33, 28, '#b88c5c'); b(x - 16, y - 24, 33, 2, '#fbe2ae'); b(x - 9, y - 20, 19, 24, '#2a1a28'); b(x - 9, y - 20, 19, 3, '#120a18'); b(x - 7, y - 8, 15, 12, '#4a3038'); for (let i = 0; i < 3; i++) b(x - 9, y - 4 + i * 3, 19, 1, '#7a5648');
     for (const s of [-13, 12]) { b(x + s, y - 14, 2, 8, '#6a4430'); b(x + s - 1, y - 16, 4, 2, '#8a5c3a'); b(x + s - 1, y - 20, 4, 4, '#ff9a3a'); b(x + s, y - 22, 2, 5, '#ffe27a'); }
   }
@@ -198,7 +198,7 @@ function egyptPlace() {
     ...EG_PALMS.map(([x, y, s]) => [x + Math.sin(s * 2.4) * 7 - 4, y - 8, 8, 5]), ...EG_LAMPS.map(([x, y]) => [x - 4, y - 5, 8, 4]), [316, 402, 52, 10], [240, 414, 44, 9]];
   for (let j = 0; j < r.mh; j++) for (let i = 0; i < r.mw; i++) { const x = i * 2 + 1, y = j * 2 + 1; r.walls[j * r.mw + i] = x < 12 || onIsle(x, y, 9) || inSpring(x, y, 5) || x > EW - 12 || inNile(x, y, 6) && !(onQuay(x, y) && x > QUAY[0] + 6 && x < QUAY[0] + QUAY[2] - 6 && y < QUAY[1] + QUAY[3] - 8) || near.some(([a, b, w, h]) => w && x > a - 5 && x < a + w + 5 && y > b - 1 && y < b + h + 1) ? 1 : 0; }
   r.solid = [];
-  r.things.push({ id: 'pyramid', x: 216, y: 330, h: 40, label: 'Go inside the pyramid', hit: [100, 130, 400, 350], spot: { x: 216, y: 346 } },
+  r.things.push({ id: 'pyramid', x: 227, y: 334, h: 40, label: 'Go inside the pyramid', hit: [90, 110, 410, 350], spot: { x: 227, y: 348 } },
     { id: 'sphinx', x: 500, y: 456, h: 46, label: 'Take a photo with the sphinx', hit: [428, 290, 614, 466], spot: { x: 500, y: 472 } },
     { id: 'masjid', x: 1106, y: 262, h: 30, label: 'Look up at the masjids', hit: [1010, 60, 1426, 236], spot: { x: 1106, y: 268 } },
     { id: 'oldmuseum', x: SQUARE[0], y: 432, h: 62, label: 'Go into the museum', hit: [744, 280, 1016, 440], spot: { x: SQUARE[0], y: 446 } },
@@ -246,13 +246,13 @@ function paintEgypt(place) {
   const paved = (x, y, w, h, c = '#e2c08c') => { b(x, y, w, h, c); for (let j = 0, r = 0; j < h; j += 11, r++) { b(x, y + j, w, 1, dk(c, .14)); for (let i = (r & 1) * 10; i < w; i += 21) { b(x + i, y + j, 1, Math.min(11, h - j), dk(c, .14)); const n = hash(i + x, j + y); if (n > .66) b(x + i + 1, y + j + 1, Math.min(20, w - i - 1), Math.min(10, h - j - 1), n > .84 ? lt(c, .2) : dk(c, .05)); } } for (let i = 0; i < w * h / 130; i++) { const k = hash(i, x + y); if (k < .5) b(x + hash(i, x) * (w - 4) | 0, y + hash(i, y) * (h - 1) | 0, 4, 1, '#ecd09a'); } };
   // long soft shadows, away from the sun
   const shadow3 = (x0, y0, x1, y1, tx, ty) => { g.fillStyle = '#9a643c38'; const top = Math.min(y0, ty), end = Math.max(y0, y1, ty); for (let y = top; y <= end; y++) { const X = []; for (const [a, c, d, e] of [[x0, y0, x1, y1], [x1, y1, tx, ty], [tx, ty, x0, y0]]) if ((c <= y) !== (e <= y)) X.push(a + (d - a) * (y - c) / (e - c)); if (X.length > 1) g.fillRect(Math.round(Math.min(...X)), y, Math.round(Math.abs(X[0] - X[1])), 1); } };
-  shadow3(292, 338, 424, 312, 520, 366); shadow3(554, 306, 662, 284, 742, 322); shadow3(708, 276, 764, 264, 812, 286); shadow3(50, 352, 78, 346, 104, 360);
+  shadow3(376, 338, 424, 314, 520, 362); shadow3(624, 306, 662, 286, 742, 322); shadow3(742, 276, 764, 265, 812, 286); shadow3(66, 352, 78, 346, 104, 360);
   // roads of packed earth: they bend, they all join up, and they have a darker edge where the sand begins
-  const roads = [[[[216, 350], [214, 392], [266, 432], [350, 432], [424, 460], [500, 474], [590, 484], [680, 500], [790, 486], [880, 476], [990, 484], [1090, 512], [1180, 552], [1240, 604]], 13], [[[680, 500], [684, 548], [650, 590], [640, 632]], 13], [[[540, 480], [520, 520], [500, 574], [452, 606]], 12], [[[880, 476], [876, 510]], 14], [[[790, 486], [750, 530], [766, 590], [836, 618], [930, 618], [1000, 624], [1100, 620], [1190, 612], [1240, 604]], 11], [[[990, 484], [1010, 524], [996, 580], [960, 612]], 10], [[[640, 620], [720, 606], [766, 590]], 10], [[[1280, 600], [1340, 578], [1430, 548], [1500, 486], [1530, 430], [1590, 416]], 11], [[[1530, 430], [1566, 370], [1560, 328]], 9]];
+  const roads = [[[[227, 350], [220, 392], [266, 432], [350, 432], [424, 460], [500, 474], [590, 484], [680, 500], [790, 486], [880, 476], [990, 484], [1090, 512], [1180, 552], [1240, 604]], 13], [[[680, 500], [684, 548], [650, 590], [640, 632]], 13], [[[540, 480], [520, 520], [500, 574], [452, 606]], 12], [[[880, 476], [876, 510]], 14], [[[790, 486], [750, 530], [766, 590], [836, 618], [930, 618], [1000, 624], [1100, 620], [1190, 612], [1240, 604]], 11], [[[990, 484], [1010, 524], [996, 580], [960, 612]], 10], [[[640, 620], [720, 606], [766, 590]], 10], [[[1280, 600], [1340, 578], [1430, 548], [1500, 486], [1530, 430], [1590, 416]], 11], [[[1530, 430], [1566, 370], [1560, 328]], 9]];
   const road = []; for (const [pts, w] of roads) for (let k = 0; k < pts.length - 1; k++) { const P = [pts[k - 1] || pts[k], pts[k], pts[k + 1], pts[k + 2] || pts[k + 1]], n = Math.hypot(pts[k + 1][0] - pts[k][0], pts[k + 1][1] - pts[k][1]) / 3 | 0; for (let q = 0; q <= n; q++) { const t = q / n, c = [0, 1].map(d => .5 * (2 * P[1][d] + (P[2][d] - P[0][d]) * t + (2 * P[0][d] - 5 * P[1][d] + 4 * P[2][d] - P[3][d]) * t * t + (3 * P[1][d] - P[0][d] - 3 * P[2][d] + P[3][d]) * t ** 3)); road.push([c[0], c[1], w + (haze(c[0] * .06, c[1] * .06, 44) - .5) * 7]); } }
   for (const [more, c] of [[2, '#c4955e'], [1, '#d2a469'], [0, S.path]]) for (const [x, y, w] of road) oval(g, Math.round(x), Math.round(y), Math.round(w + more), Math.round(w * .74 + more), c);
   road.forEach(([x, y, w], i) => { if (i % 2) return; const q = (hash(i, 441) - .5) * w * 1.5, d = (hash(i, 442) - .5) * w; b(Math.round(x + q), Math.round(y + d), 4 + (i & 3), 1, i % 3 ? '#cfa771' : '#ecd0a0'); if (i % 14 === 0) { b(Math.round(x + q), Math.round(y + d) + 3, 3, 2, '#b88a5c'); b(Math.round(x + q), Math.round(y + d) + 3, 2, 1, '#f2dcb0'); } });
-  paved(0, 552, 470, 82, '#dcb888'); paved(GATE[0] - 34, 440, 68, 162); paved(GATE[0] - 168, 440, 336, 26, '#e6c694'); paved(172, 334, 88, 22, '#e2c08c'); paved(642, 468, 76, 24); paved(606, 610, 70, 26, '#dcb888'); paved(SQUARE[0] - 160, 430, 320, 34, '#ead0a0');
+  paved(0, 552, 470, 82, '#dcb888'); paved(GATE[0] - 34, 440, 68, 162); paved(GATE[0] - 168, 440, 336, 26, '#e6c694'); paved(183, 337, 88, 22, '#e2c08c'); paved(642, 468, 76, 24); paved(606, 610, 70, 26, '#dcb888'); paved(SQUARE[0] - 160, 430, 320, 34, '#ead0a0');
   // the sphinx lies in a sunken court, cut out of the rock. You see its back wall and the edge on the left
   { const [x, y, w, h] = [400, 318, 250, 138]; b(x, y, w, h, '#dcb47c'); for (let i = 0; i < 260; i++) b(x + 6 + hash(i, 451) * (w - 12) | 0, y + 22 + hash(i, 452) * (h - 24) | 0, 5, 1, i % 3 ? '#cda068' : '#ecca94'); for (let i = 0; i < w; i++) { const t = Math.round(haze(i * .06, 3, 45) * 3); b(x + i, y - 3 + t, 1, 3, '#f8e2b0'); for (let k = 0; k < 17 - t; k++) b(x + i, y + t + k, 1, 1, k === 5 || k === 11 || (i + (k > 5 ? 7 : 0) + (k > 11 ? 5 : 0)) % 17 === 0 ? '#8e6444' : k < 5 ? '#c4945e' : k < 11 ? '#b48250' : '#a47448'); } b(x, y + 16, w, 5, '#a0704844'); for (let k = 0; k < h; k++) { const t = Math.round(haze(k * .08, 5, 46) * 2); b(x - 4 + t, y + k - 2, 5, 1, '#f8e2b0'); b(x + 1 + t, y + k, 7, 1, k % 9 === 8 ? '#8e6444' : '#b48250'); b(x + 8 + t, y + k, 5, 1, '#a0704844'); b(x + w - t, y + k - 2, 3, 1, '#f2d8a4'); } }
   // a round garden in front of the museum, with beds of grass, clipped bushes and a ring path
@@ -484,7 +484,7 @@ function egyptView(hour) {
 // What the rest of the game needs to know
 LANDS.egypt = {
   name: 'Egypt', marks: EG_MARKS, inks: EG_INK, art: egStamp, keepsakes: EG_GIFTS, hint: 'Look for the lamp stall in the souk.', home: 'minibus', gaze: 700, k: .37,
-  signs: [['PYRAMIDS', 216, 250, 'pyramid', 'the biggest pyramid'], ['SPHINX', 520, 420, 'sphinx', 'the sphinx'], ['MUSEUM', 880, 370, 'oldmuseum', 'the museum'], ['MASJIDS', 1200, 200, 'masjid', 'the place where you can see the masjids'], ['TEMPLE', 1280, 350, 'temple', 'the temple'], ['CAMP', 1560, 350, 'camp', 'the desert camp'], ['SOUK', 210, 590, 'souk', 'the souk'], ['FELUCCA', 640, 690, 'felucca', 'the sailing boat'], ['CAMEL', 320, 440, 'camel', 'the camel'], ['AIRPORT', 690, 486, 'minibus', 'the minibus stop, to fly home']],
+  signs: [['PYRAMIDS', 227, 250, 'pyramid', 'the biggest pyramid'], ['SPHINX', 520, 420, 'sphinx', 'the sphinx'], ['MUSEUM', 880, 370, 'oldmuseum', 'the museum'], ['MASJIDS', 1200, 200, 'masjid', 'the place where you can see the masjids'], ['TEMPLE', 1280, 350, 'temple', 'the temple'], ['CAMP', 1560, 350, 'camp', 'the desert camp'], ['SOUK', 210, 590, 'souk', 'the souk'], ['FELUCCA', 640, 690, 'felucca', 'the sailing boat'], ['CAMEL', 320, 440, 'camel', 'the camel'], ['AIRPORT', 690, 486, 'minibus', 'the minibus stop, to fly home']],
   labels: [['NILE', 1640, 650]], stops: { pyramid: 'pyramid', symbols: 'temple', nile: 'felucca', souk: 'souk' }, chats: EG_CHATS,
   look: () => '', wet: (x, y) => inSpring(x, y) || inNile(x, y) && !onQuay(x, y), rainy: () => false, falls: () => 'Breezy sand', air: egyptAir, move: egyptMove,
 };
