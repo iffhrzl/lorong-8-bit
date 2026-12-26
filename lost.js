@@ -35,19 +35,12 @@ function strayWalk(f) {
 function showEmptyLorong(canvas, name, calm = matchMedia('(prefers-reduced-motion: reduce)').matches) {
   const night = c => { const s = sheet(c.width, c.height); s.drawImage(c, 0, 0); s.globalCompositeOperation = 'source-atop'; s.globalAlpha = .7; box(s, 0, 0, c.width, c.height, '#17143c'); return s.canvas; };
   const back = [emptyLorong(name, false), emptyLorong(name, true)], posts = [night(lamp()), lamp()], bright = [2, 3, 4, 5].map(f => cat(f)), cats = [bright.map(night), bright], steps = [0, 1, 2, 3].map(strayWalk), halo = glowSprite(17, 17, '#ffe9a0'), g = canvas.getContext('2d'), b = (...a) => box(g, ...a); canvas.width = 200; canvas.height = 108; g.imageSmoothingEnabled = false;
-  // The cat walks right out of the picture, so it has a wide clear canvas of its own on top of the card. When nothing moves, it just sits in the picture
-  const veil = canvas.closest('.lost'), FAR = 130, HOME = 139, PACE = 44; veil.querySelector('.lost-cat')?.remove();
-  const wide = calm ? canvas : veil.appendChild(document.createElement('canvas')), k = calm ? g : wide.getContext('2d'), off = calm ? 0 : FAR; if (!calm) { wide.className = 'lost-cat'; wide.setAttribute('aria-hidden', 'true'); wide.width = 200 + FAR * 2; wide.height = 108; k.imageSmoothingEnabled = false; }
-  let edge = FAR - 28;                                         // how far past the picture the cat goes: into the night, or off a small screen
-  const place = () => {                                        // the .62 is the picture's object-position in style.css
-    const r = canvas.getBoundingClientRect(), v = veil.getBoundingClientRect(), body = canvas.parentElement.getBoundingClientRect(), size = Math.max(canvas.clientWidth / 200, canvas.clientHeight / 108), left = r.left + r.width / 2 - (100 + FAR) * size - v.left, top = r.top + canvas.clientTop + (canvas.clientHeight - 108 * size) * .62 - v.top;
-    const css = `left:${left}px;top:${top}px;width:${wide.width * size}px;height:${108 * size}px;clip-path:inset(${Math.max(0, body.top - v.top - top)}px 0 0)`; if (css !== place.was) wide.style.cssText = place.was = css;
-    return Math.min(FAR - 28, Math.ceil((v.width / 2) / size - 100 + 30));
-  };
+  // The picture is like a window: the cat walks to the side of it and out of sight. EDGE is how far past the side it goes, so that no tail is left behind
+  const HOME = 139, PACE = 44, EDGE = 30;
   // One round: in from the left and out on the right, back to the lamp, a sit in the dark, then off to the left
   const paint = (t, at) => {
-    const all = (200 + edge * 2) / PACE, home = (200 + edge - HOME) / PACE, gone = (HOME + edge) / PACE, REST = .7, SIT = 10; let u = at % (all + REST + home + SIT + gone + REST), x = null, flip = true, u2 = -1;
-    if (calm) u2 = 0; else if (u < all) { x = -edge + u * PACE; flip = false; } else if ((u -= all + REST) < 0) ; else if (u < home) x = 200 + edge - u * PACE; else if ((u -= home) < SIT) u2 = u; else if ((u -= SIT) < gone) x = HOME - u * PACE;
+    const all = (200 + EDGE * 2) / PACE, home = (200 + EDGE - HOME) / PACE, gone = (HOME + EDGE) / PACE, REST = 1.4, SIT = 10; let u = at % (all + REST + home + SIT + gone + REST), x = null, flip = true, u2 = -1;
+    if (calm) u2 = 0; else if (u < all) { x = -EDGE + u * PACE; flip = false; } else if ((u -= all + REST) < 0) ; else if (u < home) x = 200 + EDGE - u * PACE; else if ((u -= home) < SIT) u2 = u; else if ((u -= SIT) < gone) x = HOME - u * PACE;
     const sits = u2 >= 0; u = u2;
     // while the cat sits there, the lamp stutters, goes out, and comes back on. It never blinks more than twice in a second
     const out = !calm && (u > 3.6 && u < 3.75 || u > 4.2 && u < 7.2 || u > 7.4 && u < 7.8), lit = out ? 0 : 1;
@@ -56,16 +49,15 @@ function showEmptyLorong(canvas, name, calm = matchMedia('(prefers-reduced-motio
     if (!calm && lit) for (const n of [0, 1]) { const a = t * (2.1 + n * .7) + n * 3; b(Math.round(113 + Math.cos(a) * (9 + n * 4)), Math.round(28 + Math.sin(a * 1.6) * 7), Math.floor(t * 12 + n) & 1 ? 2 : 1, 1, '#fff6dc'); }
     // a page of yesterday's newspaper blows down the road
     const p = t % 11; if (!calm && p < 5) { const x = Math.round(210 - p * 46), y = Math.round(100 - Math.abs(Math.sin(p * 4)) * 7), f = Math.floor(p * 7) & 1; b(x, 105, 7, 1, '#1c183c66'); b(x, y, f ? 7 : 5, f ? 4 : 6, '#b8b6cc'); b(x + 1, y + 1, f ? 5 : 3, 1, '#6a6888'); b(x + 1, y + 3, f ? 3 : 2, 1, '#6a6888'); }
-    if (!calm) k.clearRect(0, 0, wide.width, 108);
-    if (x !== null) { // walking. Far from the picture it fades into the night, a step at a time
-      const past = Math.max(-x, x - 200), cx = Math.round(x) + off; k.globalAlpha = Math.max(0, Math.min(1, Math.ceil((FAR - 28 - past) / 7) / 5)); oval(k, cx, 91, 16, 3, '#1c183c66'); const im = steps[Math.floor((flip ? 999 - x : x + 999) / 6) & 3];
-      if (!flip) k.drawImage(im, cx - 28, 58); else { k.save(); k.translate(cx + 28, 58); k.scale(-1, 1); k.drawImage(im, 0, 0); k.restore(); } k.globalAlpha = 1;
+    if (x !== null) { // walking
+      const cx = Math.round(x), im = steps[Math.floor((flip ? 999 - x : x + 999) / 6) & 3]; oval(g, cx, 91, 16, 3, '#1c183c66');
+      if (!flip) g.drawImage(im, cx - 28, 58); else { g.save(); g.translate(cx + 28, 58); g.scale(-1, 1); g.drawImage(im, 0, 0); g.restore(); }
     }
     if (!sits) return;
     // it looks at you, swings its tail and blinks. In the dark you only see its eyes. It wonders where everybody is, and is surprised when the light comes back
-    const q = (x, ...a) => box(k, x + off, ...a), shut = !calm && t % 3.7 > 3.55, wag = calm ? 0 : Math.floor(t * 2.4) & 1; oval(k, HOME + off, 91, 13, 3, '#1c183c66'); k.drawImage(cats[lit][(shut ? 2 : 0) + wag], 122 + off, 58); if (!lit && !shut) for (const x of [132, 143]) { q(x, 69, 3, 4, '#8fe86a'); q(x, 69, 1, 1, '#f4ffe0'); q(x + 1, 70, 1, 3, '#1c3a24'); }
-    const says = calm || u > .7 && u < 3.4 ? '?' : u > 7.9 && u < 9.5 ? '!' : ''; if (says) { q(153, 45, 13, 13, '#2b1a33'); q(154, 46, 11, 11, '#ffffff'); q(152, 58, 3, 2, '#2b1a33'); sign(k, says, 160 + off, 48, '#b8323a'); }
+    const shut = !calm && t % 3.7 > 3.55, wag = calm ? 0 : Math.floor(t * 2.4) & 1; oval(g, HOME, 91, 13, 3, '#1c183c66'); g.drawImage(cats[lit][(shut ? 2 : 0) + wag], 122, 58); if (!lit && !shut) for (const x of [132, 143]) { b(x, 69, 3, 4, '#8fe86a'); b(x, 69, 1, 1, '#f4ffe0'); b(x + 1, 70, 1, 3, '#1c3a24'); }
+    const says = calm || u > .7 && u < 3.4 ? '?' : u > 7.9 && u < 9.5 ? '!' : ''; if (says) { b(153, 45, 13, 13, '#2b1a33'); b(154, 46, 11, 11, '#ffffff'); b(152, 58, 3, 2, '#2b1a33'); sign(g, says, 160, 48, '#b8323a'); }
   };
-  const start = performance.now(); let last = -1; const id = canvas.dataset.run = String(start); if (!calm) edge = place(); const early = (edge - 6) / PACE;   // the cat is on its way in when the card opens
-  (function run(now) { if (canvas.dataset.run !== id || !canvas.getClientRects().length) return; if (!calm) place(); const t = Math.max(0, now - start) / 1000, n = Math.floor(t * 22); if (n !== last) { last = n; paint(n / 22, n / 22 + early); } if (!calm) requestAnimationFrame(run); })(start);
+  const start = performance.now(); let last = -1; const id = canvas.dataset.run = String(start); const early = (EDGE + 30) / PACE;   // the cat is on its way in when the card opens
+  (function run(now) { if (canvas.dataset.run !== id || !canvas.getClientRects().length) return; const t = Math.max(0, now - start) / 1000, n = Math.floor(t * 22); if (n !== last) { last = n; paint(n / 22, n / 22 + early); } if (!calm) requestAnimationFrame(run); })(start);
 }
