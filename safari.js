@@ -54,7 +54,7 @@ const TRUNKS = {
   drink: [[112, 44, 8.8], [120, 60, 7.2], [125, 76, 5.8], [130, 91, 4.6], [134, 102, 3.6]],
 };
 // walk is the frame of the step, or null. ear 0 lies back, 1 flaps out. baby has a big head, no tusks and a bit of fluff
-function elephantArt({ walk = null, trunk = 'down', ear = 0, tail = 0, baby = 0, k = baby ? .44 : .84 } = {}) {
+function elephantArt({ walk = null, trunk = 'down', ear = 0, tail = 0, baby = 0, k = baby ? .5 : .98 } = {}) {
   const [a, b, c, d] = pace4(walk), hy = baby ? 3 : 0, bob = walk === null ? 0 : walk & 1, T = TRUNKS[trunk], P = [], foot = 108, Y = bob + hy;
   // legs like pillars that still have joints: wide at the top, a knee, a slimmer ankle, then a broad round foot. The back leg bends the other way at the ankle
   const leg = (x, t, z, m, back, end) => { const go = t === null ? 0 : Math.sin(t) * 9, up = t === null ? 0 : Math.max(0, Math.cos(t)) * 5, F = [x + go - up * .6, end - 5.4 - up], K = [x + (back ? 3 : .8) + go * .5 + up * .9, 80 - up * .5], A = [F[0] - (back ? 1.6 : 0) - up * .3, end - 17 - up]; P.push([x, 55, back ? 11.6 : 10.4, K[0], K[1], 7.5, z, m], [K[0], K[1], 7.5, A[0], A[1], 5.9, z, m], [A[0], A[1], 5.9, F[0], F[1], 6.8, z, m], [F[0], F[1], 6.8, F[0] + 1.6, F[1] + .8, 6.4, z, m]); return [F[0], F[1] + 5.4]; };
@@ -88,26 +88,28 @@ function elephantArt({ walk = null, trunk = 'down', ear = 0, tail = 0, baby = 0,
 
 /* ---------- Giraffes ---------- */
 
+// A giraffe's nose is grey-brown on top and warm brown round the lips
+const MUZZLE = ['#d8a27a', '#b87e58', '#965e48', '#6e4640'], NOSETOP = ['#b49a88', '#947a6c', '#725c56', '#54424a'];
 const GIR = [['#fff6dc', '#f8e2b0', '#e8c48a', '#c89c6c', '#9c7258'], ['#e89a50', '#cc7434', '#aa572c', '#824030', '#5c2e2e']];
 // up 1 stands tall, .4 leans forward for leaves, -.6 reaches for the ground with its front legs apart
-function giraffeArt({ walk = null, up = 1, tail = 0, chew = 0, k = .9 } = {}) {
+function giraffeArt({ walk = null, up = 1, tail = 0, chew = 0, k = 1.02 } = {}) {
   const [a, b, c, d] = pace4(walk), low = up < 0, A = low ? 2.55 : 1.18 - (1 - up) * .62, bx = 62, by = 70, L = low ? 60 : 56, nx = bx + (low ? 52 : Math.cos(A) * L), ny = low ? 126 : by - Math.sin(A) * L, W = 132, H = 152, spread = low ? 10 : 0, P = [];
-  const hx = nx + (low ? 3 : 14), hy = ny + (low ? 13 : 6), LG = [jointed(65 + spread * 1.2, 82, 144, [6, 2.7, 1.7], b, 9, -9, 3), jointed(39, 82, 144, [7, 2.7, 1.7], d, 9, -9, 3, 1), jointed(58 + spread * .1, 82, 147, [7.4, 3, 1.95], a, 9, 5, 1), jointed(32, 81, 147, [9, 3, 1.95], c, 9, 5, 1, 1)];
+  const hx = nx + (low ? 5 : 15), hy = ny + (low ? 15 : 8), LG = [jointed(65 + spread * 1.2, 82, 144, [6, 2.7, 1.7], b, 9, -9, 3), jointed(39, 82, 144, [7, 2.7, 1.7], d, 9, -9, 3, 1), jointed(58 + spread * .1, 82, 147, [7.4, 3, 1.95], a, 9, 5, 1), jointed(32, 81, 147, [9, 3, 1.95], c, 9, 5, 1, 1)];
   P.push(...LG[0].P, ...LG[1].P);
   // the tail hangs down to the knee
   P.push([23, 72, 1.6, 18 - tail * 2, 92, 1.1, -2, 1], [18 - tail * 2, 92, 1.1, 16 - tail * 3, 105, 1.1, -2, 1], [16 - tail * 3, 105, 1.5, 15 - tail * 4, 113, 2.3, -2, 5], [15 - tail * 4, 113, 2.3, 15 - tail * 5, 118, 1, -2, 5]);
   P.push([32, 78, 12, 47, 75, 12.6, 0, 1], [47, 75.6, 12.6, 60, 74, 14, 0, 1]); P.push([bx, by + 3, 11.5, bx + (nx - bx) * .5, by + (ny - by) * .5, 7, 2, 1], [bx + (nx - bx) * .5, by + (ny - by) * .5, 7, nx, ny, 5.2, 2, 1]);
-  P.push([nx + 1, ny, 6.2, (nx + hx) / 2, (ny + hy) / 2, 4.8, 4, 2], [(nx + hx) / 2, (ny + hy) / 2, 4.4, hx, hy + chew, 3.6, 4, 2]);
+  P.push([nx + 1, ny, 6.2, (nx + hx) / 2, (ny + hy) / 2, 4.8, 4, 2], [(nx + hx) / 2, (ny + hy) / 2, 4.6, hx, hy, 3.5, 4, 2], [hx - (low ? 2.4 : 5), hy + (low ? -2 : 2) + chew, 2.4, hx - (low ? 1.6 : 1.4), hy + 2.2 + chew, 2, 2, 8]);
   P.push(...LG[2].P, ...LG[3].P); P.push([nx - 4, ny - 2, 2.4, nx - 11, ny - 4 + tail, 1.6, 6, 2]);
   const cell = (x, y, s) => { const i = Math.floor(x / s), j = Math.floor(y / s); let m = 99, m2 = 99; for (let v = -1; v < 2; v++) for (let u = -1; u < 2; u++) { const e = Math.hypot((i + u + .5 + (hash(i + u, j + v) - .5) * .75) * s - x, (j + v + .5 + (hash(j + v, i + u + 40) - .5) * .75) * s - y); if (e < m) { m2 = m; m = e; } else if (e < m2) m2 = e; } return m2 - m; };
   const g0 = clay(W, H, P, (x, y, m, q, t, n) => {
-    if (m === 5) return '#4a2c30'; if (m === 3) q += 1.5; if (m === 2) return tinge(GIR[0], q + (x > hx ? 1 : 0)); const leg = y > 92 && Math.abs(x - bx) < 60 && !(low && x > 84);
+    if (m === 5) return '#4a2c30'; if (m === 3) q += 1.5; if (m === 8) return tinge(MUZZLE, q + 1); if (m === 2) { const end = Math.hypot(x - hx, y - hy); return end < 5.4 ? tinge(MUZZLE, q) : end < 9.4 && (low ? x > hx - 1 : y < hy - 1.6) ? tinge(NOSETOP, q) : tinge(GIR[0], q); } const leg = y > 92 && Math.abs(x - bx) < 60 && !(low && x > 84);
     const fade = leg ? Math.min(1, (y - 92) / 30) : 0, patch = !leg || fade < .8 ? cell(x, y, leg ? 6.4 : y < 62 || low && x > 74 ? 7.4 : 9.4) > 1.5 + fade * 2.4 : false; return tinge(GIR[patch ? 1 : 0], q);
   }, { k, edge: .8, before: g => LG.forEach((l, i) => hoofOn(g, k, l.hoof, 5, i < 2 ? '#4a3438' : '#6e5048')) }), g = g0.getContext('2d'), p = (x, y, w, h, col) => box(g, Math.round(x * k), Math.round(y * k), Math.max(1, Math.round(w * k)), Math.max(1, Math.round(h * k)), col);
   // mane, two little horns with dark tips, an eye with long lashes, and the nose
   for (let i = 0; i < 26; i++) { const t = i / 25, x = bx + (nx - bx) * t, y = by + (ny - by) * t, r = low ? 9.6 - t * 5 : 11 - t * 5.8, D = Math.hypot(nx - bx, ny - by), ux = (ny - by) / D * (low ? -1 : 1), uy = -(nx - bx) / D; p(x + ux * r, y + uy * r, 2.4, 2.6, i % 3 ? '#a4582e' : '#6e3a2c'); }
   if (low) { p(nx - 9, ny - 6, 6, 1.6, '#e8c48a'); p(nx - 11, ny - 7, 2.4, 3, '#4a2c30'); } else for (const x of [-2, 2.4]) { p(nx + x, ny - 13, 1.8, 7, '#d8a870'); p(nx + x - .5, ny - 14.5, 3, 3, '#4a2c30'); }
-  p(nx + (low ? 2 : 4), ny - (low ? -2 : 2.4), 3.4, 3.2, OUT); p(nx + (low ? 2.6 : 5), ny - (low ? -2 : 2.4), 1.2, 1.2, '#ffffff'); p(nx + (low ? 1 : 3), ny - (low ? -1 : 3.6), 3.4, 1, OUT); p(hx + 1.4, hy - 1.4 + chew, 1.6, 1.4, '#7a5048'); if (chew && !low) { p(hx + 2, hy + 3, 5, 2, '#7cb04c'); p(hx + 5, hy + 1, 3, 2, '#a4cc68'); }
+  p(nx + (low ? 2 : 4), ny - (low ? -2 : 2.4), 3.4, 3.2, OUT); p(nx + (low ? 2.6 : 5), ny - (low ? -2 : 2.4), 1.2, 1.2, '#ffffff'); p(nx + (low ? 1 : 3), ny - (low ? -1 : 3.6), 3.4, 1, OUT); p(hx + (low ? 1.4 : .2), hy - (low ? 1 : 2.4), 2, 1.2, '#4a2c30'); if (chew && !low) { p(hx + 2, hy + 3, 5, 2, '#7cb04c'); p(hx + 5, hy + 1, 3, 2, '#a4cc68'); }
   return g0;
 }
 
@@ -166,8 +168,8 @@ function lionArt({ king = 1, tail = 0, k = .92, shut = 0, cub = 0 } = {}) {
     // the lines of the thigh and the shoulder, then the toes
     if (!cub) { strokeOn(g, k, [[46, 41.6], [52, 45], [54, 51], [50, 57]], '#a8623e'); strokeOn(g, k, king ? [[64, 50], [64, 56]] : [[66, 42], [63.4, 49], [65, 56]], '#a8623e'); strokeOn(g, k, [[40, 60], [47, 58.4]], '#a8623e'); }
     for (const [x, y] of [[92, 59.6], [94.6, 60], [55.4, 60.2], [57.8, 60.6]]) mid(g, x, y, 1, 3.4, '#985444'); mid(g, 100.6, 58.6, 1, 3, '#7a4038');
-    // the mane: long dark locks outside, copper ones over them, and gold ones round the face
-    if (king) { shapeOn(g, k, [[66, 20], [74, 12], [88, 11], [97, 19], [99, 32], [93, 46], [84, 55], [74, 54], [66, 45], [62, 32]], LOCKS[0][1]); [[24, 9, 12, 5], [20, 7.6, 10, 4.6], [17, 6, 8, 4]].forEach(([n, from, long, w], j) => { for (let i = 0; i < n; i++) { const A = i / n * 6.283 + j * .2, dn = Math.max(0, Math.sin(A)), L = (long + dn * [8, 5, 3][j]) * (.88 + hash(i, j + 81) * .24); featherOn(g, k, hx + .5 + Math.cos(A) * from, hy + 2.4 + Math.sin(A) * from, A, L, (Math.cos(A) > 0 ? .55 : -.55) * (1 - dn * .5), w, LOCKS[j]); } }); }
+    // the mane: soft, round-ended locks, dark ones outside, copper ones over them, and gold ones round the face
+    if (king) { shapeOn(g, k, [[64, 19], [72, 11], [82, 8.6], [92, 11.6], [99, 20], [101, 32], [96, 45], [88, 54], [80, 56.6], [71, 53], [64, 44], [61, 31]], LOCKS[0][1]); [[20, 9, 11, 6.6], [18, 7.6, 9.4, 5.6], [15, 6, 8, 5]].forEach(([n, from, long, w], j) => { for (let i = 0; i < n; i++) { const A = i / n * 6.283 + j * .2, dn = Math.max(0, Math.sin(A)), L = (long + dn * [7, 5, 3][j]) * (.94 + hash(i, j + 81) * .12); featherOn(g, k, hx + .5 + Math.cos(A) * from, hy + 2.4 + Math.sin(A) * from, A, L, (Math.cos(A) > 0 ? .55 : -.55) * (1 - dn * .5), w, LOCKS[j], 1); } }); }
     const [c, X, Y] = (king ? face : side)(); g.drawImage(c, Math.round(hx * k) - X, Math.round(hy * k) - Y);
   };
   return clay(W, H, P, (x, y, m, q, t, n, rim) => { if (m === 5) return tinge(LOCKS[0], q); if (m === 6 || m === 8) return tinge(CREAM, q + (m === 8 ? 1.6 : 0)); if (m === 3) q += 1.5; return tinge(LION, q); }, { k, edge: .82, line: 2.4, before: dress });
@@ -177,18 +179,23 @@ function lionArt({ king = 1, tail = 0, k = .92, shut = 0, cub = 0 } = {}) {
 
 const RHI = ['#dcd4d0', '#b8aeb0', '#968c98', '#746a80', '#544c66', '#3e3650'];
 // Short, strong legs with loose skin: the front ones go straight down, the back ones have a round knee and a heel that sticks out, and every foot has three big toes
-function rhinoArt({ walk = null, graze = 0, tail = 0, baby = 0, k = baby ? .5 : .9 } = {}) {
+function rhinoArt({ walk = null, graze = 0, tail = 0, baby = 0, k = baby ? .55 : 1.06 } = {}) {
   const [a, b, c, d] = pace4(walk), P = [], g1 = graze * 6, H = baby ? 2 : 0, foot = 80;
   const leg = (x, t, z, m, back, end) => { const go = t === null ? 0 : Math.sin(t) * 6, up = t === null ? 0 : Math.max(0, Math.cos(t)) * 3.4, F = [x + 1 + go - up * .5, end - 3.8 - up], K = back ? [x + 4 + go * .4 + up, 57 - up * .3] : [x + .6 + go * .5 + up * .9, 61 - up * .4], A = back ? [F[0] - 4.6, end - 14 - up] : [F[0] - 1, end - 9.4 - up]; P.push([x, 46, back ? 12 : 9.4, K[0], K[1], back ? 8.2 : 6.8, z, m], [K[0], K[1], back ? 8 : 6.8, A[0], A[1], back ? 5.5 : 5, z, m], [A[0], A[1], back ? 5.5 : 5, F[0] - 1, F[1] - 1.4, 5, z, m], [F[0] - 2, F[1], 4.8, F[0] + 2.4, F[1] + .4, 4.6, z, m]); return [F[0], F[1] + 3.8]; };
   const LG = [leg(71, b, -9, 3, 0, foot - 2.4), leg(38, d, -9, 3, 1, foot - 2.4)]; P.push([16, 32, 2.2, 12, 45 - tail * 5, 1.5, 0, 1], [12, 45 - tail * 5, 1.7, 11, 51 - tail * 7, 2.2, 0, 5]);
-  P.push([31, 36, 16, 46, 38, 17.4, 0, 1], [46, 39, 18.4, 62, 37, 18, 0, 1], [68, 31, 13.6, 74, 33, 12, 1, 1]); P.push([78, 37 + g1 * .5 - H, 11 + H, 87, 42 + g1 - H, 9 + H, 3, 1], [88, 43 + g1 - H, 8.4 + H, 99, 48 + g1 - H, 6.4 + H * .6, 4, 1]);
-  LG.push(leg(61, a, 5, 1, 0, foot), leg(27, c, 4, 1, 1, foot)); P.push([79, 25 + g1 * .5 - H, 3.6, 75, 17 + g1 * .5 - H, 2.2, 15, 6]);
-  if (!baby) P.push([100, 43 + g1, 4, 106, 30 + g1, 1.6, 6, 4], [106, 30 + g1, 1.6, 106, 24 + g1, .9, 6, 4], [92, 37 + g1, 3, 95, 29 + g1, 1, 6, 4]); else P.push([101, 41 - H + g1, 3, 103, 37 - H + g1, 1.6, 6, 4]);
+  P.push([31, 36, 16, 46, 38, 17.4, 0, 1], [46, 39, 18.4, 62, 37, 18, 0, 1], [68, 31, 13.6, 74, 33, 12, 1, 1]); // a long head with a dip in the middle, a square nose, and a top lip that hooks over the bottom one
+  P.push([78, 36 + g1 * .5 - H, 11.4 + H, 87, 40 + g1 - H, 9.4 + H, 3, 1], [88, 42 + g1 - H, 8.6 + H, 100, 45.4 + g1 - H, 6.8 + H * .5, 4, 1], [98, 48 + g1 - H, 8 + H * .5, 101.4, 51.6 + g1 - H, 7.2 + H * .3, 5, 1], [103, 55 + g1 - H, 4.8, 105, 58 + g1 - H, 3.2, 6, 1], [86, 50 + g1 - H, 7.4 + H * .5, 97.4, 57.6 + g1 - H, 4.6, 3, 1]);
+  LG.push(leg(61, a, 5, 1, 0, foot), leg(27, c, 4, 1, 1, foot)); P.push([85, 28 + g1 * .5 - H, 2.6, 86.4, 19.6 + g1 * .5 - H, 1.4, -6, 6]);
+  // thick horns, wide where they grow from the nose
+  if (!baby) P.push([101, 41 + g1, 5.2, 107, 32 + g1, 3, 6, 4], [107, 32 + g1, 3, 108.4, 21 + g1, 1, 6, 4], [91.6, 36 + g1, 4.4, 94.6, 28 + g1, 1.5, 6, 4]); else P.push([102, 41 - H + g1, 3.8, 104.6, 36 - H + g1, 1.6, 6, 4]);
   // round toenails, and the folds of skin over the legs
   const dress = g => { g.clearRect(0, Math.round(foot * k), g.canvas.width, 20); LG.forEach(([x, y], i) => { const C = i < 2 ? ['#8c8290', '#6e6478'] : ['#e4d8cc', '#b4a8a8']; for (const [q, w] of [[-3.4, 3.4], [.6, 3.6], [4.8, 2.6]]) { const X = Math.round((x + q) * k), Yy = Math.round(y * k), W = Math.max(1, Math.round(w * k)), h = Math.max(1, Math.round(3.4 * k)); box(g, X, Yy - h + 1, W, h - 1, C[1]); if (W > 2) box(g, X + 1, Yy - h, W - 2, 1, C[0]); box(g, X, Yy - h + 1, Math.max(1, W - 1), Math.max(1, h - 2), C[0]); } });
+    // a big upright ear with a dark inside, then the wrinkles round the eye and the nose, the nostril and the mouth
+    const h = g1 - H, E = (L, c) => shapeOn(g, k, L.map(([x, y]) => [x, y + g1 * .5 - H]), c), W = (L, c = '#6a6078') => strokeOn(g, k, L.map(([x, y]) => [x, y + h]), c); E([[77.4, 28], [74.4, 22], [74, 15.4], [76.4, 10.6], [80, 14.4], [82, 20.4], [81.6, 28]], '#4c445e'); E([[78, 27], [75.6, 21.6], [75.4, 15.8], [76.8, 12.6], [79.2, 15.4], [80.8, 20.6], [80.4, 27]], '#b8aeb0'); E([[78.4, 25.4], [77, 21], [77, 16.6], [79, 19], [79.4, 24]], '#6e5464');
+    if (!baby) { W([[86.4, 34.6], [89.6, 33.6], [93, 36]]); W([[86, 43.4], [89.6, 44.6], [93.4, 42.6]]); W([[96.4, 43], [95.4, 48], [96.8, 52]]); W([[99, 42.4], [98.2, 46]]); } shapeOn(g, k, [[101.6, 47.4], [104, 46], [106.6, 47.4], [106.4, 50], [103.6, 50.6]].map(([x, y]) => [x, y + h]), '#3a2c3c'); W([[102, 46.4], [104.4, 45], [107, 46.6]], '#c8bebe'); W([[103, 61], [100.6, 57], [96, 55], [90.6, 54]], '#3e3650');
     if (walk === null || !baby) for (const L of [[[52, 50], [55, 44.6], [61, 42.6], [67, 44.6], [70, 49]], [[37, 26], [41, 36], [40, 47], [36, 54]], [[17, 45], [21, 51], [27, 54]]]) strokeOn(g, k, L, '#5e566e'); };
-  const g0 = clay(114, 88, P, (x, y, m, q, t, n, rim) => { if (m === 5) return '#3e3650'; if (m === 4) return tinge(['#f6ecd8', '#d8c8b0', '#a89888', '#786a70'], q); if (m === 6) return q > 3 ? '#8a6470' : '#b8aeb0'; if (m === 3) q += 1.5; if (m === 1) { const v = haze(x * .12, y * .14, 74); q += v > .68 ? .7 : 0; if (Math.abs(x - 53 - Math.sin(y * .1) * 3) < .8 && y > 26 && y < 44) q += 1.1; } if (!rim && y > 60 && y < 74 && x < 80 && Math.sin(y * 1.5 + Math.sin(x * .5) * .9) > .78) q += .8; return tinge(RHI, q); }, { k, edge: .8, before: dress }), g = g0.getContext('2d'), p = (x, y, w, h, col) => box(g, Math.round(x * k), Math.round(y * k), Math.max(1, Math.round(w * k)), Math.max(1, Math.round(h * k)), col);
-  p(88, 38 + g1 - H, baby ? 5 : 3, baby ? 6 : 3, OUT); p(89, 38 + g1 - H, 1.6, 1.6, '#ffffff'); p(101, 50 + g1 - H, 2, 1.4, '#544c66'); p(94, 53 + g1 - H, 8, 1.2, '#544c66'); return g0;
+  const g0 = clay(114, 88, P, (x, y, m, q, t, n, rim) => { if (m === 5) return '#3e3650'; if (m === 4) return tinge(['#f6ecd8', '#d8c8b0', '#a89888', '#786a70'], q); if (m === 6) return tinge(RHI, q + 1.6); if (m === 3) q += 1.5; if (m === 1) { const v = haze(x * .12, y * .14, 74); q += v > .68 ? .7 : 0; if (Math.abs(x - 53 - Math.sin(y * .1) * 3) < .8 && y > 26 && y < 44) q += 1.1; } if (!rim && y > 60 && y < 74 && x < 80 && Math.sin(y * 1.5 + Math.sin(x * .5) * .9) > .78) q += .8; return tinge(RHI, q); }, { k, edge: .8, before: dress }), g = g0.getContext('2d'), p = (x, y, w, h, col) => box(g, Math.round(x * k), Math.round(y * k), Math.max(1, Math.round(w * k)), Math.max(1, Math.round(h * k)), col);
+  p(88, 38 + g1 - H, baby ? 5 : 3, baby ? 6 : 3, OUT); p(89, 38 + g1 - H, baby ? 1.6 : .9, baby ? 1.6 : .9, '#ffffff'); return g0;
 }
 const HIP = ['#e8c8c4', '#c49ca4', '#9c7c90', '#765e78', '#584664', '#403450'];
 // Only the top of a hippo shows above the water. yawn opens its enormous mouth
@@ -207,9 +214,9 @@ function flamingoArt(down = 0, f = 0) {
   return finish(g, .02, .08, .7);
 }
 const PLUME = ['#fffdf4', '#f4ead8', '#d8c2b0', '#ac928c'], BLACK = ['#78789a', '#504c6c', '#383350', '#221b34'];
-// One feather, from its root to its tip: it bends as it goes, is widest in the middle and ends in a point. tones runs from light to dark
-function featherOn(g, k, x, y, turn, long, bend, wide, tones) {
-  const n = Math.ceil(long * k * 1.6), step = long / n; for (let i = 0; i < n; i++) { const t = i / n, w = Math.max(1, wide * k * Math.sin(Math.PI * Math.min(1, .22 + t * .78)) ** .8), X = Math.round(x * k), Y = Math.round(y * k - w / 2), h = Math.round(w), up = Math.abs(Math.cos(turn)) > .5; for (let q = 0; q < h; q++) box(g, up ? X : Math.round(x * k - w / 2) + q, up ? Y + q : Math.round(y * k), 1, 1, tones[q === 0 && h > 1 ? 0 : q === h - 1 && h > 1 ? 2 : 1]); x += Math.cos(turn) * step; y += Math.sin(turn) * step; turn += bend / n; }
+// One feather, from its root to its tip: it bends as it goes, is widest in the middle and ends in a point, or in a round tip if it is soft. tones runs from light to dark
+function featherOn(g, k, x, y, turn, long, bend, wide, tones, soft = 0) {
+  const n = Math.ceil(long * k * 1.6), step = long / n; for (let i = 0; i < n; i++) { const t = i / n, w = Math.max(1, wide * k * (soft ? t > .72 ? Math.sqrt(Math.max(0, 1 - ((t - .72) / .28) ** 2)) : .7 + t * .42 : Math.sin(Math.PI * Math.min(1, .22 + t * .78)) ** .8)), X = Math.round(x * k), Y = Math.round(y * k - w / 2), h = Math.round(w), up = Math.abs(Math.cos(turn)) > .5; for (let q = 0; q < h; q++) box(g, up ? X : Math.round(x * k - w / 2) + q, up ? Y + q : Math.round(y * k), 1, 1, tones[q === 0 && h > 1 ? 0 : q === h - 1 && h > 1 ? 2 : 1]); x += Math.cos(turn) * step; y += Math.sin(turn) * step; turn += bend / n; }
 }
 // Coral legs that bend backwards at the ankle, a coat of pointed black feathers, and long white plumes for a tail
 function ostrichArt({ walk = null, down = 0, k = .92 } = {}) {
@@ -239,10 +246,10 @@ function warthogArt({ walk = null, down = 0, k = .8 } = {}) {
   const LG = [jointed(48.6, 34, foot - 1.6, [4.6, 2.1, 1.5], b, 6, -6, 3), jointed(28.6, 33, foot - 1.6, [6, 2.2, 1.5], d, 6, -6, 3, 1), jointed(43, 34, foot, [5.4, 2.4, 1.7], a, 6, 4, 8), jointed(21.4, 32, foot, [7.6, 2.5, 1.7], c, 6, 3, 8, 1)]; P.push(...LG[0].P, ...LG[1].P);
   if (walk !== null || down) P.push([13, 24 + bob, 1.6, 9, 18 + bob, 1.1, -1, 1], [9, 18 + bob, 1.1, 8, 11 + bob, 1, -1, 1], [8, 11 + bob, 1.2, 10, 7 + bob, 1.9, -1, 5]); else P.push([13, 24, 1.6, 9.6, 31, 1.1, -1, 1], [9.6, 31, 1.1, 9, 38, 1, -1, 1], [9, 38, 1.2, 8.4, 43, 2, -1, 5]);
   P.push([22, 26 + bob, 9.6, 33, 26.6 + bob, 10.4, 0, 1], [33, 26.6 + bob, 10.4, 46, 24.6 + bob, 12, 0, 1], [46, 25 + bob, 11.4, 54, 26 + bob + D * .5, 9, 1, 1]);
-  const hx = 57, hy = 26 + bob + D; P.push([hx - 2, hy - D * .2, 8, hx + 5, hy + 4, 5.8, 3, 2], [hx + 5, hy + 4, 5.6, hx + 13, hy + 8.4, 3.7, 4, 2], [hx + 13, hy + 8.2, 3.4, hx + 15.4, hy + 9.2, 3.2, 5, 7], [hx + 2.6, hy - 6, 2.4, hx + 1.4, hy - 12.6, 1.2, -4, 9]); P.push(...LG[2].P, ...LG[3].P);
+  const hx = 57, hy = 26 + bob + D; P.push([hx - 2, hy - D * .2, 8, hx + 5, hy + 4, 5.8, 3, 2], [hx + 5, hy + 4, 5.6, hx + 13.6, hy + 8, 3.9, 4, 2], [hx + 3, hy + 7.4, 4.4, hx + 11.6, hy + 11.4, 2.5, 3, 4], [hx + 2.6, hy - 6, 2.4, hx + 1.4, hy - 12.6, 1.2, -4, 9]); P.push(...LG[2].P, ...LG[3].P);
   const g0 = clay(80, 58, P, (x, y, m, q, t, n, rim) => {
-    if (m === 5) return tinge(T, q + 2.6); if (m === 9) return '#5c3a36'; if (m === 7) return tinge(['#d8a090', '#b07870', '#7c505a'], q); if (m === 3) q += 1.7; const legs = m === 3 || m === 8;
-    if (legs && y > 42) q += 1.3; if (m === 2) q += t > .5 && n % 2 ? -.3 : .2;
+    if (m === 5) return tinge(T, q + 2.6); if (m === 9) return '#5c3a36'; if (m === 3) q += 1.7; const legs = m === 3 || m === 8;
+    if (legs && y > 42) q += 1.3; if (m === 4) q += 1; if (m === 2 && x > hx + 5) { const near = (x - hx - 5) / 9; if (y < hy + 7 && near < .75) q -= 1.8; else if (near > .62) return tinge(['#b09488', '#8c7068', '#685250', '#4a3a40'], q); }
     // fur: short strands combed back and down, lighter ones over darker ones
     if (!rim) { const v = haze((x + y * .7) * .16, (y - x * .35) * .85, 77); q += v > .62 ? 1 : v < .36 ? -.9 : 0; } if (m === 1) q += Math.max(0, 1.6 - Math.abs(y - (18 + bob)) * .5) * (x > 24 ? 1 : .3) + 1.2 * Math.max(0, 1 - (y - 14 - bob) / 6); return tinge(T, q);
   }, { k, edge: .82, before: g => {
@@ -250,10 +257,12 @@ function warthogArt({ walk = null, down = 0, k = .8 } = {}) {
     // a mane that lies flat along the back, and a big soft ear
     for (let i = 0; i < 11; i++) { const x = 52 - i * 2.9, y = 14.6 + bob + (i < 3 ? (2 - i) * 1.4 + D * .25 * (1 - i / 3) : i > 6 ? (i - 6) * .75 : 0); featherOn(g, k, x + 3, y + 1, 3.02, 9, -.3, 3, [['#7c503e', '#5c3a36', '#42292e'], ['#6a4438', '#4e3032', '#38222a']][i & 1]); }
     const ear = (L, c) => shapeOn(g, k, L.map(([x, y]) => [hx + x, hy + y]), c); ear([[-7, -1.6], [-11, -8], [-10.4, -15.4], [-5, -12.4], [-1, -7], [-1.6, -2]], '#42292e'); ear([[-6.6, -2.6], [-9.8, -8], [-9.4, -13.4], [-5.2, -11], [-2.2, -6.8], [-2.6, -3]], '#a06c4c'); ear([[-5.8, -3.6], [-8, -8], [-7.8, -11], [-5, -9], [-3.4, -6.4], [-3.6, -4]], '#6a4038');
+    // the snout: a flat disc at the end of the nose, with a nostril in it and wrinkles behind it
+    ear([[13.4, 2.8], [15.6, 1.8], [17.4, 5], [18, 9.6], [16.8, 13.4], [14.4, 13.4], [13.4, 8.4]], '#5c4444'); ear([[14.6, 3.4], [15.8, 2.6], [17.2, 5.6], [17.6, 9.6], [16.4, 12.6], [15, 12.6], [14.8, 8]], '#b8988a'); ear([[16, 7.4], [17.4, 7.2], [17.4, 10], [16.2, 10.2]], '#3e2830'); strokeOn(g, k, [[hx + 11.6, hy + 4.6], [hx + 12.2, hy + 8]], '#5c4444'); strokeOn(g, k, [[hx + 13, hy + 11.4], [hx + 8, hy + 10.4], [hx + 4.6, hy + 9]], '#33222c');
   } }), g = g0.getContext('2d'), p = (x, y, w, h, col) => box(g, Math.round(x * k), Math.round(y * k), Math.max(1, Math.round(w * k)), Math.max(1, Math.round(h * k)), col);
-  p(hx + 3, hy - 1.4, 2.6, 2.6, OUT); p(hx + 4, hy - 1.4, 1, 1, '#ffffff'); p(hx + 2.4, hy - 2.8, 4, 1, '#42292e'); p(hx + 16.4, hy + 7.4, 1.2, 1.6, '#5c3a42'); p(hx + 16.4, hy + 10.2, 1.2, 1.4, '#5c3a42'); p(hx + 8, hy + 11, 6, 1, '#42292e');
-  // two small tusks
-  for (const [x, y, h] of [[9.6, 8.4, 2.4], [8.8, 6, 2.6]]) p(hx + x, hy + y, 1.4, h, '#fffaf0'); return g0;
+  p(hx + 3, hy - 1.4, 2.6, 2.6, OUT); p(hx + 4, hy - 1.4, 1, 1, '#ffffff'); p(hx + 2.4, hy - 2.8, 4, 1, '#42292e');
+  // a short tusk that curls up out of the mouth
+  for (const [x, y, h] of [[9.4, 8, 2.6], [8.4, 6.2, 2.4]]) p(hx + x, hy + y, 1.4, h, '#f8ecc8'); return g0;
 }
 // A little grey monkey with a black face, sitting. eat puts its hands to its mouth
 function monkeyArt(f = 0, eat = 0, k = 1) {
@@ -410,12 +419,12 @@ function hippoStandArt({ tail = 0, chew = 0, k = .86 } = {}) {
   p(92, 16.6, 3.8, 4, OUT); p(94, 16.6, 1.6, 1.6, '#ffffff'); p(90, 15, 7, 1.4, '#e8a8a4'); p(110, 27, 3.4, 2.6, '#524462'); p(103, 26, 3, 2.4, '#524462'); p(96, 42 + chew * .5, 21, 1.5, '#524462'); if (chew) { p(112, 42, 6, 2, '#94b858'); p(116, 40, 2, 4, '#b8d070'); } for (const [x, y] of [[60, 69], [65, 70], [70, 69], [19, 69], [24, 70], [29, 69]]) p(x, y, 3.6, 2.6, '#f2dcc4'); return g0;
 }
 // A giraffe looking straight at you
-function giraffeFrontArt({ ear = 0, chew = 0, k = .9 } = {}) {
+function giraffeFrontArt({ ear = 0, chew = 0, k = 1.02 } = {}) {
   const cx = 34, slim = (x, top, foot, z, what, w) => ({ P: [[x, top, 6 * w, x, top + 18, 3.6 * w, z, what], [x, top + 18, 3.6 * w, x, top + 32, 2.9 * w, z, what], [x, top + 32, 3 * w, x, top + 40, 1.9 * w, z, what], [x, top + 34, 1.9 * w, x, foot - 6, 1.9 * w, z, what], [x, foot - 6, 2.3 * w, x, foot - 2, 2.2 * w, z, what]], hoof: [x + .5, foot] }), LG = [slim(cx - 11.5, 86, 142, -9, 3, .9), slim(cx + 11.5, 86, 142, -9, 3, .9), slim(cx - 6.2, 90, 147, 8, 1, 1), slim(cx + 6.2, 90, 147, 8, 1, 1)];
   const P = [...LG[0].P, ...LG[1].P, [cx, 80, 14.4, cx, 91, 13, 0, 1], [cx, 74, 11.5, cx, 48, 7, 3, 1], [cx, 48, 7, cx, 22, 5.2, 3, 1], ...LG[2].P, ...LG[3].P, [cx, 15, 6.8, cx, 19, 5.4, 9, 2], [cx, 23, 4.6, cx, 26 + chew, 4.4, 12, 2]]; for (const s of [-1, 1]) P.push([cx + s * 7, 13, 2.8, cx + s * 15, 13 + ear * 2, 1.6, 6, 4]);
   const cell = (x, y, s) => { const i = Math.floor(x / s), j = Math.floor(y / s); let a = 99, b = 99; for (let v = -1; v < 2; v++) for (let u = -1; u < 2; u++) { const e = Math.hypot((i + u + .5 + (hash(i + u, j + v + 7) - .5) * .7) * s - x, (j + v + .5 + (hash(j + v, i + u + 47) - .5) * .7) * s - y); if (e < a) { b = a; a = e; } else if (e < b) b = e; } return b - a; };
-  const g0 = clay(68, 152, P, (x, y, m, q) => { if (m === 3) q += 1.5; if (m === 2) return tinge(GIR[y < 17 ? 1 : 0], q - (y < 17 ? .8 : 0)); if (m === 4) return tinge(GIR[0], q); const fade = Math.max(0, Math.min(1, (y - 102) / 24)), white = y > 84 && y < 112 && Math.abs(x - cx) < 3; return tinge(GIR[!white && fade < .8 && cell(x, y, y < 62 || y > 102 ? 6.8 : 8.4) > 1.5 + fade * 2.4 ? 1 : 0], q); }, { k, edge: .8, before: g => LG.forEach((l, i) => hoofOn(g, k, l.hoof, i < 2 ? 4.4 : 5.4, i < 2 ? '#4a3438' : '#6e5048')) }), g = g0.getContext('2d'), p = (x, y, w, h, c) => box(g, Math.round(x * k), Math.round(y * k), Math.max(1, Math.round(w * k)), Math.max(1, Math.round(h * k)), c);
-  for (const s of [-3.6, 2]) { p(cx + s, 3, 2, 8, '#d8a870'); p(cx + s - .6, 1.6, 3.2, 3.2, '#4a2c30'); } for (const s of [-7, 4.4]) { p(cx + s, 14, 2.8, 3.2, OUT); p(cx + s + .4, 14, 1, 1, '#ffffff'); } p(cx - 2.6, 24, 1.2, 1.6, '#7a5048'); p(cx + 1.6, 24, 1.2, 1.6, '#7a5048'); p(cx - 2, 28 + chew, 4.4, 1, '#7a5048'); return g0;
+  const g0 = clay(68, 152, P, (x, y, m, q) => { if (m === 3) q += 1.5; if (m === 2) return y > 24.4 ? tinge(MUZZLE, q) : y > 20.6 && Math.abs(x - cx) < 4 ? tinge(NOSETOP, q) : tinge(GIR[y < 17 ? 1 : 0], q - (y < 17 ? .8 : 0)); if (m === 4) return tinge(GIR[0], q); const fade = Math.max(0, Math.min(1, (y - 102) / 24)), white = y > 84 && y < 112 && Math.abs(x - cx) < 3; return tinge(GIR[!white && fade < .8 && cell(x, y, y < 62 || y > 102 ? 6.8 : 8.4) > 1.5 + fade * 2.4 ? 1 : 0], q); }, { k, edge: .8, before: g => LG.forEach((l, i) => hoofOn(g, k, l.hoof, i < 2 ? 4.4 : 5.4, i < 2 ? '#4a3438' : '#6e5048')) }), g = g0.getContext('2d'), p = (x, y, w, h, c) => box(g, Math.round(x * k), Math.round(y * k), Math.max(1, Math.round(w * k)), Math.max(1, Math.round(h * k)), c);
+  for (const s of [-3.6, 2]) { p(cx + s, 3, 2, 8, '#d8a870'); p(cx + s - .6, 1.6, 3.2, 3.2, '#4a2c30'); } for (const s of [-7, 4.4]) { p(cx + s, 14, 2.8, 3.2, OUT); p(cx + s + .4, 14, 1, 1, '#ffffff'); } p(cx - 3, 23.6, 1.4, 1.8, '#3e2830'); p(cx + 1.8, 23.6, 1.4, 1.8, '#3e2830'); p(cx - 2.4, 28 + chew, 5, 1, '#6e4640'); return g0;
 }
 // The head of a giraffe that has come very close, to see what you have in your hand
 // k is its size, so it can also lean into a photo
@@ -434,12 +443,14 @@ function giraffeHeadArt({ chew = 0, blink = 0, tongue = 0, k = 1 } = {}) {
   // the mane, short and stiff
   const back = y => { const E = [[60, 43], [66, 41], [86, 32], [116, 23], [150, 14], [178, 8]]; let i = 0; while (i < 4 && y > E[i + 1][0]) i++; const [a, b] = E[i], [d, e] = E[i + 1]; return b + (e - b) * (y - a) / (d - a); };
   for (let y = 56; y < 178; y++) { const x = back(Math.max(60, y)), n = Math.floor(y / 5), jag = (y % 5) * .9 + hash(n, 71) * 2; p(x - 4 + jag * .8, y, 11 - jag * .8, 1.2, n % 3 ? R[4] : D[1]); p(x + 5, y, 2.4, 1.2, hash(n, 72) > .5 ? R[3] : R[4]); if (hash(y, 73) > .8) p(x + 1, y, 3, 1, R[3]); }
-  // the lower jaw, which does the chewing
-  fill([[66, 82], [86, 84], [104, 84], [118, 86 + c], [117, 96 + c], [106, 101 + c], [92, 97 + c * .7], [76, 96]], (x, y) => y > 94 + c * .7 ? R[3] : x > 104 ? C[2] : C[3]);
+  // the lower lip, which does the chewing: short, and tucked in behind the long top lip
+  fill([[66, 82], [86, 86], [104, 92], [113, 97 + c], [112, 103 + c], [104, 105 + c], [92, 100 + c * .7], [76, 96]], (x, y) => y > 99 + c * .7 ? MUZZLE[3] : x > 98 ? MUZZLE[2] : x > 88 ? C[4] : C[3]);
   // the face: cream all over, then a warm stripe from the horns down the nose, folded in the middle so one side is in shade
-  fill([[38, 52], [44, 36], [58, 27], [74, 27], [87, 36], [99, 50], [110, 60], [121, 66], [127, 77], [124, 87], [113, 90], [98, 87], [86, 93], [70, 99], [52, 95], [40, 82], [35, 66]], (x, y) => { const low = y - 88 + (x - 60) * .12; return low > 3 ? C[3] : low > -3 ? C[2] : x < 41 ? C[2] : C[1]; });
-  fill([[45, 58], [52, 50], [62, 60], [78, 62], [92, 70], [84, 82], [68, 84], [52, 80]], C[0]); fill([[104, 66], [114, 64], [122, 70], [122, 80], [112, 83], [102, 78]], C[0]);
+  fill([[38, 52], [44, 36], [58, 27], [74, 27], [87, 36], [99, 49], [110, 57], [121, 66], [127, 77], [129, 88], [126, 97], [118, 100], [108, 97], [96, 91], [86, 93], [70, 99], [52, 95], [40, 82], [35, 66]], (x, y) => { const low = y - 88 + (x - 60) * .12; return low > 3 ? C[3] : low > -3 ? C[2] : x < 41 ? C[2] : C[1]; });
+  fill([[45, 58], [52, 50], [62, 60], [78, 62], [92, 70], [84, 82], [68, 84], [52, 80]], C[0]);
   fill([[43, 42], [50, 31], [62, 26], [75, 28], [87, 37], [98, 50], [109, 62], [104, 67], [93, 61], [82, 51], [70, 43], [56, 42], [47, 50]], R[1]); fill([[70, 30], [78, 31], [88, 39], [99, 52], [109, 62], [105, 64], [94, 55], [83, 45]], R[3]); fill([[50, 36], [60, 30], [70, 31], [80, 41], [91, 53], [84, 50], [72, 40], [60, 37]], R[0]); line([[74, 34], [84, 46], [96, 58]], 1, R[2]); line([[48, 44], [56, 39], [64, 39]], 1, R[2]);
+  // the nose: mottled tan, a dark grey-brown top, and big soft brown lips that hang over
+  fill([[97, 58], [106, 57], [118, 64], [126, 75], [128.4, 88], [125, 96.4], [118, 99], [108, 96], [97, 90], [92, 80], [92, 68]], (x, y) => { const u = (x - 92) * .8 + (y - 62) * .7, n = haze(x * .5, y * .5, 88); return u < 5 + n * 12 ? hash(Math.floor(x), Math.floor(y / 2)) > .55 ? C[2] : C[3] : u > 40 + n * 4 ? MUZZLE[2] : u > 30 + n * 6 ? MUZZLE[1] : n > .55 ? MUZZLE[0] : C[3]; }); fill([[98, 50], [104, 52], [113, 59], [122, 68], [127, 78], [127.6, 83], [121, 80], [115, 72], [107, 65], [100, 59]], (x, y, u) => NOSETOP[u > .7 ? 3 : u > .3 ? 2 : 1]); line([[101, 55], [109, 61], [117, 69]], 1, NOSETOP[0]);
   // the cheekbone and little spots
   line([[86, 60], [95, 70], [98, 80]], 1, C[3]); line([[84, 60], [92, 69]], 2, C[2]); line([[44, 70], [48, 82], [58, 90]], 1, C[3]); for (const [x, y, w] of [[50, 66, 4], [57, 72, 5], [65, 69, 3], [54, 81, 4], [63, 80, 5], [72, 76, 4], [70, 86, 4], [80, 84, 3], [46, 74, 3], [78, 70, 2]]) { p(x, y, w, w * .8, R[2]); p(x, y, w * .6, 1, R[1]); }
   // the near ear and the near horn, in front, with a dark line where they overlap the head
@@ -451,8 +462,9 @@ function giraffeHeadArt({ chew = 0, blink = 0, tongue = 0, k = 1 } = {}) {
   if (blink) { line([[62, 56], [70, 58], [79, 55]], 2, D[2]); fill([[60, 48], [70, 46], [80, 50], [78, 55], [70, 56], [62, 55]], R[1]); } else { fill([[60, 52], [66, 47], [75, 47], [82, 53], [76, 59], [67, 59]], D[2]); fill([[65, 52], [70, 50], [76, 52], [73, 57], [67, 57]], '#7a4630'); p(68, 51, 6, 6, '#1c1420'); p(72, 51, 2.4, 2.4, '#ffffff'); p(68, 55, 1.4, 1.4, '#c8a088'); fill([[59, 49], [66, 43], [76, 44], [83, 51], [75, 49], [66, 49]], R[3]); line([[60, 51], [67, 48], [76, 49], [83, 54]], 1.6, D[2]); line([[64, 61], [72, 62], [79, 59]], 1, C[3]); }
   for (const [a, z] of [[62, 56], [58, 54], [80, 86], [83, 89]]) line([[a, blink ? 56 : 52], [z, (blink ? 60 : 49) + (a > 70 ? 1 : 0)]], 1.4, D[2]); line([[92, 42], [97, 39]], 1.6, D[2]); line([[94, 45], [100, 43]], 1.6, D[2]);
   // the nose and the mouth
-  fill([[108, 68], [114, 67], [118, 71], [115, 74], [110, 73]], D[1]); line([[107, 66], [113, 65]], 1, C[3]); p(111, 69, 2, 1, D[0]); line([[126, 80], [120, 86], [108, 88], [97, 84], [90, 80]], 1.6, D[1]); if (c) line([[118, 87 + c], [106, 90 + c], [96, 87 + c * .5]], 2, D[2]); for (const [x, y] of [[112, 79], [117, 78], [115, 82], [107, 81]]) p(x, y, 1, 1, C[3]);
-  if (tongue) { fill([[112, 87], [122, 85], [131, 88], [130, 95], [122, 94]], '#5a4470'); line([[114, 87], [122, 86], [129, 89]], 1, '#9880b0'); } return finish(g, .02, .1, .86);
+  fill([[104, 71], [109, 67.4], [115, 70], [120, 76.4], [118.6, 80.4], [112, 78.4], [106, 75.4]], C[2]); fill([[106, 71], [110, 69.4], [115, 72], [119, 77], [114, 76.4], [109, 74]], D[2]); line([[106, 75], [112, 79], [118, 81]], 1, C[1]); line([[122, 98], [114, 97.6], [104, 93], [95, 86], [89, 80]], 1.6, D[1]); if (c) line([[112, 98 + c], [103, 95 + c], [95, 89 + c * .5]], 2, D[2]);
+  for (const [x, y] of [[122, 86], [118, 88], [124, 91], [114, 85], [119, 93], [110, 89]]) p(x, y, 1, 1, MUZZLE[3]);
+  if (tongue) { fill([[112, 97], [121, 97], [130, 101], [129, 107], [120, 104]], '#5a4470'); line([[114, 98], [121, 98.6], [128, 102]], 1, '#9880b0'); } return finish(g, .02, .1, .86);
 }
 
 /* ---------- Dogs ---------- */
