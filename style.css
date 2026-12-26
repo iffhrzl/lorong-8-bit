@@ -276,7 +276,7 @@ kbd img { width: 28px; height: 28px; image-rendering: pixelated; filter: drop-sh
 #tags p { position: fixed; left: 0; top: 0; width: max-content; padding: 0 7px; font-size: 20px; line-height: 1.15; color: #fff; background: #2b1a33d0; pointer-events: none; } #tags p.mine { background: #2f6a4cd8; } #tags p i { font-style: normal; color: #ffe4a4; }
 #bubbles canvas { display: block; width: 42px; height: 42px; image-rendering: pixelated; }
 #sayings { z-index: 2; position: fixed; right: 12px; top: 74px; width: min(350px, calc(100% - 24px)); max-height: calc(100dvh - 86px); overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding: 0; border: solid transparent; border-width: 14px; border-image: var(--panel) 7 fill / 14px; image-rendering: pixelated; }
-#chatlog { flex: 1 1 auto; min-height: 54px; height: 150px; overflow-y: auto; margin: 0; padding: 4px 8px; list-style: none; background: #fffaf0; border: 3px solid var(--ink); overflow-wrap: anywhere; user-select: text; } #chatlog:empty::before { content: "Say hai!"; color: #8a7466; } #chatlog b { color: #a0353c; } #chatlog .mine b { color: #2f6a4c; } #chatlog .note { color: #7a675c; font-size: .85em; text-align: center; }
+#chatlog { flex: 1 1 auto; min-height: 54px; height: 150px; overflow-y: auto; margin: 0; padding: 4px 8px; list-style: none; background: #fffaf0; border: 3px solid var(--ink); overflow-wrap: anywhere; user-select: text; } #chatlog:empty::before { content: attr(data-empty); color: #8a7466; } #chatlog b { color: #a0353c; } #chatlog .mine b { color: #2f6a4c; } #chatlog .note { color: #7a675c; font-size: .85em; text-align: center; }
 #chatform { display: flex; gap: 6px; } #chatform button { padding: 0 6px; }
 #sayings .quick { flex: none; display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px; } .quick button { --up: var(--cream); --in: var(--cream-down); color: var(--ink); grid-column: span 2; min-height: 36px; padding: 0; font-size: 19px; border-width: 5px 4px 10px; } .quick button:nth-child(n+13) { grid-column: span 3; } .quick button:has(canvas) { grid-column: span 1; } .quick canvas { width: 24px; height: 24px; image-rendering: pixelated; display: block; margin: auto; }
 #sayer.unread::after { content: ""; position: absolute; right: -3px; top: -3px; width: 14px; height: 14px; background: #e8405e; border: 3px solid var(--ink); } .tools #sayer { position: relative; }
@@ -384,3 +384,11 @@ body:has(#zoom:not([hidden])) :is(#ask, #news), body:has(#talk:not([hidden])) :i
 #photos button { width: 100%; padding: 0; font-size: 20px; line-height: 1; --up: var(--cream); --in: var(--cream-down); color: var(--ink); } #photos button[aria-pressed=true] { --up: var(--green); --in: var(--green-down); color: #12362a; }
 #photos img { display: block; width: 100%; margin-bottom: 4px; image-rendering: pixelated; }
 #album .row { flex: none; } button:disabled { opacity: .5; cursor: default; }
+
+/* No such lorong: the card in the game, and the 404 page */
+.lost { grid-template-columns: minmax(0, 1fr); } .lost .panel { width: min(454px, 100%); max-height: 100%; display: flex; } .lost-body { flex: 1; min-width: 0; overflow: auto; text-align: center; scrollbar-color: #a5683c transparent; padding: 3px; }
+#lost-pic { display: block; width: 100%; max-width: 406px; height: 222px; margin: 0 auto; object-fit: cover; image-rendering: pixelated; border: 3px solid var(--ink); }
+#lost-title { margin: 14px 0 6px; font-size: 38px; line-height: 1; color: var(--red); } .lost .joinrow { margin-top: 16px; } .lost .centre { margin-top: 16px; }
+#lost.again #lost-form { animation: nope .3s steps(4) 1; } @keyframes nope { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+@media (prefers-reduced-motion: reduce) { #lost.again #lost-form { animation: none; } }
+@media (max-height: 620px) { #lost-pic { height: 136px; } }

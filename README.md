@@ -8,6 +8,8 @@ A pixel art walk around a Malaysian neighbourhood by the sea, seen from above. D
 
 ## Japan
 
+![Japan in spring: Mount Fuji behind a lake, a shrine with a red torii gate, a temple gate with a big lantern, market stalls, cherry trees, a ramen shop and a city crossing](pictures/japan.png)
+
 Take the teksi on Lorong 8 to the airport, check in with Kak Farah, choose spring, summer, autumn or winter, and fly. Japan has Mount Fuji (take a postcard photo), a torii path and shrine (draw a fortune), a temple gate with stalls (buy a souvenir) and a city crossing (ramen and vending machines). Each gets a stamp in your passport, and your cat comes along. The map shows Japan while you are there, and tapping a red sign on it walks you to that place. The rain switch changes with the season there: petals in spring, real rain in summer, leaves in autumn and snow in winter. With it off, summer has fireworks at sunset and at night. The time of day changes Japan too: a pink lake at sunset, then stars, a moon and lit windows at night.
 
 ## United Kingdom
@@ -62,14 +64,14 @@ Your progress, outfit, high scores and plushies are saved in your browser.
 
 Everyone on the website walks around together in the main lorong. You see each other's names, looks and cats, here and in every country, and you can play the arcade together. When twenty people are there, a second main lorong opens by itself.
 
-- In the main lorong you say things with six little pictures and ten ready-made lines. Nobody can type, because these are strangers.
+- Press Chat (or T) to type a message, or tap one of six little pictures and ten ready-made lines. Messages go to everyone in that lorong and are not saved, so you only see what is said while you are there. They are not filtered.
 - Names are checked for rude words, phone numbers and web addresses. Without a name you are called after something nice to eat, like Karipap or Cendol.
 - Missions, the rain, the time of day and high scores stay your own, and nothing is saved on the server.
 - To be by yourself, turn on Walk alone in Settings.
 
-For only you and your friends, press the button with two people, make a private lorong and send the link. Up to eight people can come in, and only with your link or code.
+For only you and your friends, press the button with two people, make a private lorong and send the link. Up to eight people can come in, and only with your link or code. If a code has a typo or its lorong is gone, a card says so and lets you try again.
 
-In a private lorong, press Chat (or T) to type a message, or tap a picture or a ready-made line. The chat also notes when a friend joins or leaves. Messages are not saved anywhere.
+Chat works the same in a private lorong, but only your friends can read it. The chat also notes when a friend joins or leaves. Messages are not saved anywhere.
 
 Tap a red sign on the map to look inside that building: every floor, what you can do there, and who is there right now. **Walk there** takes you to the door.
 
@@ -134,6 +136,7 @@ All the art is original and drawn in code, so the game loads no images. The ones
 - `paper.js` has the conversation frame, the button icons and the map scroll.
 - `sound.js` makes the music and every sound effect with the browser's own synth.
 - `game.js` has walking, talking, animals and weather. All the dialogue is at the top, with the goals in `GOALS` and the missions in `MISSIONS`.
+- `lost.js` draws the empty lorong with the lost cat, for the "no such lorong" card and for `404.html`, the page for wrong addresses.
 - `net.js` is the line to the server. The server's address goes in `SERVER`.
 - `style.css` styles the panels and buttons.
 - `icon.svg`, `icon.png` and `icon-180.png` are the kopi icon for browser tabs and phones, and `preview.jpg` is the picture shown when the link is shared.
