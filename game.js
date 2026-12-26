@@ -2086,7 +2086,7 @@ function frame(now) {
 // Everyone else in your private lorong. The talking to the server is in net.js.
 const friends = new Map(); let myId = 0, board = null, posted = 0, postedKey = '', worldKey = '', invited = '', quietly = false;
 const wire = new Line(() => ({ name: myName(), look: saved.look, p: spotNow() }), hearLine, lineChanged);
-/* The main lorong: everybody on the website walks around together. It is friendly and quiet: only pictures and ready-made lines, your own weather, and no news about who comes and goes.
+/* The main lorong: everybody on the website walks around together. You can chat, but nothing is kept, so you only see what is said while you are there. The weather is your own, and there is no news about who comes and goes.
    Nobody has to give a name. Without one you are called after a kuih or something else nice to eat. */
 const NICKS = ['Onde-onde', 'Karipap', 'Cendol', 'Seri Muka', 'Kuih Lapis', 'Apam Balik', 'Cucur', 'Bahulu', 'Dodol', 'Ketayap', 'Kosui', 'Keropok', 'Rojak', 'Laksa', 'Popia', 'Satay', 'Kaya Toast', 'Teh Ais', 'Pandan', 'Pisang'];
 const nick = () => { if (!NICKS.includes(saved.nick)) remember({ nick: pickLine(NICKS) }); return saved.nick; }, myName = () => saved.name || (wire?.main ? nick() : 'Friend');
@@ -2109,7 +2109,7 @@ const palsHere = () => [...friends.values()].filter(f => f.room === here.id);
 
 function hearLine(m) {
   const f = friends.get(m.i), main = wire.main > 0;
-  if (m.t === 'in' && main) { boothPals.clear(); friends.clear(); myId = m.i; canType = false; $('chatform').hidden = true; for (const w of m.friends) meetPal(w); board = null; postedKey = ''; called = cleanName(m.name) || myName(); stepAside(); keepSeat(); palsChanged(); return mainNews(m.friends.length); }
+  if (m.t === 'in' && main) { boothPals.clear(); friends.clear(); myId = m.i; canType = !!m.chat; $('chatform').hidden = !canType; for (const w of m.friends) meetPal(w); board = null; postedKey = ''; called = cleanName(m.name) || myName(); stepAside(); keepSeat(); palsChanged(); return mainNews(m.friends.length); }
   if (m.t === 'called') { const was = called; called = cleanName(m.name) || myName(); if (called !== myName() && called !== was) mainNews(0); return; }
   if (m.t === 'in') { boothPals.clear(); friends.clear(); myId = m.i; canType = !!m.chat; $('chatform').hidden = !canType; for (const w of m.friends) meetPal(w); board = m.scores; takeWorld(m.world); postedKey = ''; if (m.friends.length) logNote(`${listNames(m.friends.map(w => cleanName(w.name) || 'Friend'))} ${m.friends.length > 1 ? 'are' : 'is'} here`); stepAside(); const changed = standOut(); news((changed ? 'You two looked the same, so here is a new look! ' : '') + (m.friends.length ? `${listNames(m.friends.map(w => w.name))} ${m.friends.length > 1 ? 'are' : 'is'} here!` : 'Your lorong is ready. Send the link to your friends.')); }
   else if (m.t === 'new') { meetPal(m); if (booth && !main) boothTell(m.id); logNote(`${friends.get(m.id).name} joined the lorong`); if (!main) { news(`${friends.get(m.id).name} is here!`); play('hello'); } }
@@ -2135,7 +2135,7 @@ function lineChanged(why) {
   if (!on) { closeSayings(); called = ''; } palsChanged();
   if (lost) showLost(); else if (why) goMain();              // it was full, or out of reach: back to where everybody is
 }
-function palsChanged() { const n = friends.size + 1; const main = inMain(), on = wire.state === 'in'; label('pals', 'pals', main && n > 1 ? `People ${n}` : on && !main ? `Friends ${n}` : 'Friends'); $('pals').setAttribute('aria-label', main && n > 1 ? `People, ${n} on the main lorong` : on && !main ? `Friends, ${n} in your lorong` : 'Friends'); $('sayer').hidden = !on || main && n < 2; if ($('sayer').hidden) closeSayings(); if (panel?.id === 'crowd') showPals(); }
+function palsChanged() { const n = friends.size + 1; const main = inMain(), on = wire.state === 'in'; label('pals', 'pals', main && n > 1 ? `People ${n}` : on && !main ? `Friends ${n}` : 'Friends'); $('pals').setAttribute('aria-label', main && n > 1 ? `People, ${n} on the main lorong` : on && !main ? `Friends, ${n} in your lorong` : 'Friends'); $('sayer').hidden = !on; $('chatlog').dataset.empty = main && n < 2 ? 'Nobody else is here right now.' : 'Say hai!'; if (panel?.id === 'crowd') showPals(); }
 const listNames = l => l.length < 3 ? l.join(' and ') : l.slice(0, -1).join(', ') + ' and ' + l.at(-1);
 
 function meetPal(w) {
@@ -2219,9 +2219,9 @@ function logNote(text) { const li = document.createElement('li'); li.className =
 const readTime = t => Math.min(8, 2.5 + t.length / 16);
 function chatBubble(who, text) { bubbles.filter(b => b.who === who).forEach(b => b.until = 0); bubble(who, text, readTime(text)); }
 function hearChat(f, raw) {
-  const text = cleanChat(raw); if (!text) return; logChat(f.name, text); play('hello'); const seen = f.room === here.id && mode === 'walk';
+  const text = cleanChat(raw); if (!text) return; logChat(f.name, text); if (!wire.main || f.room === here.id) play('hello'); const seen = f.room === here.id && mode === 'walk';
   if (f.room === here.id && ['walk', 'zoom'].includes(mode)) chatBubble(f, text);
-  if ($('sayings').hidden) { unread(true); if (!seen) news(`${f.name}: ${text}`); }
+  if ($('sayings').hidden) { unread(true); if (!seen && !wire.main) news(`${f.name}: ${text}`); }
 }
 function unread(yes) { $('sayer').classList.toggle('unread', yes); $('sayer').setAttribute('aria-label', yes ? 'Chat, new message' : 'Chat'); }
 $('chatform').onsubmit = e => {
@@ -2242,8 +2242,8 @@ function showPals() {
   const make = () => el('div', 'centre', button('Make a private lorong', () => { arriving = false; wire.join(newCode(), true); })), gotCode = () => [el('h3', '', 'Got a code from a friend?'), el('div', 'joinrow', code, button('Join', go, 'gold'))];
   $('crowd-title').textContent = wire.main ? 'People' : 'Friends';
   if (inMain()) {
-    input.placeholder = nick(); parts.push(el('p', '', friends.size ? 'Everyone on the website walks here together. Say hai with a picture or a ready-made line.' : 'This is the main lorong, where everyone on the website walks together. Nobody else is here right now.'), name, el('p', 'hint', 'Everyone here can see your name, so a nickname is best.'));
-    parts.push(el('h3', '', 'Here now'), people(), el('h3', '', 'Only you and your friends?'), el('p', '', 'In a private lorong you can type messages too, and up to eight people can come in with your link.'), make(), ...gotCode(), el('div', 'centre', button('Walk alone', () => walkAlone(true), 'quiet')));
+    input.placeholder = nick(); parts.push(el('p', '', friends.size ? 'Everyone on the website walks here together. Press Chat to say hai.' : 'This is the main lorong, where everyone on the website walks together. Nobody else is here right now.'), name, el('p', 'hint', 'Everyone here can see your name and what you type, so use a nickname and keep your phone number to yourself.'));
+    parts.push(el('h3', '', 'Here now'), people(), el('h3', '', 'Only you and your friends?'), el('p', '', 'Up to eight people can come into a private lorong, and only with your link or code.'), make(), ...gotCode(), el('div', 'centre', button('Walk alone', () => walkAlone(true), 'quiet')));
   } else if (wire.state === 'in') {
     const copy = button('Copy link', async () => { try { await navigator.clipboard.writeText(link()); copy.textContent = 'Copied!'; } catch { getSelection().selectAllChildren(url); copy.textContent = 'Press Ctrl+C'; } setTimeout(() => copy.textContent = 'Copy link', 2500); }), url = el('p', 'sr', link()), share = navigator.share && thumbs.matches ? [button('Share', () => navigator.share({ title: 'Lorong 8-Bit', text: 'Jom lepak at my lorong!', url: link() }).catch(() => {}), 'gold')] : [];
     parts.push(el('p', '', 'Send the link to your friends, or tell them the code. Up to eight people can be here together.'), el('p', 'bigcode', wire.code), el('div', 'centre', copy, ...share), url, name);

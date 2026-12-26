@@ -62,14 +62,14 @@ Your progress, outfit, high scores and plushies are saved in your browser.
 
 Everyone on the website walks around together in the main lorong. You see each other's names, looks and cats, here and in every country, and you can play the arcade together. When twenty people are there, a second main lorong opens by itself.
 
-- In the main lorong you say things with six little pictures and ten ready-made lines. Nobody can type, because these are strangers.
+- Press Chat (or T) to type a message, or tap one of six little pictures and ten ready-made lines. Messages go to everyone in that lorong and are not saved, so you only see what is said while you are there. They are not filtered.
 - Names are checked for rude words, phone numbers and web addresses. Without a name you are called after something nice to eat, like Karipap or Cendol.
 - Missions, the rain, the time of day and high scores stay your own, and nothing is saved on the server.
 - To be by yourself, turn on Walk alone in Settings.
 
 For only you and your friends, press the button with two people, make a private lorong and send the link. Up to eight people can come in, and only with your link or code. If a code has a typo or its lorong is gone, a card says so and lets you try again.
 
-In a private lorong, press Chat (or T) to type a message, or tap a picture or a ready-made line. The chat also notes when a friend joins or leaves. Messages are not saved anywhere.
+Chat works the same in a private lorong, but only your friends can read it. The chat also notes when a friend joins or leaves. Messages are not saved anywhere.
 
 Tap a red sign on the map to look inside that building: every floor, what you can do there, and who is there right now. **Walk there** takes you to the door.
 

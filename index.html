@@ -22,7 +22,7 @@
 <meta property="og:image:alt" content="Pixel art street with Kedai Kopi, neighbours walking past and the title Lorong 8-Bit">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="fonts/jersey-10-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=0f75bdc6">
+<link rel="stylesheet" href="style.css?v=1ea317cc">
 </head>
 <body>
 <canvas id="game" tabindex="0" aria-label="A neighbourhood by the sea, seen from above. Use the arrow keys to walk. Bump into people or press Space to talk."></canvas>
@@ -45,7 +45,7 @@
 <div id="tags" aria-hidden="true"></div>
 <div id="bubbles" aria-hidden="true"></div>
 <div id="sayings" role="group" aria-label="Chat" hidden>
-  <ol id="chatlog" aria-label="Messages" aria-live="polite" tabindex="0"></ol>
+  <ol id="chatlog" data-empty="Say hai!" aria-label="Messages" aria-live="polite" tabindex="0"></ol>
   <form id="chatform" autocomplete="off"><input class="field" id="chatbox" type="text" maxlength="80" placeholder="Type a message" aria-label="Message" enterkeyhint="send"><button>Send</button></form>
 </div>
 <div id="ask" role="alertdialog" aria-labelledby="ask-text" hidden><p id="ask-text"></p><button id="ask-yes">Join</button><button id="ask-no" class="quiet">Not now</button></div>
@@ -267,6 +267,6 @@
 <script src="egypt.js?v=cc8c8148"></script>
 <script src="album.js?v=1b1288c0"></script>
 <script src="splash.js?v=96962583"></script>
-<script src="game.js?v=c9007bee"></script>
+<script src="game.js?v=f9febecd"></script>
 </body>
 </html>

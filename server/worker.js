@@ -1,5 +1,5 @@
 // The little server behind playing together. It runs on Cloudflare.
-// There are two kinds of lorong. The main ones are for everybody on the website: nothing typed, nothing saved. The private ones are for people with the code.
+// There are two kinds of lorong. The main ones are for everybody on the website, and nothing in them is saved. The private ones are for people with the code.
 // Every lorong is one Durable Object. It remembers who is inside, passes messages between them (including what they type to each other, which is never saved), and keeps the high scores.
 // It only ever sees names, outfits, positions, scores, moves in the arcade games and chat messages.
 import { DurableObject } from 'cloudflare:workers';
@@ -80,7 +80,7 @@ export class Lorong extends DurableObject {
     if (m.t === 'p') { me.p = cleanPlace(m.p); ws.serializeAttachment(me); this.tellAll({ t: 'p', i: me.id, p: me.p }, ws); }
     else if (m.t === 'me') { me.name = this.nameFor(me, m.name); if (me.main) this.tell(ws, { t: 'called', name: me.name }); me.look = cleanLook(m.look); ws.serializeAttachment(me); this.tellAll({ t: 'me', i: me.id, name: me.name, look: me.look }, ws); }
     else if (m.t === 'say') { if (me.main) { if (now - (this.chatted.get(ws) || 0) < CHEERY) return; this.chatted.set(ws, now); } this.tellAll({ t: 'say', i: me.id, n: int(m.n, 0, 31) }, ws); }
-    else if (me.main && ['chat', 'world', 'score'].includes(m.t)) return;   // no typing among strangers, and everybody keeps their own weather and scores
+    else if (me.main && ['world', 'score'].includes(m.t)) return;   // in a main lorong everybody keeps their own weather and scores
     else if (m.t === 'chat') { const text = cleanChat(m.text); if (!text || now - (this.chatted.get(ws) || 0) < CHATTY) return; this.chatted.set(ws, now); this.tellAll({ t: 'chat', i: me.id, text }, ws); }
     else if (m.t === 'world') { const w = this.world; if (typeof m.rain === 'boolean') w.rain = m.rain; if (['day', 'sunset', 'night'].includes(m.sky)) w.sky = m.sky; if (Number.isInteger(m.tv)) w.tv = int(m.tv, -1, 20); await this.ctx.storage.put('world', w); this.tellAll({ t: 'world', i: me.id, ...w }, ws); }
     else if (m.t === 'score') await this.score(me, m);
@@ -106,7 +106,7 @@ export class Lorong extends DurableObject {
   enterMain(ws, m) {
     const others = this.inside(ws); if (others.length >= MAIN_MOST) { this.tell(ws, { t: 'full' }); return ws.close(4003, 'Full'); }
     const me = { id: this.newId(others), main: true, name: friendlyName(cleanName(m.name)), look: cleanLook(m.look), p: cleanPlace(m.p) }; ws.serializeAttachment(me);
-    const card = ({ id, name, look, p }) => ({ id, name, look, p }); this.tell(ws, { t: 'in', i: me.id, main: true, chat: false, name: me.name, friends: others.map(([, who]) => card(who)) }); this.tellAll({ t: 'new', ...card(me) }, ws);
+    const card = ({ id, name, look, p }) => ({ id, name, look, p }); this.tell(ws, { t: 'in', i: me.id, main: true, chat: true, name: me.name, friends: others.map(([, who]) => card(who)) }); this.tellAll({ t: 'new', ...card(me) }, ws);
   }
 
   // The best score each person has had on each machine, five at most. "with" is a friend who played along.
