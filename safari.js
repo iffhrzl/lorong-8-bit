@@ -37,35 +37,51 @@ function jointed(x, top, foot, R, t, reach, z, what, back = 0) {
 }
 // Hooves are flat underneath and wider at the bottom. They are drawn before the outline goes on
 const hoofOn = (g, k, [x, y], w, c) => { const X = Math.round(x * k), Y = Math.round(y * k), W = Math.max(2, Math.round(w * k)), h = Math.max(2, Math.round(w * k * .62)); for (let i = 0; i < h; i++) box(g, X - (W >> 1), Y - h + i, W + (i * 2 >= h ? 1 : 0), 1, i ? c : lt(c, .3)); };
+// A smooth outline through some points, filled in with flat colour, or with ink(x, y, u), where u runs 0 to 1 across it
+function shapeOn(g, k, pts, col, soft = 1) {
+  const V = [], n = pts.length, H = g.canvas.height; for (let i = 0; i < n; i++) { const [a, b, d, e] = [-1, 0, 1, 2].map(q => pts[(i + q + n) % n]); for (let s = 0; s < 8; s++) { const t = s / 8, q = j => soft ? .5 * (2 * b[j] + (d[j] - a[j]) * t + (2 * a[j] - 5 * b[j] + 4 * d[j] - e[j]) * t * t + (3 * b[j] - a[j] - 3 * d[j] + e[j]) * t ** 3) : b[j] + (d[j] - b[j]) * t; V.push([q(0) * k, q(1) * k]); } }
+  for (let y = 0; y < H; y++) { const X = []; for (let i = 0; i < V.length; i++) { const [x0, y0] = V[i], [x1, y1] = V[(i + 1) % V.length], Y = y + .5; if (y0 <= Y !== y1 <= Y) X.push(x0 + (Y - y0) / (y1 - y0) * (x1 - x0)); } X.sort((a, b) => a - b); for (let i = 0; i + 1 < X.length; i += 2) { const a = Math.round(X[i]), z = Math.round(X[i + 1]); if (typeof col === 'string') box(g, a, y, z - a, 1, col); else for (let x = a; x < z; x++) { const o = col(x / k, y / k, (x - a) / (z - a)); if (o) box(g, x, y, 1, 1, o); } } }
+}
+const strokeOn = (g, k, pts, col, w = 1) => { for (let i = 0; i + 1 < pts.length; i++) { const [a, b] = pts[i], [d, e] = pts[i + 1], n = Math.ceil(Math.hypot(d - a, e - b) * k); for (let s = 0; s <= n; s++) box(g, Math.round((a + (d - a) * s / n) * k), Math.round((b + (e - b) * s / n) * k), w, w, col); } };
 const pace4 = f => f === null || f === undefined ? [null, null, null, null] : [0, 1, 2, 3].map(i => (f / 4 + [0, .5, .25, .75][i]) * 6.283);   // front near, front far, back near, back far
 
 /* ---------- Elephants ---------- */
 
 const ELE = ['#e2dad2', '#c2b8b4', '#a0969c', '#7e7486', '#5e566e', '#443d58'], IVORY = ['#fffaf0', '#f6e6c8', '#d4b890', '#a88a70'];
 const TRUNKS = {
-  down: [[110, 48, 7.4], [116, 62, 6], [117, 76, 4.8], [121, 87, 3.6], [126, 89, 2.8]], sway: [[110, 48, 7.4], [117, 61, 6], [120, 75, 4.8], [126, 84, 3.6], [131, 84, 2.8]],
-  up: [[110, 44, 7.4], [120, 46, 6.2], [127, 36, 5.2], [127, 23, 4.2], [132, 13, 3.4], [138, 10, 2.8]], eat: [[110, 48, 7.4], [118, 60, 6], [120, 70, 5], [115, 76, 4], [109, 69, 3.2], [107, 62, 2.8]],
-  drink: [[110, 48, 7.4], [118, 62, 6], [122, 76, 4.8], [127, 90, 3.8], [130, 95, 3.2]],
+  down: [[112, 44, 8.8], [118, 58, 7.2], [120, 73, 5.8], [121, 87, 4.6], [124, 98, 3.6], [131, 98, 2.9]], sway: [[112, 44, 8.8], [119, 57, 7.2], [124, 71, 5.8], [128, 84, 4.6], [134, 93, 3.6], [141, 91, 2.9]],
+  up: [[113, 41, 8.8], [123, 45, 7.2], [131, 37, 5.8], [133, 25, 4.8], [137, 14, 3.8], [144, 11, 3]], eat: [[112, 44, 8.8], [120, 58, 7.2], [122, 72, 5.6], [117, 82, 4.4], [109, 78, 3.5], [107, 69, 2.9]],
+  drink: [[112, 44, 8.8], [120, 60, 7.2], [125, 76, 5.8], [130, 91, 4.6], [134, 102, 3.6]],
 };
 // walk is the frame of the step, or null. ear 0 lies back, 1 flaps out. baby has a big head, no tusks and a bit of fluff
 function elephantArt({ walk = null, trunk = 'down', ear = 0, tail = 0, baby = 0, k = baby ? .44 : .84 } = {}) {
-  const [a, b, c, d] = pace4(walk), hy = baby ? 3 : 0, bob = walk === null ? 0 : walk & 1, T = TRUNKS[trunk], P = [];
-  P.push(...legOf(88, 62, 97, [10, 8, 7.4], b, 7, -13, 3), ...legOf(51, 62, 97, [11, 8, 7.2], d, 7, -13, 3));
-  P.push([24, 44 + bob, 2.2, 18 - tail * 3, 64, 1.5, -2, 1], [18 - tail * 3, 64, 1.8, 17 - tail * 4, 71, 2.4, -2, 5]);
-  P.push([44, 46 + bob, 24, 44, 50 + bob, 23, 0, 1], [56, 47 + bob, 22, 66, 46 + bob, 22.5, 0, 1], [77, 43 + bob, 23, 79, 50 + bob, 22, 0, 1]);
-  P.push([95, 41 + bob + hy, 15.5 + hy, 98, 36 + bob + hy, 14.5 + hy, 3, 1], [103, 46 + bob + hy, 10, 105, 52 + bob + hy, 7, 4, 1]);
-  for (let i = 1; i < T.length; i++) P.push([T[i - 1][0], T[i - 1][1] + bob + hy, T[i - 1][2], T[i][0], T[i][1] + bob + hy, T[i][2], 7, 2]);
-  P.push(...legOf(77, 60, 100, [11.5, 9.2, 8], a, 7, 7, 1), ...legOf(39, 60, 100, [13, 9, 7.8], c, 7, 7, 1));
-  if (!baby) P.push([106, 57 + bob, 3, 114, 66 + bob, 2.4, 14, 4], [114, 66 + bob, 2.4, 123, 67 + bob, 1.2, 14, 4]);
-  // the ear, shaped a little like Africa
-  const e = ear * 5; P.push([87 - e * .4, 30 + bob + hy, 9, 79 - e, 32 + bob + hy, 11, 25, 6, .4], [78 - e, 34 + bob + hy, 13, 78 - e * 1.2, 47 + bob + hy, 11, 25, 6, .4], [80 - e, 50 + bob + hy, 9, 85 - e * .6, 62 + bob + hy, 4.5, 25, 6, .4]);
-  const g0 = clay(142, 108, P, (x, y, m, q, t, n, rim) => {
-    if (m === 4) return tinge(IVORY, q); if (m === 5) return '#443d58'; if (m === 3) q += 1.5;
-    if (m === 2 && !rim) { if (Math.sin((x * .5 + y) * (trunk === 'up' ? .9 : 1.25)) > .72) q += .9; } if (m === 1) { const v = haze(x * .13, y * .16, 71); if (v > .7) q += .6; else if (v < .28) q -= .4; if (y > 92 && y < 94) q += .6; } if (m === 6) { const s = haze(x * .1, y * .22, 72); q += s > .66 ? .8 : -.2; if (Math.sin(x * .55 + y * .3) > .9 && y > 40) q += .7; q += Math.max(0, (y - 44 - hy) * .05); }
-    return tinge(ELE, q);
-  }, { k, edge: .8 }), g = g0.getContext('2d'), p = (x, y, w, h, col) => box(g, Math.round(x * k), Math.round(y * k), Math.max(1, Math.round(w * k)), Math.max(1, Math.round(h * k)), col), Y = bob + hy;
-  p(102, 36 + Y, baby ? 6 : 4, baby ? 7 : 3.6, OUT); p(baby ? 103 : 104, 36 + Y, baby ? 2.4 : 1.2, baby ? 2.4 : 1.2, '#ffffff'); if (!baby) p(100, 33 + Y, 7, 1.2, '#5e566e');
-  if (walk === null) for (const x of [70.5, 75.5, 80, 32.5, 37.5, 42]) p(x, 97.5, 3, 2.4, '#f2e2d0'); if (baby) for (let i = 0; i < 4; i++) p(92 + i * 4, 21 + Y + (i & 1), 1.4, 4, '#7a5a4c');
+  const [a, b, c, d] = pace4(walk), hy = baby ? 3 : 0, bob = walk === null ? 0 : walk & 1, T = TRUNKS[trunk], P = [], foot = 108, Y = bob + hy;
+  // legs like pillars that still have joints: wide at the top, a knee, a slimmer ankle, then a broad round foot. The back leg bends the other way at the ankle
+  const leg = (x, t, z, m, back, end) => { const go = t === null ? 0 : Math.sin(t) * 9, up = t === null ? 0 : Math.max(0, Math.cos(t)) * 5, F = [x + go - up * .6, end - 5.4 - up], K = [x + (back ? 3 : .8) + go * .5 + up * .9, 80 - up * .5], A = [F[0] - (back ? 1.6 : 0) - up * .3, end - 17 - up]; P.push([x, 55, back ? 13 : 10.4, K[0], K[1], 7.5, z, m], [K[0], K[1], 7.5, A[0], A[1], 5.9, z, m], [A[0], A[1], 5.9, F[0], F[1], 6.8, z, m], [F[0], F[1], 6.8, F[0] + 1.6, F[1] + .8, 6.4, z, m]); return [F[0], F[1] + 5.4]; };
+  const LG = [leg(92, b, -13, 3, 0, foot - 3), leg(54, d, -13, 3, 1, foot - 3)];
+  // a long thin tail with a brush at the end
+  P.push([19, 41 + bob, 2.8, 14 - tail, 56, 1.9, -2, 1], [14 - tail, 56, 1.9, 11 - tail * 3, 73, 1.4, -2, 1], [11 - tail * 3, 73, 1.7, 9 - tail * 5, 81, 2.7, -2, 5], [9 - tail * 5, 81, 2.7, 9 - tail * 6, 87, 1.2, -2, 5]);
+  P.push([35, 44 + bob, 18, 42, 46 + bob, 19, 0, 1], [42, 46 + bob, 19, 64, 47 + bob, 19.4, 0, 1], [64, 47 + bob, 19.4, 80, 42 + bob, 19, 0, 1]);
+  P.push([93, 36 + Y, 15 + hy, 103, 33.6 + Y, 13 + hy, 3, 1], [102, 45 + Y, 10.8, 107, 53 + Y, 7, 4, 1]);
+  for (let i = 1; i < T.length; i++) P.push([T[i - 1][0], T[i - 1][1] + Y, T[i - 1][2], T[i][0], T[i][1] + Y, T[i][2], 7, 2]);
+  LG.push(leg(79, a, 7, 1, 0, foot), leg(37, c, 7, 1, 1, foot));
+  // tusks that curve up at the end, one on each side of the trunk
+  if (!baby) P.push([112, 56 + bob, 2.6, 121, 65 + bob, 2.2, -4, 7], [121, 65 + bob, 2.2, 131, 65 + bob, 1, -4, 7], [106, 56 + bob, 3.2, 114, 67 + bob, 2.7, 14, 4], [114, 67 + bob, 2.7, 121, 70 + bob, 2.2, 14, 4], [121, 70 + bob, 2.2, 130, 68 + bob, 1.1, 14, 4]);
+  // the ear: a wide fan that hangs from the side of the head and comes to a point at the bottom. When it flaps it opens towards the back
+  const wide = 1 + ear * .16, E = pts => pts.map(([x, y]) => [100 - (100 - x) * wide, y + Y + ear * (x < 84 ? -2 : 0)]), dress = g => {
+    LG.forEach(([x, y], i) => { const far = i < 2; g.clearRect(0, Math.round(foot * k), g.canvas.width, 20); for (const q of [-1.6, 2.8, 6.6]) { const X = Math.round((x + q) * k), Yy = Math.round(y * k), w = Math.max(1, Math.round((q > 5 ? 2.4 : 3.4) * k)), h = Math.max(1, Math.round(3 * k)); box(g, X, Yy - h, w, h, far ? '#a89aa0' : '#f2e2d0'); if (h > 1) box(g, X, Yy - h, w, 1, far ? '#bcb0b0' : '#fffaf0'); } });
+    shapeOn(g, k, E([[99.4, 25], [92, 21], [82, 20.3], [73, 21.8], [66, 28], [64, 37], [66.4, 46], [72, 52], [76, 60], [82, 66.4], [88.4, 67.4], [92, 61.6], [94, 54], [98.4, 46], [101.6, 35]]), '#443d58');
+    shapeOn(g, k, E([[98, 26.4], [91, 22.4], [82, 21], [74, 22.8], [67.4, 29], [65.4, 37], [67.8, 45], [73.4, 51.2], [77.4, 59.4], [83, 65], [87.8, 65.6], [90.8, 60.6], [92.8, 53.4], [97, 45.4], [100, 35]]), (x, y, u) => { const v = y - Y, fold = haze(x * .11, v * .2, 72); return tinge(ELE, .3 + Math.max(0, v - 22) * .062 + (fold > .62 ? .9 : fold < .34 ? -.5 : 0) + (u > .82 ? 1.1 : u < .07 ? -.8 : 0) + (v > 60 ? .5 : 0)); });
+    for (const L of [[[95, 35], [87, 31], [77, 30]], [[94, 41], [85, 40], [73, 43]], [[91, 47], [85, 50], [80, 57]]]) strokeOn(g, k, E(L), '#7e7486');
+  };
+  const g0 = clay(152, 116, P, (x, y, m, q, t, n, rim) => {
+    if (m === 4) return tinge(IVORY, q); if (m === 7) return tinge(IVORY, q + 2); if (m === 5) return '#443d58'; if (m === 3) q += 1.6;
+    if (m === 2 && !rim) { if (Math.sin((x * .5 + y) * (trunk === 'up' ? .9 : 1.25)) > .72) q += .9; } if (m === 1) { const v = haze(x * .13, y * .16, 71); if (v > .7) q += .6; else if (v < .28) q -= .4; }
+    // creases at the knees and the ankles
+    if ((m === 1 || m === 3) && !baby && !rim && y > 76 && y < 95 && Math.sin(y * 1.15 + Math.sin(x * .4) * .8) > .86) q += .8; return tinge(ELE, q);
+  }, { k, edge: .8, before: dress }), g = g0.getContext('2d'), p = (x, y, w, h, col) => box(g, Math.round(x * k), Math.round(y * k), Math.max(1, Math.round(w * k)), Math.max(1, Math.round(h * k)), col);
+  p(108, 35 + Y, baby ? 6 : 4, baby ? 7 : 3.6, OUT); p(baby ? 109 : 110, 35 + Y, baby ? 2.4 : 1.2, baby ? 2.4 : 1.2, '#ffffff'); if (!baby) { p(106, 32.4 + Y, 7, 1.2, '#5e566e'); p(106, 40 + Y, 5, 1, '#7e7486'); }
+  if (baby) for (let i = 0; i < 4; i++) p(94 + i * 4, 19 + Y + (i & 1), 1.4, 4, '#7a5a4c');
   return g0;
 }
 
@@ -321,18 +337,30 @@ ROCKS.kopje = [214, 132, 96, (x, y, z) => melt(Math.min(brick3(x + 6, y - 28, z 
 /* ---------- More animals ---------- */
 
 const CHEE = ['#fff0b8', '#fcd070', '#f2ae44', '#d08438', '#9a5a3a', '#5c3640'];
-// How a cheetah runs: where its two front feet and two back feet are, and how much its back bends, in four pictures
-const GALLOP = [[[96, 46], [90, 52], [2, 48], [9, 53], -3, -2], [[76, 63], [84, 60], [8, 42], [15, 47], 0, 1], [[50, 58], [57, 55], [50, 62], [43, 58], 5, 0], [[74, 46], [82, 50], [30, 64], [23, 63], 1, -1]];
+// How a cheetah runs: where its two front feet and two back feet are, how much its back bends, how high it is, and how its tail swings, in four pictures
+const GALLOP = [[[113, 52], [106, 59], [11, 53], [18, 60], -3, -2, 0], [[92, 71], [101, 66], [16, 47], [25, 52], 0, 1, 4], [[66, 64], [58, 59], [68, 67], [76, 62], 6, 0, 8], [[93, 47], [101, 52], [38, 72], [29, 70], 1, -1, 3]];
+const SNOWY = ['#fffaf0', '#fff0d4', '#ecc8a0', '#b88870'];
+// Small round head, deep chest, narrow waist, long legs, and a very long tail with rings and a white tip. When it stands it looks at you
 function cheetahArt({ run = null, tail = 0, k = .9 } = {}) {
-  const P = [], R = run === null ? null : GALLOP[run & 3], up = R ? R[5] : 0, arch = R ? R[4] : 0, sh = R ? 64 : 60, hip = R ? 27 : 27, Y = up; const leg = (x, y, [fx, fy], r, z, m) => { const back = x < 45, kx = (x + fx) / 2 + (back ? 4 : 2), ky = (y + fy) / 2 - 2; P.push([x, y, r[0], kx, ky, r[1], z, m], [kx, ky, r[1], fx, fy, r[2], z, m], [fx, fy, r[2], fx + 3, fy + .6, r[2] * .8, z, m]); };
-  const feet = R ? R.slice(0, 4) : [[60, 66], [66, 64], [23, 66], [30, 64]]; leg(sh, 34 + Y, feet[1], [5, 2.8, 2], -7, 3); leg(hip, 34 + Y, feet[3], [6, 3, 2], -7, 3);
-  const T = R ? [[20, 28], [8, 25], [4, 20], [2, 12]] : [[19, 32], [10, 44], [5, 54 - tail * 3], [3, 47 - tail * 8]]; for (let i = 1; i < 4; i++) P.push([T[i - 1][0], T[i - 1][1] + Y, 2, T[i][0], T[i][1] + Y, 1.9, -2, i === 3 ? 6 : 5]);
-  P.push([hip, 30 + Y, 9, 42, 30 + Y - arch, 8, 0, 1], [42, 30 + Y - arch, 8, sh - 2, 30 + Y, 10, 0, 1]); P.push([sh, 27 + Y, 8, 73, 18 + Y, 5.4, 1, 1]); leg(sh - 2, 34 + Y, feet[0], [6, 3.1, 2.2], 6, 8); leg(hip - 1, 33 + Y, feet[2], [7.6, 3.3, 2.2], 6, 8); P.push([76, 16 + Y, 6.4, 78, 16 + Y, 6.2, 5, 1], [82, 18.6 + Y, 3.8, 86, 19.4 + Y, 3, 7, 4], [72, 10 + Y, 2.6, 71, 9 + Y, 2.2, 8, 7]);
-  const g0 = clay(104, 72, P, (x, y, m, q, t, n, rim) => {
-    if (m === 7) return q > 3 ? '#5c3640' : '#d08438'; if (m === 4) return tinge(['#fffaf0', '#fff0d4', '#ecc8a0', '#b88870'], q); if (m === 6) return t > .6 ? '#ffffff' : t > .3 ? '#3a2434' : '#f2ae44'; if (m === 5) return Math.sin(t * 13) > .5 ? '#3a2434' : tinge(CHEE, q); if (m === 3) q += 1.4;
-    if (m === 1 && y > 37 + Y - arch && x > 30 && x < 58 && (R || y < 44)) return tinge(['#fffaf0', '#fff0d4', '#ecc8a0', '#b88870'], q); const s = 5, i = Math.floor(x / s), j = Math.floor((y - Y) / s); if (!rim && x < 79 && Math.hypot((i + .5 + (hash(i, j) - .5) * .7) * s - x, (j + .5 + (hash(j, i + 9) - .5) * .7) * s - y + Y) < (x > 70 ? .9 : 1.45)) return q > 4 ? '#2c1c2c' : '#3a2434'; return tinge(CHEE, q);
-  }, { k, edge: .8 }), g = g0.getContext('2d'), p = (x, y, w, h, c) => box(g, Math.round(x * k), Math.round((y + Y) * k), Math.max(1, Math.round(w * k)), Math.max(1, Math.round(h * k)), c);
-  p(78.6, 14, 2.6, 2.8, OUT); p(79.6, 14, 1, 1, '#ffe07a'); p(80.6, 16.6, 1.2, 2.4, '#3a2434'); p(81.6, 19, 1.2, 2.6, '#3a2434'); p(87, 17, 2.4, 2.4, '#4a2430'); p(83, 21.6, 4.4, 1, '#7a4038'); return g0;
+  const P = [], R = run === null ? null : GALLOP[run & 3], Y = R ? R[5] : 0, arch = R ? R[4] : 0, sh = 76, hip = 43, foot = 72;
+  // front legs drop straight to a wrist; back legs have a big thigh, a knee in front and a hock behind
+  const leg = (x, y, [fx, fy], back, thin, z, m) => { const dx = fx - x, dy = fy - y, A = back ? [x + dx * .34 + (R ? 5 : 3.6), y + dy * .4] : [x + dx * .3 - 2, y + dy * .42], B = back ? [x + dx * .78 - (R ? 4 : 2.8), y + dy * .7] : [x + dx * .78 + .6, y + dy * .78]; P.push([x, y, (back ? 8.4 : 6.4) * thin, A[0], A[1], (back ? 4.4 : 3.3) * thin, z * (back ? .6 : .8), m], [A[0], A[1], (back ? 4.2 : 3.2) * thin, B[0], B[1], 2, z, m], [B[0], B[1], 2, fx, fy - 2, 1.8, z, m], [fx - .6, fy - 1.9, 2.1, fx + 3, fy - 1.6, 1.8, z, m]); };
+  const feet = R ? R.slice(0, 4) : [[83, foot], [69, foot - 2], [35, foot], [51, foot - 2]]; leg(sh + 1, 35 + Y, feet[1], 0, .9, -7, 3); leg(hip + 2, 34 + Y, feet[3], 1, .88, -7, 3);
+  const w = R ? R[6] : 0, T = R ? [[35, 28], [25, 23 + w * .5], [15, 23 + w], [7, 18 + w], [4, 9 + w * 1.4]] : [[34, 30], [25, 38], [19, 50], [12, 59 - tail], [5, 57 - tail * 4], [4, 49 - tail * 5]], TN = T.length - 1, t0 = P.length; for (let i = 1; i <= TN; i++) P.push([T[i - 1][0], T[i - 1][1] + Y, 2.5 - i * .08, T[i][0], T[i][1] + Y, 2.4 - i * .08, -2, 5]);
+  P.push([hip, 31 + Y, 9, 56, 30.6 + Y - arch, 7.4, 0, 1], [56, 30.6 + Y - arch, 7.4, sh - 3, 31 + Y, 9.6, 0, 1], [sh - 4, 32 + Y, 9.8, sh, 34 + Y, 8.4, 0, 1]); const hx = R ? 93 : 92, H = (R ? 18 : 17) + Y;
+  P.push([sh, 28 + Y, 7.6, hx - 3, H + 2.6, 5, 1, 1]); leg(sh - 2, 35 + Y, feet[0], 0, 1, 6, 8); leg(hip - 1, 33 + Y, feet[2], 1, 1, 6, 8);
+  // the head: from the side when it runs, facing you when it stands
+  if (R) P.push([hx, H, 5.9, hx + 1, H - .4, 5.7, 6, 9], [hx + 4.4, H + 2, 3.7, hx + 7, H + 2.4, 3, 8, 4], [hx - 3.6, H - 5.4, 2.6, hx - 3.4, H - 5.8, 2.4, 9, 7]);
+  else P.push([hx - .6, H, 6.9, hx + .6, H, 6.9, 7, 9], [hx - 2, H + 4.4, 3.7, hx + 2, H + 4.4, 3.7, 10, 4], [hx - 6, H - 5.4, 2.7, hx - 5.8, H - 5.8, 2.5, 6, 7], [hx + 6, H - 5.4, 2.7, hx + 5.8, H - 5.8, 2.5, 6, 7]);
+  const spot = (x, y, s, r) => { const i = Math.floor(x / s), j = Math.floor(y / s); for (let v = -1; v < 2; v++) for (let u = -1; u < 2; u++) { const X = (i + u + .5 + (((j + v) & 1) - .5) * .45 + (hash(i + u, j + v) - .5) * .4) * s, Z = (j + v + .5 + (hash(j + v, i + u + 9) - .5) * .4) * s; if (((x - X) / 1.25) ** 2 + (y - Z) ** 2 < r * r) return true; } return false; };
+  const g0 = clay(122, 78, P, (x, y, m, q, t, n, rim) => {
+    if (m === 7) return Math.hypot(x - hx, y - H) > 8 ? '#5c3640' : tinge(CHEE, q); if (m === 4) return tinge(SNOWY, q - .4); const dark = q > 4 ? '#2c1c2c' : '#3a2434';
+    if (m === 5) { const v = (n - t0 + t) / TN; return v > .9 ? tinge(SNOWY, q - 1) : v > .5 ? Math.sin(v * 44) > .1 ? dark : tinge(CHEE, q) : !rim && spot(x, y, 4, 1.1) ? dark : tinge(CHEE, q); }
+    if (m === 3) q += 1.5; if (m === 9) return !rim && y < H - 1.5 && spot(x, y, 2.9, .65) ? '#7a4634' : tinge(CHEE, q - .3); const under = m === 1 && y > 36.4 + Y - arch * (1 - Math.min(1, Math.abs(x - 56) / 18)) && x > 48 && x < 80, legs = m === 3 || m === 8, low = legs && y > 52 + Y;
+    if (!rim && spot(x, y - Y, low ? 4 : x > 82 ? 3.8 : 4.8, low ? .95 : x > 82 ? 1 : under ? 1 : 1.45)) return dark; return tinge(under ? SNOWY : CHEE, q);
+  }, { k, edge: .82, line: 2.3 }), g = g0.getContext('2d'), p = (x, y, w2, h, c) => box(g, Math.round(x * k), Math.round(y * k), Math.max(1, Math.round(w2 * k)), Math.max(1, Math.round(h * k)), c);
+  if (R) { p(hx + 1.4, H - 2, 2.6, 2.6, OUT); p(hx + 2.4, H - 2, 1, 1, '#ffe07a'); p(hx + 3, H + .6, 1.1, 2.2, '#3a2434'); p(hx + 3.8, H + 2.4, 1.1, 2.4, '#3a2434'); p(hx + 8.4, H + .8, 2.2, 2, '#4a2430'); p(hx + 5, H + 4.6, 4.4, 1, '#7a4038'); }
+  else { const X = Math.round(hx * k), Z = Math.round(H * k), q = (x, y, w2, h, c) => box(g, X + x, Z + y, w2, h, c); for (const s of [-1, 1]) { const e = s < 0 ? -5 : 2; q(e, -2, 3, 1, OUT); q(e, -1, 3, 2, '#ffd64a'); q(e + 1, -1, 1, 2, OUT); const tx = s < 0 ? -2 : 1; q(tx, 1, 1, 2, '#3a2434'); q(tx + s, 3, 1, 2, '#5c3640'); } q(-1, 2, 2, 1, '#8a3a40'); q(-1, 3, 2, 1, '#4a2430'); q(-2, 5, 4, 1, '#a87868'); } return g0;
 }
 // A hippo that has come out of the water for some grass
 function hippoStandArt({ tail = 0, chew = 0, k = .86 } = {}) {
@@ -352,11 +380,7 @@ function giraffeFrontArt({ ear = 0, chew = 0, k = .9 } = {}) {
 // k is its size, so it can also lean into a photo
 function giraffeHeadArt({ chew = 0, blink = 0, tongue = 0, k = 1 } = {}) {
   const W = 132, H = 176, g = sheet(Math.ceil(W * k), Math.ceil(H * k)), c = chew * 3, C = ['#fff8e6', '#f8e6c0', '#e8c894', '#c89a68', '#9a6c4c'], R = ['#f8b468', '#e68a3c', '#c86a2c', '#9a4a28', '#6a302a'], D = ['#8a6a58', '#4e3634', '#33222c'];
-  // a smooth outline through some points, filled in with flat colour, or with ink(x, y, u), where u runs 0 to 1 across it
-  const fill = (pts, col, soft = 1) => {
-    const V = [], n = pts.length; for (let i = 0; i < n; i++) { const [a, b, d, e] = [-1, 0, 1, 2].map(q => pts[(i + q + n) % n]); for (let s = 0; s < 8; s++) { const t = s / 8, q = j => soft ? .5 * (2 * b[j] + (d[j] - a[j]) * t + (2 * a[j] - 5 * b[j] + 4 * d[j] - e[j]) * t * t + (3 * b[j] - a[j] - 3 * d[j] + e[j]) * t ** 3) : b[j] + (d[j] - b[j]) * t; V.push([q(0) * k, q(1) * k]); } }
-    for (let y = 0; y < H * k; y++) { const X = []; for (let i = 0; i < V.length; i++) { const [x0, y0] = V[i], [x1, y1] = V[(i + 1) % V.length], Y = y + .5; if (y0 <= Y !== y1 <= Y) X.push(x0 + (Y - y0) / (y1 - y0) * (x1 - x0)); } X.sort((a, b) => a - b); for (let i = 0; i + 1 < X.length; i += 2) { const a = Math.round(X[i]), z = Math.round(X[i + 1]); if (typeof col === 'string') box(g, a, y, z - a, 1, col); else for (let x = a; x < z; x++) { const o = col(x / k, y / k, (x - a) / (z - a)); if (o) box(g, x, y, 1, 1, o); } } }
-  }, p = (x, y, w, h, col) => box(g, Math.round(x * k), Math.round(y * k), Math.max(1, Math.round(w * k)), Math.max(1, Math.round(h * k)), col);
+  const fill = (pts, col, soft) => shapeOn(g, k, pts, col, soft), p = (x, y, w, h, col) => box(g, Math.round(x * k), Math.round(y * k), Math.max(1, Math.round(w * k)), Math.max(1, Math.round(h * k)), col);
   const line = (pts, w, col) => { for (let i = 0; i + 1 < pts.length; i++) { const [a, b] = pts[i], [d, e] = pts[i + 1], n = Math.ceil(Math.hypot(d - a, e - b) * k); for (let s = 0; s <= n; s++) p(a + (d - a) * s / n, b + (e - b) * s / n, w, w, col); } };
   const cell = (x, y, s) => { const i = Math.floor(x / s), j = Math.floor(y / s); let a = 99, b = 99, w = 0; for (let v = -1; v < 2; v++) for (let u = -1; u < 2; u++) { const e = Math.hypot((i + u + .5 + (hash(i + u, j + v + 3) - .5) * .7) * s - x, ((j + v + .5 + (hash(j + v, i + u + 43) - .5) * .7) * s - y) * .8); if (e < a) { b = a; a = e; w = i + u + (j + v) * 9; } else if (e < b) b = e; } return [b - a, w]; };
   // ears are long and narrow, like leaves: every point is pulled in towards the line down the middle

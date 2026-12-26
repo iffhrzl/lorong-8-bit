@@ -199,12 +199,12 @@ const DRIVE = 1860, JEEP_Y = 182;
 const SAFARI = [
   { id: 'zebra', name: 'Zebra', x: 330, foot: 128, look: [2, 39], text: 'No two zebras have the same stripes. This one says hers are the best, and she has a point.' },
   { id: 'giraffe', name: 'Giraffe', x: 540, foot: 126, look: [30, 100], text: 'It looks down at you, still chewing. You feel very short. The jeep feels very short.' },
-  { id: 'elephant', name: 'Elephant', x: 770, foot: 128, look: [16, 58], text: 'She lifts her trunk to smell you from here. Verdict: kopi, and a little bit of durian.' },
+  { id: 'elephant', name: 'Elephant', x: 770, foot: 128, look: [25, 50], text: 'She lifts her trunk to smell you from here. Verdict: kopi, and a little bit of durian.' },
   { id: 'flamingo', name: 'Flamingos', x: 960, foot: 126, look: [0, 26], text: 'They are pink because of what they eat. You have eaten a lot of kuih and are not pink yet.' },
   { id: 'hippo', name: 'Hippo', x: 1090, foot: 134, look: [16, 30], text: 'It looks sleepy and round and friendly. It is only two of those. Kamau keeps the engine running.' },
   { id: 'rhino', name: 'Rhino', x: 1300, foot: 128, look: [12, 36], text: 'Built like a lorry, eats only leaves. It cannot see very well, so everybody stays quiet. Even Kamau.' },
   { id: 'ostrich', name: 'Ostrich', x: 1510, foot: 126, look: [6, 41], text: 'The biggest bird in the world, and it runs faster than this jeep. It knows this. It keeps looking back.' },
-  { id: 'cheetah', name: 'Cheetah', x: 150, foot: 140, look: [6, 34], text: 'The fastest animal on land. You got it! Kamau looks at the photo, then at you, then at the photo again.' },
+  { id: 'cheetah', name: 'Cheetah', x: 150, foot: 140, look: [0, 35], text: 'The fastest animal on land. You got it! Kamau looks at the photo, then at you, then at the photo again.' },
   { id: 'lion', name: 'Lion', x: 1720, foot: 118, look: [14, 32], text: 'The king of the animals, asleep in the middle of the day. Uncle at the kopitiam has the same schedule.' },
 ];
 const safPics = {}, safPic = (id, f) => safPics[id + f] ||= ({
@@ -246,8 +246,8 @@ function drawDrive(g, D, you, driver, t) {
   SAFARI.forEach((s, i) => { const x = 3 + i * 26, got = D.seen.has(s.id), im = safIcon(s.id)[got ? 1 : 0]; box(g, x, 3, 25, 21, OUT); box(g, x + 1, 4, 23, 19, got ? '#fff0c8' : '#c8b8a8'); g.drawImage(im, x + 12 - (im.width >> 1), 22 - im.height); if (got) { box(g, x + 17, 17, 7, 6, '#3f9a5a'); for (const [a, b2] of [[18, 19], [19, 20], [20, 19], [21, 18], [22, 17]]) box(g, x + a, b2, 1, 2, '#ffffff'); } });
 }
 // A photo of one animal, twice as big, without the jeep in it
-function snapAnimal(s, t) { const p = sheet(ZW, ZH), wide = sheet(ZW, 260), out = sheet(ZW, ZH); drawPlain(p, animalAt(s, t), t, s.id === 'giraffe' ? s.id : '');   // the giraffe puts her whole face in the picture
-  wide.drawImage(p.canvas, 0, 0, 240, 1, 0, 0, 240, 70); wide.drawImage(p.canvas, 0, 40); const lift = s.id === 'lion' ? 40 : 0, x = Math.max(0, Math.min(132, 120 + s.look[0] - 54)), y = Math.max(0, 40 + s.foot - lift - s.look[1] - 38); out.imageSmoothingEnabled = false; out.drawImage(wide.canvas, x, y, 108, 76, 12, 36, 216, 152); if (s.id === 'giraffe') { const im = hourly(giraffeHeadArt({ k: .82 }), skyHour); out.drawImage(im, 58, 188 - im.height); } return out.canvas; }
+function snapAnimal(s, t) { const p = sheet(ZW, ZH), wide = sheet(ZW, 260), out = sheet(ZW, ZH), at = animalAt(s, t), cam = Math.max(0, Math.min(DRIVE - 8, at)); drawPlain(p, cam, t, s.id === 'giraffe' ? s.id : '');   // the giraffe puts her whole face in the picture
+  wide.drawImage(p.canvas, 0, 0, 240, 1, 0, 0, 240, 70); wide.drawImage(p.canvas, 0, 40); const lift = s.id === 'lion' ? 40 : 0, x = Math.max(0, Math.min(132, 120 + Math.round(at - cam) + s.look[0] - 54)), y = Math.max(0, 40 + s.foot - lift - s.look[1] - 38); out.imageSmoothingEnabled = false; out.drawImage(wide.canvas, x, y, 108, 76, 12, 36, 216, 152); if (s.id === 'giraffe') { const im = hourly(giraffeHeadArt({ k: .82 }), skyHour); out.drawImage(im, 58, 188 - im.height); } return out.canvas; }
 ZOOMS.safari = { items: [], back(g) { box(g, 0, 0, 240, 190, '#dcbc6c'); } };
 
 /* ---------- The rescue centre ---------- */
