@@ -37,7 +37,7 @@ function kenyaPlace() {
     [1600, 330, 180, 72], [1036, 676, 52, 22], ...KE_ACACIAS.map(([x, y]) => [x - 8, y - 9, 13, 6]), ...KE_TREES.map(([x, y]) => [x - 9, y - 9, 18, 7]), ...KE_MOUNDS.map(([x, y]) => [x - 18, y - 13, 36, 10]), ...KE_LAMPS.map(([x, y]) => [x - 4, y - 5, 8, 4]), [1312, 424, 192, 82], [1436, 386, 52, 9], [1206, 606, 52, 8], [1016, 372, 50, 8], [1534, 548, 92, 10], [1538, 356, 36, 8], [1752, 762, 66, 7], [708, 478, 36, 9], [1262, 418, 58, 8], [306, 330, 40, 6], [292, 692, 40, 6]];
   for (let j = 0; j < r.mh; j++) for (let i = 0; i < r.mw; i++) { const x = i * 2 + 1, y = j * 2 + 1; r.walls[j * r.mw + i] = x < 12 || x > KW - 12 || y > KH - 12 || inHole(x, y, 10) || near.some(([a, b, w, h]) => x > a - 5 && x < a + w + 5 && y > b - 1 && y < b + h + 1) ? 1 : 0; }
   r.solid = [];
-  r.things.push({ id: 'jeep', x: 1112, y: 498, h: 76, label: 'Go on a safari drive', hit: [1044, 412, 1182, 504], spot: { x: 1112, y: 514 } },
+  r.things.push({ id: 'jeep', x: 1112, y: 498, h: 100, label: 'Go on a safari drive', hit: [1044, 394, 1182, 504], spot: { x: 1112, y: 514 } },
     { id: 'feeding', x: 735, y: 646, h: 50, label: 'Feed the animals', hit: [596, 520, 874, 654], spot: { x: 735, y: 666 } },
     { id: 'family', x: 1410, y: 500, h: 80, label: 'Watch the elephants', hit: [1310, 400, 1510, 510], spot: { x: 1288, y: 518 } },
     { id: 'beads', x: KE_STALLS[0][0], y: KE_STALLS[0][1], h: 70, label: 'Choose a souvenir', hit: [70, 532, 154, 616], spot: { x: KE_STALLS[0][0], y: 626 } },
@@ -50,23 +50,23 @@ function kenyaPlace() {
     { id: 'baobab', x: 1062, y: 700, h: 90, label: 'Touch the baobab', hit: [1000, 540, 1130, 704], spot: { x: 1062, y: 712 } },
     { id: 'fire', x: 726, y: 486, h: 34, label: 'Sit by the fire', hit: [704, 450, 748, 492], spot: { x: 726, y: 500 } },
     { id: 'asali', x: 0, y: -900, h: 26, label: 'Pat Asali', spot: { x: 0, y: -900 } }, { id: 'baby', x: 0, y: -900, h: 40, label: 'Say hello to Kito', spot: { x: 0, y: -900 } },
-    { id: 'matatu', x: 558, y: 476, h: 76, label: 'Fly home', hit: [488, 394, 628, 480], spot: { x: 558, y: 492 } });
+    { id: 'matatu', x: 558, y: 476, h: 98, label: 'Fly home', hit: [488, 376, 628, 480], spot: { x: 558, y: 492 } });
   r.folk.push({ id: 'wanjiru', name: 'Wanjiru', extra: 1, x: 962, y: 470, h: 38 }, { id: 'kamau', name: 'Kamau', extra: 1, x: 1190, y: 506, h: 38 }, { id: 'naserian', name: 'Naserian', extra: 1, x: 172, y: 630, h: 38 }, { id: 'amina', name: 'Amina', extra: 1, x: 400, y: 628, h: 37 }, { id: 'otieno', name: 'Otieno', extra: 1, x: 892, y: 654, h: 38 });
   return r;
 }
 
 /* ---------- The mountain and the land ---------- */
 
-// Kilimanjaro: very wide, with a long, flat top like a table, a thin line of snow along it, and a small jagged peak on its shoulder. k is its size
+// Kilimanjaro: a wide mountain with a flat, snowy top, and a smaller, jagged peak on its shoulder. k is its size
 function kilimanjaro(g, cx, base, k) {
-  const b = (x, y, w, h, c) => box(g, Math.round(x), Math.round(y), w, Math.round(h), c), H = 108 * k, HALF = 460, T = ['#d4c0cc', '#bca6ba', '#a48ea8', '#8c7896', '#746284', '#5e5072'];
-  const main = X => { const u = Math.abs(X); return Math.max(0, 1 / (1 + (u / 218) ** 3.3) - .078 * (u / HALF) ** 1.2) - (haze(X * .05 + 60, 1, 80) - .5) * .022; }, side = X => { const v = Math.abs(X - 262) / 74; return v > 1 ? 0 : .12 + (1 - v) ** 1.3 * .4 + (haze(X * .16, 3, 80) - .5) * .08 * (1 - v); }, tall = X => Math.max(main(X), side(X));
+  const b = (x, y, w, h, c) => box(g, Math.round(x), Math.round(y), w, Math.round(h), c), H = 118 * k, HALF = 430, T = ['#c4c0dc', '#aeaacc', '#9894bc', '#827fac', '#6e6c9c', '#5c5c8c'];
+  const main = X => { const u = Math.abs(X) / HALF; return Math.min(.97 + Math.sin(X * .09) * .012 + (X < -40 ? .02 : 0), (1 - u) ** 1.75 * 1.22); }, side = X => { const v = Math.abs(X - 186) / 92; return v > 1 ? 0 : .22 + (1 - v) ** 1.3 * .5 + (haze(X * .16, 3, 80) - .5) * .09 * (1 - v); }, tall = X => Math.max(main(X), side(X));
   for (let x = Math.round(-HALF * k); x < HALF * k; x++) {
-    const X = x / k, h = tall(X), two = side(X) > main(X), top = base - h * H;
+    const X = x / k, h = tall(X), two = side(X) > main(X), mid = two ? 186 : 0, top = base - h * H;
     for (let y = Math.round(top); y < base; y++) {
-      // valleys start all along the edge of the flat top and fan out on the way down. The left side of every ridge is in the sun
-      const v = (base - y) / H, down = h - v, away = two ? (X - 262) / 60 : X / (120 + down * 190), ridge = Math.sin(away * 13 + haze(away * 3 + 40, v * 5, 81) * 3.6), rough = haze(X * .09 + 90, v * 16, 82) - .5; let q = 2.3 + Math.max(-.7, Math.min(.9, away * .5)) - ridge * (.5 + Math.min(.7, down * 2.4)) + rough * 1.5;
-      const snow = !two && Math.abs(X) < 132 && down < (.045 + Math.max(0, haze(X * .035 + 70, 1, 85) - .42) * .2 + (ridge < -.3 ? .025 : 0)) * (1 - (X / 132) ** 4); b(cx + x, y, 1, 1, snow ? q < 2.6 ? '#ffffff' : q < 3.6 ? '#e8ecf8' : '#c4cce6' : mix(T[Math.max(0, Math.min(5, Math.round(q)))], '#c4c8d4', Math.max(0, .62 - v * 1.3)));
+      // valleys run down from the top and spread out, so they are measured as an angle. The left side of every ridge is in the sun
+      const v = (base - y) / H, down = 1.06 - v, away = (X - mid) / (.16 + down) / 100, ridge = Math.sin(away * 9 + haze(away * 2.4 + 40, v * 5, 81) * 3.4 + (two ? 2 : 0)), rough = haze(X * .09 + 90, v * 16, 82) - .5; let q = 2.4 + Math.max(-.6, Math.min(.8, away * 1.5)) - ridge * 1.15 + rough * 1.5; const snow = !two && v > .76 - ridge * .1 - (haze(away * 5 + 70, 1, 85) - .5) * .3 + rough * .08;
+      b(cx + x, y, 1, 1, snow ? q < 2.3 ? '#ffffff' : q < 3.3 ? '#e4eaf8' : '#b8c4e6' : mix(T[Math.max(0, Math.min(5, Math.round(q)))], '#c8ccd4', Math.max(0, .5 - v * 1.7)));
     }
   }
   // a band of cloud across its middle
@@ -197,7 +197,7 @@ const keStamp = id => keStamps[id] ||= (() => {
 // The plain is one long strip. x is where an animal stands on it, foot how far down, look the point a photo is centred on.
 const DRIVE = 1860, JEEP_Y = 182;
 const SAFARI = [
-  { id: 'zebra', name: 'Zebra', x: 330, foot: 128, look: [0, 38], text: 'No two zebras have the same stripes. This one says hers are the best, and she has a point.' },
+  { id: 'zebra', name: 'Zebra', x: 330, foot: 128, look: [2, 39], text: 'No two zebras have the same stripes. This one says hers are the best, and she has a point.' },
   { id: 'giraffe', name: 'Giraffe', x: 540, foot: 126, look: [30, 100], text: 'It looks down at you, still chewing. You feel very short. The jeep feels very short.' },
   { id: 'elephant', name: 'Elephant', x: 770, foot: 128, look: [16, 58], text: 'She lifts her trunk to smell you from here. Verdict: kopi, and a little bit of durian.' },
   { id: 'flamingo', name: 'Flamingos', x: 960, foot: 126, look: [0, 26], text: 'They are pink because of what they eat. You have eaten a lot of kuih and are not pink yet.' },
@@ -225,9 +225,9 @@ const driveViews = {}, driveView = hour => driveViews[hour] ||= (() => {
 const DASH = 210, animalAt = (s, t) => s.id !== 'cheetah' || !t ? s.x : -160 + (t * DASH) % (DRIVE + 900);
 const hourly = (im, hour) => hour ? hourPic({}, im, hour) : im;
 // Everything outside the jeep, as the camera sees it from cam
-function drawPlain(g, cam, t) {
+function drawPlain(g, cam, t, without) {
   const hour = skyHour, V = driveView(hour), X = Math.round(cam); g.drawImage(V.sky, 0, 0); g.drawImage(V.far, -Math.round(cam * .11) - 20, -12); g.drawImage(V.mid, -Math.round(cam * .5), 48); g.drawImage(V.near, -X, 96); g.drawImage(V.trees, -X, -16);
-  SAFARI.forEach((s, i) => { const x = animalAt(s, t) + 120 - X; if (x < -90 || x > 330) return; const fast = s.id === 'cheetah', f = fast ? t ? Math.floor(t * 12) & 3 : 9 : Math.floor(t * 1.4 + i * 1.7) & 3, im = hourly(safPic(s.id, s.id === 'hippo' ? (Math.sin(t * .7) > .5 ? 2 : 0) + (f & 1) : f), hour); if (s.id !== 'hippo' && s.id !== 'flamingo' && s.id !== 'lion') oval(g, x, s.foot - 3, im.width * .34 | 0, 4, '#6a4a3040'); g.drawImage(im, x - (im.width >> 1), s.foot - im.height + (s.id === 'lion' ? -40 : 0)); });
+  SAFARI.forEach((s, i) => { const x = animalAt(s, t) + 120 - X; if (x < -90 || x > 330 || s.id === without) return; const fast = s.id === 'cheetah', f = fast ? t ? Math.floor(t * 12) & 3 : 9 : Math.floor(t * 1.4 + i * 1.7) & 3, im = hourly(safPic(s.id, s.id === 'hippo' ? (Math.sin(t * .7) > .5 ? 2 : 0) + (f & 1) : f), hour); if (s.id !== 'hippo' && s.id !== 'flamingo' && s.id !== 'lion') oval(g, x, s.foot - 3, im.width * .34 | 0, 4, '#6a4a3040'); g.drawImage(im, x - (im.width >> 1), s.foot - im.height + (s.id === 'lion' ? -40 : 0)); });
 }
 const jeepFrames = {}, jeepPic = (f, you, driver, hour) => { const key = [f, hour, jeepLook].join(); return jeepFrames[key] ||= (() => { const full = jeepArt({ turn: f * .31, lights: hour ? 1 : 0, inside: g => { const put = (im, x, y) => { g.save(); g.beginPath(); g.rect(20, 0, 76, 52); g.clip(); g.drawImage(im, x, y); g.restore(); }; put(you, 36, 15); put(driver, 66, 17); } }), c = shrink(full, .74); return hour ? shade(c, hour) : c; })(); }; let jeepLook = 0;
 const newDrive = () => { jeepLook++; for (const k in jeepFrames) delete jeepFrames[k]; return { x: 40, v: 0, way: 1, cam: 0, keys: {}, seen: new Set(), roll: 0, shot: null, near: '' }; };
@@ -246,7 +246,8 @@ function drawDrive(g, D, you, driver, t) {
   SAFARI.forEach((s, i) => { const x = 3 + i * 26, got = D.seen.has(s.id), im = safIcon(s.id)[got ? 1 : 0]; box(g, x, 3, 25, 21, OUT); box(g, x + 1, 4, 23, 19, got ? '#fff0c8' : '#c8b8a8'); g.drawImage(im, x + 12 - (im.width >> 1), 22 - im.height); if (got) { box(g, x + 17, 17, 7, 6, '#3f9a5a'); for (const [a, b2] of [[18, 19], [19, 20], [20, 19], [21, 18], [22, 17]]) box(g, x + a, b2, 1, 2, '#ffffff'); } });
 }
 // A photo of one animal, twice as big, without the jeep in it
-function snapAnimal(s, t) { const p = sheet(ZW, ZH), wide = sheet(ZW, 260), out = sheet(ZW, ZH); drawPlain(p, animalAt(s, t), t); wide.drawImage(p.canvas, 0, 0, 240, 1, 0, 0, 240, 70); wide.drawImage(p.canvas, 0, 40); const lift = s.id === 'lion' ? 40 : 0, x = Math.max(0, Math.min(132, 120 + s.look[0] - 54)), y = Math.max(0, 40 + s.foot - lift - s.look[1] - 38); out.imageSmoothingEnabled = false; out.drawImage(wide.canvas, x, y, 108, 76, 12, 36, 216, 152); return out.canvas; }
+function snapAnimal(s, t) { const p = sheet(ZW, ZH), wide = sheet(ZW, 260), out = sheet(ZW, ZH); drawPlain(p, animalAt(s, t), t, s.id === 'giraffe' ? s.id : '');   // the giraffe puts her whole face in the picture
+  wide.drawImage(p.canvas, 0, 0, 240, 1, 0, 0, 240, 70); wide.drawImage(p.canvas, 0, 40); const lift = s.id === 'lion' ? 40 : 0, x = Math.max(0, Math.min(132, 120 + s.look[0] - 54)), y = Math.max(0, 40 + s.foot - lift - s.look[1] - 38); out.imageSmoothingEnabled = false; out.drawImage(wide.canvas, x, y, 108, 76, 12, 36, 216, 152); if (s.id === 'giraffe') { const im = hourly(giraffeHeadArt({ k: .82 }), skyHour); out.drawImage(im, 58, 188 - im.height); } return out.canvas; }
 ZOOMS.safari = { items: [], back(g) { box(g, 0, 0, 240, 190, '#dcbc6c'); } };
 
 /* ---------- The rescue centre ---------- */
@@ -261,8 +262,8 @@ const FOODS_KE = {
 }, FOOD_IDS = Object.keys(FOODS_KE), foodPicsKe = {}, foodPicKe = id => foodPicsKe[id] ||= (() => { const g = sheet(31, 25); FOODS_KE[id][1](g); return finish(g, .03, .1); })();
 // Who is hungry: the pictures (waiting, waiting, eating, eating), where its mouth is, what it likes, a hint, a thank you, and what it does with the wrong thing
 const PATIENTS = [
-  { id: 'giraffe', name: 'Tausi the giraffe', food: 'leaves', big: 1, mouth: [112, 76], art: f => giraffeHeadArt({ chew: f > 1 ? f & 1 : 0, tongue: f === 3 ? 1 : 0, blink: f === 1 ? 1 : 0 }), hint: 'Tausi had a sore leg. She eats from the tops of thorny trees, where nobody else can reach.', yes: 'Her tongue is as long as your arm, and purple. The leaves are gone. So is part of the branch.', no: 'She sniffs it from a great height, then looks at the trees behind you.' },
-  { id: 'zebra', name: 'Milia the zebra', food: 'hay', mouth: [96, 27], art: f => zebraArt({ tail: f & 1, k: 1.2 }), hint: 'Milia came in with a cough. Out on the plain she eats grass all day long. Dry grass is fine too.', yes: 'Munch, munch, munch. It sounds like somebody walking on gravel.', no: 'She blows air through her nose. That is zebra for "no, thank you".' },
+  { id: 'giraffe', name: 'Tausi the giraffe', food: 'leaves', big: 1, mouth: [118, 84], art: f => giraffeHeadArt({ chew: f > 1 ? f & 1 : 0, tongue: f === 3 ? 1 : 0, blink: f === 1 ? 1 : 0 }), hint: 'Tausi had a sore leg. She eats from the tops of thorny trees, where nobody else can reach.', yes: 'Her tongue is as long as your arm, and purple. The leaves are gone. So is part of the branch.', no: 'She sniffs it from a great height, then looks at the trees behind you.' },
+  { id: 'zebra', name: 'Milia the zebra', food: 'hay', mouth: [102, 32], art: f => zebraArt({ tail: f & 1, k: 1.2 }), hint: 'Milia came in with a cough. Out on the plain she eats grass all day long. Dry grass is fine too.', yes: 'Munch, munch, munch. It sounds like somebody walking on gravel.', no: 'She blows air through her nose. That is zebra for "no, thank you".' },
   { id: 'rhino', name: 'Kiko the baby rhino', food: 'milk', mouth: [84, 41], art: f => rhinoArt({ baby: 1, k: .84, tail: f & 1 }), hint: 'Kiko is only four months old and has no mother. He is much too small for leaves.', yes: 'He empties it in nine seconds, burps, and falls asleep on your shoe.', no: 'He pushes it with his nose, very seriously, and squeaks. Rhinos squeak. Now you know.' },
   { id: 'ostrich', name: 'Malkia the ostrich', food: 'seeds', mouth: [64, 60], art: f => ostrichArt({ k: 1.1, down: f > 1 ? 1 : 0 }), hint: 'Malkia pecks at everything. What she really wants is small, dry and crunchy, by the bowl.', yes: 'Peck peck peck peck peck. She also takes one button from your shirt.', no: 'She picks it up, thinks about it, and drops it on Otieno.' },
   { id: 'warthog', name: 'Bruno the warthog', food: 'roots', mouth: [92, 46], art: f => warthogArt({ k: 1.6, down: f > 1 ? 1 : 0 }), hint: 'Bruno kneels down and digs with his nose. He is looking for something that grows under the ground.', yes: 'He eats on his knees, with his tail straight up, very happy and very loud.', no: 'He turns it over with his tusks and looks underneath it. Nothing there either.' },
@@ -288,7 +289,7 @@ function kenyaBackdrop(g) { g.drawImage(kenyaViews[skyHour] ||= kenyaView(skyHou
 function kenyaView(hour) {
   const S = KE, back = sheet(240, 190), g = sheet(240, 190), b = (...a) => box(g, ...a), C = (HOURS[hour] || S).cloud; back.drawImage(skyPic(S, hour || 'day', 240, 130, hour === 'dusk' ? [40, 74] : [206, 40]), 0, 0); cloud(back, 40, 44, 90, 31, C, 'bank'); cloud(back, 210, 60, 70, 36, C, 'wisp');
   hills(g, 240, 124, [[20, 14, 70], [220, 16, 80]], '#a4a8cc', 4); kilimanjaro(g, 122, 126, .56); hills(g, 240, 130, [[60, 7, 80], [190, 9, 90]], '#a8b498', 7); for (let y = 126; y < 190; y += 2) for (let x = 0; x < 240; x += 2) { const v = haze(x * .02, y * .05, 92), n = hash(x, y), c = v > .62 ? '#ecd084' : v < .32 ? '#c8a858' : '#dcbc6c'; b(x, y, 2, 2, n > .92 ? lt(c, .3) : n < .06 ? dk(c, .16) : c); }
-  const pic = (im, x, foot) => g.drawImage(im, x, Math.round(foot - im.height)); pic(shrink(acaciaArt(2), .6), 96, 138); pic(shrink(acaciaArt(4), .5), 34, 134); pic(giraffeArt({ up: .8, k: .72 }), 146, 162); pic(elephantArt({ trunk: 'up', ear: 1, k: .74 }), -8, 160); pic(zebraArt({ k: .7 }), 108, 156); for (const [x, s] of [[6, 1], [198, 2], [222, 3], [150, 4]]) pic(tallGrassArt(s), x, 190);
+  const pic = (im, x, foot) => g.drawImage(im, x, Math.round(foot - im.height)); pic(shrink(acaciaArt(2), .6), 96, 138); pic(shrink(acaciaArt(4), .5), 34, 134);  pic(elephantArt({ trunk: 'up', ear: 1, k: .74 }), -8, 160); pic(zebraArt({ k: .7 }), 80, 156); for (const [x, s] of [[6, 1], [198, 2], [222, 3], [150, 4]]) pic(tallGrassArt(s), x, 190); pic(mirrored(giraffeHeadArt({ k: .8 })), 148, 191);
   back.drawImage(hour ? shade(g.canvas, hour) : g.canvas, 0, 0); return back.canvas;
 }
 

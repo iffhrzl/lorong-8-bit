@@ -5,7 +5,7 @@
 // Every animal is a handful of rounded parts, like clay: [x, y, radius, x2, y2, radius2, how near it is, what it is made of, how flat].
 // Where parts meet they melt together, light falls on them from the top left, and a part that stands in front of another gets a dark edge.
 // ink(x, y, what, tone, along, across) picks the colour; tone runs from 0 (bright) to 6 (dark).
-function clay(W, H, parts, ink, { k = 1, soft = 3, line = 2.6, edge = .78 } = {}) {
+function clay(W, H, parts, ink, { k = 1, soft = 3, line = 2.6, edge = .78, before = null } = {}) {
   const w = Math.ceil(W * k), h = Math.ceil(H * k), g = sheet(w, h), high = new Float32Array(w * h).fill(-99), who3 = new Int16Array(w * h).fill(-1), along = new Float32Array(w * h);
   parts.forEach((p, n) => {
     const [x0, y0, r0, x1 = x0, y1 = y0, r1 = r0, z = 0, , flat = 1] = p, R = Math.max(r0, r1), dx = x1 - x0, dy = y1 - y0, L = dx * dx + dy * dy;
@@ -19,7 +19,7 @@ function clay(W, H, parts, ink, { k = 1, soft = 3, line = 2.6, edge = .78 } = {}
     const i = y * w + x, own = high[i]; if (own < -90) continue; const a = at(i, i - 1, own), b = at(i, i + 1, own), c = at(i, i - w, own), d = at(i, i + w, own), nx = (a - b) * k / 2, ny = (c - d) * k / 2, n = Math.hypot(nx, ny, 1), light = (nx * -.46 + ny * -.72 + .52) / n;
     const front = Math.max(high[i - 1], high[i + 1], high[i - w], high[i + w]) - own, p = parts[who3[i]], tone = 3.9 - light * 3.9 + (front > line ? 2.4 : 0); box(g, x, y, 1, 1, ink((x + .5) / k, (y + .5) / k, p[7] || 0, tone, along[i], who3[i], front > line));
   }
-  return finish(g, .02, .08, edge);
+  before?.(g); return finish(g, .02, .08, edge);
 }
 const tinge = (T, q) => T[Math.max(0, Math.min(T.length - 1, Math.round(q * (T.length - 1) / 6)))];
 // A leg in two pieces. at is where it hangs from, foot where it ends; t is its place in the step, and still is a leg that just stands
@@ -27,6 +27,16 @@ function legOf(x, y0, y1, r, t, reach, z, what, knee = .5, bendy = 1) {
   const go = t === null ? 0 : Math.sin(t) * reach, up = t === null ? 0 : Math.max(0, Math.cos(t)) * reach * .5, kx = x + go * .45 + (t === null ? 0 : Math.max(0, Math.cos(t)) * reach * .35 * bendy), ky = y0 + (y1 - y0) * knee - up * .4;
   return [[x, y0, r[0], kx, ky, r[1], z, what], [kx, ky, r[1], x + go, y1 - up - r[2], r[2], z, what]];
 }
+// A long, slim leg with real joints: a strong top, a knee (or a hock that points backwards), a thin shin, and an ankle above the hoof.
+// R is how thick it is at the top, the joint and the shin. It gives back its parts and where the hoof goes
+function jointed(x, top, foot, R, t, reach, z, what, back = 0) {
+  const H = foot - top, go = t === null ? 0 : Math.sin(t) * reach, up = t === null ? 0 : Math.max(0, Math.cos(t)), P = [], [r0, r1, r2] = R;
+  const K = back ? [x + go * .55 - H * .1 + up * reach * .3, top + H * .56 - up * H * .06] : [x + go * .5 + up * reach * .45, top + H * .52 - up * H * .06], A = [x + go - (back ? H * .06 : 0) - up * reach * .3, top + H * .88 - up * H * .12], T = [A[0] + H * .035, foot - up * H * .11];
+  if (back) { const S = [x + go * .2 + H * .1, top + H * .2]; P.push([x, top, r0, S[0], S[1], r0 * .74, z * .4, what], [S[0], S[1], r0 * .7, K[0], K[1], r1, z, what]); } else P.push([x, top, r0, x + (K[0] - x) * .5, top + (K[1] - top) * .55, r0 * .58, z * .6, what], [x + (K[0] - x) * .5, top + (K[1] - top) * .55, r0 * .58, K[0], K[1], r1, z, what]);
+  P.push([K[0], K[1], r1 * 1.06, K[0] + (A[0] - K[0]) * .3, K[1] + (A[1] - K[1]) * .3, r2, z, what], [K[0], K[1], r2, A[0], A[1], r2, z, what], [A[0], A[1], r2 * 1.14, T[0], T[1] - 2, r2 * 1.1, z, what]); return { P, hoof: [T[0], T[1]] };
+}
+// Hooves are flat underneath and wider at the bottom. They are drawn before the outline goes on
+const hoofOn = (g, k, [x, y], w, c) => { const X = Math.round(x * k), Y = Math.round(y * k), W = Math.max(2, Math.round(w * k)), h = Math.max(2, Math.round(w * k * .62)); for (let i = 0; i < h; i++) box(g, X - (W >> 1), Y - h + i, W + (i * 2 >= h ? 1 : 0), 1, i ? c : lt(c, .3)); };
 const pace4 = f => f === null || f === undefined ? [null, null, null, null] : [0, 1, 2, 3].map(i => (f / 4 + [0, .5, .25, .75][i]) * 6.283);   // front near, front far, back near, back far
 
 /* ---------- Elephants ---------- */
@@ -65,19 +75,19 @@ const GIR = [['#fff6dc', '#f8e2b0', '#e8c48a', '#c89c6c', '#9c7258'], ['#e89a50'
 // up 1 stands tall, .4 leans forward for leaves, -.6 reaches for the ground with its front legs apart
 function giraffeArt({ walk = null, up = 1, tail = 0, chew = 0, k = .9 } = {}) {
   const [a, b, c, d] = pace4(walk), low = up < 0, A = low ? 2.55 : 1.18 - (1 - up) * .62, bx = 62, by = 70, L = low ? 60 : 56, nx = bx + (low ? 52 : Math.cos(A) * L), ny = low ? 126 : by - Math.sin(A) * L, W = 132, H = 152, spread = low ? 10 : 0, P = [];
-  const hx = nx + (low ? 3 : 14), hy = ny + (low ? 13 : 6);
-  P.push(...legOf(66 + spread * .4, 86, 144, [6, 4, 3], b, 8, -8, 3), ...legOf(39, 86, 144, [6.5, 4, 3], d, 8, -8, 3));
+  const hx = nx + (low ? 3 : 14), hy = ny + (low ? 13 : 6), LG = [jointed(65 + spread * 1.2, 82, 144, [6, 2.7, 1.7], b, 9, -9, 3), jointed(39, 82, 144, [7, 2.7, 1.7], d, 9, -9, 3, 1), jointed(58 + spread * .1, 82, 147, [7.4, 3, 1.95], a, 9, 5, 1), jointed(32, 81, 147, [9, 3, 1.95], c, 9, 5, 1, 1)];
+  P.push(...LG[0].P, ...LG[1].P);
   P.push([23, 72, 1.6, 18 - tail * 3, 96, 1.1, -2, 1], [18 - tail * 3, 96, 1.4, 17 - tail * 4, 104, 2.2, -2, 5]);
-  P.push([33, 79, 13, 48, 76, 14, 0, 1], [48, 77, 14, 60, 74, 14.5, 0, 1]); P.push([bx, by + 3, 11.5, bx + (nx - bx) * .5, by + (ny - by) * .5, 7.4, 2, 1], [bx + (nx - bx) * .5, by + (ny - by) * .5, 7.4, nx, ny, 5.6, 2, 1]);
-  P.push([nx + 1, ny, 6.4, (nx + hx) / 2, (ny + hy) / 2, 5, 4, 2], [(nx + hx) / 2, (ny + hy) / 2, 4.6, hx, hy + chew, 3.8, 4, 2]);
-  P.push(...legOf(59 + spread, 84, 146, [7, 4.4, 3.2], a, 8, 5, 1), ...legOf(31, 84, 146, [8, 4.4, 3.2], c, 8, 5, 1)); P.push([nx - 4, ny - 2, 2.4, nx - 11, ny - 4 + tail, 1.6, 6, 2]);
+  P.push([32, 78, 12, 47, 75, 12.6, 0, 1], [47, 75.6, 12.6, 60, 74, 14, 0, 1]); P.push([bx, by + 3, 11.5, bx + (nx - bx) * .5, by + (ny - by) * .5, 7, 2, 1], [bx + (nx - bx) * .5, by + (ny - by) * .5, 7, nx, ny, 5.2, 2, 1]);
+  P.push([nx + 1, ny, 6.2, (nx + hx) / 2, (ny + hy) / 2, 4.8, 4, 2], [(nx + hx) / 2, (ny + hy) / 2, 4.4, hx, hy + chew, 3.6, 4, 2]);
+  P.push(...LG[2].P, ...LG[3].P); P.push([nx - 4, ny - 2, 2.4, nx - 11, ny - 4 + tail, 1.6, 6, 2]);
   const cell = (x, y, s) => { const i = Math.floor(x / s), j = Math.floor(y / s); let m = 99, m2 = 99; for (let v = -1; v < 2; v++) for (let u = -1; u < 2; u++) { const e = Math.hypot((i + u + .5 + (hash(i + u, j + v) - .5) * .75) * s - x, (j + v + .5 + (hash(j + v, i + u + 40) - .5) * .75) * s - y); if (e < m) { m2 = m; m = e; } else if (e < m2) m2 = e; } return m2 - m; };
   const g0 = clay(W, H, P, (x, y, m, q, t, n) => {
-    if (m === 5) return '#4a2c30'; if (m === 3) q += 1.4; if (y > 142) return q > 3 ? '#4a3438' : '#6e5048'; if (m === 2) return tinge(GIR[0], q + (x > hx ? 1 : 0)); const leg = y > 108 && Math.abs(x - bx) < 60 && !(low && x > 84);
-    const fade = leg ? Math.min(1, (y - 108) / 20) : 0, patch = !leg || fade < .7 ? cell(x, y, y < 62 || low && x > 74 ? 7.4 : 9.4) > 1.5 + fade * 3 : false; return tinge(GIR[patch ? 1 : 0], q);
-  }, { k, edge: .8 }), g = g0.getContext('2d'), p = (x, y, w, h, col) => box(g, Math.round(x * k), Math.round(y * k), Math.max(1, Math.round(w * k)), Math.max(1, Math.round(h * k)), col);
+    if (m === 5) return '#4a2c30'; if (m === 3) q += 1.5; if (m === 2) return tinge(GIR[0], q + (x > hx ? 1 : 0)); const leg = y > 92 && Math.abs(x - bx) < 60 && !(low && x > 84);
+    const fade = leg ? Math.min(1, (y - 92) / 30) : 0, patch = !leg || fade < .8 ? cell(x, y, leg ? 6.4 : y < 62 || low && x > 74 ? 7.4 : 9.4) > 1.5 + fade * 2.4 : false; return tinge(GIR[patch ? 1 : 0], q);
+  }, { k, edge: .8, before: g => LG.forEach((l, i) => hoofOn(g, k, l.hoof, 5, i < 2 ? '#4a3438' : '#6e5048')) }), g = g0.getContext('2d'), p = (x, y, w, h, col) => box(g, Math.round(x * k), Math.round(y * k), Math.max(1, Math.round(w * k)), Math.max(1, Math.round(h * k)), col);
   // mane, two little horns with dark tips, an eye with long lashes, and the nose
-  for (let i = 0; i < 26; i++) { const t = i / 25, x = bx + (nx - bx) * t, y = by + (ny - by) * t, r = low ? 9.6 - t * 5 : 11 - t * 5.4, D = Math.hypot(nx - bx, ny - by), ux = (ny - by) / D * (low ? -1 : 1), uy = -(nx - bx) / D; p(x + ux * r, y + uy * r, 2.4, 2.6, i % 3 ? '#a4582e' : '#6e3a2c'); }
+  for (let i = 0; i < 26; i++) { const t = i / 25, x = bx + (nx - bx) * t, y = by + (ny - by) * t, r = low ? 9.6 - t * 5 : 11 - t * 5.8, D = Math.hypot(nx - bx, ny - by), ux = (ny - by) / D * (low ? -1 : 1), uy = -(nx - bx) / D; p(x + ux * r, y + uy * r, 2.4, 2.6, i % 3 ? '#a4582e' : '#6e3a2c'); }
   if (low) { p(nx - 9, ny - 6, 6, 1.6, '#e8c48a'); p(nx - 11, ny - 7, 2.4, 3, '#4a2c30'); } else for (const x of [-2, 2.4]) { p(nx + x, ny - 13, 1.8, 7, '#d8a870'); p(nx + x - .5, ny - 14.5, 3, 3, '#4a2c30'); }
   p(nx + (low ? 2 : 4), ny - (low ? -2 : 2.4), 3.4, 3.2, OUT); p(nx + (low ? 2.6 : 5), ny - (low ? -2 : 2.4), 1.2, 1.2, '#ffffff'); p(nx + (low ? 1 : 3), ny - (low ? -1 : 3.6), 3.4, 1, OUT); p(hx + 1.4, hy - 1.4 + chew, 1.6, 1.4, '#7a5048'); if (chew && !low) { p(hx + 2, hy + 3, 5, 2, '#7cb04c'); p(hx + 5, hy + 1, 3, 2, '#a4cc68'); }
   return g0;
@@ -86,19 +96,24 @@ function giraffeArt({ walk = null, up = 1, tail = 0, chew = 0, k = .9 } = {}) {
 /* ---------- Zebras ---------- */
 
 const ZEB = [['#ffffff', '#f4eee8', '#d8d0d4', '#aca4b4', '#807890'], ['#5a5268', '#3c3450', '#2c2440', '#221a34', '#1c1430']];
+// Built like a small, strong horse: round rump, deep chest, a tucked-in tummy, an arched neck with a brush of mane, and slim legs with knees and hooves
 function zebraArt({ walk = null, graze = 0, tail = 0, small = 0, k = small ? .66 : .94 } = {}) {
-  const [a, b, c, d] = pace4(walk), P = [], bob = walk === null ? 0 : walk & 1, nx = graze ? 72 : 67, ny = graze ? 42 : 14 + bob, hx = graze ? 76 : 80, hy = graze ? 58 : 21 + bob;
-  P.push(...legOf(57, 40, 66, [4.2, 2.5, 2.1], b, 6, -7, 3), ...legOf(30, 40, 66, [4.6, 2.6, 2.1], d, 6, -7, 3)); P.push([16, 28 + bob, 1.6, 11 - tail * 2, 42, 1.4, -1, 1], [11 - tail * 2, 42, 1.6, 10 - tail * 3, 50, 2.4, -1, 5]);
-  P.push([27, 32 + bob, 12.4, 28, 33 + bob, 12.4, 0, 1], [40, 33.5 + bob, 11.6, 52, 32 + bob, 12, 0, 1]); P.push([55, 29 + bob, 9.4, nx, ny, 6, 2, 2]);
-  P.push([nx, ny, 6.4, (nx + hx) / 2, (ny + hy) / 2, 5, 3, 4], [(nx + hx) / 2, (ny + hy) / 2, 4.8, hx, hy, 3.7, 3, 4]); P.push(...legOf(52, 40, 68, [5, 2.8, 2.3], a, 6, 5, 6), ...legOf(23, 39, 68, [6.2, 3, 2.3], c, 6, 5, 6)); if (!graze) P.push([nx - 3, ny - 5, 2.2, nx - 5, ny - 11, 1.2, 5, 7]); else P.push([nx - 3, ny - 5, 2, nx - 9, ny - 8, 1.2, 5, 7]);
-  const g0 = clay(90, 74, P, (x, y, m, q, t, n) => {
-    if (m === 5) return '#2c2440'; if (y > 65.4) return '#2c2440'; if (m === 3) q += 1.3; let s = 0;
-    if (m === 1) { const turn = Math.atan2(40 - x, 56 - y); s = x > 40 ? x + Math.sin(y * .22) * 1.4 : 40 - turn * 25; s = Math.sin(s * 1.12); if (y > 43 + bob && x > 32) s = -1; } else if (m === 2) s = Math.sin(t * 24 + Math.sin(y * .4) * .5); else if (m === 6 || m === 3) s = Math.sin(y * 1.45 + x * .3); else if (m === 7) s = t > .6 ? 1 : -1;
-    else if (m === 4) { const far = Math.hypot(x - nx, y - ny); if (far > 11) return tinge(ZEB[1], q); s = Math.sin((graze ? x : y) * 1.7 + (graze ? y : x) * .5); }
+  const [a, b, c, d] = pace4(walk), P = [], bob = 7 + (walk === null ? 0 : walk & 1), nx = graze ? 74 : 70, ny = graze ? 50 : 8 + bob, hx = graze ? 78 : 84, hy = graze ? 67 : 19 + bob, top = 42 - (small ? 1 : 0), foot = 78;
+  const LG = [jointed(58.5, top + 1, foot - 2.4, [5, 2.1, 1.35], b, 8, -9, 3), jointed(32.5, top, foot - 2.4, [6.4, 2.2, 1.35], d, 8, -9, 3, 1), jointed(51, top + 1, foot, [6.4, 2.4, 1.55], a, 8, 4, 6), jointed(22.5, top - 1, foot, [9, 2.5, 1.55], c, 8, 3, 6, 1)];
+  P.push(...LG[0].P, ...LG[1].P); P.push([13.5, 26 + bob, 1.7, 9 - tail * 2, 38 + bob, 1.2, -1, 1], [9 - tail * 2, 38 + bob, 1.6, 8 - tail * 4, 51 + bob, 2.2, -1, 5]);
+  P.push([23, 29 + bob, 11, 30, 30 + bob, 10.2, 0, 1], [30, 31 + bob, 9.8, 42, 32 + bob, 9.8, 0, 1], [42, 32 + bob, 9.8, 52, 31 + bob, 11, 0, 1]);
+  const mx = graze ? 66 : 62.5, my = graze ? 37 : 17 + bob; P.push([54, 27 + bob, 9, mx, my, 5.9, 2, 2], [mx, my, 5.9, nx, ny + 1, 4.6, 2, 2]);
+  P.push([nx + .5, ny + 1.4, 5.3, (nx + hx) / 2, (ny + hy) / 2, 4, 3.4, 4], [(nx + hx) / 2, (ny + hy) / 2, 3.8, hx, hy, 2.9, 3.4, 4], [hx, hy, 3.1, hx + (graze ? .4 : 1), hy + 1, 2.8, 3.4, 4]); P.push(...LG[2].P, ...LG[3].P); if (!graze) P.push([nx - 1.6, ny - 4, 1.8, nx - 2, ny - 10.4, .9, 5, 7]); else P.push([nx - 3, ny - 3, 1.8, nx - 9, ny - 5, .9, 5, 7]);
+  // the mane stands straight up, striped like the neck
+  const p = (g, x, y, w, h, col) => box(g, Math.round(x * k), Math.round(y * k), Math.max(1, Math.round(w * k)), Math.max(1, Math.round(h * k)), col), mane = g => { const way = [[52, 26 + bob], [mx, my], [nx, ny + 1]], R = [8.6, 6.4, 5.4]; for (let i = 0; i < 40; i++) { const u = i / 39 * 2, j = Math.min(1, Math.floor(u)), v = u - j, [x0, y0] = way[j], [x1, y1] = way[j + 1], L = Math.hypot(x1 - x0, y1 - y0), r = R[j] + (R[j + 1] - R[j]) * v - 1.6 + Math.min(3, i * .22); for (let n = 0; n < 2; n++) p(g, x0 + (x1 - x0) * v + (y1 - y0) / L * (r - n * 1.4) - 1, y0 + (y1 - y0) * v - (x1 - x0) / L * (r - n * 1.4) - 1, 2, 2, i % 8 > 4 ? '#f4eee8' : n ? '#4a4260' : '#2c2440'); } };
+  const eye = graze ? [nx + 1.4, ny + 5] : [nx + 3.6, ny + .2], body = (x, y) => { const turn = Math.atan2(40 - x, 56 - y); return Math.sin((x > 40 ? x + Math.sin(y * .22) * 1.4 : 40 - turn * 25) * 1.12); };
+  const g0 = clay(94, 84, P, (x, y, m, q, t, n) => {
+    if (m === 5) return tinge(['#5a5268', '#3c3450', '#2c2440'], q); if (m === 3) q += 2.4; let s = 0; const Y = y - 7;
+    if (m === 1) { s = body(x, y - bob); if (y > 39.5 + bob && x > 30 && x < 50) s = -1; } else if (m === 2) s = Math.sin(Math.hypot(x - 48, Y - 38) * 1.24 + Math.sin(y * .3) * .5); else if (m === 6 || m === 3) s = Y < 42 ? body(x, Y) : Math.sin(y * (Y > 55 ? 1.68 : 1.4) + x * (x < 40 ? -.35 : .3)); else if (m === 7) s = t > .65 ? 1 : -1;
+    else if (m === 4) { const away = Math.hypot(x - nx, y - ny); if (away > 14) return tinge(ZEB[1], q - .8); s = Math.hypot(x - eye[0] - 1, y - eye[1] - 1) < 2.7 ? -1 : Math.sin((graze ? x : y) * 1.75 + (graze ? y : x) * .55); }
     return tinge(ZEB[s > .05 ? 1 : 0], q);
-  }, { k, edge: .8 }), g = g0.getContext('2d'), p = (x, y, w, h, col) => box(g, Math.round(x * k), Math.round(y * k), Math.max(1, Math.round(w * k)), Math.max(1, Math.round(h * k)), col);
-  for (let i = 0; i < 15; i++) { const t = i / 14, x = 52 + (nx - 52) * t, y = 27 + bob + (ny - 27 - bob) * t, L = Math.hypot(nx - 52, ny - 27), r = 9.6 - t * 3, ux = (ny - 27) / L, uy = -(nx - 52) / L; p(x + ux * r - 1, y + uy * r - 1.6, 2.6, 4, (i >> 1) & 1 ? '#fbf6f0' : '#2c2440'); }
-  p(nx + (graze ? 1 : 4), ny + (graze ? 5 : 0), 2.4, 2.6, OUT); p(nx + (graze ? 1 : 5), ny + (graze ? 5 : 0), 1, 1, '#ffffff'); return g0;
+  }, { k, edge: .8, line: 2.2, before: g => { LG.forEach((l, i) => hoofOn(g, k, l.hoof, 4.2, i < 2 ? '#1c1430' : '#3c3450')); mane(g); } }), g = g0.getContext('2d');
+  p(g, eye[0], eye[1], 2.2, 2.4, OUT); p(g, eye[0] + .8, eye[1], 1, 1, '#ffffff'); p(g, hx + (graze ? .8 : 1.6), hy - .6, 1, 1, '#807890'); return g0;
 }
 
 /* ---------- Lions ---------- */
@@ -187,33 +202,42 @@ const KHAKI = ['#f0e4b4', '#cdc084', '#a49a5e', '#7c7648', '#56553c', '#383a34']
 function jeepWheel(g, x, y, r, turn) { oval(g, x, y, r + 1, r + 1, '#1c1828'); oval(g, x, y, r, r, '#3a3444'); for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283 + turn; box(g, Math.round(x + Math.cos(a) * r - 1), Math.round(y + Math.sin(a) * r - 1), 2, 2, '#544e60'); } oval(g, x, y, r - 4, r - 4, '#a49a5e'); oval(g, x, y, r - 5, r - 5, '#cdc084'); oval(g, x, y, 2, 2, '#56553c'); for (let i = 0; i < 5; i++) { const a = i / 5 * 6.283 + turn; box(g, Math.round(x + Math.cos(a) * (r - 6.5)), Math.round(y + Math.sin(a) * (r - 6.5)), 1, 1, '#56553c'); } }
 // The safari jeep, facing right. The roof is lifted up so you can stand and look around. inside(g) draws whoever is in it, behind the doors
 function jeepArt({ turn = 0, inside = null, lights = 0 } = {}) {
-  const g = sheet(138, 92), T = KHAKI, b = (x, y, w, h, c) => box(g, Math.round(x), Math.round(y), Math.round(w), Math.round(h), c), roof = '#f2e6c8';
+  const g = sheet(138, 108), T = KHAKI, b = (x, y, w, h, c) => box(g, Math.round(x), Math.round(y), Math.round(w), Math.round(h), c), roof = '#efe2c0', O = 16;
   // the spare wheel at the back, the seats, and the posts that hold the roof
-  oval(g, 11, 48, 6, 12, '#1c1828'); oval(g, 10, 48, 5, 11, '#3a3444'); oval(g, 9, 48, 3, 7, '#a49a5e'); b(20, 36, 66, 22, '#3a3440'); for (const x of [26, 47, 68]) { b(x, 32, 13, 22, '#8a5a40'); b(x, 32, 13, 2, '#c8906a'); b(x, 32, 2, 22, '#b07850'); } for (const x of [18, 41, 62, 88]) { b(x, 14, 3, 40, T[4]); b(x, 14, 1, 40, T[2]); }
-  inside?.(g);
-  for (const x of [18, 88]) { b(x, 14, 3, 40, T[3]); b(x, 14, 1, 40, T[1]); }
-  // windscreen, leaning back a little
-  for (let y = 0; y < 26; y++) { const x = 88 + y * .28; b(x, 20 + y, 3, 1, T[2]); b(x + 3, 20 + y, 2, 1, y % 9 < 4 ? '#e8fbff' : '#a8dcec'); b(x + 5, 20 + y, 1, 1, T[4]); }
-  // the canvas roof: you see its top, because you look down on it
-  for (let y = 0; y < 13; y++) { const in2 = Math.round((13 - y) * .5); b(14 + in2, 3 + y, 80 - in2 * 2, 1, y < 2 ? '#fffaf0' : (y & 3) === 3 ? '#dccba4' : roof); } for (let x = 30; x < 90; x += 19) b(x, 3, 1, 12, '#c8b48c'); b(13, 16, 82, 4, '#c8b48c'); b(13, 16, 82, 1, '#fff6dc'); b(13, 19, 82, 1, '#8a7a5c'); b(30, 0, 34, 4, '#7a5a44'); b(30, 0, 34, 1, '#b88a64'); for (const x of [34, 44, 54]) { b(x, -1, 8, 4, ['#4a8a94', '#c8604a', '#6a9a5a'][(x - 34) / 10]); }
-  // the body, the long bonnet and the doors
-  b(16, 52, 78, 18, T[2]); b(16, 52, 78, 2, T[0]); b(16, 54, 78, 3, T[1]); b(16, 66, 78, 4, T[3]); for (let y = 0; y < 9; y++) b(92 - (y >> 2), 43 + y, 28 + y * .5, 1, y < 2 ? T[0] : T[1]); b(92, 52, 35, 15, T[2]); b(92, 52, 35, 1, T[0]); b(92, 63, 35, 4, T[3]); b(122, 53, 5, 12, T[1]); for (const y of [55, 58, 61]) b(123, y, 4, 1, T[5]); for (const x of [40, 63]) { b(x, 53, 1, 15, T[4]); b(x + 1, 53, 1, 15, T[1]); b(x + 5, 58, 5, 2, T[4]); }
+  oval(g, 11, 64, 6, 12, '#1c1828'); oval(g, 10, 64, 5, 11, '#3a3444'); oval(g, 9, 64, 3, 7, '#a49a5e'); b(20, 50, 68, 24, '#3a3440'); for (const x of [26, 47, 68]) { b(x, 48, 13, 22, '#8a5a40'); b(x, 48, 13, 3, '#d8a47c'); b(x, 48, 2, 22, '#b07850'); } for (const x of [18, 41, 62, 88]) { b(x, 32, 3, 40, T[4]); b(x, 32, 1, 40, T[2]); }
+  g.save(); g.translate(0, O); inside?.(g); g.restore();
+  for (const x of [18, 88]) { b(x, 32, 3, 38, T[3]); b(x, 32, 1, 38, T[1]); }
+  // the bonnet from above, long and flat, with a spare wheel lying on it
+  pill(g, 90, 54, 39, 30, 5, T[2]); pill(g, 90, 52, 39, 20, 5, T[1]); pill(g, 92, 53, 34, 15, 4, mix(T[0], T[1], .45)); b(95, 53, 28, 1, '#fffbe0'); b(93, 69, 34, 1, T[3]); b(97, 57, 1, 9, T[2]); b(121, 57, 1, 9, T[2]); oval(g, 109, 61, 9, 6, '#2a2638'); oval(g, 109, 60, 8, 5, '#4a4458'); oval(g, 109, 60, 5, 3, '#b0a66c'); oval(g, 109, 60, 2, 1, T[4]);
+  // windscreen, leaning back, so its glass shows
+  for (let y = 0; y < 22; y++) { const x = 88 + y * .3; b(x, 33 + y, 3, 1, T[2]); b(x + 3, 33 + y, 4, 1, (y + 3) % 11 < 4 ? '#e8fbff' : '#a8dcec'); b(x + 7, 33 + y, 1, 1, T[4]); }
+  // the canvas roof, seen from above: poles under the cloth, stitched edges, and a rack with everybody's bags
+  pill(g, 10, 4, 89, 33, 6, '#a8946c'); pill(g, 10, 2, 89, 31, 6, '#dccba4'); pill(g, 12, 3, 85, 27, 5, roof); b(17, 3, 74, 2, '#fffaf0'); for (const x of [31, 53, 75]) { b(x, 4, 1, 26, '#cdb98e'); b(x + 1, 4, 1, 26, '#fff6dc'); } b(13, 30, 83, 1, '#c8b48c'); for (let x = 16; x < 94; x += 4) b(x, 32, 2, 1, '#8a7a5c');
+  b(26, 7, 56, 1, '#7a5a44'); b(26, 25, 56, 2, '#6a4a3a'); for (const x of [26, 44, 62, 80]) { b(x, 7, 2, 20, '#8a684c'); b(x, 7, 1, 20, '#b88a64'); }
+  const bag = (x, y, w, h, c) => { b(x, y + 2, w, h, dk(c, .36)); pill(g, x, y, w, h, 2, c); b(x + 1, y + 1, w - 2, 1, lt(c, .45)); for (const q of [x + 3, x + w - 4]) b(q, y, 1, h, dk(c, .3)); }; bag(29, 9, 15, 12, '#c8604a'); bag(46, 11, 13, 10, '#4a8a94'); bag(61, 9, 18, 7, '#6a9a5a'); bag(63, 17, 13, 6, '#e0a848');
+  // the side, with its doors
+  b(16, 68, 78, 18, T[2]); b(16, 68, 78, 2, T[0]); b(16, 70, 78, 3, T[1]); b(16, 82, 78, 4, T[3]); b(92, 73, 36, 10, T[2]); b(92, 72, 36, 1, T[1]); b(92, 80, 36, 4, T[3]); b(123, 71, 5, 11, T[1]); for (const y of [73, 76, 79]) b(124, y, 4, 1, T[5]); for (const x of [40, 63]) { b(x, 69, 1, 15, T[4]); b(x + 1, 69, 1, 15, T[1]); b(x + 5, 74, 5, 2, T[4]); }
   // zebra stripes on the doors, so everybody knows where this one is going
-  for (const [x, n] of [[21, 5], [44, 5], [68, 6]]) for (let i = 0; i < n; i++) for (let y = 0; y < 10; y++) b(x + i * 4 + Math.sin(y * .5 + i) * 1.3, 57 + y, 2 - (y > 7 ? 1 : 0), 1, y > 8 ? T[3] : '#3c3450');
-  b(12, 68, 116, 3, T[4]); b(127, 60, 5, 9, '#4a4654'); b(127, 60, 5, 2, '#8a8494'); b(129, 50, 2, 12, '#4a4654'); b(124, 49, 7, 2, '#8a8494'); oval(g, 125, 56, 2, 3, lights ? '#fffbd0' : '#fff6dc'); b(118, 40, 5, 3, '#8a8494'); b(14, 58, 3, 4, '#d8433f');
-  for (const [x, y] of [[35, 73], [106, 73]]) { oval(g, x, y - 2, 15, 13, '#2c2838'); b(x - 15, y + 1, 31, 12, '#00000000'); } g.clearRect(12, 72, 118, 20); b(16, 70, 74, 3, '#383a34'); for (const x of [35, 106]) jeepWheel(g, x, 74, 12, turn);
+  for (const [x, n] of [[21, 5], [44, 5], [68, 6]]) for (let i = 0; i < n; i++) for (let y = 0; y < 10; y++) b(x + i * 4 + Math.sin(y * .5 + i) * 1.3, 73 + y, 2 - (y > 7 ? 1 : 0), 1, y > 8 ? T[3] : '#3c3450');
+  b(12, 84, 116, 3, T[4]); b(127, 76, 5, 9, '#4a4654'); b(127, 76, 5, 2, '#8a8494'); b(130, 62, 2, 16, '#4a4654'); b(125, 61, 7, 2, '#8a8494'); oval(g, 126, 70, 2, 3, lights ? '#fffbd0' : '#fff6dc'); b(94, 50, 5, 3, '#8a8494'); b(14, 74, 3, 4, '#d8433f');
+  for (const x of [35, 106]) oval(g, x, 87, 15, 13, '#2c2838'); g.clearRect(12, 88, 118, 20); b(16, 86, 74, 3, '#383a34'); for (const x of [35, 106]) jeepWheel(g, x, 90, 12, turn);
   return finish(g, .03, .1);
 }
 // The matatu, a minibus painted by somebody with a lot of ideas. This one goes to the airport
 function matatuArt() {
-  const g = sheet(136, 88), b = (x, y, w, h, c) => box(g, Math.round(x), Math.round(y), Math.round(w), Math.round(h), c), P = ['#7a3a9c', '#9c5ac0', '#c890e0', '#5a2a78'];
-  for (let y = 0; y < 14; y++) b(8 + (14 - y) * .5, 4 + y, 112 - (14 - y), 1, y < 2 ? '#f0d8ff' : P[1]); for (let x = 22; x < 110; x += 14) b(x, 6, 1, 11, P[0]); b(26, 0, 76, 5, '#8a93a0'); b(26, 0, 76, 1, '#e4e8f0'); for (const [x, c] of [[30, '#d8604a'], [48, '#4a8a94'], [66, '#e8b84a'], [82, '#6a9a5a']]) { b(x, -2, 14, 6, c); b(x, -2, 14, 1, lt(c, .4)); }
-  b(7, 18, 116, 52, P[0]); b(7, 18, 116, 2, P[2]); b(123, 34, 6, 34, P[0]); b(120, 20, 5, 16, P[0]);
-  for (const x of [13, 35, 57, 79]) { b(x, 23, 19, 15, '#1c1828'); b(x + 1, 24, 17, 13, '#7ac4dc'); for (let i = 0; i < 8; i++) b(x + 3 + i, 35 - i, 3, 1, '#d8f4fc'); } b(102, 23, 18, 16, '#1c1828'); for (let y = 0; y < 14; y++) b(103, 24 + y, 12 + y * .35, 1, y < 5 ? '#d8f4fc' : '#7ac4dc');
+  const g = sheet(136, 106), b = (x, y, w, h, c) => box(g, Math.round(x), Math.round(y), Math.round(w), Math.round(h), c), P = ['#7a3a9c', '#9c5ac0', '#c890e0', '#5a2a78'], O = 18;
+  // the roof from above, with ribs, a hatch, and a rack full of other people's luggage
+  pill(g, 6, 5, 118, 40, 7, P[3]); pill(g, 6, 3, 118, 36, 7, P[1]); pill(g, 9, 4, 112, 29, 6, mix(P[1], P[2], .5)); b(16, 4, 98, 2, '#f0d8ff'); for (let x = 20; x < 116; x += 12) { b(x, 7, 1, 25, P[1]); b(x + 1, 7, 1, 25, P[2]); } b(9, 34, 112, 1, P[0]); b(9, 36, 112, 1, P[2]);
+  pill(g, 103, 11, 14, 14, 3, P[0]); pill(g, 104, 11, 12, 12, 3, P[2]); b(106, 12, 8, 1, '#f0d8ff');
+  b(16, 8, 80, 1, '#e4e8f0'); b(16, 29, 80, 2, '#6a7488'); for (const x of [16, 35, 55, 75, 94]) { b(x, 8, 2, 23, '#8a93a0'); b(x, 8, 1, 23, '#e4e8f0'); }
+  const bag = (x, y, w, h, c) => { b(x, y + 3, w, h, dk(c, .36)); pill(g, x, y, w, h, 2, c); b(x + 1, y + 1, w - 2, 1, lt(c, .45)); for (const q of [x + 3, x + w - 4]) b(q, y, 1, h, dk(c, .3)); }; bag(19, 11, 15, 13, '#d8604a'); bag(37, 10, 17, 8, '#4a8a94'); bag(38, 20, 15, 6, '#e8d8a8'); bag(57, 11, 16, 13, '#e8b84a'); bag(77, 10, 16, 9, '#6a9a5a'); oval(g, 85, 25, 6, 3, '#a86a44'); oval(g, 85, 24, 6, 3, '#d89868'); oval(g, 85, 24, 3, 1, '#7a4a34');
+  // the side and the nose
+  b(7, 39, 116, 49, P[0]); b(7, 39, 116, 1, P[2]); pill(g, 118, 50, 12, 38, 3, P[0]); pill(g, 117, 49, 13, 10, 3, P[1]); b(119, 49, 9, 1, P[2]); for (let y = 0; y < 14; y++) b(118 + y * .4, 37 + y, 4, 1, y < 5 ? '#d8f4fc' : '#7ac4dc');
+  for (const x of [13, 35, 57, 79]) { b(x, 41, 19, 15, '#1c1828'); b(x + 1, 42, 17, 13, '#7ac4dc'); for (let i = 0; i < 8; i++) b(x + 3 + i, 53 - i, 3, 1, '#d8f4fc'); } b(101, 41, 17, 16, '#1c1828'); for (let y = 0; y < 14; y++) b(102, 42 + y, 14, 1, y < 5 ? '#d8f4fc' : '#7ac4dc');
   // a wave of sunset colours, a big sun, and an acacia tree, all along the side
-  for (let x = 7; x < 128; x++) { const y = 46 + Math.sin(x * .07) * 4; b(x, y, 1, 4, '#ffd64a'); b(x, y + 4, 1, 4, '#ff8a3a'); b(x, y + 8, 1, 5, '#e84a6a'); b(x, y + 13, 1, 70 - y - 13, P[3]); } oval(g, 30, 52, 9, 9, '#fff0a0'); oval(g, 30, 52, 7, 7, '#ffd64a'); b(57, 55, 2, 12, '#2c1838'); b(49, 53, 18, 3, '#2c1838'); b(52, 51, 12, 2, '#2c1838'); for (const [x, y] of [[74, 59], [84, 59]]) { b(x, y, 5, 2, '#2c1838'); b(x + 4, y - 4, 1, 4, '#2c1838'); b(x + 4, y - 5, 2, 1, '#2c1838'); b(x, y + 2, 1, 3, '#2c1838'); b(x + 4, y + 2, 1, 3, '#2c1838'); }
-  b(38, 39, 60, 9, '#2c1838'); sign(g, 'AIRPORT', 68, 41, '#ffe45a'); b(100, 41, 1, 27, P[3]); b(101, 41, 1, 27, P[2]); b(104, 50, 5, 2, '#f0d8ff'); oval(g, 126, 58, 3, 3, '#fff6dc'); b(124, 66, 8, 4, '#c4ccd4'); b(4, 66, 6, 4, '#c4ccd4'); b(7, 52, 3, 6, '#ff4a4a'); for (const x of [30, 103]) { oval(g, x, 70, 13, 11, '#1c1428'); jeepWheel(g, x, 73, 10, .4); }
-  const c = finish(g, .02, .1); c.glow = [[38, 39, 60, 9], [13, 23, 85, 15], [122, 54, 8, 8]]; c.halo = [[68, 44], [126, 58]]; return c;
+  g.save(); g.translate(0, O); for (let x = 7; x < 129; x++) { const y = 46 + Math.sin(x * .07) * 4; b(x, y, 1, 4, '#ffd64a'); b(x, y + 4, 1, 4, '#ff8a3a'); b(x, y + 8, 1, 5, '#e84a6a'); b(x, y + 13, 1, 70 - y - 13, P[3]); } oval(g, 30, 52, 9, 9, '#fff0a0'); oval(g, 30, 52, 7, 7, '#ffd64a'); b(57, 55, 2, 12, '#2c1838'); b(49, 53, 18, 3, '#2c1838'); b(52, 51, 12, 2, '#2c1838'); for (const [x, y] of [[74, 59], [84, 59]]) { b(x, y, 5, 2, '#2c1838'); b(x + 4, y - 4, 1, 4, '#2c1838'); b(x + 4, y - 5, 2, 1, '#2c1838'); b(x, y + 2, 1, 3, '#2c1838'); b(x + 4, y + 2, 1, 3, '#2c1838'); }
+  b(38, 39, 60, 9, '#2c1838'); sign(g, 'AIRPORT', 68, 41, '#ffe45a'); b(100, 41, 1, 27, P[3]); b(101, 41, 1, 27, P[2]); b(104, 50, 5, 2, '#f0d8ff'); oval(g, 126, 58, 3, 3, '#fff6dc'); b(124, 66, 8, 4, '#c4ccd4'); b(4, 66, 6, 4, '#c4ccd4'); b(7, 52, 3, 6, '#ff4a4a'); for (const x of [30, 103]) { oval(g, x, 70, 13, 11, '#1c1428'); jeepWheel(g, x, 73, 10, .4); } g.restore();
+  const c = finish(g, .02, .1); c.glow = [[38, 57, 60, 9], [13, 41, 85, 15], [122, 72, 8, 8]]; c.halo = [[68, 62], [126, 76]]; return c;
 }
 
 /* ---------- Nairobi ---------- */
@@ -296,19 +320,50 @@ function hippoStandArt({ tail = 0, chew = 0, k = .86 } = {}) {
 }
 // A giraffe looking straight at you
 function giraffeFrontArt({ ear = 0, chew = 0, k = .9 } = {}) {
-  const cx = 34, P = [...legOf(cx - 12, 86, 142, [6, 3.6, 3], null, 0, -9, 3), ...legOf(cx + 12, 86, 142, [6, 3.6, 3], null, 0, -9, 3), [cx, 80, 15, cx, 92, 14.5, 0, 1], [cx, 74, 11.5, cx, 48, 7.4, 3, 1], [cx, 48, 7.4, cx, 22, 5.4, 3, 1], ...legOf(cx - 6.5, 90, 146, [6.6, 4, 3.2], null, 0, 8, 1), ...legOf(cx + 6.5, 90, 146, [6.6, 4, 3.2], null, 0, 8, 1), [cx, 15, 6.8, cx, 19, 5.4, 9, 2], [cx, 23, 4.6, cx, 26 + chew, 4.4, 12, 2]]; for (const s of [-1, 1]) P.push([cx + s * 7, 13, 2.8, cx + s * 15, 13 + ear * 2, 1.6, 6, 4]);
+  const cx = 34, slim = (x, top, foot, z, what, w) => ({ P: [[x, top, 6 * w, x, top + 18, 3.6 * w, z, what], [x, top + 18, 3.6 * w, x, top + 32, 2.9 * w, z, what], [x, top + 32, 3 * w, x, top + 40, 1.9 * w, z, what], [x, top + 34, 1.9 * w, x, foot - 6, 1.9 * w, z, what], [x, foot - 6, 2.3 * w, x, foot - 2, 2.2 * w, z, what]], hoof: [x + .5, foot] }), LG = [slim(cx - 11.5, 86, 142, -9, 3, .9), slim(cx + 11.5, 86, 142, -9, 3, .9), slim(cx - 6.2, 90, 147, 8, 1, 1), slim(cx + 6.2, 90, 147, 8, 1, 1)];
+  const P = [...LG[0].P, ...LG[1].P, [cx, 80, 14.4, cx, 91, 13, 0, 1], [cx, 74, 11.5, cx, 48, 7, 3, 1], [cx, 48, 7, cx, 22, 5.2, 3, 1], ...LG[2].P, ...LG[3].P, [cx, 15, 6.8, cx, 19, 5.4, 9, 2], [cx, 23, 4.6, cx, 26 + chew, 4.4, 12, 2]]; for (const s of [-1, 1]) P.push([cx + s * 7, 13, 2.8, cx + s * 15, 13 + ear * 2, 1.6, 6, 4]);
   const cell = (x, y, s) => { const i = Math.floor(x / s), j = Math.floor(y / s); let a = 99, b = 99; for (let v = -1; v < 2; v++) for (let u = -1; u < 2; u++) { const e = Math.hypot((i + u + .5 + (hash(i + u, j + v + 7) - .5) * .7) * s - x, (j + v + .5 + (hash(j + v, i + u + 47) - .5) * .7) * s - y); if (e < a) { b = a; a = e; } else if (e < b) b = e; } return b - a; };
-  const g0 = clay(68, 152, P, (x, y, m, q) => { if (m === 3) q += 1.4; if (y > 142) return q > 3 ? '#4a3438' : '#6e5048'; if (m === 2) return tinge(GIR[y < 17 ? 1 : 0], q - (y < 17 ? .8 : 0)); if (m === 4) return tinge(GIR[0], q); const fade = Math.max(0, Math.min(1, (y - 110) / 20)), white = y > 84 && y < 112 && Math.abs(x - cx) < 3; return tinge(GIR[!white && fade < .7 && cell(x, y, y < 62 ? 7 : 8.4) > 1.5 + fade * 3 ? 1 : 0], q); }, { k, edge: .8 }), g = g0.getContext('2d'), p = (x, y, w, h, c) => box(g, Math.round(x * k), Math.round(y * k), Math.max(1, Math.round(w * k)), Math.max(1, Math.round(h * k)), c);
+  const g0 = clay(68, 152, P, (x, y, m, q) => { if (m === 3) q += 1.5; if (m === 2) return tinge(GIR[y < 17 ? 1 : 0], q - (y < 17 ? .8 : 0)); if (m === 4) return tinge(GIR[0], q); const fade = Math.max(0, Math.min(1, (y - 102) / 24)), white = y > 84 && y < 112 && Math.abs(x - cx) < 3; return tinge(GIR[!white && fade < .8 && cell(x, y, y < 62 || y > 102 ? 6.8 : 8.4) > 1.5 + fade * 2.4 ? 1 : 0], q); }, { k, edge: .8, before: g => LG.forEach((l, i) => hoofOn(g, k, l.hoof, i < 2 ? 4.4 : 5.4, i < 2 ? '#4a3438' : '#6e5048')) }), g = g0.getContext('2d'), p = (x, y, w, h, c) => box(g, Math.round(x * k), Math.round(y * k), Math.max(1, Math.round(w * k)), Math.max(1, Math.round(h * k)), c);
   for (const s of [-3.6, 2]) { p(cx + s, 3, 2, 8, '#d8a870'); p(cx + s - .6, 1.6, 3.2, 3.2, '#4a2c30'); } for (const s of [-7, 4.4]) { p(cx + s, 14, 2.8, 3.2, OUT); p(cx + s + .4, 14, 1, 1, '#ffffff'); } p(cx - 2.6, 24, 1.2, 1.6, '#7a5048'); p(cx + 1.6, 24, 1.2, 1.6, '#7a5048'); p(cx - 2, 28 + chew, 4.4, 1, '#7a5048'); return g0;
 }
 // The head of a giraffe that has come very close, to see what you have in your hand
-function giraffeHeadArt({ chew = 0, blink = 0, tongue = 0 } = {}) {
-  const c = chew * 3, P = [[30, 176, 34, 40, 118, 27, 0, 1], [40, 118, 27, 52, 72, 19, 0, 1], [68, 46, 9, 92, 30, 5, -4, 7], [62, 52, 21, 70, 56, 19, 5, 2], [62, 44, 17, 84, 54, 13, 8, 8], [84, 62, 14, 112, 74, 12, 8, 3], [80, 74 + c * .5, 10, 106, 86 + c, 7.4, 5, 3], [52, 34, 6, 49, 14, 5.2, 9, 5], [49, 14, 5.4, 48.6, 8, 5.6, 9, 6], [68, 32, 6, 67, 13, 5.2, 6, 5], [67, 13, 5.4, 67, 7, 5.6, 6, 6], [42, 46, 6, 27, 35, 9, 12, 4, .5], [27, 35, 9, 12, 27, 3, 12, 4, .5]];
-  const cell = (x, y, s) => { const i = Math.floor(x / s), j = Math.floor(y / s); let a = 99, b = 99; for (let v = -1; v < 2; v++) for (let u = -1; u < 2; u++) { const e = Math.hypot((i + u + .5 + (hash(i + u, j + v + 3) - .5) * .7) * s - x, (j + v + .5 + (hash(j + v, i + u + 43) - .5) * .7) * s - y); if (e < a) { b = a; a = e; } else if (e < b) b = e; } return b - a; };
-  const g0 = clay(132, 176, P, (x, y, m, q) => { if (m === 6) return tinge(['#8a7470', '#5a4440', '#3a2a30', '#241c28'], q); if (m === 5) return tinge(GIR[1], q - .6); if (m === 4 || m === 7) { const in2 = m === 4 && Math.abs((y - 33) - (x - 24) * .55) < 3.6 && x > 14 && x < 34; return in2 ? tinge(['#c89074', '#8a5a50', '#5c3a40'], q) : tinge(GIR[0], q); } if (m === 1) return tinge(GIR[cell(x + y * .2, y, 25) > 3.4 ? 1 : 0], q); if (m === 8) return tinge(GIR[y < 48 - (x - 62) * -.35 && y > 26 ? 1 : 0], q - .4); if (m === 2) return cell(x, y, 9) > 5 && y > 54 ? '#cc7a40' : tinge(GIR[0], q); return tinge(GIR[0], q + (x > 108 && y < 80 ? .7 : 0)); }, { edge: .8, soft: 5, line: 3.4 }), g = g0.getContext('2d'), p = (x, y, w, h, k) => box(g, Math.round(x), Math.round(y), Math.round(w), Math.round(h), k);
-  for (let i = 0; i < 34; i++) { const t = i / 33, x = 34 - t * 28 + (hash(i, 7) * 3), y = 56 + t * 104; p(x, y, 5, 4, i % 3 ? '#8a4a30' : '#5c2e2e'); p(x - 2, y + 1, 3, 2, '#5c2e2e'); }
-  if (blink) { p(64, 50, 13, 2, '#3a2434'); p(62, 48, 3, 2, '#3a2434'); } else { p(64, 45, 12, 8, OUT); p(65, 46, 10, 6, '#5a3a34'); p(68, 45, 6, 7, '#241c28'); p(71, 46, 2, 2, '#ffffff'); p(63, 43, 14, 2, '#3a2434'); } for (const [x, y] of [[61, 41], [64, 40], [68, 39], [73, 40]]) p(x, y, 2, 3, '#3a2434'); p(78, 50, 2, 3, '#aa572c'); p(113, 66, 5, 3, '#5c3a40'); p(112, 68, 3, 2, '#5c3a40'); for (let i = 0; i < 34; i++) p(84 + i, 80 + Math.sin(i * .1) * 3 - (i > 26 ? (i - 26) * .3 : 0), 1, 2 + (chew && i > 8 ? c : 0), '#5c3a40');
-  if (tongue) { p(116, 80, 9, 5, '#5a4470'); p(122, 78, 6, 5, '#6c5488'); p(116, 80, 9, 1, '#9880b0'); } return g0;
+// k is its size, so it can also lean into a photo
+function giraffeHeadArt({ chew = 0, blink = 0, tongue = 0, k = 1 } = {}) {
+  const W = 132, H = 176, g = sheet(Math.ceil(W * k), Math.ceil(H * k)), c = chew * 3, C = ['#fff8e6', '#f8e6c0', '#e8c894', '#c89a68', '#9a6c4c'], R = ['#f8b468', '#e68a3c', '#c86a2c', '#9a4a28', '#6a302a'], D = ['#8a6a58', '#4e3634', '#33222c'];
+  // a smooth outline through some points, filled in with flat colour, or with ink(x, y, u), where u runs 0 to 1 across it
+  const fill = (pts, col, soft = 1) => {
+    const V = [], n = pts.length; for (let i = 0; i < n; i++) { const [a, b, d, e] = [-1, 0, 1, 2].map(q => pts[(i + q + n) % n]); for (let s = 0; s < 8; s++) { const t = s / 8, q = j => soft ? .5 * (2 * b[j] + (d[j] - a[j]) * t + (2 * a[j] - 5 * b[j] + 4 * d[j] - e[j]) * t * t + (3 * b[j] - a[j] - 3 * d[j] + e[j]) * t ** 3) : b[j] + (d[j] - b[j]) * t; V.push([q(0) * k, q(1) * k]); } }
+    for (let y = 0; y < H * k; y++) { const X = []; for (let i = 0; i < V.length; i++) { const [x0, y0] = V[i], [x1, y1] = V[(i + 1) % V.length], Y = y + .5; if (y0 <= Y !== y1 <= Y) X.push(x0 + (Y - y0) / (y1 - y0) * (x1 - x0)); } X.sort((a, b) => a - b); for (let i = 0; i + 1 < X.length; i += 2) { const a = Math.round(X[i]), z = Math.round(X[i + 1]); if (typeof col === 'string') box(g, a, y, z - a, 1, col); else for (let x = a; x < z; x++) { const o = col(x / k, y / k, (x - a) / (z - a)); if (o) box(g, x, y, 1, 1, o); } } }
+  }, p = (x, y, w, h, col) => box(g, Math.round(x * k), Math.round(y * k), Math.max(1, Math.round(w * k)), Math.max(1, Math.round(h * k)), col);
+  const line = (pts, w, col) => { for (let i = 0; i + 1 < pts.length; i++) { const [a, b] = pts[i], [d, e] = pts[i + 1], n = Math.ceil(Math.hypot(d - a, e - b) * k); for (let s = 0; s <= n; s++) p(a + (d - a) * s / n, b + (e - b) * s / n, w, w, col); } };
+  const cell = (x, y, s) => { const i = Math.floor(x / s), j = Math.floor(y / s); let a = 99, b = 99, w = 0; for (let v = -1; v < 2; v++) for (let u = -1; u < 2; u++) { const e = Math.hypot((i + u + .5 + (hash(i + u, j + v + 3) - .5) * .7) * s - x, ((j + v + .5 + (hash(j + v, i + u + 43) - .5) * .7) * s - y) * .8); if (e < a) { b = a; a = e; w = i + u + (j + v) * 9; } else if (e < b) b = e; } return [b - a, w]; };
+  // the far ear and the far horn, behind the head
+  fill([[78, 40], [88, 24], [101, 13], [112, 11], [111, 22], [102, 35], [90, 44]], C[1]); fill([[86, 36], [95, 24], [106, 16], [104, 25], [96, 34]], D[1]); fill([[88, 35], [96, 28], [101, 25], [96, 33]], C[3]);
+  fill([[69, 36], [68, 18], [69, 10], [79, 10], [80, 20], [83, 38]], R[2], 0); fill([[69, 36], [68, 18], [69, 10], [72, 10], [73, 36]], R[1], 0);
+  // the neck, with patches like dry mud, bright on the left and dark on the right
+  fill([[-6, 190], [4, 150], [16, 116], [28, 84], [40, 66], [66, 76], [75, 96], [79, 128], [86, 156], [94, 190]], (x, y, u) => { const [e, w] = cell(x - y * .22, y, 25), t = u < .16 ? 0 : u < .5 ? 1 : u < .78 ? 2 : 3; return e > 3.4 ? R[Math.min(4, t + (hash(w, 5) > .6 ? 1 : 0) + (e < 5.4 ? 1 : 0))] : C[t]; }); fill([[44, 92], [58, 100], [72, 98], [75, 106], [76, 118], [70, 118], [60, 112]], (x, y) => { const [e] = cell(x - y * .22, y, 25); return e > 3.4 ? R[4] : C[4]; });
+  // the mane, short and stiff
+  const back = y => { const E = [[60, 42], [66, 40], [84, 28], [116, 16], [150, 4], [178, -5]]; let i = 0; while (i < 4 && y > E[i + 1][0]) i++; const [a, b] = E[i], [d, e] = E[i + 1]; return b + (e - b) * (y - a) / (d - a); };
+  for (let y = 56; y < 178; y++) { const x = back(Math.max(60, y)), n = Math.floor(y / 5), jag = (y % 5) * .9 + hash(n, 71) * 2; p(x - 4 + jag * .8, y, 11 - jag * .8, 1.2, n % 3 ? R[4] : D[1]); p(x + 5, y, 2.4, 1.2, hash(n, 72) > .5 ? R[3] : R[4]); if (hash(y, 73) > .8) p(x + 1, y, 3, 1, R[3]); }
+  // the lower jaw, which does the chewing
+  fill([[66, 82], [86, 84], [104, 84], [118, 86 + c], [117, 96 + c], [106, 101 + c], [92, 97 + c * .7], [76, 96]], (x, y) => y > 94 + c * .7 ? R[3] : x > 104 ? C[2] : C[3]);
+  // the face: cream all over, then a warm stripe from the horns down the nose, folded in the middle so one side is in shade
+  fill([[38, 52], [44, 36], [58, 27], [74, 27], [87, 36], [99, 50], [110, 60], [121, 66], [127, 77], [124, 87], [113, 90], [98, 87], [86, 93], [70, 99], [52, 95], [40, 82], [35, 66]], (x, y) => { const low = y - 88 + (x - 60) * .12; return low > 3 ? C[3] : low > -3 ? C[2] : x < 41 ? C[2] : C[1]; });
+  fill([[45, 58], [52, 50], [62, 60], [78, 62], [92, 70], [84, 82], [68, 84], [52, 80]], C[0]); fill([[104, 66], [114, 64], [122, 70], [122, 80], [112, 83], [102, 78]], C[0]);
+  fill([[43, 42], [50, 31], [62, 26], [75, 28], [87, 37], [98, 50], [109, 62], [104, 67], [93, 61], [82, 51], [70, 43], [56, 42], [47, 50]], R[1]); fill([[70, 30], [78, 31], [88, 39], [99, 52], [109, 62], [105, 64], [94, 55], [83, 45]], R[3]); fill([[50, 36], [60, 30], [70, 31], [80, 41], [91, 53], [84, 50], [72, 40], [60, 37]], R[0]); line([[74, 34], [84, 46], [96, 58]], 1, R[2]); line([[48, 44], [56, 39], [64, 39]], 1, R[2]);
+  // the cheekbone and little spots
+  line([[86, 60], [95, 70], [98, 80]], 1, C[3]); line([[84, 60], [92, 69]], 2, C[2]); line([[44, 70], [48, 82], [58, 90]], 1, C[3]); for (const [x, y, w] of [[50, 66, 4], [57, 72, 5], [65, 69, 3], [54, 81, 4], [63, 80, 5], [72, 76, 4], [70, 86, 4], [80, 84, 3], [46, 74, 3], [78, 70, 2]]) { p(x, y, w, w * .8, R[2]); p(x, y, w * .6, 1, R[1]); }
+  // the near ear and the near horn, in front, with a dark line where they overlap the head
+  fill([[46, 56], [30, 58], [15, 52], [5, 39], [2, 26], [14, 26], [30, 33], [42, 43]], R[4]); fill([[44, 41], [46, 24], [58, 20], [61, 24], [65, 38]], R[3], 0); line([[46, 97], [60, 101], [74, 98], [84, 95]], 1.4, R[4]);
+  fill([[44, 54], [30, 56], [16, 50], [6, 38], [2, 26], [14, 27], [29, 34], [41, 44]], C[1]); fill([[40, 49], [28, 49], [17, 43], [9, 33], [20, 35], [32, 41]], D[1]); fill([[38, 50], [28, 51], [18, 46], [28, 45]], C[3]); line([[14, 34], [24, 40], [34, 45]], 1, D[0]); line([[4, 27], [16, 29], [30, 36]], 1, C[0]);
+  fill([[46, 40], [47, 20], [46, 12], [58, 11], [59, 22], [63, 36]], R[1], 0); fill([[46, 40], [47, 20], [46, 12], [50, 12], [51, 38]], R[0], 0); fill([[56, 12], [58, 11], [59, 22], [63, 36], [59, 36]], R[3], 0);
+  for (const [x, w] of [[44, 15], [67, 14]]) { fill([[x, 15], [x - .5, 6], [x + 3, 2], [x + w - 3, 2], [x + w + .5, 6], [x + w, 15]], D[1], 0); p(x + w - 4, 5, 4, 9, D[2]); p(x + 2, 4, 2, 6, D[0]); p(x + 5, 4, 2, 2, '#b89a88'); }
+  // a sleepy eye under a heavy lid, with very long lashes. The other eye is just a lash past the edge of the nose
+  if (blink) { line([[62, 56], [70, 58], [79, 55]], 2, D[2]); fill([[60, 48], [70, 46], [80, 50], [78, 55], [70, 56], [62, 55]], R[1]); } else { fill([[60, 52], [66, 47], [75, 47], [82, 53], [76, 59], [67, 59]], D[2]); fill([[65, 52], [70, 50], [76, 52], [73, 57], [67, 57]], '#7a4630'); p(68, 51, 6, 6, '#1c1420'); p(72, 51, 2.4, 2.4, '#ffffff'); p(68, 55, 1.4, 1.4, '#c8a088'); fill([[59, 49], [66, 43], [76, 44], [83, 51], [75, 49], [66, 49]], R[3]); line([[60, 51], [67, 48], [76, 49], [83, 54]], 1.6, D[2]); line([[64, 61], [72, 62], [79, 59]], 1, C[3]); }
+  for (const [a, z] of [[62, 56], [58, 54], [80, 86], [83, 89]]) line([[a, blink ? 56 : 52], [z, (blink ? 60 : 49) + (a > 70 ? 1 : 0)]], 1.4, D[2]); line([[92, 42], [97, 39]], 1.6, D[2]); line([[94, 45], [100, 43]], 1.6, D[2]);
+  // the nose and the mouth
+  fill([[108, 68], [114, 67], [118, 71], [115, 74], [110, 73]], D[1]); line([[107, 66], [113, 65]], 1, C[3]); p(111, 69, 2, 1, D[0]); line([[126, 80], [120, 86], [108, 88], [97, 84], [90, 80]], 1.6, D[1]); if (c) line([[118, 87 + c], [106, 90 + c], [96, 87 + c * .5]], 2, D[2]); for (const [x, y] of [[112, 79], [117, 78], [115, 82], [107, 81]]) p(x, y, 1, 1, C[3]);
+  if (tongue) { fill([[112, 87], [122, 85], [131, 88], [130, 95], [122, 94]], '#5a4470'); line([[114, 87], [122, 86], [129, 89]], 1, '#9880b0'); } return finish(g, .02, .1, .86);
 }
 
 /* ---------- Dogs ---------- */
