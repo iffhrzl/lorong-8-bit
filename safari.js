@@ -201,31 +201,50 @@ const HIP = ['#ccb0ac', '#a4888c', '#846a74', '#665260', '#4e3e50', '#3a2e40'], 
 // A hippo's head, for the one in the water and the one on the grass. x, y is the middle of the skull. It has small round ears, eyes that stick up, a dip, and then a very big, soft nose.
 // It gives back the parts, and what is painted on them. yawn opens its enormous mouth
 function hippoHead(x, y, yawn = 0, chew = 0) {
-  const at = L => L.map(([a, b, c, d, e, f, ...more]) => [x + a, y + b, c, x + d, y + e, f, ...more]), P = yawn ? at([[0, 0, 12.6, 5, -3, 11, 4, 1], [6, -5, 10, 20, -15, 7.6, 5, 1], [20, -15, 7.8, 27, -17, 7, 6, 4], [0, 8, 10.4, 20, 13, 6.6, 3, 2], [20, 13, 6.8, 27, 11.4, 5.8, 4, 2], [-9, -11, 3.2, -10, -13, 3, 9, 6], [2, -12, 4, 3, -13, 3.8, 8, 3]])
+  const at = L => L.map(([a, b, c, d, e, f, ...more]) => [x + a, y + b, c, x + d, y + e, f, ...more]), P = yawn ? []
     : at([[0, 0, 13, 6, 1, 11.4, 4, 1], [6, 1, 11, 18, 4, 8.8, 4, 1], [22, 5.6, 9.8, 28, 7.4, 9.4, 7, 4], [3, 9 + chew * .4, 9, 22, 14.4 + chew, 6.4, 3, 2], [-8, -11, 3.3, -9, -13, 3.2, 9, 6], [4, -10, 4.4, 5, -11, 4, 8, 3]]);
   const paint = (g, k) => {
     const p = (a, b, w, h, c) => box(g, Math.round((x + a) * k), Math.round((y + b) * k), Math.max(1, Math.round(w * k)), Math.max(1, Math.round(h * k)), c), sh = (L, c) => shapeOn(g, k, L.map(([a, b]) => [x + a, y + b]), c), ln = (L, c, w = 1) => strokeOn(g, k, L.map(([a, b]) => [x + a, y + b]), c, w);
-    if (yawn) {
-      sh([[7, 3], [13, -5], [22, -9], [31, -11], [30, -4], [29, 7], [20, 9], [11, 8]], '#8a3448'); sh([[12, 2], [16, -4], [23, -7.6], [30, -9.6], [29, -3], [27, 4], [18, 6]], '#d8707c'); sh([[12, 6], [18, 3], [27, 3.4], [29, 6.4], [21, 8.6]], '#f4a8a8'); for (const [a, b, h] of [[15, 1, 3], [19, 2, 3]]) p(a, b, 2, h, '#fff0d0'); for (const [a, b, h] of [[25, -1, 8], [29.4, .6, 6]]) { p(a, b, 2.6, h, '#fffaf0'); p(a + 1.6, b + 1, 1, h - 1, '#d8c094'); } for (const [a, b] of [[24, -9.6], [28.4, -10.6]]) p(a, b, 2.2, 3.6, '#fff0d0');
-      p(1.6, -15, 2.8, 2.6, OUT); p(3, -15, 1, 1, '#ffffff'); ln([[-.6, -12], [2, -11], [5, -12.6]], '#e8a898'); p(26, -23, 2.6, 1.6, '#3a2430'); ln([[5, 6], [8, 9], [14, 12]], HIPPINK[3]);
+    if (yawn) { g.drawImage(hippoYawn(k), Math.round((x - 18) * k), Math.round((y - 38) * k)); return;
     } else {
       // the smile goes all the way back into the cheek
       ln([[35, 13.4], [29, 16.6], [21, 14.4], [14, 8.6], [10, 5.4]], '#4a3444'); ln([[12.6, 3], [15, 6], [16, 9.6]], HIPPINK[2]); p(24.4, -3, 3.4, 2.2, '#3a2430'); p(24.4, -4, 3.4, 1, HIP[0]); p(31, -.6, 2.4, 2.2, '#3a2430'); p(31, -1.6, 2.4, 1, HIP[0]); for (const [a, b] of [[27, 6], [31, 5], [29, 10], [33, 8.6], [24, 9]]) p(a, b, 1, 1, '#4a3444');
       p(4.4, -12, 3, 2.8, OUT); p(6, -12, 1, 1, '#ffffff'); ln([[1.4, -11], [3.4, -13.4], [8, -13]], '#f0b4a0'); ln([[2.6, -8.4], [5.4, -7.6], [8.6, -9]], '#cc8880');
-    } const E = yawn ? [-10, -13] : [-9, -13]; sh([[E[0] - 1.8, E[1] - .6], [E[0], E[1] - 2], [E[0] + 1.8, E[1]], [E[0] + .8, E[1] + 2.4], [E[0] - 1, E[1] + 2]], '#7c4450');
+    } const E = [-9, -13]; sh([[E[0] - 1.8, E[1] - .6], [E[0], E[1] - 2], [E[0] + 1.8, E[1]], [E[0] + .8, E[1] + 2.4], [E[0] - 1, E[1] + 2]], '#7c4450');
   };
   return { P, paint };
 }
+// The same head with its mouth wide open: the top jaw swings up in one long curve, the roof of the mouth is an arch with soft ridges, and the bottom jaw is a broad scoop with curved tusks
+const yawnPics = {}, hippoYawn = k => yawnPics[k] ||= (() => {
+  const g = sheet(Math.ceil(68 * k), Math.ceil(62 * k)), at = L => L.map(([a, b]) => [a + 18, b + 38]), sh = (L, c) => shapeOn(g, k, at(L), c), ln = (L, c, w = 1) => strokeOn(g, k, at(L), c, w), p = (a, b, w, h, c) => box(g, Math.round((a + 18) * k), Math.round((b + 38) * k), Math.max(1, Math.round(w * k)), Math.max(1, Math.round(h * k)), c);
+  const skin = (X, Y) => { const x = X - 18, y = Y - 38, n = haze(X * .13, Y * .13, 75), cheek = Math.hypot((x - 1) / 1.3, y - 8) / 11 + (haze(X * .5, Y * .3, 78) - .5) * .5; let q = 2 + (y + 14) * .055 + Math.max(0, x - 20) * .05 + (n > .66 ? .6 : n < .32 ? -.5 : 0); if (y < -18) q = .7 + (y + 32) * .16 + Math.max(0, x - 28) * .16 + (n > .66 ? .5 : 0); return cheek < .8 ? mix(tinge(HIP, q), tinge(HIPPINK, q), cheek < .5 ? .7 : .4) : tinge(HIP, q); };
+  // the far side of the bottom lip, then the whole head in one curve from the neck, over the eye and up to the nose
+  sh([[-13, 22], [-15, 6], [-12, -5], [-6, -12], [1, -14.6], [7, -18], [11, -25], [17, -31.4], [25, -34], [33, -33], [39.6, -28], [41.6, -21], [39.4, -15], [34, -12.6], [28.4, -13.4], [24, -9], [22.4, -2], [24, 5], [30, 8.6], [38, 7.6], [44, 5.6], [47.4, 8], [46.6, 13], [41, 17.6], [30, 21], [12, 24]], skin);
+  // inside: pink cheeks stretched between the jaws, a darker throat, and the arch of the roof
+  sh([[8.6, 7], [7.6, -2], [10.4, -12], [15.6, -21], [22.6, -26.6], [30.4, -27.6], [36.4, -24.4], [38, -19.6], [35.4, -15.6], [30, -15], [26, -14], [22.6, -8.6], [21, -1.6], [22.8, 6], [29.4, 9.8], [38, 8.8], [43.6, 7.4], [44, 10], [39, 13.4], [29, 15.6], [18, 15], [11.6, 12]], '#f0b0a4');
+  sh([[10.6, 5], [9.8, -3], [12.6, -12], [18, -19.6], [23, -22.4], [25.4, -19.6], [22, -13.6], [19, -7], [18.4, 0], [20.4, 6.6], [17, 10], [13, 9]], '#d47c84'); sh([[12.4, 3.4], [12, -4], [14.6, -11.6], [18.4, -15], [19.6, -11.4], [17.4, -5], [17.2, 1.4], [18.4, 6], [15.4, 7]], '#a04858'); sh([[13.8, 2], [13.6, -4], [15.6, -9.4], [17.4, -9], [16.2, -3.4], [16.4, 2.6]], '#662438');
+  for (const [a, b, c, d, e, f] of [[17, -20.6, 20.6, -18.6, 23, -14.6], [20.4, -23.4, 24.4, -21, 26.4, -16.4], [24.4, -25.4, 28.4, -22.6, 29.4, -17], [28.8, -26, 32, -22.8, 32.4, -17.4]]) ln([[a, b], [c, d], [e, f]], '#dc9490'); ln([[16.4, -21.4], [22.6, -26], [30.4, -27], [36, -24]], '#fcd4c8');
+  // the tongue, lying in the scoop, and a pale gum along the front
+  sh([[16, 11], [20.6, 8.4], [26.6, 9.6], [32, 11.4], [30, 14], [22, 14.4]], '#e08c90'); sh([[18, 10.8], [21.4, 9.2], [26.4, 10.2], [29, 11.4], [23, 11.8]], '#f8c0b8'); ln([[30, 14.6], [38, 12.6], [43, 9.4]], '#fcd8c8');
+  // curved tusks below, short pegs above
+  const tusk = (L, D) => { sh(L, '#fff4d4'); ln(D, '#d8a868'); }; tusk([[20.4, 11], [18, 6.4], [16.6, 1], [18.6, 1.4], [21.6, 5], [24, 10.6]], [[22.6, 10], [20.6, 5.4], [18.4, 2]]); tusk([[37, 10.4], [35.4, 4.4], [35.6, -2], [37.6, -5.4], [38.8, -1], [39.6, 4], [41, 9.6]], [[40, 9], [38.6, 3], [37.8, -3]]); for (const [a, b] of [[27.4, 9.4], [31.4, 9]]) { p(a, b, 2.2, 4, '#fff4d4'); p(a + 1.2, b + 1, 1, 3, '#d8a868'); } for (const [a, b, h] of [[27.6, -16.6, 3], [33, -18, 4.6]]) { p(a, b, 2.4, h, '#fff4d4'); p(a + 1.4, b + 1, 1, h - 1, '#d8a868'); }
+  // nostrils on two soft bumps, bristles, and the eye
+  sh([[19.4, -31.6], [22, -35], [25.6, -34.6], [26.4, -32]], HIP[1]); sh([[29, -32.6], [31.6, -35.4], [35, -34], [35.4, -31]], HIP[1]); p(21.6, -33.6, 3, 1.8, '#3a2430'); p(31.2, -33.8, 3, 1.8, '#3a2430'); for (const [a, b] of [[14, -25], [17.6, -28], [37.6, -25], [39.4, -21], [28, -30.6]]) p(a, b, 1, 1, '#3e2e3c');
+  sh([[-5, -10], [-3.6, -14.6], [.6, -17], [4.6, -15], [5.6, -10.4], [1, -8.6]], HIPPINK[1]); sh([[-3.4, -10.4], [-2.4, -13.6], [.6, -14.8], [3.6, -13.2], [4, -10.4]], HIPPINK[2]); ln([[-3.4, -13], [.4, -15.2], [4, -13.6]], HIP[3]); p(-.8, -13.6, 3.6, 3.4, OUT); if (k > .8) p(1, -13.6, 1.2, 1.2, '#ffffff');
+  sh([[-15, -5], [-17.4, -9], [-15.4, -13.6], [-11, -13], [-9, -8.6], [-11, -4.6]], HIPPINK[2]); sh([[-14, -6.4], [-15.4, -9], [-14, -11.6], [-11.8, -11], [-11, -8.4], [-12, -6.2]], '#7c4450'); return finish(g, .03, .1, .82);
+})();
 // Brown-grey on top and pink underneath, with the pink fading in. line is where it starts
 const hippoSkin = (x, y, m, q, line) => { const n = haze(x * .12, y * .12, 75), v = haze(x * .5, y * .16, 78); if (m === 6 || m === 3) return tinge(HIPPINK, q + (m === 6 ? .4 : 1)); if (n > .68) q += .5; const pink = m === 2 ? 1 : m === 4 ? -.2 : Math.min((y - line) / 9, (line + 17 - y) / 9) + (v - .5) * 1.1;   // the feet are brown again
   return pink > .55 ? tinge(HIPPINK, q + .3) : pink > .2 ? mix(tinge(HIP, q), tinge(HIPPINK, q), .5) : tinge(HIP, q); };
 // Most of a hippo stays under the water: you see its back, its ears, its eyes and the top of its nose. When it yawns it lifts its head out
 function hippoArt(f = 0, yawn = 0, k = .8) {
-  const line = 50, { P: H, paint } = hippoHead(66, yawn ? 37 : 43, yawn), P = [[22, 54, 14, 40, 50, 17, 0, 1], [40, 50, 17, 60, 46, 13, 0, 1], ...H];
-  const c = clay(112, 72, P, (x, y, m, q) => hippoSkin(x, y, m, q, 48), { k, edge: .8 }), g = c.getContext('2d'); paint(g, k); strokeOn(g, k, [[53, 36], [55.6, 42], [55, 50]], HIP[4]);
-  // it is darker where it goes under, and a little of it shines through the water
-  const Y = Math.round(line * k); g.globalCompositeOperation = 'source-atop'; box(g, 0, Y - 3, c.width, 1, '#3a2e4038'); box(g, 0, Y - 2, c.width, 2, '#2c6a8466'); g.globalCompositeOperation = 'source-over'; const under = g.getImageData(0, Y, c.width, Math.min(c.height - Y, Math.round(9 * k))), D = under.data; for (let i = 3; i < D.length; i += 4) { const y = (i >> 2) / c.width | 0, x = (i >> 2) % c.width; if (D[i]) { D[i - 3] = D[i - 3] * .3 + 30; D[i - 2] = D[i - 2] * .3 + 74; D[i - 1] = D[i - 1] * .3 + 100; D[i] = (x + y * 2) % 7 < 2 ? 40 : 150 - y * 17; } }
-  onWater(g, Math.round(56 * k), Y, Math.round(74 * k), f); const w = sheet(c.width, c.height), u = sheet(c.width, c.height); u.putImageData(under, 0, Y); w.drawImage(u.canvas, 0, 0); w.drawImage(c, 0, 0); return w.canvas;
+  const line = 60, W = 132, { P: H, paint } = hippoHead(76, yawn ? 45 : 53, yawn), P = [[32, 64, 14, 50, 60, 17, 0, 1], [50, 60, 17, 70, 56, 13, 0, 1], ...H], c = clay(W, 82, P, (x, y, m, q) => hippoSkin(x, y, m, q, 58), { k, edge: .8 }), g = c.getContext('2d'); if (!yawn) strokeOn(g, k, [[63, 46], [65.6, 52], [65, 60]], HIP[4]); paint(g, k);
+  // the water goes round it in a curve, not in a straight line. Below that curve a little of the hippo shines through, and fades
+  const w = c.width, h = c.height, d = g.getImageData(0, 0, w, h), D = d.data, mid = (yawn ? 68 : 66) * k, half = (yawn ? 56 : 51) * k, edge = x => { const u = (x - mid) / half; return line * k + (u * u < 1 ? Math.sqrt(1 - u * u) * 6.5 * k : 0) - 2 * k; };
+  for (let x = 0; x < w; x++) { const e = Math.round(edge(x)); for (let y = e - 2; y < h; y++) { const i = (y * w + x) * 4; if (!D[i + 3]) continue; const t = y < e ? .45 : .78; D[i] += (30 - D[i]) * t; D[i + 1] += (96 - D[i + 1]) * t; D[i + 2] += (122 - D[i + 2]) * t; if (y >= e) D[i + 3] = Math.max(0, 170 - (y - e) * 22 / k); } } g.putImageData(d, 0, 0);
+  // rings, one inside the other, that grow and fade. The back half of each goes behind the hippo
+  const out = sheet(w, h), ring = (o, rx, ry, col, from, to, gap) => { const n = Math.ceil(rx * 5); let last = ''; for (let i = 0; i < n; i++) { const a = from + (to - from) * i / n; if (gap && Math.sin(a * gap + f * .8) > .72) continue; const x = Math.round(mid + Math.cos(a) * rx), y = Math.round((line - 1) * k + Math.sin(a) * ry), key = x + ',' + y; if (key !== last) box(o, x, y, 1, 1, col); last = key; } };
+  const R = [[half + 1 + f * .8, 7.4 * k + f * .3, '#f4fcffd8', 0], [half + 5 + f * 1.4, 11 * k + f * .5, '#d4f0f6a8', 5], [half + 9 + f * 1.4, 15 * k + f * .5, '#c4e8f078', 4]].map(q => [Math.min(q[0], w / 2 - 1), ...q.slice(1)]); for (const [rx, ry, col, gap] of R) ring(out, rx, ry, col, Math.PI, 6.283, gap); out.drawImage(c, 0, 0); for (const [rx, ry, col, gap] of R) ring(out, rx, ry, col, 0, Math.PI, gap); return out.canvas;
 }
 // Flamingos: up looks around, down is feeding with its head upside down, and one leg is usually tucked away
 function flamingoArt(down = 0, f = 0) {
