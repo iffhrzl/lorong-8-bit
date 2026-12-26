@@ -45,7 +45,7 @@ const cleanChat = t => Array.from(String(t ?? '').slice(0, 400).replace(/[\p{Cc}
 // An outfit is a short list of words and colours. The game checks them again before it draws anything.
 function cleanLook(a) {
   const out = {}; if (!a || typeof a !== 'object') return out;
-  for (const [k, v] of Object.entries(a).slice(0, 32)) if (/^[a-zA-Z]{1,12}$/.test(k) && typeof v === 'string' && /^[#\w-]{0,12}$/.test(v)) out[k] = v;
+  for (const [k, v] of Object.entries(a).slice(0, 40)) if (/^[a-zA-Z]{1,12}$/.test(k) && typeof v === 'string' && /^[#\w-]{0,12}$/.test(v)) out[k] = v;
   return out;
 }
 const cleanPlace = p => Array.isArray(p) ? [ROOMS.includes(p[0]) ? p[0] : 'town', int(p[1], 0, 1900), int(p[2], 0, 1420), int(p[3], 0, 3), int(p[4], 0, 1), int(p[5], 0, 9)] : ['town', 420, 716, 0, 0, 0];

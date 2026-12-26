@@ -1,6 +1,7 @@
-// Your cat: a small one that follows you around and comes along to the arcade. It is only for company, and never changes how a game goes.
+// Your pet, a cat or a dog: a small one that follows you around and comes along to the arcade. It is only for company, and never changes how a game goes.
 
-const petOut = a => a?.pet === 'cat' && a.petOut !== 'no';   // you have a cat, and it is coming with you
+const petOut = a => (a?.pet === 'cat' || a?.pet === 'dog') && a.petOut !== 'no';   // you have a pet, and it is coming with you
+const dogPic = (a, pose, f = 0, k) => dogArt({ fur: a.dogCol, coat: a.dogCoat, tag: a.dogTag }, pose, f, k);   // drawn in safari.js, with the other animals
 
 function petPaint(a, pose, f) {
   const c = a.petCol, d = dk(c, .28), w = '#fff6e8', eye = a.petEye, coat = a.petCoat, rest = pose === 'rest', step = pose === 'up' || pose === 'down', sit = pose === 'sit' || pose === 'down' || rest, back = pose === 'back' || pose === 'up';
@@ -35,9 +36,10 @@ function petPaint(a, pose, f) {
   return finish(g, .1, .18, .84);
 }
 const petSets = new Map();
-// The pictures for one cat, drawn once: walking, sitting, jumping, resting beside you with a wiggling tail, and the same with its back to you. null when there is no cat to show.
-function petArt(a) {
-  if (!petOut(a)) return null; const id = [a.petCol, a.petCoat, a.petEye].join();
+// The pictures for one pet, drawn once: walking, sitting, jumping, resting beside you with a wiggling tail, and the same with its back to you. null when there is no pet to show.
+function petArt(a, small) {   // small is for the arcade, where a whole dog would hide the player
+  if (!petOut(a)) return null; const dog = a.pet === 'dog', k = small ? .46 : .6, id = dog ? ['dog', k, a.dogCol, a.dogCoat, a.dogTag].join() : [a.petCol, a.petCoat, a.petEye].join(), two = p => [dogPic(a, p, 0, k), dogPic(a, p, 1, k)], eight = p => Array.from({ length: 8 }, (_, f) => dogPic(a, p, f, k));
+  if (dog && !petSets.has(id)) { if (petSets.size > 40) petSets.clear(); petSets.set(id, { dog, walk: two('walk'), sit: two('sit'), jump: [dogPic(a, 'jump', 0, k)], up: two('up'), down: two('down'), rest: eight('rest'), back: eight('back') }); }
   if (!petSets.has(id)) { if (petSets.size > 40) petSets.clear(); petSets.set(id, { walk: [petPaint(a, 'walk', 0), petPaint(a, 'walk', 1)], sit: [petPaint(a, 'sit', 0), petPaint(a, 'sit', 1)], jump: [petPaint(a, 'jump', 0)], up: [petPaint(a, 'up', 0), petPaint(a, 'up', 1)], down: [petPaint(a, 'down', 0), petPaint(a, 'down', 1)], rest: Array.from({ length: 8 }, (_, f) => petPaint(a, 'rest', f)), back: Array.from({ length: 8 }, (_, f) => petPaint(a, 'back', f)) }); }
   return petSets.get(id);
 }

@@ -28,7 +28,7 @@ Or fly to Egypt, where the Nile bends round a temple, a market and three pyramid
 
 ![Kenya: the towers of Nairobi behind a row of trees, a market, a safari lodge with a jeep, elephants, giraffes, zebras and flamingos round a waterhole, lions asleep on a rock, and Kilimanjaro at the back](pictures/kenya.png)
 
-Or fly to Kenya, where Nairobi stands right beside the wild animals. Drive the safari jeep and photograph all eight animals on the list, feed the patients at the rescue centre (each one likes something different), and follow Asali, the ranger's golden retriever, to find a lost baby elephant called Kito, then walk him back to his family. He hides somewhere new when you look again. There is a market for souvenirs, mandazi and milky chai, a photo spot with Kilimanjaro behind you, a lion rock, a baobab, and zebras that trot off when you come too close.
+Or fly to Kenya, where Nairobi stands right beside the wild animals. Drive the safari jeep and photograph all nine animals on the list, feed the patients at the rescue centre (each one likes something different), and follow Asali, the ranger's golden retriever, to find a lost baby elephant called Kito, then walk him back to his family. He hides somewhere new when you look again. There is a market for souvenirs, mandazi and milky chai, a photo spot with Kilimanjaro behind you, a lion rock, a baobab, and zebras that trot off when you come too close.
 
 ## Missions
 
@@ -105,7 +105,7 @@ Open `index.html` in a browser. There is nothing to install or build.
 - Walk up the stairs in Nek Som's house to reach the second floor
 - M rolls the map open and shut, R toggles the rain, N changes the time of day: day, sunset, then night
 - On your first visit you get a surprise look and the wardrobe opens, so you can change it straight away.
-- The wardrobe has a Pet tab: adopt a cat, choose its fur, coat and eyes, and decide whether it comes with you. It follows you around and sits by you in the arcade, without ever affecting a game
+- The wardrobe has a Pet tab: adopt a cat or a dog, choose its fur, coat, and eyes or collar, and decide whether it comes with you. It follows you around and sits by you in the arcade, without ever affecting a game
 - C opens your wardrobe: choose your name, a woman, man, girl or boy, your skin tone, hair or headwear, face, clothes, bag and umbrella. The wardrobe upstairs in Nek Som's house works too
 - F shows who is here, and T, E or Enter opens the chat when friends are around
 - Go up to Nek Som's TV to choose from six channels
@@ -128,13 +128,13 @@ All the art is original and drawn in code, so the game loads no images. The ones
 - `dapur.js` has the kuih talam: what goes in it (`TALAM`) and every step of the cooking.
 - `kek.js` has the cakes and their prices (`KEKS`), the toppings (`TOPS`), the cake you decorate and the furniture in Kedai Kek.
 - `orders.js` has everything people ask for: the random lists, Kak Melur's cards (`CARDS`) and the errands (`ERRANDS`).
-- `pet.js` draws your cat.
+- `pet.js` draws your cat, and picks the pictures for your cat or dog.
 - `splash.js` draws the "mission complete" splash. The list of missions is `missionList` in `game.js`, and `HOW` explains each one.
 - `japan.js` has the Japan map and its art, the colours of each season (`SEASONS`), the flight and the souvenirs. `LANDS` at the end lists what the passport, the map and the missions need to know about each country.
 - `uk.js` has the United Kingdom: its map and art, the buses, the weather, the stamps and the close-ups.
 - `desert.js` draws the bigger scenery in Egypt: the sphinx and the rocks (small 3D shapes turned into pixels by `sculpt`), the far cliffs, the city, masjids, houses, statues, tents and trees.
 - `egypt.js` has Egypt: its map and art, the river traffic, the stamps, and the maze, the symbol wall and the boat ride.
-- `safari.js` draws the animals (rounded parts melted together and lit by `clay`), the ranger's dog, the jeep, the matatu, the towers of Nairobi, the lodge and the baobab.
+- `safari.js` draws the animals (rounded parts melted together and lit by `clay`), the dogs, the jeep, the matatu, the towers of Nairobi, the lodge and the baobab.
 - `kenya.js` has Kenya: its map, the stamps, the safari drive, the rescue centre and the search for Kito.
 - `album.js` keeps your photos in this browser and downloads the ones you pick.
 - `booth.js` has the photo booth: the backdrops (`BACKDROPS`), frames (`FRAMES`), poses and the drawing of the photo.

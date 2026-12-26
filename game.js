@@ -889,7 +889,7 @@ function showTab(n) {
       const d = row('styles');
       for (const [id, name] of Object.entries(w.styles)) {
         const want = w.key === 'body' ? bodyLook(look, id) : { ...look, [w.key]: id };
-        if (T.name === 'Pet') { const c = sheet(26, 24), im = petArt(want); if (im) petAt(c, im.sit[0], 13, 23); else if (!want.pet) for (let i = 0; i < 12; i++) { box(c, 7 + i, 6 + i, 2, 2, '#c8343c'); box(c, 18 - i, 6 + i, 2, 2, '#c8343c'); } picture(d, c.canvas, name, look[w.key] === id, () => { if (look[w.key] !== id) put(want); }); continue; }
+        if (T.name === 'Pet') { const c = sheet(34, 32), im = petArt(want); c.translate(4, 4); if (im) petAt(c, im.sit[0], 13, 26); else if (!want.pet) for (let i = 0; i < 12; i++) { box(c, 7 + i, 6 + i, 2, 2, '#c8343c'); box(c, 18 - i, 6 + i, 2, 2, '#c8343c'); } picture(d, c.canvas, name, look[w.key] === id, () => { if (look[w.key] !== id) put(want); }); continue; }
         // a snug scarf in the little pictures, so it doesn't cover the clothes
         const c = CLOSE[w.key] ? near3(want, w.key) : small(w.key === 'top' ? { ...want, head: isScarf(look.head) ? 'sport' : 'short' } : want, CROPS[w.key]);
         picture(d, c, name, look[w.key] === id, () => { if (look[w.key] !== id) put(want); }, w.key === 'body');
@@ -1490,7 +1490,7 @@ function startButtons(word, extra = []) {
   const go = tokens ? [word, insert, `1 token, you have ${tokens}`] : ['Get tokens', () => { leaveZoom(); const p = who('amir'); goalPerson = p; path = route(beside(p)); }, 'from Abang Amir']; acts([...word === 'Play' ? [go, ...extra] : [...extra, go], ['Step back', leaveZoom, 0, 1]]); $('acts').firstChild.focus({ preventScroll: true });
 }
 function insert() {
-  if (!tokens) return; tokens--; showGoal(); play('token'); const { C } = arc; Object.assign(arc, { G: C.make(Math.min(3, unlucky)), keys: {}, tap: {}, drag: null, end: 0, at: clock }); arc.G.pets = [petArt(saved.look)];
+  if (!tokens) return; tokens--; showGoal(); play('token'); const { C } = arc; Object.assign(arc, { G: C.make(Math.min(3, unlucky)), keys: {}, tap: {}, drag: null, end: 0, at: clock }); arc.G.pets = [petArt(saved.look, 1)];
   ready2(); resumePlay();
 }
 function ready2() { const { C } = arc; for (const b of $('pad').querySelectorAll('button')) b.hidden = !C.pad.includes(b.dataset.p); $('pad').querySelector('[data-p=a]').textContent = C.act; $('pad').style.display = C.pad.length ? '' : 'none'; $('pad').style.justifyContent = C.pad.includes('a') ? '' : 'center'; }
@@ -1731,18 +1731,18 @@ function drawTree(p, x, y, img = p.img) {
 
 function catPose(set, until, c, cx, cy) { const up = clock < until, f = calm ? 0 : Math.floor(clock * (up ? 3 : .9)) & 1, im = set[up ? (loved && loved.c === c && clock - loved.at < 4.5 ? 4 : 2) + f : f]; sprite(im, c.x - 16 - cx, c.y + 3 - im.height - cy, !up && me.x < c.x); }
 const bagArt = shopBag(), boxArt = kuihBox(), cakeBox = kekBox(), hands = new Map(), handOf = b => hands.get(b) || (hands.set(b, handBunch(b)), hands.get(b));
-// Your cat walks a few steps behind, and so do your friends' cats
+// Your pet walks a few steps behind, and so do your friends' pets
 function petStep(dt) {
   for (const p of [me, ...palsHere()]) {
     const look = p === me ? saved.look : p.look; if (!petOut(look)) { p.cat = null; continue; }
     let c = p.cat; const d = c ? Math.hypot(p.x - c.x, p.y - c.y) : 0;
-    if (!c || c.room !== here.id || d > 130) { const x = blocked(p.x - 18, p.y + 2) ? p.x : p.x - 18; c = p.cat = { room: here.id, x, y: p.y + 2, flip: false, walked: 0, rest: 1 }; continue; }
-    if (d > 22) { const go = Math.min(d - 20, (d > 46 ? 190 : 124) * dt); const dx = Math.abs(p.x - c.x), dy = Math.abs(p.y - c.y); if (dy > dx * 1.4) c.way = p.y < c.y ? 'up' : 'down'; else if (dx > dy * 1.1 || !c.way) c.way = 'walk'; c.x += (p.x - c.x) / d * go; c.y += (p.y - c.y) / d * go; c.walked += go; c.rest = 0; if (Math.abs(p.x - c.x) > 3) c.flip = p.x < c.x; } else c.rest += dt;
+    if (!c || c.room !== here.id || d > 130) { const gap = look.pet === 'dog' ? 24 : 18, x = blocked(p.x - gap, p.y + 2) ? p.x : p.x - gap; c = p.cat = { room: here.id, x, y: p.y + 2, flip: false, walked: 0, rest: 1 }; continue; }
+    const near4 = look.pet === 'dog' ? 28 : 22; if (d > near4) { const go = Math.min(d - near4 + 2, (d > 46 ? 190 : 124) * dt); const dx = Math.abs(p.x - c.x), dy = Math.abs(p.y - c.y); if (dy > dx * 1.4) c.way = p.y < c.y ? 'up' : 'down'; else if (dx > dy * 1.1 || !c.way) c.way = 'walk'; c.x += (p.x - c.x) / d * go; c.y += (p.y - c.y) / d * go; c.walked += go; c.rest = 0; if (Math.abs(p.x - c.x) > 3) c.flip = p.x < c.x; } else c.rest += dt;
   }
 }
 function drawPet(p, cx, cy) {
   const c = p.cat, set = petArt(p === me ? saved.look : p.look); if (!c || !set) return; const x = c.x - cx, y = c.y - cy;
-  shadow(x, y, 14); if (c.rest > .25) { const left = c.x < p.x; petAt(g, (p.dir === 'u' ? set.back : set.rest)[calm ? 0 : Math.floor(clock * 6) & 7], x + (left ? -2 : 2), y, left); }   // it looks where you look, and its tail points away from you
+  shadow(x, y, set.dog ? 18 : 14); if (c.rest > .25) { const left = c.x < p.x; petAt(g, (p.dir === 'u' ? set.back : set.rest)[calm ? 0 : Math.floor(clock * 6) & 7], x + (left ? -2 : 2), y, left); }   // it looks where you look, and its tail points away from you
   else petAt(g, set[c.way || 'walk'][Math.floor(c.walked / 6) & 1], x, y, (!c.way || c.way === 'walk') && c.flip);
 }
 const petItems = (cx, cy) => [me, ...palsHere()].filter(p => p.cat).map(p => ({ y: p.cat.y - .5, at: p.cat, go: () => drawPet(p, cx, cy) }));
@@ -2351,7 +2351,7 @@ function goTo(id) {
 }
 function startDuel(seed) {
   const f = friends.get(duel.to); Object.assign(duel, { state: 'on', heard: clock, sent: 0 }); const names = [saved.name || 'Awak', f.name].map(ARKED.plain); if (!duel.host) names.reverse();
-  const G = CABINETS[duel.g].two({ host: duel.host, names, seed, vs: { name: ARKED.plain(f.name), face: f.id } }); G.pets = [petArt(saved.look), petArt(f.look)]; if (!duel.host && duel.g === 'kapcai') G.pets.reverse(); Object.assign(arc, { G, keys: {}, tap: {}, drag: null, end: 0, at: clock }); play('wave'); ready2(); resumePlay();
+  const G = CABINETS[duel.g].two({ host: duel.host, names, seed, vs: { name: ARKED.plain(f.name), face: f.id } }); G.pets = [petArt(saved.look, 1), petArt(f.look, 1)]; if (!duel.host && duel.g === 'kapcai') G.pets.reverse(); Object.assign(arc, { G, keys: {}, tap: {}, drag: null, end: 0, at: clock }); play('wave'); ready2(); resumePlay();
 }
 // Send your side of the game, a few times a second
 function shareDuel() {
@@ -2664,7 +2664,7 @@ function mazeStart() {
 }
 function drawMazeNow() {
   const now = performance.now() / 1000, dt = Math.min(.05, now - (maze.last ?? now)); maze.last = now; const got = walkMaze(maze, dt); if (got === 'lamp') play('switch', 1);
-  if (got === 'found') { screenOn(false); play('win'); tell('The treasure room!', `A golden cat, sitting very straight. ${petArt(saved.look) ? 'Your own cat looks at it, then at you, and expects one too.' : 'It looks exactly like Oyen.'}`); acts([['Try another maze', mazeStart], ['Step back', leaveZoom, 0, 1]]); $('acts').lastChild.focus({ preventScroll: true }); stamp('pyramid'); }
+  if (got === 'found') { screenOn(false); play('win'); tell('The treasure room!', `A golden cat, sitting very straight. ${!petArt(saved.look) ? 'It looks exactly like Oyen.' : saved.look.pet === 'dog' ? 'Your dog barks at it once, just to be sure.' : 'Your own cat looks at it, then at you, and expects one too.'}`); acts([['Try another maze', mazeStart], ['Step back', leaveZoom, 0, 1]]); $('acts').lastChild.focus({ preventScroll: true }); stamp('pyramid'); }
   drawMaze(zg, maze, art.people.you(maze.dir, maze.moving ? 1 + Math.floor(maze.step * 2) % STEPS : 0), null, calm ? 0 : clock);
 }
 addEventListener('keydown', e => { const k = MAZE_KEYS[e.code]; if (!k || !inMaze() || e.ctrlKey || e.metaKey || e.altKey) return; e.preventDefault(); e.stopPropagation(); maze.keys[k] = 1; }, true);
@@ -2700,11 +2700,11 @@ function drawSignsNow() {
 // The safari drive. Hold left or right to drive, and tap an animal (or press Space) to take its photo
 let drive = null; const DRIVE_KEYS = { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r' }, driving = () => zoom?.id === 'safari' && drive && !drive.shot, driveStop = () => { if (drive) drive.keys = {}; };
 function driveStart() {
-  drive = newDrive(); for (const b of $('pad').querySelectorAll('button')) b.hidden = !['l', 'r', 'a'].includes(b.dataset.p); $('pad').querySelector('[data-p=a]').textContent = 'Photo'; $('pad').style.display = ''; $('pad').style.justifyContent = ''; driveOn(1); if (thumbs.matches) news('Photograph all eight animals');
+  drive = newDrive(); for (const b of $('pad').querySelectorAll('button')) b.hidden = !['l', 'r', 'a'].includes(b.dataset.p); $('pad').querySelector('[data-p=a]').textContent = 'Photo'; $('pad').style.display = ''; $('pad').style.justifyContent = ''; driveOn(1); if (thumbs.matches) news('Photograph all nine animals');
 }
 function driveOn(first) {
   drive.shot = null; drive.near = ''; drive.last = null; driveStop(); hotspots([]); screenOn(true); const left = SAFARI.filter(s => !drive.seen.has(s.id)).map(s => s.name.toLowerCase());
-  tell(first ? 'Twende! Let\'s go!' : left.length ? `${drive.seen.size} of ${SAFARI.length} photos` : 'All eight animals!', first ? thumbs.matches ? 'Hold the arrows to drive. Tap an animal to take its photo.' : 'Drive with the left and right arrow keys. Click an animal, or press Space, to take its photo.' : left.length ? `Still to find: ${left.join(', ')}.` : 'Kamau says you are a professional now. Drive around as long as you like.');
+  tell(first ? 'Twende! Let\'s go!' : left.length ? `${drive.seen.size} of ${SAFARI.length} photos` : 'All nine animals!', first ? thumbs.matches ? 'Hold the arrows to drive. Tap an animal to take its photo.' : 'Drive with the left and right arrow keys. Click an animal, or press Space, to take its photo.' : left.length ? `Still to find: ${left.join(', ')}.` : 'Kamau says you are a professional now. Drive around as long as you like.');
   acts([['Step back', leaveZoom, 0, 1]]); $('stage').focus({ preventScroll: true });
 }
 function driveSnap(s) {
@@ -2712,12 +2712,12 @@ function driveSnap(s) {
   const show = kept => { tell(kept ? 'Saved!' : s.name, kept || s.text); acts([['Drive on', () => driveOn()], kept ? ['Open album', albumFromZoom] : ['Save to album', () => { show(keepPhoto(print, s.name)); $('acts').firstChild.focus({ preventScroll: true }); }], ['Step back', leaveZoom, 0, 1]]); }; show(); $('acts').firstChild.focus({ preventScroll: true });
   if (was < SAFARI.length && drive.seen.size === SAFARI.length) { play('win'); stamp('drive'); }
 }
-const driveBest = () => { const l = inView(drive).sort((a, b) => Math.abs(a.x - drive.cam) - Math.abs(b.x - drive.cam)); return l.find(s => !drive.seen.has(s.id)) || l[0]; };
+const driveBest = () => { const t = calm ? 0 : clock, l = inView(drive, t).sort((a, b) => Math.abs(animalAt(a, t) - drive.cam) - Math.abs(animalAt(b, t) - drive.cam)); return l.find(s => !drive.seen.has(s.id)) || l[0]; };
 function drawDriveNow() {
   if (drive.shot) { box(zg, 0, 0, ZW, ZH, '#2a1c40'); zg.drawImage(drive.shot.print.small, 0, 0); if (clock - drive.shot.at < .4 && !calm) { zg.globalAlpha = 1 - (clock - drive.shot.at) * 2.5; box(zg, 0, 0, ZW, ZH, '#ffffff'); zg.globalAlpha = 1; } return; }
-  const now = performance.now() / 1000, dt = Math.min(.05, now - (drive.last ?? now)); drive.last = now; stepDrive(drive, dt); const list = inView(drive), key = list.map(s => s.id).join();
+  const now = performance.now() / 1000, dt = Math.min(.05, now - (drive.last ?? now)); drive.last = now; stepDrive(drive, dt); const list = inView(drive, calm ? 0 : clock), key = list.map(s => s.id).join();
   if (key !== drive.near) { const had = $('hot').contains(document.activeElement); drive.near = key; hotspots(list.map(s => ({ name: `Take a photo: ${s.name.toLowerCase()}`, x: 0, y: 0, w: 10, h: 10, run: () => driveSnap(s) }))); if (had) $('stage').focus({ preventScroll: true }); }
-  [...$('hot').children].forEach((el, i) => { const s = list[i], p = safPic(s.id, 0), x = s.x + 120 - drive.cam, w = p.width, top = s.foot - p.height - (s.id === 'lion' ? 40 : 0); Object.assign(el.style, { left: (x - w / 2) / ZW * 100 + '%', top: Math.max(26, top) / ZH * 100 + '%', width: w / ZW * 100 + '%', height: (s.foot - Math.max(26, top)) / ZH * 100 + '%' }); });
+  [...$('hot').children].forEach((el, i) => { const s = list[i], p = safPic(s.id, 0), x = animalAt(s, calm ? 0 : clock) + 120 - drive.cam, w = p.width, top = s.foot - p.height - (s.id === 'lion' ? 40 : 0); Object.assign(el.style, { left: (x - w / 2) / ZW * 100 + '%', top: Math.max(26, top) / ZH * 100 + '%', width: w / ZW * 100 + '%', height: (s.foot - Math.max(26, top)) / ZH * 100 + '%' }); });
   drawDrive(zg, drive, art.people.you('r', 0), art.people.kamau('r', 0), calm ? 0 : clock);
 }
 addEventListener('keydown', e => { if (!driving() || e.ctrlKey || e.metaKey || e.altKey) return; const k = DRIVE_KEYS[e.code]; if (k) { e.preventDefault(); e.stopPropagation(); drive.keys[k] = 1; } else if (e.code === 'Space' && !e.repeat && !$('acts').contains(document.activeElement)) { e.preventDefault(); e.stopPropagation(); driveSnap(driveBest()); } }, true);
