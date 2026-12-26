@@ -197,13 +197,35 @@ function rhinoArt({ walk = null, graze = 0, tail = 0, baby = 0, k = baby ? .55 :
   const g0 = clay(114, 88, P, (x, y, m, q, t, n, rim) => { if (m === 5) return '#3e3650'; if (m === 4) return tinge(['#f6ecd8', '#d8c8b0', '#a89888', '#786a70'], q); if (m === 6) return tinge(RHI, q + 1.6); if (m === 3) q += 1.5; if (m === 1) { const v = haze(x * .12, y * .14, 74); q += v > .68 ? .7 : 0; if (Math.abs(x - 53 - Math.sin(y * .1) * 3) < .8 && y > 26 && y < 44) q += 1.1; } if (!rim && y > 60 && y < 74 && x < 80 && Math.sin(y * 1.5 + Math.sin(x * .5) * .9) > .78) q += .8; return tinge(RHI, q); }, { k, edge: .8, before: dress }), g = g0.getContext('2d'), p = (x, y, w, h, col) => box(g, Math.round(x * k), Math.round(y * k), Math.max(1, Math.round(w * k)), Math.max(1, Math.round(h * k)), col);
   p(88, 38 + g1 - H, baby ? 5 : 3, baby ? 6 : 3, OUT); p(89, 38 + g1 - H, baby ? 1.6 : .9, baby ? 1.6 : .9, '#ffffff'); return g0;
 }
-const HIP = ['#e8c8c4', '#c49ca4', '#9c7c90', '#765e78', '#584664', '#403450'];
-// Only the top of a hippo shows above the water. yawn opens its enormous mouth
+const HIP = ['#ccb0ac', '#a4888c', '#846a74', '#665260', '#4e3e50', '#3a2e40'], HIPPINK = ['#fcd4c0', '#eaae9c', '#cc8880', '#a0686c', '#744c5a', '#543a4a'];
+// A hippo's head, for the one in the water and the one on the grass. x, y is the middle of the skull. It has small round ears, eyes that stick up, a dip, and then a very big, soft nose.
+// It gives back the parts, and what is painted on them. yawn opens its enormous mouth
+function hippoHead(x, y, yawn = 0, chew = 0) {
+  const at = L => L.map(([a, b, c, d, e, f, ...more]) => [x + a, y + b, c, x + d, y + e, f, ...more]), P = yawn ? at([[0, 0, 12.6, 5, -3, 11, 4, 1], [6, -5, 10, 20, -15, 7.6, 5, 1], [20, -15, 7.8, 27, -17, 7, 6, 4], [0, 8, 10.4, 20, 13, 6.6, 3, 2], [20, 13, 6.8, 27, 11.4, 5.8, 4, 2], [-9, -11, 3.2, -10, -13, 3, 9, 6], [2, -12, 4, 3, -13, 3.8, 8, 3]])
+    : at([[0, 0, 13, 6, 1, 11.4, 4, 1], [6, 1, 11, 18, 4, 8.8, 4, 1], [22, 5.6, 9.8, 28, 7.4, 9.4, 7, 4], [3, 9 + chew * .4, 9, 22, 14.4 + chew, 6.4, 3, 2], [-8, -11, 3.3, -9, -13, 3.2, 9, 6], [4, -10, 4.4, 5, -11, 4, 8, 3]]);
+  const paint = (g, k) => {
+    const p = (a, b, w, h, c) => box(g, Math.round((x + a) * k), Math.round((y + b) * k), Math.max(1, Math.round(w * k)), Math.max(1, Math.round(h * k)), c), sh = (L, c) => shapeOn(g, k, L.map(([a, b]) => [x + a, y + b]), c), ln = (L, c, w = 1) => strokeOn(g, k, L.map(([a, b]) => [x + a, y + b]), c, w);
+    if (yawn) {
+      sh([[7, 3], [13, -5], [22, -9], [31, -11], [30, -4], [29, 7], [20, 9], [11, 8]], '#8a3448'); sh([[12, 2], [16, -4], [23, -7.6], [30, -9.6], [29, -3], [27, 4], [18, 6]], '#d8707c'); sh([[12, 6], [18, 3], [27, 3.4], [29, 6.4], [21, 8.6]], '#f4a8a8'); for (const [a, b, h] of [[15, 1, 3], [19, 2, 3]]) p(a, b, 2, h, '#fff0d0'); for (const [a, b, h] of [[25, -1, 8], [29.4, .6, 6]]) { p(a, b, 2.6, h, '#fffaf0'); p(a + 1.6, b + 1, 1, h - 1, '#d8c094'); } for (const [a, b] of [[24, -9.6], [28.4, -10.6]]) p(a, b, 2.2, 3.6, '#fff0d0');
+      p(1.6, -15, 2.8, 2.6, OUT); p(3, -15, 1, 1, '#ffffff'); ln([[-.6, -12], [2, -11], [5, -12.6]], '#e8a898'); p(26, -23, 2.6, 1.6, '#3a2430'); ln([[5, 6], [8, 9], [14, 12]], HIPPINK[3]);
+    } else {
+      // the smile goes all the way back into the cheek
+      ln([[35, 13.4], [29, 16.6], [21, 14.4], [14, 8.6], [10, 5.4]], '#4a3444'); ln([[12.6, 3], [15, 6], [16, 9.6]], HIPPINK[2]); p(24.4, -3, 3.4, 2.2, '#3a2430'); p(24.4, -4, 3.4, 1, HIP[0]); p(31, -.6, 2.4, 2.2, '#3a2430'); p(31, -1.6, 2.4, 1, HIP[0]); for (const [a, b] of [[27, 6], [31, 5], [29, 10], [33, 8.6], [24, 9]]) p(a, b, 1, 1, '#4a3444');
+      p(4.4, -12, 3, 2.8, OUT); p(6, -12, 1, 1, '#ffffff'); ln([[1.4, -11], [3.4, -13.4], [8, -13]], '#f0b4a0'); ln([[2.6, -8.4], [5.4, -7.6], [8.6, -9]], '#cc8880');
+    } const E = yawn ? [-10, -13] : [-9, -13]; sh([[E[0] - 1.8, E[1] - .6], [E[0], E[1] - 2], [E[0] + 1.8, E[1]], [E[0] + .8, E[1] + 2.4], [E[0] - 1, E[1] + 2]], '#7c4450');
+  };
+  return { P, paint };
+}
+// Brown-grey on top and pink underneath, with the pink fading in. line is where it starts
+const hippoSkin = (x, y, m, q, line) => { const n = haze(x * .12, y * .12, 75), v = haze(x * .5, y * .16, 78); if (m === 6 || m === 3) return tinge(HIPPINK, q + (m === 6 ? .4 : 1)); if (n > .68) q += .5; const pink = m === 2 ? 1 : m === 4 ? -.2 : Math.min((y - line) / 9, (line + 17 - y) / 9) + (v - .5) * 1.1;   // the feet are brown again
+  return pink > .55 ? tinge(HIPPINK, q + .3) : pink > .2 ? mix(tinge(HIP, q), tinge(HIPPINK, q), .5) : tinge(HIP, q); };
+// Most of a hippo stays under the water: you see its back, its ears, its eyes and the top of its nose. When it yawns it lifts its head out
 function hippoArt(f = 0, yawn = 0, k = .8) {
-  const P = [[28, 34, 19, 44, 35, 17, 0, 1], [58, 32, 12, 64, 33, 12, 2, 1]]; if (yawn) P.push([68, 26, 10, 80, 12, 8, 5, 1], [68, 40, 9, 86, 40, 7, 4, 1]); else P.push([68, 34, 10.5, 84, 38, 10, 5, 1]); P.push([60, 20, 3, 59, 17, 2.4, 8, 6], [68, 21 - yawn * 3, 3.6, 68, 20 - yawn * 3, 3.4, 8, 1]);
-  const g0 = clay(102, 60, P, (x, y, m, q) => m === 6 ? '#e8a0a4' : tinge(HIP, q + (haze(x * .12, y * .12, 75) > .68 ? .6 : 0)), { k, edge: .8 }), g = g0.getContext('2d'), p = (x, y, w, h, col) => box(g, Math.round(x * k), Math.round(y * k), Math.max(1, Math.round(w * k)), Math.max(1, Math.round(h * k)), col);
-  if (yawn) { for (let i = 0; i < 15; i++) p(70 + i, 24 - i * .6, 1.4, 12 + i * .3, i < 3 ? '#8a3448' : '#e07a88'); p(82, 17, 3, 5, '#fff6dc'); p(84, 32, 3, 5, '#fff6dc'); p(73, 30, 11, 3.4, '#f4a4a8'); } else { p(88, 31, 2.4, 2, '#584664'); p(82, 30, 2.4, 2, '#584664'); } p(68, 18 - yawn * 3, 3.2, 3.2, OUT); p(69.4, 18 - yawn * 3, 1.4, 1.4, '#ffffff');
-  return onWater(g, Math.round(48 * k), Math.round(41 * k), Math.round(62 * k), f);
+  const line = 50, { P: H, paint } = hippoHead(66, yawn ? 37 : 43, yawn), P = [[22, 54, 14, 40, 50, 17, 0, 1], [40, 50, 17, 60, 46, 13, 0, 1], ...H];
+  const c = clay(112, 72, P, (x, y, m, q) => hippoSkin(x, y, m, q, 48), { k, edge: .8 }), g = c.getContext('2d'); paint(g, k); strokeOn(g, k, [[53, 36], [55.6, 42], [55, 50]], HIP[4]);
+  // it is darker where it goes under, and a little of it shines through the water
+  const Y = Math.round(line * k); g.globalCompositeOperation = 'source-atop'; box(g, 0, Y - 3, c.width, 1, '#3a2e4038'); box(g, 0, Y - 2, c.width, 2, '#2c6a8466'); g.globalCompositeOperation = 'source-over'; const under = g.getImageData(0, Y, c.width, Math.min(c.height - Y, Math.round(9 * k))), D = under.data; for (let i = 3; i < D.length; i += 4) { const y = (i >> 2) / c.width | 0, x = (i >> 2) % c.width; if (D[i]) { D[i - 3] = D[i - 3] * .3 + 30; D[i - 2] = D[i - 2] * .3 + 74; D[i - 1] = D[i - 1] * .3 + 100; D[i] = (x + y * 2) % 7 < 2 ? 40 : 150 - y * 17; } }
+  onWater(g, Math.round(56 * k), Y, Math.round(74 * k), f); const w = sheet(c.width, c.height), u = sheet(c.width, c.height); u.putImageData(under, 0, Y); w.drawImage(u.canvas, 0, 0); w.drawImage(c, 0, 0); return w.canvas;
 }
 // Flamingos: up looks around, down is feeding with its head upside down, and one leg is usually tucked away
 function flamingoArt(down = 0, f = 0) {
@@ -466,11 +488,15 @@ function cheetahArt({ run = null, tail = 0, k = .9 } = {}) {
   if (R) { p(hx + 1.4, H - 2, 2.6, 2.6, OUT); p(hx + 2.4, H - 2, 1, 1, '#ffe07a'); p(hx + 3, H + .6, 1.1, 2.2, '#3a2434'); p(hx + 3.8, H + 2.4, 1.1, 2.4, '#3a2434'); p(hx + 8.4, H + .8, 2.2, 2, '#4a2430'); p(hx + 5, H + 4.6, 4.4, 1, '#7a4038'); }
   else { const X = Math.round(hx * k), Z = Math.round(H * k), q = (x, y, w2, h, c) => box(g, X + x, Z + y, w2, h, c); for (const s of [-1, 1]) { const e = s < 0 ? -5 : 2; q(e, -2, 3, 1, OUT); q(e, -1, 3, 2, '#ffd64a'); q(e + 1, -1, 1, 2, OUT); const tx = s < 0 ? -2 : 1; q(tx, 1, 1, 2, '#3a2434'); q(tx + s, 3, 1, 2, '#5c3640'); } q(-1, 2, 2, 1, '#8a3a40'); q(-1, 3, 2, 1, '#4a2430'); q(-2, 5, 4, 1, '#a87868'); } return g0;
 }
-// A hippo that has come out of the water for some grass
-function hippoStandArt({ tail = 0, chew = 0, k = .86 } = {}) {
-  const P = [...legOf(74, 46, 68, [9, 8, 7.4], null, 0, -11, 3), ...legOf(30, 46, 68, [9, 8, 7.4], null, 0, -11, 3)]; P.push([14, 34, 2, 11, 42 + tail * 2, 1.6, 0, 1], [32, 36, 21, 50, 37, 22, 0, 1], [50, 37, 22, 72, 36, 21, 0, 1], [84, 30, 16, 92, 31, 14, 4, 1], [98, 34, 11, 108, 36, 11, 7, 2], [100, 44 + chew, 7, 109, 44 + chew, 6.4, 6, 2]); P.push(...legOf(67, 48, 71, [10.6, 9, 8], null, 0, 7, 1), ...legOf(26, 48, 71, [11.6, 9, 8], null, 0, 7, 1)); P.push([84, 15, 3.6, 82, 11, 3, 9, 6], [92, 20, 4, 92, 18.6, 3.8, 15, 1]);
-  const T = ['#d4bcc4', '#aa92a4', '#8a748e', '#6c5a78', '#524462', '#3c324c'], g0 = clay(126, 82, P, (x, y, m, q) => { if (m === 6) return q > 3 ? '#8a5468' : '#e8a0a4'; if (m === 3) q += 1.5; const pink = m === 1 && (y > 50 && y < 62 && x > 34 && x < 62 || x > 76 && x < 94 && y > 38) || m === 2 && y > 47; if (pink) return tinge(['#f8d0c4', '#e8a8a4', '#c88490', '#a06478', '#6c4a64'], q); if (m === 1 && y < 50 && y > 16 && (Math.abs(x - 76 - Math.sin(y * .09) * 4) < .9 || Math.abs(x - 81 - Math.sin(y * .09) * 4) < .8)) q += 1.4; return tinge(T, q + (haze(x * .12, y * .12, 75) > .68 ? .6 : 0)); }, { k, edge: .8 }), g = g0.getContext('2d'), p = (x, y, w, h, c) => box(g, Math.round(x * k), Math.round(y * k), Math.max(1, Math.round(w * k)), Math.max(1, Math.round(h * k)), c);
-  p(92, 16.6, 3.8, 4, OUT); p(94, 16.6, 1.6, 1.6, '#ffffff'); p(90, 15, 7, 1.4, '#e8a8a4'); p(110, 27, 3.4, 2.6, '#524462'); p(103, 26, 3, 2.4, '#524462'); p(96, 42 + chew * .5, 21, 1.5, '#524462'); if (chew) { p(112, 42, 6, 2, '#94b858'); p(116, 40, 2, 4, '#b8d070'); } for (const [x, y] of [[60, 69], [65, 70], [70, 69], [19, 69], [24, 70], [29, 69]]) p(x, y, 3.6, 2.6, '#f2dcc4'); return g0;
+// A hippo that has come out of the water for some grass: a barrel on short, strong legs, with folds round its neck
+function hippoStandArt({ tail = 0, chew = 0, k = .92 } = {}) {
+  const foot = 78, P = [], { P: head, paint } = hippoHead(91, 34, 0, chew * 1.6), leg = (x, z, m, back, end) => { const F = [x + 1, end - 4]; P.push([x, 50, back ? 12.6 : 10, x + (back ? 2.6 : .4), 60, back ? 9 : 8, z, m], [x + (back ? 2.6 : .4), 60, back ? 9 : 8, F[0] - (back ? 2.4 : .6), end - 10, 6, z, m], [F[0] - (back ? 2.4 : .6), end - 10, 6, F[0] - 1, F[1] - .6, 5.6, z, m], [F[0] - 2.4, F[1], 5, F[0] + 3, F[1] + .4, 4.6, z, m]); return [F[0], F[1] + 4]; };
+  const LG = [leg(79, -12, 5, 0, foot - 2.4), leg(39, -12, 5, 1, foot - 2.4)]; P.push([12, 32, 2.4, 9, 41 + tail, 1.8, 1, 1], [9, 41 + tail, 2, 8.4, 45 + tail * 2, 1.4, 1, 1]);
+  P.push([30, 38, 19, 46, 40, 22, 0, 1], [46, 41, 22.6, 60, 41, 22, 0, 1], [60, 40, 21.6, 76, 37, 17.4, 0, 1], [76, 36, 16, 88, 36, 13.4, 1, 1], [80, 48, 8.4, 88, 47, 7, 3, 2], ...head); LG.push(leg(68, 6, 1, 0, foot), leg(27, 5, 1, 1, foot));
+  const c = clay(130, 86, P, (x, y, m, q, t, n, rim) => { if (m === 5) return tinge(HIP, q + 1.6); if (!rim && y > 60 && y < 74 && Math.sin(y * 1.5 + Math.sin(x * .5)) > .8) q += .8; return hippoSkin(x, y, m, q, x > 78 ? 44 : 50); }, { k, edge: .8, before: g => {
+    g.clearRect(0, Math.round(foot * k), g.canvas.width, 20); LG.forEach(([x, y], i) => { for (const [q, w] of [[-4.4, 2.6], [-1, 2.8], [2.6, 2.8], [6, 2]]) { const X = Math.round((x + q) * k), Yy = Math.round(y * k), W = Math.max(1, Math.round(w * k)), h = Math.max(1, Math.round(2.6 * k)); box(g, X, Yy - h, W, h, i < 2 ? '#8c7478' : '#f0dcc8'); } });
+    strokeOn(g, k, [[73, 20], [77, 30], [77, 42], [73, 52]], HIP[4]); strokeOn(g, k, [[78.6, 21], [81.6, 30], [81, 42], [78, 50]], HIP[3]); strokeOn(g, k, [[58, 51], [62, 46.6], [69, 45.6], [75, 49]], HIP[4]); strokeOn(g, k, [[36, 40], [40, 48], [38, 56]], HIP[4]);
+  } }), g = c.getContext('2d'); paint(g, k); if (chew) { const p = (x, y, w, h, q) => box(g, Math.round(x * k), Math.round(y * k), Math.max(1, Math.round(w * k)), Math.max(1, Math.round(h * k)), q); p(119, 47, 7, 2, '#94b858'); p(123, 45, 2, 5, '#b8d070'); p(117, 49, 3, 3, '#6c9c44'); } return c;
 }
 // A giraffe looking straight at you
 function giraffeFrontArt({ ear = 0, chew = 0, k = 1.02 } = {}) {
