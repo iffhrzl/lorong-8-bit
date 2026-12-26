@@ -57,11 +57,12 @@ const TRUNKS = {
 function elephantArt({ walk = null, trunk = 'down', ear = 0, tail = 0, baby = 0, k = baby ? .44 : .84 } = {}) {
   const [a, b, c, d] = pace4(walk), hy = baby ? 3 : 0, bob = walk === null ? 0 : walk & 1, T = TRUNKS[trunk], P = [], foot = 108, Y = bob + hy;
   // legs like pillars that still have joints: wide at the top, a knee, a slimmer ankle, then a broad round foot. The back leg bends the other way at the ankle
-  const leg = (x, t, z, m, back, end) => { const go = t === null ? 0 : Math.sin(t) * 9, up = t === null ? 0 : Math.max(0, Math.cos(t)) * 5, F = [x + go - up * .6, end - 5.4 - up], K = [x + (back ? 3 : .8) + go * .5 + up * .9, 80 - up * .5], A = [F[0] - (back ? 1.6 : 0) - up * .3, end - 17 - up]; P.push([x, 55, back ? 13 : 10.4, K[0], K[1], 7.5, z, m], [K[0], K[1], 7.5, A[0], A[1], 5.9, z, m], [A[0], A[1], 5.9, F[0], F[1], 6.8, z, m], [F[0], F[1], 6.8, F[0] + 1.6, F[1] + .8, 6.4, z, m]); return [F[0], F[1] + 5.4]; };
+  const leg = (x, t, z, m, back, end) => { const go = t === null ? 0 : Math.sin(t) * 9, up = t === null ? 0 : Math.max(0, Math.cos(t)) * 5, F = [x + go - up * .6, end - 5.4 - up], K = [x + (back ? 3 : .8) + go * .5 + up * .9, 80 - up * .5], A = [F[0] - (back ? 1.6 : 0) - up * .3, end - 17 - up]; P.push([x, 55, back ? 11.6 : 10.4, K[0], K[1], 7.5, z, m], [K[0], K[1], 7.5, A[0], A[1], 5.9, z, m], [A[0], A[1], 5.9, F[0], F[1], 6.8, z, m], [F[0], F[1], 6.8, F[0] + 1.6, F[1] + .8, 6.4, z, m]); return [F[0], F[1] + 5.4]; };
   const LG = [leg(92, b, -13, 3, 0, foot - 3), leg(54, d, -13, 3, 1, foot - 3)];
   // a long thin tail with a brush at the end
-  P.push([19, 41 + bob, 2.8, 14 - tail, 56, 1.9, -2, 1], [14 - tail, 56, 1.9, 11 - tail * 3, 73, 1.4, -2, 1], [11 - tail * 3, 73, 1.7, 9 - tail * 5, 81, 2.7, -2, 5], [9 - tail * 5, 81, 2.7, 9 - tail * 6, 87, 1.2, -2, 5]);
-  P.push([35, 44 + bob, 18, 42, 46 + bob, 19, 0, 1], [42, 46 + bob, 19, 64, 47 + bob, 19.4, 0, 1], [64, 47 + bob, 19.4, 80, 42 + bob, 19, 0, 1]);
+  P.push([24, 41 + bob, 2.8, 18 - tail, 55, 1.9, -2, 1], [18 - tail, 55, 1.9, 15 - tail * 3, 73, 1.4, -2, 1], [15 - tail * 3, 73, 1.7, 13 - tail * 5, 81, 2.7, -2, 5], [13 - tail * 5, 81, 2.7, 13 - tail * 6, 87, 1.2, -2, 5]);
+  // the back is highest in the middle and slopes down to a flat behind; the belly hangs low between the legs
+  P.push([35, 47 + bob, 14, 46, 44 + bob, 18, 0, 1], [46, 44 + bob, 18, 62, 44 + bob, 19, 0, 1], [62, 44 + bob, 19, 80, 42 + bob, 19, 0, 1], [48, 57 + bob, 16, 61, 61 + bob, 18.4, 0, 1], [61, 61 + bob, 18.4, 78, 57 + bob, 17, 0, 1]);
   P.push([93, 36 + Y, 15 + hy, 103, 33.6 + Y, 13 + hy, 3, 1], [102, 45 + Y, 10.8, 107, 53 + Y, 7, 4, 1]);
   for (let i = 1; i < T.length; i++) P.push([T[i - 1][0], T[i - 1][1] + Y, T[i - 1][2], T[i][0], T[i][1] + Y, T[i][2], 7, 2]);
   LG.push(leg(79, a, 7, 1, 0, foot), leg(37, c, 7, 1, 1, foot));
@@ -134,24 +135,41 @@ function zebraArt({ walk = null, graze = 0, tail = 0, small = 0, k = small ? .66
 
 /* ---------- Lions ---------- */
 
-const LION = ['#ffe6b0', '#f8c880', '#e8a45c', '#c87c48', '#985444', '#6c3a3c'], MANE = ['#c87c44', '#a45a34', '#82422e', '#5e2e2c', '#40202a'];
-// pose: walk, lie, or roar (standing with its mouth open). king has a mane
-function lionArt({ pose = 'lie', f = null, king = 1, tail = 0, k = .92, shut = 0 } = {}) {
-  const lie = pose === 'lie', [a, b, c, d] = pace4(pose === 'walk' ? f : null), Y = lie ? 13 : 0, P = [], hy = 24 + Y, hx = 70, bob = pose === 'walk' && f & 1 ? 1 : 0;
-  if (!lie) P.push(...legOf(60, 38, 64, [5.5, 4, 3.4], b, 7, -8, 3), ...legOf(27, 38, 64, [6.5, 4, 3.4], d, 7, -8, 3));
-  P.push([18, 30 + Y, 2, 9, 36 + Y - tail * 6, 1.6, -2, 1], [9, 36 + Y - tail * 6, 1.6, 4, 30 + Y - tail * 12, 1.4, -2, 1], [4, 30 + Y - tail * 12, 2.6, 3, 27 + Y - tail * 12, 1.8, -1, 5]);
-  P.push([26, 32 + Y + bob, 11, 40, 33 + Y + bob, 10.4, 0, 1], [40, 33 + Y + bob, 10.4, 56, 32 + Y + bob, 12, 0, 1]);
-  if (lie) P.push([27, 48, 10, 36, 54, 7.6, 6, 1], [34, 58, 4.4, 46, 59, 3.8, 8, 1], [60, 52, 6.6, 66, 58, 4.6, 7, 1], [66, 59, 4, 80, 60, 3.8, 8, 1], [60, 58, 4, 74, 57, 3.6, 2, 3]);
-  else P.push(...legOf(56, 38, 66, [7, 4.6, 3.8], a, 7, 6, 1), ...legOf(23, 37, 66, [8.4, 4.8, 3.8], c, 7, 6, 1));
-  if (king) { P.push([60, 33 + Y + bob, 12.5, 62, 24 + Y + bob, 14.5, 5, 2, .8], [64, 38 + Y + bob, 9.5, 68, 30 + Y + bob, 13, 6, 2, .8], [66, 16 + Y + bob, 9, 72, 15 + Y + bob, 6.5, 6, 2, .8], [68, 40 + Y + bob, 6, 70, 46 + Y + bob, 3.4, 8, 2]); } else P.push([57, 31 + Y + bob, 9.5, hx - 4, hy + 2 + bob, 8.4, 2, 1]);
-  P.push([hx + 1, hy + bob, 8.6, hx + 3, hy + 1 + bob, 8.4, 11, 1], [hx + 8, hy + 3.4 + bob, 5.4, hx + 12, hy + 4 + bob, 4.4, 14, 6], [hx - 5, hy - 8 + bob, 3.4, hx - 5, hy - 8 + bob, 3.4, 13, 7]);
-  const g0 = clay(96, 76, P, (x, y, m, q, t) => {
-    if (m === 5) return tinge(MANE, q); if (m === 3) q += 1.5; if (m === 2) { const s = Math.sin(Math.atan2(y - hy, x - hx) * 17 + haze(x * .2, y * .2, 73) * 4); return tinge(MANE, q * .8 + (s > .3 ? 1.1 : -.5)); }
-    if (m === 6) return tinge(['#fffaf0', '#fff0d4', '#f0d0a0', '#d0a078'], q); if (m === 7) return q > 3 ? '#a45a34' : '#f8c880'; if (m === 1 && y > 41 + Y && x > 30 && x < 52 && !lie) q -= 1.2; return tinge(LION, q);
-  }, { k, edge: .8 }), g = g0.getContext('2d'), p = (x, y, w, h, col) => box(g, Math.round(x * k), Math.round(y * k), Math.max(1, Math.round(w * k)), Math.max(1, Math.round(h * k)), col), B = hy + bob;
-  if (shut) p(hx + 3.5, B - .5, 4, 1.2, OUT); else { p(hx + 4, B - 2.4, 3, 3.2, OUT); p(hx + 5, B - 2.4, 1.2, 1.2, '#ffe07a'); } p(hx + 14, B + .4, 3.4, 3, '#4a2430'); p(hx + 2, B - 4, 5, 1.2, '#985444');
-  if (pose === 'roar') { p(hx + 7, B + 6, 8, 7, '#5c1e2c'); p(hx + 8.6, B + 9.4, 5, 3, '#e8707a'); p(hx + 7.6, B + 6, 1.4, 2, '#ffffff'); p(hx + 13, B + 6, 1.4, 2, '#ffffff'); p(hx + 7, B + 13, 8, 1.6, '#e8a45c'); } else p(hx + 9, B + 6.4, 6, 1.2, '#7a4038');
-  return g0;
+const LION = ['#ffe8b8', '#f6cc86', '#e4a860', '#c4804c', '#985444', '#6c3a3c'], CREAM = ['#fffaf0', '#fff0d4', '#f0d0a0', '#d0a078'];
+const LOCKS = [['#8a4a34', '#6a3430', '#4a242a'], ['#c87438', '#a85830', '#7c3c2c'], ['#ffd068', '#f0a844', '#c87c38']];
+// A lion lying down with its front legs stretched out, a back paw tucked under and its tail curled round. The king has a mane and looks at you; a lioness is seen from the side.
+// cub has a bigger head. tail 1 lifts the tip
+function lionArt({ king = 1, tail = 0, k = .92, shut = 0, cub = 0 } = {}) {
+  const W = 114, H = 78, P = [], hx = king ? 81 : 83, hy = king ? 28 : 32, mid = (g, x, y, w, h, c) => box(g, Math.round(x * k), Math.round(y * k), Math.max(1, Math.round(w * k)), Math.max(1, Math.round(h * k)), c);
+  P.push([33, 48, 11.4, 46, 46.4, 12, 0, 1], [46, 46.4, 12, 62, 46.6, 12, 0, 1], [62, 46.6, 12, 73, 45, 12.6, 0, 1]);
+  // far front leg, then the near one: shoulder, elbow, a long forearm and a big paw
+  P.push([80, 54, 5, 92, 58.4, 3.4, -4, 3], [92, 58.4, 3.4, 99, 59, 3.3, -4, 3], [99, 58.8, 3.7, 102.6, 59.4, 3.2, -4, 8]);
+  P.push([74, 49, 8.4, 70, 57, 5.2, 5, 1], [70, 58.6, 4.6, 82, 60.4, 3.6, 8, 1], [82, 60.4, 3.6, 91, 60.8, 3.3, 8, 1], [91, 60.2, 4, 95.4, 61, 3.4, 9, 6]);
+  // the thigh, folded flat, and the back paw peeping out in front of it
+  P.push([35, 51, 10.4, 45, 53, 8.6, 5, 1], [45, 54, 7.4, 50, 58, 4.4, 6, 1], [40, 61, 3.2, 54, 61.4, 3, 8, 1], [54, 60.8, 3.6, 58.6, 61.4, 3.1, 9, 6]);
+  const T = tail ? [[23, 50, 2.6], [15, 55, 2.3], [15, 62, 2.1], [24, 63, 2], [29, 57, 1.9]] : [[23, 50, 2.6], [15, 55, 2.3], [15, 63, 2.1], [25, 66.4, 2], [36, 66.6, 1.9]]; for (let i = 1; i < 5; i++) P.push([...T[i - 1], ...T[i], 12, 1]);
+  const [tx, ty] = T[4]; P.push(...(tail ? [[tx, ty, 2.2, tx + 1.6, ty - 5, 3.2, 13, 5], [tx + 1.6, ty - 5, 3.2, tx + .6, ty - 11, 1, 13, 5]] : [[tx, ty, 2.2, tx + 5, ty - .4, 3.2, 13, 5], [tx + 5, ty - .4, 3.2, tx + 11, ty - .8, 1, 13, 5]]));
+  P.push(king ? [70, 42, 11, 78, 36, 9, 1, 1] : [70, 42, 11, 80, 35, 7.6, 1, 1]);
+  // the head is made on its own, so it keeps a dark line all round when it goes on top
+  const q0 = [], z = cub ? 1.3 : 1; q0.push([hx - .6, hy, 8.4, hx + 1, hy, 8.2, 0, 1], [hx + .6, hy + 2, 5.6, hx + 1, hy + 5, 5, 4, 1], [hx - 1.6, hy + 6.6, 3.6, hx + 3.8, hy + 6.6, 3.6, 7, 6], [hx + 1.2, hy + 10, 2.8, hx + 1.2, hy + 10.6, 2.4, 5, 6], [hx - 8.6, hy - 6.6, 3.5, hx - 8, hy - 6.8, 3.4, -1, 7], [hx + 9.4, hy - 6.6, 3.5, hx + 9, hy - 6.8, 3.4, -1, 7]);
+  const side = () => { const K = k * z, g = sheet(Math.ceil(W * K), Math.ceil(H * K)), at = L => L.map(([x, y]) => [hx + x, hy + y]), sh = (L, c) => shapeOn(g, K, at(L), c), ln = (L, c) => strokeOn(g, K, at(L), c), p = (x, y, w, h, c) => box(g, Math.round((hx + x) * K), Math.round((hy + y) * K), w, h, c), big = K > .7;
+    // a lioness from the side: round ears, a long flat forehead, a square nose and a pale chin
+    sh([[-1, -8], [.6, -12.6], [4.6, -12.6], [6, -9], [4, -6]], '#a4623c'); sh([[-13, 3], [-12, -5], [-6, -9.6], [1, -9.6], [6, -7], [11, -3.4], [15.4, -1.4], [16.8, 1.6], [16.2, 5.4], [14.6, 9.6], [10, 11.2], [4, 9.8], [-3, 11.4], [-10, 9.4]], (x, y) => { const v = y - hy, u = x - hx; return LION[v < -5.4 ? 0 : v < 1.4 - u * .06 ? 1 : v < 6.4 ? 2 : 3]; });
+    sh([[8, 4.6], [12, 2.6], [16, 3], [16.2, 6], [14.4, 10], [10, 10.8], [6.6, 8.6]], CREAM[1]); sh([[7.6, 8.6], [11, 8.4], [14.6, 8.6], [13.6, 10.4], [10, 11]], CREAM[2]); sh([[4, -1.4], [8, -1.6], [10, .4], [7, 1.6], [4, 1]], CREAM[1]); ln([[8.4, -4.4], [12.6, -.8]], LION[3]); ln([[0, 7], [3, 3], [3.4, 0]], LION[3]);
+    sh([[-11.4, -5], [-12.4, -10], [-9, -14], [-4.4, -13], [-2.4, -8.6], [-4, -4.4], [-8, -3]], LION[1]); sh([[-9.6, -5.4], [-10.2, -9.4], [-8, -11.6], [-5.2, -10.8], [-4.4, -7.8], [-6, -5]], '#6c3a34'); sh([[-9.6, -5.4], [-9, -8.4], [-7.4, -8.6], [-7, -5]], '#e4b080');
+    if (big) { if (shut) { p(3.6, -1, 5, 1, OUT); p(3, -2, 1, 1, OUT); } else { p(3.4, -3.4, 5, 1, OUT); p(4.4, -2.4, 3, 2, '#ffd64a'); p(5.6, -2.4, 2, 2, OUT); } p(14.2, -1, 3, 3, '#5c2a34'); p(14.2, -1, 2, 1, '#96505a'); ln([[15.6, 3], [14.6, 5.6], [8.6, 7]], '#7a4038'); for (const [x, y] of [[10, 4], [12, 3.4], [11.4, 5.4]]) p(x, y, 1, 1, '#b07858'); } else { p(4.4, -2, 2, shut ? 1 : 2, OUT); p(14.6, -1, 2, 2, '#5c2a34'); p(9, 6, 3, 1, '#985444'); }
+    return [finish(g, .02, .08, .84), Math.round(hx * K), Math.round(hy * K)]; };
+  const face = () => { const K = k * z, c = clay(W, H, q0, (x, y, m, q, t, n, rim) => { if (m === 7) { const s = x < hx ? -1 : 1, d = Math.hypot(x - hx - .4 - s * 8.4, y - hy + 6.2); return d < 2.1 ? d < 1.3 ? '#4a2830' : '#7c4438' : tinge(LION, q); } if (m === 6) return tinge(CREAM, q - .4); return tinge(LION, q - .4); }, { k: K, edge: .86, line: 3 }), g = c.getContext('2d'), X = Math.round(hx * K), Y = Math.round(hy * K), p = (x, y, w, h, col) => box(g, X + x, Y + y, w, h, col);
+    { for (const s of [-1, 1]) { const e = s < 0 ? -5 : 3; if (shut) { p(e, 0, 3, 1, OUT); p(s < 0 ? e - 1 : e + 3, -1, 1, 1, OUT); } else { p(e, -2, 4, 1, OUT); p(e, -1, 3, 2, '#ffd64a'); p(e + 1, -1, 1, 2, OUT); } p(s < 0 ? -2 : 2, -1, 1, 4, '#c4804c'); } p(-1, 3, 4, 1, '#a05048'); p(-1, 4, 4, 1, '#5c2a34'); p(0, 5, 2, 1, '#5c2a34'); p(0, 6, 2, 1, '#985444'); p(-3, 8, 3, 1, '#985444'); p(2, 8, 3, 1, '#985444'); p(-4, 5, 1, 1, '#b07858'); p(5, 5, 1, 1, '#b07858'); } return [c, X, Y]; };
+  const dress = g => {
+    // the lines of the thigh and the shoulder, then the toes
+    if (!cub) { strokeOn(g, k, [[46, 41.6], [52, 45], [54, 51], [50, 57]], '#a8623e'); strokeOn(g, k, king ? [[64, 50], [64, 56]] : [[66, 42], [63.4, 49], [65, 56]], '#a8623e'); strokeOn(g, k, [[40, 60], [47, 58.4]], '#a8623e'); }
+    for (const [x, y] of [[92, 59.6], [94.6, 60], [55.4, 60.2], [57.8, 60.6]]) mid(g, x, y, 1, 3.4, '#985444'); mid(g, 100.6, 58.6, 1, 3, '#7a4038');
+    // the mane: long dark locks outside, copper ones over them, and gold ones round the face
+    if (king) { shapeOn(g, k, [[66, 20], [74, 12], [88, 11], [97, 19], [99, 32], [93, 46], [84, 55], [74, 54], [66, 45], [62, 32]], LOCKS[0][1]); [[24, 9, 12, 5], [20, 7.6, 10, 4.6], [17, 6, 8, 4]].forEach(([n, from, long, w], j) => { for (let i = 0; i < n; i++) { const A = i / n * 6.283 + j * .2, dn = Math.max(0, Math.sin(A)), L = (long + dn * [8, 5, 3][j]) * (.88 + hash(i, j + 81) * .24); featherOn(g, k, hx + .5 + Math.cos(A) * from, hy + 2.4 + Math.sin(A) * from, A, L, (Math.cos(A) > 0 ? .55 : -.55) * (1 - dn * .5), w, LOCKS[j]); } }); }
+    const [c, X, Y] = (king ? face : side)(); g.drawImage(c, Math.round(hx * k) - X, Math.round(hy * k) - Y);
+  };
+  return clay(W, H, P, (x, y, m, q, t, n, rim) => { if (m === 5) return tinge(LOCKS[0], q); if (m === 6 || m === 8) return tinge(CREAM, q + (m === 8 ? 1.6 : 0)); if (m === 3) q += 1.5; return tinge(LION, q); }, { k, edge: .82, line: 2.4, before: dress });
 }
 
 /* ---------- Rhinos, hippos and the smaller ones ---------- */
