@@ -24,6 +24,12 @@ Pick the United Kingdom at the airport instead, where the weather changes by its
 
 Or fly to Egypt, where the Nile bends round a temple, a market and three pyramids. Find the treasure room in a maze by torchlight (a new maze every time), match the symbols on the temple wall, sail in a felucca and spot what lives on the river bank, and bargain with Uncle Samir for a souvenir. You can take a photo with the sphinx, eat koshari, and be judged by a camel called Mumtaz. Behind the temple is a city full of masjids and flats, there is a grand museum with a folded roof and golden pyramids along its front (go in and meet the black cat) on a square with a garden and a fountain, and there is a desert camp among the rocks where Salem pours very tall tea.
 
+## Kenya
+
+![Kenya: the towers of Nairobi behind a row of trees, a market, a safari lodge with a jeep, elephants, giraffes, zebras and flamingos round a waterhole, lions asleep on a rock, and Kilimanjaro at the back](pictures/kenya.png)
+
+Or fly to Kenya, where Nairobi stands right beside the wild animals. Drive the safari jeep and photograph all eight animals on the list, feed the patients at the rescue centre (each one likes something different), and follow Asali, the ranger's golden retriever, to find a lost baby elephant called Kito, then walk him back to his family. He hides somewhere new when you look again. There is a market for souvenirs, mandazi and milky chai, a photo spot with Kilimanjaro behind you, a lion rock, a baobab, and zebras that trot off when you come too close.
+
 ## Missions
 
 1. **One kopi, please.** Do uncle's shopping, fetch a fish and earn your kopi.
@@ -36,6 +42,7 @@ Or fly to Egypt, where the Nile bends round a temple, a market and three pyramid
 8. **Stamps of Japan.** Fly to Japan and collect a passport stamp at each of the four landmarks. Like the two before it, you can do this at any time.
 9. **Stamps of the UK.** The same in the United Kingdom, with its own page in your passport.
 10. **Stamps of Egypt.** The same in Egypt.
+11. **Stamps of Kenya.** The same in Kenya.
 
 The first five tell the story in order; the others can be done at any time. A badge beside the goal counts them and opens a card explaining each one, and each one you finish gets a splash.
 
@@ -127,6 +134,8 @@ All the art is original and drawn in code, so the game loads no images. The ones
 - `uk.js` has the United Kingdom: its map and art, the buses, the weather, the stamps and the close-ups.
 - `desert.js` draws the bigger scenery in Egypt: the sphinx and the rocks (small 3D shapes turned into pixels by `sculpt`), the far cliffs, the city, masjids, houses, statues, tents and trees.
 - `egypt.js` has Egypt: its map and art, the river traffic, the stamps, and the maze, the symbol wall and the boat ride.
+- `safari.js` draws the animals (rounded parts melted together and lit by `clay`), the ranger's dog, the jeep, the matatu, the towers of Nairobi, the lodge and the baobab.
+- `kenya.js` has Kenya: its map, the stamps, the safari drive, the rescue centre and the search for Kito.
 - `album.js` keeps your photos in this browser and downloads the ones you pick.
 - `booth.js` has the photo booth: the backdrops (`BACKDROPS`), frames (`FRAMES`), poses and the drawing of the photo.
 - `arked.js` has Kapten Kapcai, Susun Kuih and Capit Sayang, all the machines (`CABINETS`, with uncle's scores), the plushies (`PLUSH`) and the furniture.

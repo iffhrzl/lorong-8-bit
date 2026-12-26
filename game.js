@@ -1284,8 +1284,9 @@ function nextStop() {
   if (cart?.items.length) return who(TILLS[here.id].id);   // the counter first, if you owe money
   if (here === rooms.airport && Object.values(LANDS).some(L => stamped(L) < L.marks.length)) return who('farah');
   const L = abroad(); if (L) { // on a trip the arrow shows the way to the next stamp. At the stone circle it helps you find the sheep, once you have read the sign
+    if (here === rooms.kenya && here.quest?.step === 1) return near?.id === 'baby' ? near : { x: here.dog.x, y: here.dog.y, h: 30 }; if (here === rooms.kenya && here.quest?.step === 2) return spots.find(s => s.id === 'family');   // looking for Kito: follow the dog, then bring him home
     const next = L.marks.find(([id]) => !trip.stamps.includes(id)); if (!next) return null;
-    if (next[0] === 'stones' && here.read) return spots.find(s => s.id === 'sheep' && !here.found.has(s.n)); return spots.find(s => s.id === L.stops[next[0]]);
+    if (next[0] === 'kito') return spots.find(s => s.id === 'wanjiru'); if (next[0] === 'stones' && here.read) return spots.find(s => s.id === 'sheep' && !here.found.has(s.n)); return spots.find(s => s.id === L.stops[next[0]]);
   }
   const p = target(); if (!p) return null;
   const room = p.room || 'town'; if (room === here.id) return p;
@@ -1340,12 +1341,12 @@ function closeUp(t) {
     // the camera moves in on the spot first, then the close-up opens
     const k = scale / dpr, x = ((t.hit ? (t.hit[0] + t.hit[2]) / 2 : t.x) - cam.x) * k, y = ((t.hit ? (t.hit[1] + t.hit[3]) / 2 : t.y - 20) - cam.y) * k;
     canvas.style.transformOrigin = `${x}px ${y}px`; canvas.classList.add('near');
-    setTimeout(() => { if (!zoom) return; $('zoom').hidden = false; showBag(); fitZoom(); if (first) { if (zoom.plates.length) { eating('Faiz kept everything for you.'); zoom.plates.forEach((p, i) => p.eaten > 2 && nextDish(zoom, i)); } else tableStart(); } else if (t.id === 'stems') { bunch ||= { stems: [], paper: -1, ribbon: -1 }; cart = null; showGoal(); showBag(); makeBunch(); } else if (t.id === 'cook') cooking(); else if (t.id === 'postcard') postcardStart(); else if (t.id === 'museum') museumStart(); else if (t.id === 'oldmuseum') museumStart(HALL, '', 'It is cool and quiet in here. Five old things to see, and one of them is looking at you.'); else if (t.id === 'tea') teaStart(); else if (t.id === 'eye') eyeStart(); else if (t.id === 'maze') mazeStart(); else if (t.id === 'symbols') signsStart(); else if (t.id === 'sail') sailStart(); else if (t.id === 'tv') tvStart(); else if (t.id === 'booth') boothStart(t.theme); else if (CABINETS[t.id]) machine(t.id); else if (t.id === 'decor') { cake ||= { sponge: 0, icing: 0, drip: 0, tops: [] }; if (cart) { cart.items = cart.items.filter(i => !i.cake); if (!cart.items.length) cart = null; } showGoal(); showBag(); decorate(); } else shelfStart(); }, calm ? 0 : 620);
+    setTimeout(() => { if (!zoom) return; $('zoom').hidden = false; showBag(); fitZoom(); if (first) { if (zoom.plates.length) { eating('Faiz kept everything for you.'); zoom.plates.forEach((p, i) => p.eaten > 2 && nextDish(zoom, i)); } else tableStart(); } else if (t.id === 'stems') { bunch ||= { stems: [], paper: -1, ribbon: -1 }; cart = null; showGoal(); showBag(); makeBunch(); } else if (t.id === 'cook') cooking(); else if (t.id === 'safari') driveStart(); else if (t.id === 'feeding') feedStart(); else if (t.id === 'postcard') postcardStart(); else if (t.id === 'museum') museumStart(); else if (t.id === 'oldmuseum') museumStart(HALL, '', 'It is cool and quiet in here. Five old things to see, and one of them is looking at you.'); else if (t.id === 'tea') teaStart(); else if (t.id === 'eye') eyeStart(); else if (t.id === 'maze') mazeStart(); else if (t.id === 'symbols') signsStart(); else if (t.id === 'sail') sailStart(); else if (t.id === 'tv') tvStart(); else if (t.id === 'booth') boothStart(t.theme); else if (CABINETS[t.id]) machine(t.id); else if (t.id === 'decor') { cake ||= { sponge: 0, icing: 0, drip: 0, tops: [] }; if (cart) { cart.items = cart.items.filter(i => !i.cake); if (!cart.items.length) cart = null; } showGoal(); showBag(); decorate(); } else shelfStart(); }, calm ? 0 : 620);
   });
 }
 function leaveZoom() {
   const z = zoom; if (!z) return;
-  if (arc) endPlay(); if (zoom.id === 'maze') { screenOn(false); $('pad').style.display = ''; } if (zoom.id === 'booth') boothLeave(); if (zoom.id === 'table') meal = { plates: zoom.plates, queue: zoom.queue, last: zoom.last }; zoom = null; openBox = null; sipping = 0; $('zoom').hidden = true; canvas.classList.remove('near');
+  if (arc) endPlay(); if (zoom.id === 'maze' || zoom.id === 'safari') { screenOn(false); $('pad').style.display = ''; } if (zoom.id === 'booth') boothLeave(); if (zoom.id === 'table') meal = { plates: zoom.plates, queue: zoom.queue, last: zoom.last }; zoom = null; openBox = null; sipping = 0; $('zoom').hidden = true; canvas.classList.remove('near');
   if (me.seat) { me.seat = null; Object.assign(me, me.back, { dir: 'd', flip: false }); }
   mode = 'walk'; canvas.focus(); showBag(); z.done(); checkMissions();
 }
@@ -1654,6 +1655,8 @@ function drawZoom() {
   if (zoom.id === 'maze') return void drawMazeNow();
   if (zoom.id === 'symbols') return void drawSignsNow();
   if (zoom.id === 'sail') return void drawSailNow();
+  if (zoom.id === 'safari') return void drawDriveNow();
+  if (zoom.id === 'feeding') { if (feed) drawFeeding(zg, feed, clock, zoom.hot < 0 ? -1 : FOOD_IDS.filter(id => !feed.done.has(id) || feed.ate).length === FOOD_IDS.length ? zoom.hot : FOOD_IDS.indexOf(FOOD_IDS.filter(id => !feed.done.has(id))[zoom.hot]), calm); return; }
   if (zoom.id === 'decor') return drawDecor();
   if (zoom.id === 'cook') return drawCook(zg, pan, clock, calm);
   if (!zoom.Z) {
@@ -2508,6 +2511,10 @@ async function checkIn() {
     await say('Kak Farah', 'One boarding pass to Egypt. Gate 10. Bring water, a hat, and be nice to the camels.', 'Board the plane');
     return void setTimeout(() => fly('Flying to Egypt...', () => { paintEgypt(rooms.egypt); land(rooms.egypt, ...EG_LAND); news('Welcome to Egypt!'); }), 0);
   }
+  if (id === 'kenya') {
+    await say('Kak Farah', 'One boarding pass to Kenya. Gate 11. Window seat, so you can wave at the giraffes.', 'Board the plane');
+    return void setTimeout(() => fly('Flying to Kenya...', () => { paintKenya(rooms.kenya); kitoSet(rooms.kenya.quest?.step || 0); land(rooms.kenya, ...KE_LAND); news('Karibu! Welcome to Kenya!'); }), 0);
+  }
   if (!id) return say('Kak Farah', 'No problem. The planes are not going anywhere. Well, they are, but there is always another.', 'Bye bye');
   const ids = Object.keys(SEASONS), i = await ask('Kak Farah', 'Lovely. Which season would you like to land in?', ids.map(k => ({ name: SEASONS[k].name, note: SEASONS[k].note })));
   await say('Kak Farah', `One boarding pass to Japan, ${SEASONS[ids[i]].name.toLowerCase()}. Gate 8. Have a good flight!`, 'Board the plane');
@@ -2515,17 +2522,17 @@ async function checkIn() {
   setTimeout(() => fly(`Flying to Japan for ${SEASONS[ids[i]].name.toLowerCase()}...`, () => { paintJapan(rooms.japan, ids[i]); land(rooms.japan, 310, 222 + JY); news(`Welcome to Japan! ${SEASONS[ids[i]].name} it is.`); }), 0);
 }
 function postcardStart() {
-  const c = sheet(ZW, ZH), look = saved.look, uk = here === rooms.uk, eg = here === rooms.egypt, sight = eg ? 'Egypt' : uk ? 'London' : 'Mount Fuji';
-  paintPhoto(c, eg ? egyptBackdrop : uk ? londonBackdrop : BACKDROPS.findIndex(r => r.name === 'Japan'), [{ spot: 1, pose: 'peace', mug: '', look: LOOKS.you, cat: petArt(look), name: '', key: 'you' }]);
+  const c = sheet(ZW, ZH), look = saved.look, uk = here === rooms.uk, eg = here === rooms.egypt, ke = here === rooms.kenya, sight = ke ? 'Kenya' : eg ? 'Egypt' : uk ? 'London' : 'Mount Fuji';
+  paintPhoto(c, ke ? kenyaBackdrop : eg ? egyptBackdrop : uk ? londonBackdrop : BACKDROPS.findIndex(r => r.name === 'Japan'), [{ spot: 1, pose: 'peace', mug: '', look: LOOKS.you, cat: petArt(look), name: '', key: 'you' }]);
   let frame = 0; const show = kept => {
     postcard = printPhoto(c.canvas, frame); tell(kept ? 'Saved!' : sight, kept || 'Peace sign, smile, click. A postcard to bring home.');
     acts([kept ? ['Open album', albumFromZoom] : ['Save to album', () => show(keepPhoto(postcard, sight))], ['Frame: ' + FRAMES[frame].name, () => { frame = (frame + 1) % FRAMES.length; show(); }], ['Step back', leaveZoom, 0, 1]], 3);
   };
-  play('shutter'); hotspots([]); show(); if (!eg) stamp(uk ? 'clock' : 'fuji');   // the sphinx gives you a photo, not a stamp
+  play('shutter'); hotspots([]); show(); if (!eg && !ke) stamp(uk ? 'clock' : 'fuji');   // the sphinx and Kilimanjaro give you a photo, not a stamp
 }
 // What you can do at each spot away from home
 const ABROAD = {
-  departures: () => say('Departures', 'JAPAN, GATE 8, ON TIME. UNITED KINGDOM, GATE 9, DELAYED BY DRIZZLE. EGYPT, GATE 10, VERY SUNNY.', 'Okay'),
+  departures: () => say('Departures', 'JAPAN, GATE 8, ON TIME. UNITED KINGDOM, GATE 9, DELAYED BY DRIZZLE. EGYPT, GATE 10, VERY SUNNY. KENYA, GATE 11, GIRAFFE ON THE RUNWAY.', 'Okay'),
   fuji: t => closeUp({ ...t, id: 'postcard' }),
   async shrine() {
     await say('Shrine', 'You toss in a coin, bow twice, clap twice and shake the box. A stick falls out.', 'Read it');
@@ -2549,7 +2556,7 @@ const ABROAD = {
   },
   hut: () => say('Little hut', anyOf(['You knock. Nobody home. A note on the door says "gone fishing", with a drawing of a very small fish.', 'You knock. Something inside says "nyaa". It sounds busy.', 'Through the window you see a kotatsu, a bowl of oranges and one sleeping sock.']), 'Come back later'),
   async busstop() {
-    if (await ask(here === rooms.uk ? 'Airport coach' : here === rooms.egypt ? 'Airport minibus' : 'Airport bus', 'Time to fly home to the lorong?', [{ name: 'Fly home' }, { name: 'Stay a while' }])) return;
+    if (await ask(here === rooms.uk ? 'Airport coach' : here === rooms.egypt ? 'Airport minibus' : here === rooms.kenya ? 'Airport matatu' : 'Airport bus', 'Time to fly home to the lorong?', [{ name: 'Fly home' }, { name: 'Stay a while' }])) return;
     setTimeout(() => fly('Flying home to Malaysia...', () => land(rooms.airport, rooms.airport.exit.x, rooms.airport.h - 46)), 0);
   },
 };
@@ -2608,14 +2615,50 @@ Object.assign(ABROAD, {
     await say(name, `${words} ${off ? `You paid ${round(price)} pounds instead of ${first}. ${off > 55 ? 'Nek Som would be so proud.' : 'Not bad at all!'}` : `You paid the full ${first} pounds. Uncle Samir will talk about you for years.`}`, 'Shukran'); stamp('souk');
   },
 });
+// Kenya
+const kenyaStop = id => stops.find(s => s.room === 'kenya' && s.id === id), standAt2 = (s, x, y) => { Object.assign(s, { x, y, spot: { x, y: y + 14 } }); };
+// The search for Kito. 0: he is missing, 1: you are looking for him, 2: he is walking behind you, 3: he is home
+function kitoSet(step, hide) {
+  const R = rooms.kenya, Q = R.quest = { step, hide: hide || R.quest?.hide || KITO_SPOTS[0], leg: 0 }, k = R.kito, home = trip.stamps.includes('kito') && !step;
+  if (step === 0 && !home) k.y = -900; else if (step === 1) { const [x, y] = Q.hide.at; Object.assign(k, { x, y, frames: R.kitoRest, fps: 1.4, moving: false }); } else if (home) { [k.x, k.y] = KITO_HOME; Object.assign(k, { frames: R.kitoRest, fps: 2 }); }
+  standAt2(kenyaStop('baby'), step === 1 ? k.x : 0, step === 1 ? k.y + 4 : -900); { const out = step === 1 || step === 2; Object.assign(kenyaStop('asali'), { x: 1000, y: out ? -900 : 476, spot: { x: 1034, y: out ? -900 : 484 } }); } kenyaStop('family').label = step === 2 ? 'Bring Kito to his family' : 'Watch the elephants';
+}
+const fresh = (list, was) => anyOf(list.filter(x => x !== was));
+Object.assign(ABROAD, {
+  matatu: () => ABROAD.busstop(), jeep: t => closeUp({ ...t, id: 'safari' }), feeding: t => closeUp(t), lookout: t => closeUp({ ...t, id: 'postcard' }),
+  async beads() { const i = await ask('Naserian', 'Karibu! Everything here is made by hand. Choose slowly.', KE_GIFTS.map(([name]) => ({ name }))), [name, words] = KE_GIFTS[i]; if (!trip.keepsakes.includes(name)) trip.keepsakes.push(name); await say(name, words, 'Asante!'); stamp('beads'); },
+  kikoi: () => say('Cloth stall', anyOf(['Striped cotton from the coast, in every colour. You hold one up. A goat behind you approves.', 'The lady folds one around your shoulders. You look like you have lived here for years.', 'So many stripes. A zebra would feel at home here.']), 'So pretty'),
+  async chai() { const i = await ask('Amina', 'Hungry? Everything is halal, and everything is hot.', [{ name: 'Mandazi' }, { name: 'Chapati and beans' }, { name: 'Milky chai' }]); await say('Amina', ['Puffy, warm, a little sweet, with coconut and cardamom. You eat four. You will say it was two.', 'The chapati is soft and flaky, like a cousin of roti canai who moved away. You wave to the family from here.', 'Tea, milk, ginger and a lot of sugar, all boiled together. Uncle would call it teh halia and claim he invented it.'][i], 'Asante, Amina'); },
+  skyline: () => say('Nairobi', anyOf(['You sit under the purple flowers. Behind you are lions, in front of you is a city with traffic jams. Only one of them is roaring.', 'The round red tower looks like a stack of saucers with a bigger saucer on top. The helicopter goes there. You will not be asked to carry it.', 'Tall buildings, green trees, and somewhere down there, a hundred matatus playing a hundred different songs.']), 'What a view'),
+  lions: () => say('The lion rock', anyOf(['The big one opens one eye, looks at you, and closes it again. You have been noted.', 'Lions sleep for about twenty hours a day. The other four are why you are standing over here.', 'The cub tries to roar. It comes out as "meh". Everybody on the rock pretends to be scared.']), 'Tiptoe away'),
+  hippos: () => say('The waterhole', anyOf(['Everybody comes here to drink. They take turns, more or less. It is politer than the queue for nasi lemak.', 'Two ears and two eyes look at you from the water. Then there is a yawn, and it is the biggest yawn you have ever seen.', 'Nine flamingos, all standing on one leg. You try it too. A hippo watches you fall over.']), 'Nice'),
+  baobab: () => say('The baobab', anyOf(['It is so wide that you cannot hug it. You try anyway. It is warm, and it feels like an elephant.', 'The story says somebody planted it upside down. Looking at the branches, you can see why.', 'This tree was already old when Nek Som\'s grandmother was a baby. You say good afternoon to it.']), 'Goodbye, tree'),
+  fire: () => say('By the fire', anyOf(['The wood crackles. Far away something laughs. You hope it was Kamau.', 'You toast a marshmallow. It catches fire. You say it was on purpose.', 'The smoke follows you to whichever side you sit on. It does this in every country.']), 'So warm'),
+  asali() { play('bark'); loved = { c: { x: 1000, y: 478 }, at: clock }; return say('Asali', anyOf(['Her whole body wags, not only the tail. Her name means honey.', 'She gives you a paw. Then the other paw. Then a stick.', 'She leans on your leg until you nearly fall over. This is friendship.']), 'Good girl'); },
+  async family() {
+    const Q = rooms.kenya.quest;
+    if (Q.step === 2) { kitoSet(3); play('win'); loved = { c: { x: KITO_HOME[0], y: KITO_HOME[1] + 6 }, at: clock }; await say('Kito is home', 'His mother checks him all over with her trunk: ears, tail, all four feet. Then she puts her trunk on your head. You think that means thank you.', 'Welcome home, Kito'); return stamp('kito'); }
+    if (Q.step === 3 || trip.stamps.includes('kito')) return say('The elephants', anyOf(['Kito tries to spray water at you and hits his aunt instead. His aunt remembers everything.', 'The mother flaps her ears slowly. It is like a fan, but the size of a door.', 'Kito trips over his own trunk. He gets up and looks around to see who noticed.']), 'Bye bye, Kito');
+    await say('The elephants', 'They keep looking around and calling, very low, so low that you feel it in your shoes. Somebody is missing. Ask the ranger at the lodge.', 'I will help');
+  },
+  async baby() { const Q = rooms.kenya.quest; if (Q.step !== 1) return; play('done'); await say('Kito', `${Q.hide.says} It is Kito! He holds your finger with his trunk.`, 'Come, let\'s go home'); kitoSet(2); news('Walk Kito back to the waterhole'); },
+});
 for (const [id, L] of Object.entries(LANDS)) for (const f of rooms[id].folk) f.run = async () => { await say(f.name, L.chats[f.id][f.said++ % L.chats[f.id].length], 'Bye bye'); };
 folk.find(f => f.id === 'tom').run = async function () { const all = rooms.uk.found?.size === 3; await say('Tom', all ? 'All three! You found them! They are pretending they were never lost. Thank you, my friend.' : UK_CHATS.tom[this.said++ % UK_CHATS.tom.length], 'Bye bye'); };
+folk.find(f => f.id === 'wanjiru').run = async function () {
+  const Q = rooms.kenya.quest, been = trip.stamps.includes('kito'), look = async () => { kitoSet(1, fresh(KITO_SPOTS, Q.hide)); news('Follow Asali'); play('bark'); };
+  if (Q.step === 1) return say('Wanjiru', 'Asali has his smell. Stay close behind her, and look for two big ears.', 'On my way');
+  if (Q.step === 2) return say('Wanjiru', 'You found him! Now walk him back to the waterhole. He will follow you. He follows everybody, that is how this started.', 'This way, Kito');
+  if (!been) { if (await ask('Wanjiru', 'Karibu! I am Wanjiru, the ranger. A baby elephant called Kito has wandered off, and his family is worried. Can you help? Asali will show you the way.', [{ name: 'Follow the dog' }, { name: 'Maybe later' }])) return say('Wanjiru', 'No problem. I will keep looking too.', 'Good luck'); return look(); }
+  if (await ask('Wanjiru', `${KE_CHATS.wanjiru[this.said++ % 3]} Oh, and Kito has wandered off again. He thinks it is a game.`, [{ name: 'Look for Kito' }, { name: 'Bye bye' }]) === 0) return look();
+};
 folk.find(f => f.id === 'farah').run = checkIn;
 // Inside the pyramid. Keys, the arrow buttons, or a finger held on the picture all move you
 let maze = null; const MAZE_KEYS = { ArrowUp: 'u', ArrowDown: 'd', ArrowLeft: 'l', ArrowRight: 'r', KeyW: 'u', KeyS: 'd', KeyA: 'l', KeyD: 'r' };
 const inMaze = () => zoom?.id === 'maze' && maze && !maze.won, mazeStop = () => { if (maze) { maze.keys = {}; maze.aim = null; } };
 function mazeStart() {
-  maze = makeMaze(); hotspots([]); if (thumbs.matches) news('Find the treasure room');   // the arrows take the place of the words on a phone tell('Inside the pyramid', `Find the treasure room. ${thumbs.matches ? 'Hold the arrows, or hold a finger on the picture' : 'Walk with the arrow keys, or hold the mouse'} where you want to go.`);
+  maze = makeMaze(); hotspots([]); if (thumbs.matches) news('Find the treasure room');   // the arrows take the place of the words on a phone
+  tell('Inside the pyramid', `Find the treasure room. ${thumbs.matches ? 'Hold the arrows, or hold a finger on the picture' : 'Walk with the arrow keys, or hold the mouse'} where you want to go.`);
   acts([['Show me the way', () => { maze.hint = clock + 5; play('pick'); $('stage').focus({ preventScroll: true }); }], ['Step back', leaveZoom, 0, 1]]);
   for (const b of $('pad').querySelectorAll('button')) b.hidden = b.dataset.p === 'a'; $('pad').style.display = ''; $('pad').style.justifyContent = 'center'; screenOn(true); fitZoom(); $('stage').focus({ preventScroll: true });
 }
@@ -2653,6 +2696,44 @@ function turnSign(i) {
 function drawSignsNow() {
   const S = signs; if (S.open.length > 1 && clock > S.shut) { for (const o of S.open) o.up = 0; S.open = []; signsShow(); } const now = performance.now() / 1000, dt = Math.min(.05, now - (S.last ?? now)); S.last = now;
   for (const c of S.cards) { const to = c.up || c.done ? 1 : 0; c.turn = calm ? to : c.turn < to ? Math.min(to, c.turn + dt * 5) : Math.max(to, c.turn - dt * 5); } drawSigns(zg, S.cards, zoom.hot, calm ? 0 : clock);
+}
+// The safari drive. Hold left or right to drive, and tap an animal (or press Space) to take its photo
+let drive = null; const DRIVE_KEYS = { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r' }, driving = () => zoom?.id === 'safari' && drive && !drive.shot, driveStop = () => { if (drive) drive.keys = {}; };
+function driveStart() {
+  drive = newDrive(); for (const b of $('pad').querySelectorAll('button')) b.hidden = !['l', 'r', 'a'].includes(b.dataset.p); $('pad').querySelector('[data-p=a]').textContent = 'Photo'; $('pad').style.display = ''; $('pad').style.justifyContent = ''; driveOn(1); if (thumbs.matches) news('Photograph all eight animals');
+}
+function driveOn(first) {
+  drive.shot = null; drive.near = ''; drive.last = null; driveStop(); hotspots([]); screenOn(true); const left = SAFARI.filter(s => !drive.seen.has(s.id)).map(s => s.name.toLowerCase());
+  tell(first ? 'Twende! Let\'s go!' : left.length ? `${drive.seen.size} of ${SAFARI.length} photos` : 'All eight animals!', first ? thumbs.matches ? 'Hold the arrows to drive. Tap an animal to take its photo.' : 'Drive with the left and right arrow keys. Click an animal, or press Space, to take its photo.' : left.length ? `Still to find: ${left.join(', ')}.` : 'Kamau says you are a professional now. Drive around as long as you like.');
+  acts([['Step back', leaveZoom, 0, 1]]); $('stage').focus({ preventScroll: true });
+}
+function driveSnap(s) {
+  if (!driving() || !s) return; const was = drive.seen.size; drive.seen.add(s.id); driveStop(); drive.v = 0; screenOn(false); hotspots([]); play('shutter'); const print = printPhoto(snapAnimal(s, calm ? 0 : clock), drive.seen.size % FRAMES.length); drive.shot = { print, at: clock };
+  const show = kept => { tell(kept ? 'Saved!' : s.name, kept || s.text); acts([['Drive on', () => driveOn()], kept ? ['Open album', albumFromZoom] : ['Save to album', () => { show(keepPhoto(print, s.name)); $('acts').firstChild.focus({ preventScroll: true }); }], ['Step back', leaveZoom, 0, 1]]); }; show(); $('acts').firstChild.focus({ preventScroll: true });
+  if (was < SAFARI.length && drive.seen.size === SAFARI.length) { play('win'); stamp('drive'); }
+}
+const driveBest = () => { const l = inView(drive).sort((a, b) => Math.abs(a.x - drive.cam) - Math.abs(b.x - drive.cam)); return l.find(s => !drive.seen.has(s.id)) || l[0]; };
+function drawDriveNow() {
+  if (drive.shot) { box(zg, 0, 0, ZW, ZH, '#2a1c40'); zg.drawImage(drive.shot.print.small, 0, 0); if (clock - drive.shot.at < .4 && !calm) { zg.globalAlpha = 1 - (clock - drive.shot.at) * 2.5; box(zg, 0, 0, ZW, ZH, '#ffffff'); zg.globalAlpha = 1; } return; }
+  const now = performance.now() / 1000, dt = Math.min(.05, now - (drive.last ?? now)); drive.last = now; stepDrive(drive, dt); const list = inView(drive), key = list.map(s => s.id).join();
+  if (key !== drive.near) { const had = $('hot').contains(document.activeElement); drive.near = key; hotspots(list.map(s => ({ name: `Take a photo: ${s.name.toLowerCase()}`, x: 0, y: 0, w: 10, h: 10, run: () => driveSnap(s) }))); if (had) $('stage').focus({ preventScroll: true }); }
+  [...$('hot').children].forEach((el, i) => { const s = list[i], p = safPic(s.id, 0), x = s.x + 120 - drive.cam, w = p.width, top = s.foot - p.height - (s.id === 'lion' ? 40 : 0); Object.assign(el.style, { left: (x - w / 2) / ZW * 100 + '%', top: Math.max(26, top) / ZH * 100 + '%', width: w / ZW * 100 + '%', height: (s.foot - Math.max(26, top)) / ZH * 100 + '%' }); });
+  drawDrive(zg, drive, art.people.you('r', 0), art.people.kamau('r', 0), calm ? 0 : clock);
+}
+addEventListener('keydown', e => { if (!driving() || e.ctrlKey || e.metaKey || e.altKey) return; const k = DRIVE_KEYS[e.code]; if (k) { e.preventDefault(); e.stopPropagation(); drive.keys[k] = 1; } else if (e.code === 'Space' && !e.repeat && !$('acts').contains(document.activeElement)) { e.preventDefault(); e.stopPropagation(); driveSnap(driveBest()); } }, true);
+addEventListener('keyup', e => { const k = DRIVE_KEYS[e.code]; if (k && drive) delete drive.keys[k]; }); addEventListener('blur', driveStop);
+for (const b of $('pad').querySelectorAll('button')) { b.addEventListener('pointerdown', e => { if (!driving()) return; e.preventDefault(); if (b.dataset.p === 'a') return driveSnap(driveBest()); b.setPointerCapture(e.pointerId); b.classList.add('down'); drive.keys[b.dataset.p] = 1; }); for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(t, () => { b.classList.remove('down'); if (drive) delete drive.keys[b.dataset.p]; }); }
+// The rescue centre: six animals, six bowls, and every animal likes a different one
+let feed = null;
+function feedStart() { feed = { line: mixUp(PATIENTS), done: new Set() }; feedNext(); }
+function feedNext() {
+  const n = feed.done.size; if (n === PATIENTS.length) return feedStart(); Object.assign(feed, { who: feed.line[n], ate: 0, no: 0 });
+  hotspots(FOOD_IDS.map((id, i) => ({ name: FOODS_KE[id][0], id, x: trayAt(i) + 1, y: 152, w: 34, h: 30, run: () => feedGive(id) })).filter(h => !feed.done.has(h.id))); tell(feed.who.name, feed.who.hint); acts([['Step back', leaveZoom, 0, 1]]); $('hot').firstChild.focus({ preventScroll: true });
+}
+function feedGive(id) {
+  const p = feed.who; if (feed.ate) return; if (id !== p.food) { feed.no = clock; play('drop'); return tell(`${FOODS_KE[id][0]}?`, `${p.no} Try something else.`); }
+  feed.ate = 1; feed.at = clock; feed.done.add(id); play('done'); hotspots([]); const all = feed.done.size === PATIENTS.length;
+  tell(all ? 'Everybody is full!' : `${feed.done.size} of ${PATIENTS.length} fed`, p.yes + (all ? ' Otieno gives you a very serious handshake.' : '')); acts([[all ? 'Feed them again' : 'Who is next?', all ? feedStart : feedNext], ['Step back', leaveZoom, 0, 1]]); $('acts').firstChild.focus({ preventScroll: true }); if (all) { play('win'); stamp('rescue'); }
 }
 // Sailing. Things on the bank can be tapped as they go past. Without motion, the boat hops from one to the next instead
 let ride = null;
